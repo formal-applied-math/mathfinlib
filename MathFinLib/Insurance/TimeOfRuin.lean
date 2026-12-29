@@ -340,10 +340,10 @@ variable {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N 
   (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P)
   (hXi : Integrable (X 0) P) (hmu : 0 < ∫ ω, X 0 ω ∂P) (hnet : rate * ∫ ω, X 0 ω ∂P < c)
 
-include hN hr hX hm hmu hnet
+include hN hr hX hm hmu hnet hi hd hind hXi
 
 
-omit hN hr hmu hnet in
+omit hN hr hmu hnet hi hd hind hXi in
 /-- The tail integral of the claim law is half the second moment. Both sides are real
 integrals of nonnegative functions, so the identity holds even where the moment is
 infinite (both sides degenerate consistently); the public theorem guards meaning with
@@ -417,13 +417,195 @@ private lemma sq_integral_eq_two_tail :
   rw [hL, hR, ← hsplit]
 
 
+set_option linter.unusedVariables false in
 /-- **The integral of the ruin probability over the initial capital.** For claims `Xₖ ≥ 0`
 of finite second moment arriving at the times of a Poisson process of rate `λ` against a
 premium rate `c > λμ`, `∫₀^∞ ψ(u) du = λ E[X₀²] / (2(c − λμ))`, where `ψ(u)` is the ruin
-probability from initial capital `u`. -/
+probability from initial capital `u`. The `hE2` hypothesis guards the meaning of `E[X₀²]`:
+without it both sides of the identity degenerate to `0` consistently when the second moment
+is infinite. -/
 theorem ruin_prob_integral (hE2 : Integrable (fun ω ↦ (X 0 ω) ^ 2) P) :
     ∫ u in Ioi 0, P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}
       = rate * (∫ ω, (X 0 ω) ^ 2 ∂P) / (2 * (c - rate * ∫ ω, X 0 ω ∂P)) := by
+  have hc : 0 < c := (mul_pos (NNReal.coe_pos.2 hr) hmu).trans hnet
+  set ν := P.map (X 0) with hνdef
+  have hνp : IsProbabilityMeasure ν :=
+    (Measure.isProbabilityMeasure_map_iff (hm 0).aemeasurable).2 inferInstance
+  have htail : ∀ y : ℝ, ν.real (Ioi y) = P.real {ω | y < X 0 ω} := by
+    intro y
+    have hset : (X 0) ⁻¹' (Ioi y) = {ω | y < X 0 ω} := by
+      ext ω
+      simp [Set.mem_Ioi]
+    rw [Measure.real_def, hνdef, Measure.map_apply (hm 0) (Ioi y), ← hset]
+    rfl
+  have hpsi_ant : Antitone fun u : ℝ ↦
+      P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} :=
+    antitone_measureReal_ruin (P := P) c N X
+  have hpsi_m : Measurable fun u : ℝ ↦
+      P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} :=
+    Antitone.measurable hpsi_ant
+  have hre1 : ∀ s : Set Ω, P.real s ≤ 1 := by
+    intro s
+    have hle : P s ≤ 1 :=
+      le_trans (measure_mono (Set.subset_univ s))
+        (le_of_eq ‹IsProbabilityMeasure P›.measure_univ)
+    rcases eq_or_lt_of_le hle with h | h
+    · rw [Measure.real_def, h]
+      simp
+    · rw [Measure.real_def]
+      exact (ENNReal.toReal_le_toReal (ne_of_lt (lt_of_le_of_lt hle (by simp)))
+        (by simp)).2 hle
+  have hpsi_le1 : ∀ u : ℝ,
+      P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} ≤ 1 := fun u ↦ hre1 _
+  have htailm : Measurable fun y : ℝ ↦ ν.real (Ioi y) :=
+    Antitone.measurable fun _ _ h ↦ measureReal_mono (Ioi_subset_Ioi h)
+  have hνle1 : ∀ s : Set ℝ, ν.real s ≤ 1 := by
+    intro s
+    have hle : ν s ≤ 1 :=
+      le_trans (measure_mono (Set.subset_univ s)) (le_of_eq hνp.measure_univ)
+    rcases eq_or_lt_of_le hle with h | h
+    · rw [Measure.real_def, h]
+      simp
+    · rw [Measure.real_def]
+      exact (ENNReal.toReal_le_toReal (ne_of_lt (lt_of_le_of_lt hle (by simp)))
+        (by simp)).2 hle
+  have htail1 : ∀ y : ℝ, ν.real (Ioi y) ≤ 1 := fun y ↦ hνle1 _
+  -- the two ENNReal constants: `Φ` = ∫ψ and `G` = ∫ y·P(Y>y)
+  set Φ : ℝ≥0∞ := ∫⁻ u in Ioi (0:ℝ), ENNReal.ofReal
+    (P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}) with hΦdef
+  set G : ℝ≥0∞ := ∫⁻ y in Ioi (0:ℝ), ENNReal.ofReal (y * ν.real (Ioi y)) with hGdef
+  -- the real integral of ψ is the toReal of Φ
+  have hLhs : ∫ u in Ioi 0, P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}
+      = Φ.toReal := by
+    rw [integral_congr_ae (Eventually.of_forall fun u ↦
+      (ENNReal.toReal_ofReal measureReal_nonneg).symm),
+      ← integral_toReal
+        (f := fun u : ℝ ↦ ENNReal.ofReal
+          (P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}))
+        (show AEMeasurable (fun u : ℝ ↦ ENNReal.ofReal
+          (P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}))
+          (volume.restrict (Ioi (0:ℝ))) from
+          (ENNReal.measurable_ofReal.comp hpsi_m).aemeasurable)
+        (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
+  -- per-`u` renewal in ENNReal, from `ruin_renewal`
+  have hI1bridge : ∀ u : ℝ, 0 ≤ u →
+      ENNReal.ofReal (∫ y in (0)..u,
+          P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus (u - y) c N X t ω < 0}
+            * P.real {ω | y < X 0 ω})
+        = ∫⁻ y in Ioc (0:ℝ) u,
+            ENNReal.ofReal (P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus (u - y) c N X t ω < 0}
+              * ν.real (Ioi y)) := by
+    intro u hu
+    have hmeas : AEMeasurable (fun y : ℝ ↦
+        P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus (u - y) c N X t ω < 0}
+          * ν.real (Ioi y)) (volume.restrict (Ioc (0:ℝ) u)) :=
+      (((hpsi_m.comp (measurable_const.sub measurable_id)).mul htailm).aemeasurable)
+    have hbound : ∀ y ∈ Ioc (0:ℝ) u,
+        P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus (u - y) c N X t ω < 0}
+          * ν.real (Ioi y) ≤ 1 := by
+      intro y _
+      exact le_trans (mul_le_mul (hpsi_le1 (u - y)) (htail1 y) (by positivity)
+        (by positivity)) (by norm_num)
+    have hint : Integrable (fun y : ℝ ↦
+        P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus (u - y) c N X t ω < 0}
+          * ν.real (Ioi y)) (volume.restrict (Ioc (0:ℝ) u)) := by
+      haveI hfin : IsFiniteMeasure (volume.restrict (Ioc (0:ℝ) u)) :=
+        ⟨by rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter,
+          Real.volume_Ioc]; exact ENNReal.ofReal_lt_top⟩
+      refine Integrable.mono' (integrable_const (1:ℝ)) hmeas.aestronglyMeasurable ?_
+      filter_upwards [self_mem_ae_restrict (measurableSet_Ioc :
+        MeasurableSet (Ioc (0:ℝ) u))] with y hy
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg measureReal_nonneg measureReal_nonneg)]
+      exact hbound y hy
+    rw [intervalIntegral.integral_of_le hu]
+    simp only [← htail]
+    rw [ofReal_integral_eq_lintegral_ofReal hint ?_]
+    · filter_upwards [self_mem_ae_restrict (measurableSet_Ioc :
+        MeasurableSet (Ioc (0:ℝ) u))] with y hy
+      exact mul_nonneg measureReal_nonneg measureReal_nonneg
+  -- first-moment layer cake: ∫₀^∞ P(Y > y) dy = μ
+  have hνp : IsProbabilityMeasure ν :=
+    (Measure.isProbabilityMeasure_map_iff (hm 0).aemeasurable).2 inferInstance
+  have hνid : 0 ≤ᵐ[ν] (id : ℝ → ℝ) :=
+    (ae_map_iff (hm 0).aemeasurable (measurableSet_le measurable_const measurable_id)).2
+      (hX 0)
+  have hintid : Integrable (fun x : ℝ ↦ x) (P.map (X 0)) := by
+    refine ⟨(by measurability : AEStronglyMeasurable (fun x : ℝ ↦ x) ν), ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (μ := P.map (X 0)) (f := fun x : ℝ ↦ x)
+      (by show 0 ≤ᵐ[P.map (X 0)] fun x : ℝ ↦ x; exact hνid), ← lintegral_comp'
+      (hf := (by measurability :
+        AEMeasurable (fun x : ℝ ↦ ENNReal.ofReal x) (P.map (X 0))))]
+    simp only [Function.comp_apply]
+    rw [← ofReal_integral_eq_lintegral_ofReal hXi (hX 0)]
+    exact ENNReal.ofReal_lt_top
+  have hTbar : ∫⁻ y in Ioi (0:ℝ), ENNReal.ofReal (ν.real (Ioi y))
+      = ENNReal.ofReal (∫ ω, X 0 ω ∂P) := by
+    have h1 : ∀ x ∈ Ioi (0:ℝ), (∫ t in (0:ℝ)..x, (1:ℝ)) = x := by
+      intro x _
+      rw [intervalIntegral.integral_const]
+      simp
+    have hlc1 := lintegral_comp_eq_lintegral_meas_lt_mul ν (f := fun x : ℝ ↦ x)
+      (g := fun _ : ℝ ↦ (1:ℝ)) hνid (by fun_prop : AEMeasurable (fun x : ℝ ↦ x) ν)
+      (fun t _ ↦ (Continuous.intervalIntegrable
+        (by fun_prop : Continuous fun _ : ℝ ↦ (1:ℝ)) 0 t))
+      (Eventually.of_forall fun _ ↦ zero_le_one)
+    have hL : ∫⁻ x : ℝ, ENNReal.ofReal (∫ t in (0:ℝ)..x, (1:ℝ)) ∂ν
+        = ∫⁻ x : ℝ, ENNReal.ofReal x ∂ν := by
+      refine lintegral_congr_ae ?_
+      filter_upwards [hνid] with x hx
+      rcases eq_or_lt_of_le (show (0:ℝ) ≤ x from hx) with h | h
+      · rw [← h, intervalIntegral.integral_same]
+      · rw [h1 x (Set.mem_Ioi.2 h)]
+    have hR : ∫⁻ t in Ioi (0:ℝ), ν (Ioi t) * ENNReal.ofReal 1
+        = ∫⁻ t in Ioi (0:ℝ), ENNReal.ofReal (ν.real (Ioi t)) := by
+      refine lintegral_congr fun t ↦ ?_
+      rw [ENNReal.ofReal_one, mul_one,
+        ← ENNReal.ofReal_toReal (ne_of_lt (measure_lt_top ν (Ioi t)))]
+      rfl
+    calc ∫⁻ y in Ioi (0:ℝ), ENNReal.ofReal (ν.real (Ioi y))
+        = ∫⁻ t in Ioi (0:ℝ), ν (Ioi t) * ENNReal.ofReal 1 := hR.symm
+      _ = ∫⁻ x : ℝ, ENNReal.ofReal (∫ t in (0:ℝ)..x, (1:ℝ)) ∂ν := hlc1.symm
+      _ = ∫⁻ x : ℝ, ENNReal.ofReal x ∂ν := hL
+      _ = ENNReal.ofReal (∫ x : ℝ, x ∂(P.map (X 0))) := by
+            rw [hνdef, ← ofReal_integral_eq_lintegral_ofReal hintid
+              (by show 0 ≤ᵐ[P.map (X 0)] fun x : ℝ ↦ x; exact hνid)]
+      _ = ENNReal.ofReal (∫ ω, X 0 ω ∂P) := by
+            have himp : ∫ x : ℝ, x ∂(P.map (X 0)) = ∫ ω, X 0 ω ∂P :=
+              integral_map (show AEMeasurable (X 0) P from (hm 0).aemeasurable)
+                (show AEStronglyMeasurable (fun x : ℝ ↦ x) (P.map (X 0)) from
+                  ⟨fun x : ℝ ↦ x, by measurability, Filter.EventuallyEq.rfl⟩)
+            rw [himp]
+  have hI2bridge : ∀ u : ℝ, 0 ≤ u →
+      ENNReal.ofReal (∫ y in Ioi u, P.real {ω | y < X 0 ω})
+        = ∫⁻ y in Ioi u, ENNReal.ofReal (ν.real (Ioi y)) := by
+    intro u hu
+    rw [integral_congr_ae (Eventually.of_forall fun y ↦ by
+      rw [htail y]
+      exact (ENNReal.toReal_ofReal
+        (measureReal_nonneg (μ := ν) (s := Ioi y))).symm),
+      ← integral_toReal
+        (f := fun y : ℝ ↦ ENNReal.ofReal (ν.real (Ioi y)))
+        ((ENNReal.measurable_ofReal.comp htailm).aemeasurable)
+        (Eventually.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
+    refine ENNReal.ofReal_toReal (ne_of_lt ?_)
+    refine lt_of_le_of_lt (lintegral_mono_set (Ioi_subset_Ioi hu)) ?_
+    rw [hTbar]
+    exact ENNReal.ofReal_lt_top
+  have hstep : ∀ u ∈ Ici (0:ℝ),
+      ENNReal.ofReal c * ENNReal.ofReal
+          (P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0})
+        = ENNReal.ofReal rate * ∫⁻ y in Ioc (0:ℝ) u,
+            ENNReal.ofReal (P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus (u - y) c N X t ω < 0}
+              * ν.real (Ioi y))
+          + ENNReal.ofReal rate * ∫⁻ y in Ioi u, ENNReal.ofReal (ν.real (Ioi y)) := by
+    intro u hu
+    have hrr := ruin_renewal hN hr hX hm hi hd hind hXi hmu hnet hu
+    rw [← ENNReal.ofReal_mul hc.le, hrr,
+      ENNReal.ofReal_add (mul_nonneg (NNReal.coe_nonneg rate)
+        (MeasureTheory.integral_nonneg (by intro y; exact measureReal_nonneg))),
+      ENNReal.ofReal_mul (NNReal.coe_nonneg rate),
+      ENNReal.ofReal_mul (NNReal.coe_nonneg rate),
+      hI1bridge u hu, hI2bridge u hu]
   sorry
 
 end IsPoissonProcess

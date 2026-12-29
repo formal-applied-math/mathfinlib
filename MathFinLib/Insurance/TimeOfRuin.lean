@@ -251,3 +251,181 @@ private lemma ruinWalkWeightExt_nonneg (δ v c : ℝ) (z : ℕ → ℝ × ℝ) :
     exact zero_le_one
   · rw [ruinWalkWeightExt, ite_eq_right h]
     exact ruinWalkWeight_nonneg δ v c z
+
+private lemma integral_pow_zero (x : ℝ) : ∫ t in (0:ℝ)..x, t = x ^ 2 / 2 := by
+  have hd : ∀ y : ℝ, HasDerivAt (fun t : ℝ ↦ t ^ 2 / 2) y y := by
+    intro y
+    have h := ((hasDerivAt_id y).mul (hasDerivAt_id y)).div_const 2
+    simpa [pow_two] using h
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ ↦ hd y)
+    (Continuous.intervalIntegrable (by fun_prop : Continuous fun t : ℝ ↦ t) 0 x)]
+  simp
+
+
+/-- Tonelli on the cone `{0 < y ≤ u}`: swapping the order and shifting the integrated
+variable turns the cone into the product `{v ∈ Ici 0} × {y ∈ Ioi 0}`. -/
+private lemma lintegral_cone_swap (f : ℝ → ℝ → ℝ≥0∞)
+    (hf : AEMeasurable (fun p : ℝ × ℝ ↦ f p.1 p.2) (volume.prod volume)) :
+    ∫⁻ u in Ioi (0:ℝ), ∫⁻ y in Ioc (0:ℝ) u, f u y
+      = ∫⁻ y in Ioi (0:ℝ), ∫⁻ v in Ici (0:ℝ), f (v + y) y := by
+  set C : Set (ℝ × ℝ) := {p : ℝ × ℝ | p.2 ∈ Ioc (0:ℝ) p.1} with hC
+  have hCm : MeasurableSet C := by
+    have hC' : C = {p : ℝ × ℝ | (0:ℝ) < p.2 ∧ p.2 ≤ p.1} := by
+      ext p
+      simp [hC, Set.mem_Ioc]
+    rw [hC']
+    exact MeasurableSet.inter
+      (measurableSet_lt (by fun_prop : Measurable fun _ : ℝ × ℝ ↦ (0:ℝ)) measurable_snd)
+      (measurableSet_le measurable_snd measurable_fst)
+  have hf2 : AEMeasurable
+      (fun p : ℝ × ℝ ↦ f p.1 p.2 * C.indicator (fun _ => (1:ℝ≥0∞)) p)
+      (volume.prod volume) := by measurability
+  have hA : ∫⁻ u in Ioi (0:ℝ), ∫⁻ y in Ioc (0:ℝ) u, f u y
+      = ∫⁻ u : ℝ, ∫⁻ y : ℝ, f u y * C.indicator (fun _ => (1:ℝ≥0∞)) (u, y)
+        ∂volume ∂volume := by
+    rw [← lintegral_indicator (measurableSet_Ioi : MeasurableSet (Ioi (0:ℝ)))]
+    refine lintegral_congr fun u ↦ ?_
+    by_cases hu0 : 0 < u
+    · rw [indicator_of_mem hu0,
+        ← lintegral_indicator (measurableSet_Ioc : MeasurableSet (Ioc (0:ℝ) u))]
+      refine lintegral_congr fun y ↦ ?_
+      by_cases hy : y ∈ Ioc (0:ℝ) u
+      · rw [indicator_of_mem hy, indicator_of_mem (by simp [hC, Set.mem_Ioc]; exact hy), mul_one]
+      · have hCne : (u, y) ∉ C := by
+          intro hc
+          exact hy hc
+        rw [indicator_of_notMem hy, indicator_of_notMem hCne, mul_zero]
+    · rw [indicator_of_notMem (fun hc => hu0 (Set.mem_Ioi.1 hc))]
+      rw [← lintegral_zero]
+      refine lintegral_congr fun y ↦ ?_
+      rw [indicator_of_notMem (fun hc => hu0 (Set.mem_Ioi.2 (show (0:ℝ) < u by
+        have h := Set.mem_Ioc.1 hc; linarith))), mul_zero]
+  rw [hA, lintegral_lintegral_swap (by exact hf2 : AEMeasurable (Function.uncurry
+    (fun u y : ℝ ↦ f u y * C.indicator (fun _ => (1:ℝ≥0∞)) (u, y))) (volume.prod volume))]
+  rw [← lintegral_indicator (measurableSet_Ioi : MeasurableSet (Ioi (0:ℝ)))]
+  refine lintegral_congr fun y ↦ ?_
+  by_cases hy0 : 0 < y
+  · rw [indicator_of_mem hy0,
+      ← lintegral_add_right_eq_self (μ := (volume : Measure ℝ))
+        (fun u : ℝ ↦ f u y * C.indicator (fun _ => (1:ℝ≥0∞)) (u, y)) y,
+      ← lintegral_indicator (measurableSet_Ici : MeasurableSet (Ici (0:ℝ)))]
+    refine lintegral_congr fun v ↦ ?_
+    by_cases hv : 0 ≤ v
+    · rw [indicator_of_mem (Set.mem_Ici.2 hv),
+        indicator_of_mem (by have := hy0; simp only [hC, Set.mem_Ioc]; exact ⟨this, by linarith⟩),
+        mul_one]
+    · have hCne : (v + y, y) ∉ C := by
+        intro hc
+        simp [hC, Set.mem_Ioc] at hc
+        exact hv (by linarith)
+      rw [indicator_of_notMem (fun hc => hv (Set.mem_Ici.1 hc)),
+        indicator_of_notMem hCne, mul_zero]
+  · rw [indicator_of_notMem (by simp; linarith : ¬(y ∈ Ioi (0:ℝ)))]
+    rw [← lintegral_zero]
+    refine lintegral_congr fun u ↦ ?_
+    have hCne : (u, y) ∉ C := by
+      intro hc
+      simp [hC, Set.mem_Ioc] at hc
+      exact hy0 hc.1
+    rw [indicator_of_notMem hCne, mul_zero]
+
+
+/-! ### The integral of the ruin probability -/
+
+namespace IsPoissonProcess
+
+variable {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P) (hr : 0 < rate)
+  {X : ℕ → Ω → ℝ} {c : ℝ} (hX : ∀ k, 0 ≤ᵐ[P] X k) (hm : ∀ k, Measurable (X k))
+  (hi : iIndepFun X P) (hd : ∀ k, IdentDistrib (X k) (X 0) P P)
+  (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P)
+  (hXi : Integrable (X 0) P) (hmu : 0 < ∫ ω, X 0 ω ∂P) (hnet : rate * ∫ ω, X 0 ω ∂P < c)
+
+include hN hr hX hm hmu hnet
+
+
+omit hN hr hmu hnet in
+/-- The tail integral of the claim law is half the second moment. Both sides are real
+integrals of nonnegative functions, so the identity holds even where the moment is
+infinite (both sides degenerate consistently); the public theorem guards meaning with
+`Integrable`. -/
+private lemma sq_integral_eq_two_tail :
+    ∫ y in Ioi (0:ℝ), y * (P.map (X 0)).real (Ioi y) = (∫ ω, (X 0 ω) ^ 2 ∂P) / 2 := by
+  set ν := P.map (X 0) with hνdef
+  have hνp : IsProbabilityMeasure ν :=
+    (Measure.isProbabilityMeasure_map_iff (hm 0).aemeasurable).2 inferInstance
+  have hνid : 0 ≤ᵐ[ν] id :=
+    (ae_map_iff (hm 0).aemeasurable (measurableSet_le measurable_const measurable_id)).2 (hX 0)
+-- the layer cake turns the square integral into the tail integral
+  have gae : ∀ᵐ t ∂volume.restrict (Ioi (0:ℝ)), (0:ℝ) ≤ t := by
+    filter_upwards [self_mem_ae_restrict (measurableSet_Ioi : MeasurableSet (Ioi (0:ℝ)))]
+      with t ht
+    exact ht.le
+  have hlc := lintegral_comp_eq_lintegral_meas_lt_mul ν (f := fun x : ℝ ↦ x)
+    (g := fun t : ℝ ↦ t) hνid (by fun_prop : AEMeasurable (fun x : ℝ ↦ x) ν)
+    (fun t _ ↦ (Continuous.intervalIntegrable (by fun_prop : Continuous fun x : ℝ ↦ x) 0 t))
+    gae
+  -- the layer-cake tail `ν (Ioi t) * e^t` in `ν.real` form (`ν (Ioi t)` is finite)
+  have hconv : ∫⁻ t in Ioi (0:ℝ), ν (Ioi t) * ENNReal.ofReal t
+      = ∫⁻ t in Ioi (0:ℝ), ENNReal.ofReal (t * ν.real (Ioi t)) := by
+    refine lintegral_congr_ae ?_
+    filter_upwards [self_mem_ae_restrict (measurableSet_Ioi : MeasurableSet (Ioi (0:ℝ)))]
+      with t ht
+    calc ν (Ioi t) * ENNReal.ofReal t
+        = ENNReal.ofReal (ν.real (Ioi t)) * ENNReal.ofReal t :=
+          by rw [← ENNReal.ofReal_toReal (ne_of_lt (measure_lt_top ν (Ioi t)))]; rfl
+      _ = ENNReal.ofReal (ν.real (Ioi t) * t) :=
+          by rw [ENNReal.ofReal_mul measureReal_nonneg]
+      _ = ENNReal.ofReal (t * ν.real (Ioi t)) := by rw [mul_comm]
+  -- second-moment layer cake: the tail integral of the law is half the square moment
+  have hsplit : ∫⁻ x, ENNReal.ofReal ((x ^ 2) / 2) ∂ν
+      = ∫⁻ t in Ioi (0:ℝ), ENNReal.ofReal (t * ν.real (Ioi t)) := by
+    calc ∫⁻ x, ENNReal.ofReal ((x ^ 2) / 2) ∂ν
+        = ∫⁻ x, ENNReal.ofReal (∫ t in (0:ℝ)..x, t) ∂ν := by
+            refine lintegral_congr fun x ↦ ?_
+            rw [integral_pow_zero x]
+      _ = ∫⁻ t in Ioi (0:ℝ), ν {a : ℝ | t < a} * ENNReal.ofReal t := hlc
+      _ = ∫⁻ t in Ioi (0:ℝ), ENNReal.ofReal (t * ν.real (Ioi t)) := hconv
+  have hmap : ∫ ω, (X 0 ω) ^ 2 ∂P = ∫ x, x ^ 2 ∂ν := by
+    rw [hνdef]
+    exact (integral_map (hm 0).aemeasurable
+      (show AEStronglyMeasurable (fun x : ℝ ↦ x ^ 2) (P.map (X 0)) from
+        ⟨fun x : ℝ ↦ x ^ 2, by measurability, Filter.EventuallyEq.rfl⟩)).symm
+  -- the real integral equals the toReal of the ENNReal integral
+  have hR : (∫ ω, (X 0 ω) ^ 2 ∂P) / 2 = (∫⁻ x, ENNReal.ofReal ((x ^ 2) / 2) ∂ν).toReal := by
+    rw [hmap, ← integral_toReal
+      (f := fun x : ℝ ↦ ENNReal.ofReal ((x ^ 2) / 2))
+      (by fun_prop : AEMeasurable (fun x : ℝ ↦ ENNReal.ofReal ((x ^ 2) / 2)) ν)
+      (Eventually.of_forall fun x ↦ ENNReal.ofReal_lt_top)]
+    rw [← integral_div 2 (fun x : ℝ ↦ x ^ 2),
+      integral_congr_ae (Eventually.of_forall fun x ↦
+        (ENNReal.toReal_ofReal
+          (div_nonneg (pow_two_nonneg x) (by norm_num : (0:ℝ) ≤ 2))).symm)]
+  have hL : ∫ t in Ioi (0:ℝ), t * ν.real (Ioi t)
+      = (∫⁻ t in Ioi (0:ℝ), ENNReal.ofReal (t * ν.real (Ioi t))).toReal := by
+    show ∫ t, t * ν.real (Ioi t) ∂(volume.restrict (Ioi (0:ℝ)))
+      = (∫⁻ t in Ioi (0:ℝ), ENNReal.ofReal (t * ν.real (Ioi t))).toReal
+    rw [← integral_toReal
+      (f := fun t : ℝ ↦ ENNReal.ofReal (t * ν.real (Ioi t)))
+      ((ENNReal.measurable_ofReal.comp
+        (measurable_id.mul
+          (Antitone.measurable fun _ _ h ↦ measureReal_mono (Ioi_subset_Ioi h)))).aemeasurable)
+      (Eventually.of_forall fun t ↦ ENNReal.ofReal_lt_top)]
+    refine integral_congr_ae ?_
+    filter_upwards [self_mem_ae_restrict
+      (measurableSet_Ioi : MeasurableSet (Ioi (0:ℝ)))] with t ht
+    exact (ENNReal.toReal_ofReal (mul_nonneg ht.le measureReal_nonneg)).symm
+  rw [hL, hR, ← hsplit]
+
+
+/-- **The integral of the ruin probability over the initial capital.** For claims `Xₖ ≥ 0`
+of finite second moment arriving at the times of a Poisson process of rate `λ` against a
+premium rate `c > λμ`, `∫₀^∞ ψ(u) du = λ E[X₀²] / (2(c − λμ))`, where `ψ(u)` is the ruin
+probability from initial capital `u`. -/
+theorem ruin_prob_integral (hE2 : Integrable (fun ω ↦ (X 0 ω) ^ 2) P) :
+    ∫ u in Ioi 0, P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}
+      = rate * (∫ ω, (X 0 ω) ^ 2 ∂P) / (2 * (c - rate * ∫ ω, X 0 ω ∂P)) := by
+  sorry
+
+end IsPoissonProcess
+
+end MathFinLib

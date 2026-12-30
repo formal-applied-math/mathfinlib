@@ -229,9 +229,9 @@ theorem aestronglyMeasurable_toLp_kernel {α X : Type*} {mα : MeasurableSpace �
     {k : α → X → ℝ} (hk : Measurable (Function.uncurry k)) (hmem : ∀ a, MemLp (k a) 2 τ)
     (ν : Measure α) :
     AEStronglyMeasurable (fun a ↦ (hmem a).toLp (k a)) ν := by
-  letI : MeasurableSpace (Lp ℝ 2 τ) := borel _
+  let : MeasurableSpace (Lp ℝ 2 τ) := borel _
   have : BorelSpace (Lp ℝ 2 τ) := ⟨rfl⟩
-  haveI : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨by simp⟩
+  have : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨by simp⟩
   exact (measurable_toLp_kernel hk hmem).stronglyMeasurable.aestronglyMeasurable
 
 end StochasticFubini

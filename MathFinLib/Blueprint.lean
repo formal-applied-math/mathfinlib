@@ -1098,7 +1098,7 @@ attribute [blueprint "thm:stochastic-fubini"
   the predictable measure. For a Bochner-integrable family $\varphi : A \to L^2$ with jointly
   integrable representatives $\psi$, $\int I_T(\varphi_u)\,d\nu(u) = I_T(g)$ in $L^2(\mu)$ for
   any $g$ representing $s \mapsto \int \psi_u(s)\,d\nu(u)$. The argument holds for any
-  continuous linear map out of $L^2$ of a finite measure (`stochFubini_ofCLM`), the Wiener
+  continuous linear map out of $L^2$ of a $\sigma$-finite measure (`stochFubini_ofCLM`), the Wiener
   integral included (`stochFubini_wiener`). The swap for the integral as a process in $t$ is
   `thm:stochastic-fubini-process`. -/)]
   MathFinLib.StochasticFubini.stochFubini_ito

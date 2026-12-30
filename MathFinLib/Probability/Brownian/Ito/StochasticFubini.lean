@@ -83,10 +83,9 @@ variable {A S : Type*} {mA : MeasurableSpace A} {mS : MeasurableSpace S}
 abbrev JointIntegrable (ψ : A → S → ℝ) (ν : Measure A) (m : Measure S) : Prop :=
   Integrable (Function.uncurry ψ) (ν.prod m)
 
-/-- On a σ-finite measure space the set integral over a measurable set of finite measure commutes
-with the `Lp`-valued parameter integral: the set integral is the continuous linear functional
-`⟪1_s, ·⟫`. -/
-lemma setIntegral_integral_lp [SigmaFinite m] (φ : A → Lp ℝ 2 m) (hφ : Integrable φ ν)
+/-- The set integral over a measurable set of finite measure commutes with the `Lp`-valued
+parameter integral: the set integral is the continuous linear functional `⟪1_s, ·⟫`. -/
+lemma setIntegral_integral_lp (φ : A → Lp ℝ 2 m) (hφ : Integrable φ ν)
     {s : Set S} (hs : MeasurableSet s) (hfin : m s ≠ ∞) :
     ∫ x in s, (∫ u, φ u ∂ν) x ∂m = ∫ u, ∫ x in s, φ u x ∂m ∂ν := by
   have key (f : Lp ℝ 2 m) : innerSL ℝ (indicatorConstLp 2 hs hfin (1 : ℝ)) f

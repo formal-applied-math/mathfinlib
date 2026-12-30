@@ -356,6 +356,7 @@ import MathFinLib.Probability.Discrete.MarkovAlmostSure
 import MathFinLib.Probability.Jumps.CompoundPoissonMGF
 import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
 import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
+import MathFinLib.Probability.Jumps.StochasticFubiniLevy
 import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
 import MathFinLib.Probability.Jumps.PoissonThinning
 import MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts
@@ -1328,6 +1329,24 @@ attribute [blueprint "thm:compensated-poisson-stochastic-integral"
   $H_s\mathbf 1_{(0,T]\times A}$, so it is square-integrable with mean $0$ and
   second moment $\nu(A)\,\mathbb E\int_0^TH_s^2\,ds$ (`integral_sq_stochInt_compensatedProcess`). -/)]
   MathFinLib.PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt
+
+attribute [blueprint "thm:stochastic-fubini-levy"
+  (title := "Stochastic Fubini for the compensated-Poisson integral")
+  (uses := ["thm:stochastic-fubini", "thm:compensated-poisson-integral"])
+  (statement := /-- Let $N$ be a Poisson random measure with mark-intensity $\nu$ and let
+  $\int H\,d\tilde N$ be its compensated-Poisson integral on the $L^2$ closure of the marked
+  simple integrands (`itoLevyIntegralL2`). For a Bochner-integrable family $\varphi$ of
+  integrands in the closure, with jointly integrable representatives $\psi$ on the product of
+  the parameter measure $\mu$ and $dP \otimes d\hat\nu$, and any $g$ in the closure
+  representing the integrated integrand $p \mapsto \int \psi_a(p)\,d\mu(a)$,
+  $\int_a \Big(\int \varphi_a\,d\tilde N\Big)\,d\mu(a) = \int g\,d\tilde N$ in $L^2(P)$; and,
+  with $g$ the parameter integral of the integrands taken in the closure,
+  $\int_a \Big(\int \varphi_a\,d\tilde N\Big)\,d\mu(a) = \int \Big(\int_a \varphi_a\,d\mu(a)\Big)\,d\tilde N$
+  (`stochFubini_levy`, `stochFubini_levy_integral`): integrating over a parameter and taking
+  the stochastic integral commute. The abstract argument holds for any continuous linear map
+  out of the $L^2$ of a $\sigma$-finite measure (`stochFubini_ofCLM`, generalised here from a
+  finite measure), applied through the orthogonal projection onto the closure. -/)]
+  MathFinLib.StochasticFubini.stochFubini_levy
 
 attribute [blueprint "def:poisson-process"
   (title := "Poisson process")

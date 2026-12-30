@@ -752,6 +752,7 @@ graph TD
   spxVixPricedTailCertificate["A priced log-tail hedge removes the terminal support restriction"]:::proved
   spxVixSmallSpread["Smiles of SPX and VIX with a small spread pass the test"]:::proved
   standardDeviationGaussianShortfall["On normal losses the standard-deviation principle is expected shortfall"]:::proved
+  stochasticFubiniLevy["Stochastic Fubini for the compensated-Poisson integral"]:::proved
   stochasticLogarithm["The stochastic logarithm"]:::proved
   stoppedLocalItoEnergy["Energy stops give true Brownian integral martingales"]:::proved
   sviMarketRealisation["A butterfly-free SVI slice is a market"]:::proved
@@ -1174,7 +1175,6 @@ graph TD
     hawkesNearlyUnstable["Nearly unstable Hawkes processes tend to a CIR process (Jaisson-Rosenbaum)"]:::frontier
     iteratedIntegralsStochasticExponential["Iterated integrals of a semimartingale sum to its stochastic exponential"]:::frontier
     stableBranchingSpdeThreshold["Sharp range of pathwise uniqueness for the stochastic heat equation with stable branching"]:::frontier
-    stochasticFubiniLevy["Stochastic Fubini for Itô–Lévy integrals"]:::frontier
   end
   subgraph frontier_probabilityLaws["⏳ frontier · Probability · Laws"]
     largeDeviationPrinciple["Large deviation principle"]:::frontier
@@ -3781,6 +3781,9 @@ graph TD
   quantile --> standardDeviationGaussianShortfall
   standardDeviationPrinciple --> standardDeviationGaussianShortfall
   gaussianExpectedShortfall --> standardDeviationGaussianShortfall
+  poissonRandomMeasure --> stochasticFubiniLevy
+  compensatedPoissonIntegral --> stochasticFubiniLevy
+  stochasticFubini --> stochasticFubiniLevy
   integralOperator --> stochasticLogarithm
   pathCovariation --> stochasticLogarithm
   quadraticCovariation --> stochasticLogarithm
@@ -6963,8 +6966,6 @@ graph TD
   conditionalFullSupport --> stickyConsistentPriceSystem
   proportionalCostMarket --> stickyConsistentPriceSystem
   stiglerLuckockModel --> stiglerLuckockCriticalInvariantLaw
-  stochasticFubini --> stochasticFubiniLevy
-  compensatedPoissonIntegral --> stochasticFubiniLevy
   bsdeLipschitz --> stochasticMaximumPrinciple
   sdeLipschitzSolution --> stochasticMaximumPrinciple
   bsdeLipschitz --> stochasticMaximumPrincipleSufficient
@@ -7761,6 +7762,7 @@ graph TD
 | `thm:spx-vix-priced-tail-certificate` A priced log-tail hedge removes the terminal support restriction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-priced-tail-certificate%22%20in%3Abody) |
 | `thm:spx-vix-small-spread` Smiles of SPX and VIX with a small spread pass the test | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-small-spread%22%20in%3Abody) |
 | `thm:standard-deviation-gaussian-shortfall` On normal losses the standard-deviation principle is expected shortfall | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astandard-deviation-gaussian-shortfall%22%20in%3Abody) |
+| `thm:stochastic-fubini-levy` Stochastic Fubini for the compensated-Poisson integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-fubini-levy%22%20in%3Abody) |
 | `thm:stochastic-logarithm` The stochastic logarithm | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-logarithm%22%20in%3Abody) |
 | `thm:stopped-local-ito-energy` Energy stops give true Brownian integral martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astopped-local-ito-energy%22%20in%3Abody) |
 | `thm:svi-market-realisation` A butterfly-free SVI slice is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-market-realisation%22%20in%3Abody) |
@@ -8427,7 +8429,6 @@ graph TD
 | `thm:stefan-uniqueness` Stefan uniqueness with accumulating jumps | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astefan-uniqueness%22%20in%3Abody) |
 | `thm:sticky-consistent-price-system` Sticky prices have consistent price systems | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asticky-consistent-price-system%22%20in%3Abody) |
 | `thm:stigler-luckock-critical-invariant-law` Invariant law of the Stigler–Luckock book on its competitive window | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astigler-luckock-critical-invariant-law%22%20in%3Abody) |
-| `thm:stochastic-fubini-levy` Stochastic Fubini for Itô–Lévy integrals | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-fubini-levy%22%20in%3Abody) |
 | `thm:stochastic-maximum-principle` Peng's stochastic maximum principle | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-maximum-principle%22%20in%3Abody) |
 | `thm:stochastic-maximum-principle-sufficient` Sufficient stochastic maximum principle | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-maximum-principle-sufficient%22%20in%3Abody) |
 | `thm:stochastic-vol-martingality` When the price of a stochastic volatility model is a martingale (Sin) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-vol-martingality%22%20in%3Abody) |

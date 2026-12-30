@@ -3946,6 +3946,15 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticFubini.stochFubini_exists_versions
 
+/-- info: 'MathFinLib.StochasticFubini.stochFubini_levy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticFubini.stochFubini_levy
+
+/-- info: 'MathFinLib.StochasticFubini.stochFubini_levy_integral' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticFubini.stochFubini_levy_integral
+
 /-- info: 'MathFinLib.BlackScholes.AmericanPut.Stopping.tendsto_brownianUsualExerciseBoundary_expiry' depends on axioms: [propext,
  Classical.choice,
  Quot.sound] -/

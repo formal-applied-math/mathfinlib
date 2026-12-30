@@ -9442,6 +9442,21 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/PoissonCompensatedProcess.lean"},
  {"uses":
+  ["thm:stochastic-fubini",
+   "def:poisson-random-measure",
+   "thm:compensated-poisson-integral"],
+  "title": "Stochastic Fubini for the compensated-Poisson integral",
+  "text":
+  "Let $N$ be a Poisson random measure with mark-intensity $\\nu$ and let\n  $\\int H\\,d\\tilde N$ be its compensated-Poisson integral on the $L^2$ closure of the marked\n  simple integrands (`itoLevyIntegralL2`). For a Bochner-integrable family $\\varphi$ of\n  integrands in the closure, with jointly integrable representatives $\\psi$ on the product of\n  the parameter measure $\\mu$ and $dP \\otimes d\\hat\\nu$, and any $g$ in the closure\n  representing the integrated integrand $p \\mapsto \\int \\psi_a(p)\\,d\\mu(a)$,\n  $\\int_a \\Big(\\int \\varphi_a\\,d\\tilde N\\Big)\\,d\\mu(a) = \\int g\\,d\\tilde N$ in $L^2(P)$; and,\n  with $g$ the parameter integral of the integrands taken in the closure,\n  $\\int_a \\Big(\\int \\varphi_a\\,d\\tilde N\\Big)\\,d\\mu(a) = \\int \\Big(\\int_a \\varphi_a\\,d\\mu(a)\\Big)\\,d\\tilde N$\n  (`stochFubini_levy`, `stochFubini_levy_integral`): integrating over a parameter and taking\n  the stochastic integral commute. The abstract argument holds for any continuous linear map\n  out of the $L^2$ of a $\\sigma$-finite measure (`stochFubini_ofCLM`, generalised here from a\n  finite measure), applied through the orthogonal projection onto the closure.",
+  "name": "MathFinLib.StochasticFubini.stochFubini_levy",
+  "module": "MathFinLib.Probability.Jumps.StochasticFubiniLevy",
+  "line": 78,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:stochastic-fubini-levy",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/StochasticFubiniLevy.lean"},
+ {"uses":
   ["def:bs-call-price",
    "def:raw-svi",
    "def:standard-normal-cdf",

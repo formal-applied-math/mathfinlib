@@ -131,13 +131,6 @@ core = ["mf-semistatic-finite-entropy-ftap", "mf-semistatic-bounded-marginal-fta
 area = "valuation/general"
 
 [[node]]
-label = "thm:stochastic-fubini-levy"
-title = "Stochastic Fubini for Itô–Lévy integrals"
-statement = "For the compensated-Poisson (Itô–Lévy) integral and a jointly measurable integrand satisfying the integrability conditions, integrating over a parameter and taking the stochastic integral commute almost surely."
-uses = ["thm:stochastic-fubini", "thm:compensated-poisson-integral"]
-area = "probability/jumps"
-
-[[node]]
 label = "thm:log-optimal-numeraire"
 title = "Log-optimal portfolio is the numéraire in continuous time"
 statement = "In a continuous Itô market with bounded volatility and market price of risk, let V* be the wealth of the log-optimal strategy. For every admissible wealth V the ratio V/V* is a nonnegative local martingale under the physical measure, hence a supermartingale, and the traded prices divided by V* are martingales, so that the measure whose density is the bank account divided by V*, normalised at time zero, is an equivalent martingale measure. The finite-state, discrete-time case is thm:finite-dynamic-log-numeraire."

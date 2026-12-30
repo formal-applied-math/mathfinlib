@@ -692,10 +692,11 @@ public import MathFinLib.Probability.Gaussian.IsonormalProcess
 public import MathFinLib.Probability.Gaussian.MalliavinDerivative
 public import MathFinLib.Probability.Brownian.Malliavin.BrownianDerivative
 public import MathFinLib.Probability.Brownian.Malliavin.ClarkOcone
--- Stochastic Fubini for a continuous linear L²-integral, and its Itô and Wiener instances
+-- Stochastic Fubini for a continuous linear L²-integral, and its Itô, Wiener and Lévy instances
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
+public import MathFinLib.Probability.Jumps.StochasticFubiniLevy
 public import MathFinLib.Probability.Brownian.VectorExponentialTotality
 public import MathFinLib.Probability.Brownian.VectorMartingaleLaw
 public import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation

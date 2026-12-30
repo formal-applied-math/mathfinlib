@@ -681,6 +681,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Stochastic Fubini for the compensated-Poisson integral (2026-12-30)
+
+Corpus 1661 → 1662 entries. `sc-stochastic-fubini-levy`
+(`benchmarks/stochastic_calculus.json`) restates `stochFubini_levy` and
+`stochFubini_levy_integral` (`MathFinLib/Probability/Jumps/StochasticFubiniLevy.lean`): for a
+Poisson random measure `N` with σ-finite mark-intensity `ν`, a Bochner-integrable family
+`φ : A → levyClosure N` with jointly integrable representatives `ψ` on
+`μ ⊗ (P.prod (referenceIntensity ν))`, the parameter integral of the compensated integrals is
+the compensated integral of the representative `g` (`stochFubini_levy`), and, with `g` the
+parameter integral of `φ` taken in the closure, the compensated integral of the parameter
+integral (`stochFubini_levy_integral`). Full entry. The route: the abstract
+`stochFubini_ofCLM`, generalised here from a finite to a σ-finite measure (sets of finite
+measure only, which is what the ambient `dP ⊗ dν̂` is), applied to the composite of
+`itoLevyIntegralL2 N` with the orthogonal projection onto `levyClosure N` — the closure gains
+its `IsClosed` (hence completeness and the projection) instance at its own file. Not proved:
+a version-in-time process statement (the Itô-side `sc-stochastic-fubini-process`
+refinement is not built for the jump side), and any pointwise condition from which the
+integrability hypotheses would follow.
+
 ### Every cumulant of a jump diffusion from the third on (2026-12-27)
 
 No corpus entry added or changed. `iteratedDeriv_jumpDiffusionExponent_zero`

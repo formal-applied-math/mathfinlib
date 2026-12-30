@@ -388,6 +388,93 @@ private lemma exists_shifted_pureNoise (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     rw [h1']
     simp
 
+/-- **The mean of the square-root diffusion** is the first rung of Bagaria's moment ladder
+(ch. 14, Calculation 14.4): `E V_t = θ + (E y − θ) e^{−κt}`. The shifted process
+`(V − θ) e^{κt}` is a pure stochastic integral (`exists_shifted_pureNoise`), so its mean vanishes
+by the isometry and the mean solves `m' = κ (θ − m)` from `m(0) = E y`. -/
+theorem integral_mean_eq (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsSquareRootDiffusion hB κ θ β T y V) (hy : MemLp y 2 μ) {t : ℝ≥0} (ht : t ≤ T) :
+    ∫ ω, V t ω ∂μ = θ + (∫ ω, y ω ∂μ - θ) * Real.exp (-(κ * (t : ℝ))) := by
+  obtain ⟨σ', hσ', hσ2', hshift, -⟩ := exists_shifted_pureNoise h0 hBc h hy
+  have hαm0 : Measurable fun p : ℝ≥0 × Ω ↦ (0 : ℝ≥0 → Ω → ℝ) p.1 p.2 := measurable_const
+  have hα20 : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ENNReal.ofReal ((0 : ℝ≥0 → Ω → ℝ) s ω ^ 2) ∂timeMeasure ∂μ
+      < ∞ := by simp
+  have hw : ∀ᵐ ω ∂μ, (V t ω - θ) * Real.exp (κ * (t : ℝ)) - (y ω - θ)
+      = 0 + ∫ s in Ioc 0 t, (0 : ℝ≥0 → Ω → ℝ) s ω ∂timeMeasure
+        + ∑ j, localItoMod (hB.filtered j) (hσ' j) t ω := by
+    filter_upwards [hshift t ht] with ω hω
+    rw [zero_add]
+    exact hω
+  have hwl : MemLp (fun ω ↦ (V t ω - θ) * Real.exp (κ * (t : ℝ)) - (y ω - θ)) 2 μ :=
+    memLp_itoProcess (B := B) (P := μ) (γ := σ')
+      (α := fun s ω ↦ (0 : ℝ≥0 → Ω → ℝ) s ω) (c := 0)
+      (w := fun t' ω' ↦ (V t' ω' - θ) * Real.exp (κ * (t' : ℝ)) - (y ω' - θ))
+      hB hBc hσ' hσ2' hαm0 hα20 ht hw
+  have hwint : Integrable (fun ω ↦ (V t ω - θ) * Real.exp (κ * (t : ℝ)) - (y ω - θ)) μ :=
+    hwl.integrable one_le_two
+  have hnoise : ∫ ω, (V t ω - θ) * Real.exp (κ * (t : ℝ)) - (y ω - θ) ∂μ = 0 := by
+    rw [integral_itoProcess (B := B) (P := μ) (γ := σ')
+      (α := fun s ω ↦ (0 : ℝ≥0 → Ω → ℝ) s ω) (c := 0)
+      (w := fun t' ω' ↦ (V t' ω' - θ) * Real.exp (κ * (t' : ℝ)) - (y ω' - θ))
+      hB hBc hσ' hσ2' hαm0 hα20 ht hw]
+    simp
+  have hzint : Integrable (fun ω ↦ y ω - θ) μ :=
+    (hy.integrable one_le_two).sub (integrable_const θ)
+  have hW : Integrable (fun ω ↦ (V t ω - θ) * Real.exp (κ * (t : ℝ))) μ := by
+    rw [show (fun ω ↦ (V t ω - θ) * Real.exp (κ * (t : ℝ)))
+      = fun ω ↦ ((V t ω - θ) * Real.exp (κ * (t : ℝ)) - (y ω - θ)) + (y ω - θ) from by
+        funext ω; ring]
+    exact hwint.add hzint
+  have hexp1 : Real.exp (-(κ * (t : ℝ))) * Real.exp (κ * (t : ℝ)) = 1 := by
+    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+  have hpt : ∀ ω : Ω, V t ω
+      = θ + Real.exp (-(κ * (t : ℝ))) * ((V t ω - θ) * Real.exp (κ * (t : ℝ))) := by
+    intro ω
+    rw [← mul_assoc (Real.exp (-(κ * (t : ℝ)))) (V t ω - θ) (Real.exp (κ * (t : ℝ))),
+      mul_comm (Real.exp (-(κ * (t : ℝ)))) (V t ω - θ),
+      mul_assoc (V t ω - θ) (Real.exp (-(κ * (t : ℝ)))) (Real.exp (κ * (t : ℝ))), hexp1,
+      mul_one]
+    ring
+  have hcongr : ∫ ω, V t ω ∂μ
+      = ∫ ω, θ + Real.exp (-(κ * (t : ℝ))) * ((V t ω - θ) * Real.exp (κ * (t : ℝ))) ∂μ :=
+    integral_congr_ae (ae_of_all μ hpt)
+  have hca : Integrable
+      (fun ω ↦ Real.exp (-(κ * (t : ℝ))) * ((V t ω - θ) * Real.exp (κ * (t : ℝ)))) μ :=
+    hW.const_mul _
+  have hiadd : ∫ ω, θ + Real.exp (-(κ * (t : ℝ))) * ((V t ω - θ) * Real.exp (κ * (t : ℝ))) ∂μ
+      = ∫ ω, θ ∂μ
+        + ∫ ω, Real.exp (-(κ * (t : ℝ))) * ((V t ω - θ) * Real.exp (κ * (t : ℝ))) ∂μ :=
+    integral_add (integrable_const θ) hca
+  have hiconst : ∫ ω, θ ∂μ = θ := by
+    rw [integral_const, probReal_univ, one_smul]
+  have hcmul : ∫ ω, Real.exp (-(κ * (t : ℝ))) * ((V t ω - θ) * Real.exp (κ * (t : ℝ))) ∂μ
+      = Real.exp (-(κ * (t : ℝ))) * ∫ ω, (V t ω - θ) * Real.exp (κ * (t : ℝ)) ∂μ :=
+    integral_const_mul (Real.exp (-(κ * (t : ℝ))))
+      (fun ω ↦ (V t ω - θ) * Real.exp (κ * (t : ℝ)))
+  have hsplit : ∫ ω, (V t ω - θ) * Real.exp (κ * (t : ℝ)) ∂μ
+      = ∫ ω, ((V t ω - θ) * Real.exp (κ * (t : ℝ)) - (y ω - θ)) + (y ω - θ) ∂μ :=
+    integral_congr_ae (ae_of_all μ fun ω ↦ by
+      show (V t ω - θ) * Real.exp (κ * (t : ℝ))
+        = ((V t ω - θ) * Real.exp (κ * (t : ℝ)) - (y ω - θ)) + (y ω - θ)
+      ring)
+  have hsadd : ∫ ω, ((V t ω - θ) * Real.exp (κ * (t : ℝ)) - (y ω - θ)) + (y ω - θ) ∂μ
+      = ∫ ω, (V t ω - θ) * Real.exp (κ * (t : ℝ)) - (y ω - θ) ∂μ + ∫ ω, y ω - θ ∂μ :=
+    integral_add hwint hzint
+  have hzsub : ∫ ω, y ω - θ ∂μ = ∫ ω, y ω ∂μ - θ := by
+    have h0 : ∫ ω, y ω - θ ∂μ = ∫ ω, y ω ∂μ - ∫ ω, θ ∂μ :=
+      integral_sub (hy.integrable one_le_two) (integrable_const θ)
+    rw [h0, integral_const, probReal_univ, one_smul]
+  calc ∫ ω, V t ω ∂μ
+      = ∫ ω, θ + Real.exp (-(κ * (t : ℝ))) * ((V t ω - θ) * Real.exp (κ * (t : ℝ))) ∂μ := hcongr
+    _ = ∫ ω, θ ∂μ
+        + ∫ ω, Real.exp (-(κ * (t : ℝ))) * ((V t ω - θ) * Real.exp (κ * (t : ℝ))) ∂μ := hiadd
+    _ = θ + Real.exp (-(κ * (t : ℝ))) * ∫ ω, (V t ω - θ) * Real.exp (κ * (t : ℝ)) ∂μ := by
+        rw [hiconst, hcmul]
+    _ = θ + Real.exp (-(κ * (t : ℝ))) * (∫ ω, (V t ω - θ) * Real.exp (κ * (t : ℝ))
+          - (y ω - θ) ∂μ + ∫ ω, y ω - θ ∂μ) := by rw [hsplit, hsadd]
+    _ = θ + Real.exp (-(κ * (t : ℝ))) * (0 + (∫ ω, y ω ∂μ - θ)) := by rw [hnoise, hzsub]
+    _ = θ + (∫ ω, y ω ∂μ - θ) * Real.exp (-(κ * (t : ℝ))) := by ring
+
 end IsSquareRootDiffusion
 
 end MathFinLib

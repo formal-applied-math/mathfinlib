@@ -475,6 +475,81 @@ theorem integral_mean_eq (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hBc : ∀ j ω, Conti
     _ = θ + Real.exp (-(κ * (t : ℝ))) * (0 + (∫ ω, y ω ∂μ - θ)) := by rw [hnoise, hzsub]
     _ = θ + (∫ ω, y ω ∂μ - θ) * Real.exp (-(κ * (t : ℝ))) := by ring
 
+/-- A sum of Itô integrals is orthogonal to every variable known at time zero that is square
+integrable: the noise starts at zero and stays a martingale, so the conditional expectation of the
+product on `ℱ 0` vanishes. -/
+private lemma integral_mul_sum_localItoMod_eq_zero (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    {σ : J → ℝ≥0 → Ω → ℝ} (hσ : ∀ j, PathwiseSquareIntegrable ℱ T (σ j))
+    (hσ2 : ∀ j, ∫⁻ ω, ∫⁻ s in Ioc 0 T, ENNReal.ofReal (σ j s ω ^ 2) ∂timeMeasure ∂μ < ∞)
+    {z : Ω → ℝ} (hz : StronglyMeasurable[ℱ 0] z) (hz2 : MemLp z 2 μ)
+    {t : ℝ≥0} (ht : t ≤ T) :
+    ∫ ω, z ω * (∑ j, localItoMod (hB.filtered j) (hσ j) t ω) ∂μ = 0 := by
+  -- the norm-form energy for the martingale lemma
+  have hnorm : ∀ x : ℝ, ‖x‖ₑ ^ 2 = ENNReal.ofReal (x ^ 2) := by
+    intro x
+    rw [Real.eNorm_eq_ofReal_abs, pow_two, ← ENNReal.ofReal_mul (by positivity), ← pow_two,
+      sq_abs]
+  have hσ2n : ∀ j, ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ j s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
+    intro j
+    refine ne_top_of_le_ne_top (b := ∫⁻ ω, ∫⁻ s in Ioc 0 T,
+      ENNReal.ofReal (σ j s ω ^ 2) ∂timeMeasure ∂μ) (lt_top_iff_ne_top.1 (hσ2 j)) ?_
+    refine lintegral_mono fun ω ↦ ?_
+    refine lintegral_mono fun s ↦ ?_
+    rw [hnorm (σ j s ω)]
+  obtain ⟨M, hMc, hMa, hMe⟩ := exists_martingale_sum_localItoMod h0 hB hBc hσ hσ2n
+  -- `M t` is the sum, a.e., and is in `L²`
+  have hαm0 : Measurable fun p : ℝ≥0 × Ω ↦ (0 : ℝ≥0 → Ω → ℝ) p.1 p.2 := measurable_const
+  have hα20 : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ENNReal.ofReal ((0 : ℝ≥0 → Ω → ℝ) s ω ^ 2) ∂timeMeasure ∂μ
+      < ∞ := by simp
+  have hwM : ∀ᵐ ω ∂μ, M t ω = 0 + ∫ s in Ioc 0 t, (0 : ℝ≥0 → Ω → ℝ) s ω ∂timeMeasure
+      + ∑ j, localItoMod (hB.filtered j) (hσ j) t ω := by
+    filter_upwards [hMe] with ω hω
+    rw [hω t, min_eq_left ht]
+    simp
+  have hM2 : MemLp (fun ω ↦ M t ω) 2 μ :=
+    memLp_itoProcess (B := B) (P := μ) (γ := σ) (α := fun s ω ↦ (0 : ℝ≥0 → Ω → ℝ) s ω) (c := 0)
+      (w := M) hB hBc hσ hσ2 hαm0 hα20 ht hwM
+  have hzM : Integrable (M t) μ := hM2.integrable one_le_two
+  have hzprod : Integrable (fun ω ↦ z ω * M t ω) μ := hz2.integrable_mul hM2
+  -- `M t` is the sum a.e.
+  have hMt : (fun ω ↦ M t ω) =ᵐ[μ] fun ω ↦ ∑ j, localItoMod (hB.filtered j) (hσ j) t ω := by
+    filter_upwards [hMe] with ω hω
+    show M t ω = ∑ j, localItoMod (hB.filtered j) (hσ j) t ω
+    rw [hω t, min_eq_left ht]
+  -- the chain through the conditional expectation on `ℱ 0`
+  have h1 : ∫ ω, z ω * M t ω ∂μ = ∫ ω, μ[fun ω' ↦ z ω' * M t ω' | ℱ 0] ω ∂μ :=
+    (integral_condExp (ℱ.le 0)).symm
+  have h2 : ∫ ω, μ[fun ω' ↦ z ω' * M t ω' | ℱ 0] ω ∂μ
+      = ∫ ω, z ω * μ[M t | ℱ 0] ω ∂μ :=
+    integral_congr_ae (condExp_mul_of_stronglyMeasurable_left hz hzprod hzM)
+  have h3 : ∫ ω, z ω * μ[M t | ℱ 0] ω ∂μ = ∫ ω, z ω * M 0 ω ∂μ := by
+    refine integral_congr_ae ?_
+    filter_upwards [hMa.2 0 t (by positivity : (0 : ℝ≥0) ≤ t)] with ω hω
+    show z ω * μ[M t | ℱ 0] ω = z ω * M 0 ω
+    rw [hω]
+  have hM0 : (M 0) =ᵐ[μ] 0 := by
+    filter_upwards [hMe, ae_all_iff.2 fun j ↦ localItoMod_zero_ae (hB.filtered j) (hBc j) (hσ j)]
+      with ω h1 h2
+    show M 0 ω = 0
+    rw [h1 0, min_eq_left (by positivity : (0 : ℝ≥0) ≤ T)]
+    exact Finset.sum_eq_zero fun j _ ↦ h2 j
+  have h4 : ∫ ω, z ω * M 0 ω ∂μ = 0 := by
+    have h5 : ∫ ω, z ω * M 0 ω ∂μ = ∫ ω, 0 ∂μ := by
+      refine integral_congr_ae ?_
+      filter_upwards [hM0] with ω hω
+      show z ω * M 0 ω = 0
+      rw [hω]
+      simp
+    rw [h5, integral_zero]
+  have hfinal : ∫ ω, z ω * (∑ j, localItoMod (hB.filtered j) (hσ j) t ω) ∂μ
+      = ∫ ω, z ω * M t ω ∂μ := by
+    refine integral_congr_ae ?_
+    filter_upwards [hMt] with ω hω
+    show z ω * (∑ j, localItoMod (hB.filtered j) (hσ j) t ω) = z ω * M t ω
+    rw [← hω]
+  rw [hfinal, h1, h2, h3, h4]
+
 end IsSquareRootDiffusion
 
 end MathFinLib

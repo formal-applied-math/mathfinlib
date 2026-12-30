@@ -1,11 +1,13 @@
 /-
 Copyright (c) 2026 Granville Gu, Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Granville Gu, axknxla, Raphael Coelho
+Authors: Granville Gu, axknxla, Raphael Coelho, Yang Ye
 -/
 module
 
 public import MathFinLib.Probability.Brownian.SDE.HolderSolution
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment
+public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
 
 /-!
 # The square-root diffusion
@@ -56,7 +58,7 @@ noncomputable section
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib.AdaptedDrift MathFinLib.FilteredIto
+open MathFinLib.AdaptedDrift MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal
@@ -198,6 +200,193 @@ theorem condExp_driftPath (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     μ[driftPath V t | ℱ t] = driftPath V t :=
   condExp_of_stronglyMeasurable (ℱ.le t) (stronglyAdapted_driftPath_of_isStronglyProgressive
     h.isStronglyPredictable.isStronglyProgressive t) (h.integrable_driftPath hBc hy ht)
+
+/-! ### The mean and the second moment
+
+The generator's polynomial action `L p = κ (θ - x) p' + ½ (∑ⱼ βⱼ²) x p''` sends the powers into
+themselves, so the moments of `V` solve a closed linear system. The first two rungs follow from
+Itô's formula for `(t, x) ↦ (x - θ) e^{κt}`, whose drift vanishes on this diffusion: the shifted
+process `(V - θ) e^{κt}` is a pure stochastic integral, so its mean is its start and its second
+moment is the integral of the noise. -/
+
+/-- The running maximum of the solution has a finite mean, from its finite second moment. -/
+private lemma lintegral_runningSup_ne_top (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsSquareRootDiffusion hB κ θ β T y V) (hy : MemLp y 2 μ) :
+    ∫⁻ ω, runningSup (fun s ↦ V s ω) T ∂μ ≠ ∞ := by
+  have h2 := (holderCoeff_squareRoot κ θ β T).lintegral_runningSup_sq_ne_top hBc h hy
+  refine ne_top_of_le_ne_top (b := ∫⁻ ω, (1 + runningSup (fun s ↦ V s ω) T ^ 2) ∂μ) ?_ ?_
+  · have h1 : AEMeasurable (fun _ : Ω ↦ (1 : ℝ≥0∞)) μ := aemeasurable_const
+    rw [lintegral_add_left' h1, lintegral_const, measure_univ, one_mul]
+    exact ENNReal.add_ne_top.2 ⟨by simp, h2⟩
+  · exact lintegral_mono fun ω ↦ by
+      rcases le_total (runningSup (fun s ↦ V s ω) T) 1 with h1 | h1
+      · exact h1.trans (le_add_of_nonneg_right (by simp))
+      · exact (le_self_pow₀ h1 two_ne_zero).trans (le_add_of_nonneg_left (by simp))
+
+/-- The square of the noise of the shifted process does not integrate to infinity in time and
+probability: `(e^{κs} βⱼ √V_s)² ≤ βⱼ² e^{2|κ|T} |V_s|` pointwise, and the running maximum has a
+finite mean. -/
+private lemma lintegral_noise_sq_ne_top (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsSquareRootDiffusion hB κ θ β T y V) (hy : MemLp y 2 μ) (j : J) :
+    ∫⁻ ω, ∫⁻ s in Ioc 0 T,
+      ENNReal.ofReal ((Real.exp (κ * (s : ℝ)) * (β j * √(V s ω))) ^ 2) ∂timeMeasure ∂μ ≠ ∞ := by
+  have hsup := lintegral_runningSup_ne_top hBc h hy
+  have hpt : ∀ (s : ℝ≥0), s ≤ T → ∀ (ω : Ω),
+      ENNReal.ofReal ((Real.exp (κ * (s : ℝ)) * (β j * √(V s ω))) ^ 2)
+        ≤ ENNReal.ofReal ((β j) ^ 2) * ENNReal.ofReal (Real.exp (2 * |κ| * (T : ℝ)))
+          * ‖V s ω‖ₑ := by
+    intro s hs ω
+    have hsqrtsq : (√(V s ω)) ^ 2 ≤ |V s ω| := by
+      rcases le_total 0 (V s ω) with h1 | h1
+      · rw [Real.sq_sqrt h1]; exact le_abs_self _
+      · rw [Real.sqrt_eq_zero_of_nonpos h1, zero_pow two_ne_zero]; exact abs_nonneg _
+    have hexp : Real.exp (κ * (s : ℝ)) ^ 2 ≤ Real.exp (2 * |κ| * (T : ℝ)) := by
+      have h1 : κ * (s : ℝ) ≤ |κ| * (T : ℝ) := by
+        have h0 : (0 : ℝ) ≤ (s : ℝ) := NNReal.coe_nonneg s
+        have hst : (s : ℝ) ≤ (T : ℝ) := NNReal.coe_le_coe.2 hs
+        calc κ * (s : ℝ) ≤ |κ| * (s : ℝ) :=
+              mul_le_mul_of_nonneg_right (le_abs_self κ) h0
+          _ ≤ |κ| * (T : ℝ) := mul_le_mul_of_nonneg_left hst (abs_nonneg κ)
+      rw [pow_two, ← Real.exp_add, ← two_mul]
+      exact Real.exp_le_exp_of_le (by nlinarith [h1])
+    have hre : (Real.exp (κ * (s : ℝ)) * (β j * √(V s ω))) ^ 2
+        ≤ Real.exp (2 * |κ| * (T : ℝ)) * ((β j) ^ 2 * |V s ω|) := by
+      have hstep1 : Real.exp (κ * (s : ℝ)) ^ 2 * ((β j) ^ 2 * (√(V s ω)) ^ 2)
+          ≤ Real.exp (2 * |κ| * (T : ℝ)) * ((β j) ^ 2 * (√(V s ω)) ^ 2) :=
+        mul_le_mul_of_nonneg_right hexp (by positivity)
+      have hstep2 : Real.exp (2 * |κ| * (T : ℝ)) * ((β j) ^ 2 * (√(V s ω)) ^ 2)
+          ≤ Real.exp (2 * |κ| * (T : ℝ)) * ((β j) ^ 2 * |V s ω|) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsqrtsq (sq_nonneg (β j)))
+          (Real.exp_nonneg _)
+      rw [mul_pow, mul_pow]
+      calc (Real.exp (κ * (s : ℝ))) ^ 2 * ((β j) ^ 2 * (√(V s ω)) ^ 2)
+          ≤ Real.exp (2 * |κ| * (T : ℝ)) * ((β j) ^ 2 * (√(V s ω)) ^ 2) := hstep1
+        _ ≤ Real.exp (2 * |κ| * (T : ℝ)) * ((β j) ^ 2 * |V s ω|) := hstep2
+    refine le_trans (ENNReal.ofReal_le_ofReal hre) ?_
+    rw [Real.eNorm_eq_ofReal_abs (V s ω), ← ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_mul (by positivity)]
+    exact ENNReal.ofReal_le_ofReal (by
+      rw [← mul_assoc (Real.exp (2 * |κ| * (T : ℝ))) ((β j) ^ 2) |V s ω|,
+        mul_comm (Real.exp (2 * |κ| * (T : ℝ))) ((β j) ^ 2)])
+  have hint (ω : Ω) : ∫⁻ s in Ioc 0 T,
+      ENNReal.ofReal ((Real.exp (κ * (s : ℝ)) * (β j * √(V s ω))) ^ 2) ∂timeMeasure
+      ≤ ENNReal.ofReal ((β j) ^ 2) * ENNReal.ofReal (Real.exp (2 * |κ| * (T : ℝ)))
+        * ((T : ℝ≥0∞) * runningSup (fun s ↦ V s ω) T) := by
+    calc ∫⁻ s in Ioc 0 T,
+        ENNReal.ofReal ((Real.exp (κ * (s : ℝ)) * (β j * √(V s ω))) ^ 2) ∂timeMeasure
+        ≤ ∫⁻ s in Ioc 0 T, ENNReal.ofReal ((β j) ^ 2)
+            * ENNReal.ofReal (Real.exp (2 * |κ| * (T : ℝ))) * ‖V s ω‖ₑ ∂timeMeasure := by
+          refine setLIntegral_mono' measurableSet_Ioc ?_
+          intro s hs
+          exact hpt s hs.2 ω
+      _ = ENNReal.ofReal ((β j) ^ 2) * ENNReal.ofReal (Real.exp (2 * |κ| * (T : ℝ)))
+            * ∫⁻ s in Ioc 0 T, ENNReal.ofReal |V s ω| ∂timeMeasure := by
+          rw [lintegral_congr (fun s ↦ by rw [Real.eNorm_eq_ofReal_abs (V s ω)])]
+          exact lintegral_const_mul _ ((ENNReal.continuous_ofReal.comp
+            ((h.continuous ω).abs)).measurable)
+      _ ≤ _ := by
+          refine mul_le_mul_of_nonneg_left ?_ (by simp)
+          calc ∫⁻ s in Ioc 0 T, ENNReal.ofReal |V s ω| ∂timeMeasure
+              ≤ ∫⁻ s in Ioc 0 T, runningSup (fun s ↦ V s ω) T ∂timeMeasure :=
+                setLIntegral_mono' measurableSet_Ioc fun s hs ↦ by
+                  rw [← Real.eNorm_eq_ofReal_abs (V s ω)]
+                  exact enorm_le_runningSup (fun s ↦ V s ω) hs.2
+            _ = (T : ℝ≥0∞) * runningSup (fun s ↦ V s ω) T := by
+                rw [setLIntegral_const, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
+                  ENNReal.ofReal_coe_nnreal, mul_comm]
+  have hmeasS : AEMeasurable (fun ω ↦ runningSup (fun s ↦ V s ω) T) μ :=
+    aemeasurable_runningSup (fun s ↦ ((h.adapted s).mono (ℱ.le s)).aestronglyMeasurable)
+      (ae_of_all _ fun ω ↦ (h.continuous ω).continuousOn)
+  refine ne_top_of_le_ne_top (b := ENNReal.ofReal ((β j) ^ 2)
+      * ENNReal.ofReal (Real.exp (2 * |κ| * (T : ℝ)))
+      * ((T : ℝ≥0∞) * ∫⁻ ω, runningSup (fun s ↦ V s ω) T ∂μ))
+      (ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)
+        (ENNReal.mul_ne_top ENNReal.coe_ne_top hsup)) ?_
+  · refine (lintegral_mono hint).trans_eq ?_
+    rw [lintegral_const_mul'' _ (hmeasS.const_mul (T : ℝ≥0∞)),
+      lintegral_const_mul'' (T : ℝ≥0∞) hmeasS]
+
+/-- The shifted process `(V - θ) e^{κt}` minus its start is a pure stochastic integral with
+square-integrable noise. -/
+private lemma exists_shifted_pureNoise (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h : IsSquareRootDiffusion hB κ θ β T y V) (hy : MemLp y 2 μ) :
+    ∃ (σ' : J → ℝ≥0 → Ω → ℝ) (hσ' : ∀ j, PathwiseSquareIntegrable ℱ T (σ' j)),
+      (∀ j, ∫⁻ ω, ∫⁻ s in Ioc 0 T, ENNReal.ofReal ((σ' j s ω) ^ 2) ∂timeMeasure ∂μ < ∞) ∧
+      (∀ t : ℝ≥0, t ≤ T → ∀ᵐ ω ∂μ, (V t ω - θ) * Real.exp (κ * (t : ℝ)) - (y ω - θ)
+        = ∫ s in Ioc 0 t, (0 : ℝ≥0 → Ω → ℝ) s ω ∂timeMeasure
+          + ∑ j, localItoMod (hB.filtered j) (hσ' j) t ω) ∧
+      ∀ j, ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
+        σ' j s ω = Real.exp (κ * (s : ℝ)) * (β j * √(V s ω)) := by
+  have hVd := h.hasItoDifferential hBc
+  have hft : ∀ t x : ℝ, HasDerivAt (fun s : ℝ ↦ (x - θ) * Real.exp (κ * s))
+      ((x - θ) * (Real.exp (κ * t) * κ)) t := by
+    intro t x
+    have h1 : HasDerivAt (fun s : ℝ ↦ κ * s) κ t := by
+      simpa using HasDerivAt.const_mul κ (hasDerivAt_id t)
+    have h2 : HasDerivAt Real.exp (Real.exp (κ * t)) (κ * t) := Real.hasDerivAt_exp (κ * t)
+    have h3 : HasDerivAt (fun s : ℝ ↦ κ * s) κ t := h1
+    simpa [Function.comp] using HasDerivAt.const_mul (x - θ)
+      (HasDerivAt.comp (h₂ := Real.exp) (h := fun s : ℝ ↦ κ * s) (x := t) h2 h3)
+  have hfx : ∀ t x : ℝ, HasDerivAt (fun u : ℝ ↦ (u - θ) * Real.exp (κ * t)) (Real.exp (κ * t)) x := by
+    intro t x
+    simpa using HasDerivAt.mul_const (HasDerivAt.sub_const θ (hasDerivAt_id x))
+      (Real.exp (κ * t))
+  have hfxx : ∀ t x : ℝ, HasDerivAt (fun u : ℝ ↦ Real.exp (κ * t)) 0 x := by
+    intro t x
+    exact hasDerivAt_const x (Real.exp (κ * t))
+  obtain ⟨x, a', σ', hσ', hx0, ha'p, hai, hae, hσe, he⟩ :=
+    hVd.comp_time hBc h0 hft hfx hfxx (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)
+  -- the drift of the shifted process vanishes along almost every path
+  have hzero : ∀ t : ℝ≥0, t ≤ T → ∀ᵐ ω ∂μ, driftPath a' t ω = 0 := by
+    intro t htω
+    filter_upwards [hae] with ω hω
+    have h1 : ∀ᵐ s ∂timeMeasure, s ∈ Ioc 0 T → a' s ω = 0 := by
+      have h0 := (ae_restrict_iff' measurableSet_Ioc).mp hω
+      filter_upwards [h0] with s hs0
+      intro hsI
+      rw [hs0 hsI]
+      ring
+    have h2 : ∀ᵐ s ∂timeMeasure, s ∈ Ioc 0 t → a' s ω = 0 := by
+      filter_upwards [h1] with s hs1
+      intro hsI
+      exact hs1 (Set.Ioc_subset_Ioc_right htω hsI)
+    rw [driftPath, setIntegral_congr_ae measurableSet_Ioc h2]
+    simp
+  -- the start of the shifted process is `y - θ`
+  have hV0 : V 0 =ᵐ[μ] y := IsScalarSDESolution.zero_ae hBc h
+  have hx : x =ᵐ[μ] fun ω ↦ y ω - θ := by
+    filter_upwards [he, hV0, ae_all_iff.2 fun j ↦
+      localItoMod_zero_ae (hB.filtered j) (hBc j) (hσ' j)] with ω h1 h2 h3
+    have hd0 : driftPath a' 0 ω = 0 := by
+      rw [driftPath, Set.Ioc_self, setIntegral_empty]
+    have hexp0 : Real.exp (κ * ((0 : ℝ≥0) : ℝ)) = 1 := by simp
+    have heq := h1 0 zero_le
+    have hsum0 : ∑ j, localItoMod (hB.filtered j) (hσ' j) 0 ω = 0 :=
+      Finset.sum_eq_zero fun j _ ↦ h3 j
+    rw [hd0, hsum0, hexp0, mul_one, h2] at heq
+    simp only [add_zero] at heq
+    rw [heq]
+  refine ⟨σ', hσ', ?_, ?_, hσe⟩
+  · intro j
+    refine lt_top_iff_ne_top.2 ?_
+    refine ne_top_of_le_ne_top (b := ∫⁻ ω, ∫⁻ s in Ioc 0 T,
+      ENNReal.ofReal ((Real.exp (κ * (s : ℝ)) * (β j * √(V s ω))) ^ 2) ∂timeMeasure ∂μ)
+      (lintegral_noise_sq_ne_top hBc h hy j) ?_
+    refine le_of_eq ?_
+    refine lintegral_congr_ae ?_
+    filter_upwards [hσe j] with ω'' hω''
+    have hω' : (fun s : ℝ≥0 ↦ σ' j s ω'') =ᵐ[timeMeasureT T]
+        fun s : ℝ≥0 ↦ Real.exp (κ * (s : ℝ)) * (β j * √(V s ω'')) := hω''
+    exact lintegral_congr_ae (hω'.fun_comp fun x : ℝ ↦ ENNReal.ofReal (x ^ 2))
+  · intro t htω
+    filter_upwards [he, hzero t htω, hx] with ω h1 h2 h3
+    have h1' : (V t ω - θ) * Real.exp (κ * (t : ℝ))
+        = x ω + driftPath a' t ω + ∑ j, localItoMod (hB.filtered j) (hσ' j) t ω :=
+      h1 t htω
+    rw [h3, h2] at h1'
+    rw [h1']
+    simp
 
 end IsSquareRootDiffusion
 

@@ -692,8 +692,8 @@ Poisson random measure `N` with σ-finite mark-intensity `ν`, a Bochner-integra
 the compensated integral of the representative `g` (`stochFubini_levy`), and, with `g` the
 parameter integral of `φ` taken in the closure, the compensated integral of the parameter
 integral (`stochFubini_levy_integral`). Full entry. The route: the abstract
-`stochFubini_ofCLM`, generalised here from a finite to a σ-finite measure (sets of finite
-measure only, which is what the ambient `dP ⊗ dν̂` is), applied to the composite of
+`stochFubini_ofCLM`, generalised here from a finite to a σ-finite measure — its representative
+lemma tests set integrals over sets of finite measure only — and applied to the composite of
 `itoLevyIntegralL2 N` with the orthogonal projection onto `levyClosure N` — the closure gains
 its `IsClosed` (hence completeness and the projection) instance at its own file. Not proved:
 a version-in-time process statement (the Itô-side `sc-stochastic-fubini-process`

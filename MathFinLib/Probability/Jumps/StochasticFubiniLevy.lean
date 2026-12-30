@@ -58,8 +58,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]
   {A : Type*} [MeasurableSpace A] {μ : Measure A} [SFinite μ]
 
 omit [SFinite μ] in
-/-- The family in the ambient `L²(dP ⊗ dν̂)` is Bochner integrable: the inclusion is
-continuous linear (`ContinuousLinearMap.integrable_comp`). -/
+/-- The family viewed in the ambient `L²(dP ⊗ dν̂)` is Bochner integrable. -/
 private lemma integrable_coe_levyClosure (N : PoissonRandomMeasure P ν)
     (φ : A → levyClosure N) (hφ : Integrable φ μ) :
     Integrable (fun a ↦ ((φ a : levyClosure N) :
@@ -67,7 +66,7 @@ private lemma integrable_coe_levyClosure (N : PoissonRandomMeasure P ν)
   (levyClosure N).subtypeL.integrable_comp hφ
 
 /-- The composite of the compensated integral with the orthogonal projection onto
-`levyClosure N` fixes every element of the closure: the projection is the identity there. -/
+`levyClosure N` fixes every element of the closure. -/
 private lemma comp_projection_itoLevyIntegralL2_apply (N : PoissonRandomMeasure P ν)
     (x : levyClosure N) :
     (itoLevyIntegralL2 N).comp (levyClosure N).orthogonalProjectionOnto
@@ -122,7 +121,6 @@ theorem stochFubini_levy_integral (N : PoissonRandomMeasure P ν)
       = ((∫ a, φ a ∂μ : levyClosure N) :
         Lp ℝ 2 (P.prod (referenceIntensity ν))) :=
     (levyClosure N).subtypeL.integral_comp_comm hφ
-
   have hg : ⇑((∫ a, φ a ∂μ : levyClosure N) :
         Lp ℝ 2 (P.prod (referenceIntensity ν)))
       =ᵐ[P.prod (referenceIntensity ν)] fun p ↦ ∫ a, ψ a p ∂μ := by

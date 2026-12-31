@@ -22,6 +22,8 @@ hedging event need not be Borel on the whole path space.
 
 * `MeasureTheory.Measure.ae_compProd_iff_of_nullMeasurableSet`: the almost-sure section test for
   a null-measurable event under a measure/kernel product.
+* `Nondominated.exists_markov_prior_on`: version an admissible prior selection that dominates
+  a given kernel on the histories where domination is needed.
 * `Nondominated.exists_dominated_markov_versions`: under a fixed initial reference, a universally
   measurable family and its witnessing priors can be realized as actual Markov kernels.
 * `Nondominated.integral_le_of_twoStep_superhedge`: a hedge under a calibrated product bounds
@@ -67,6 +69,47 @@ theorem _root_.MeasureTheory.Measure.ae_compProd_iff_of_nullMeasurableSet
   filter_upwards [he, hAe] with p hp hmp
   exact hp.mp hmp
 
+/-- Given a Markov kernel and a set of active histories, select an allowed prior kernel under
+the actual reference measure. Only on the active histories must the selected law dominate the
+input kernel. The pointwise existence hypothesis is needed only reference-almost surely. -/
+theorem exists_markov_prior_on
+    {X Ω : Type*} [MeasurableSpace X] [MeasurableSpace Ω] [StandardBorelSpace Ω] [Nonempty Ω]
+    {𝒟 : Set (X × ProbabilityMeasure Ω)} (hD : IsMeasurableAnalytic 𝒟)
+    (P : ProbabilityMeasure X) (κ : Kernel X Ω) [IsMarkovKernel κ]
+    {A : Set X} (hA : MeasurableSet A)
+    (hκ : ∀ᵐ x ∂(P : Measure X), ∃ R : ProbabilityMeasure Ω, (x, R) ∈ 𝒟 ∧
+      (x ∈ A → κ x ≪ (R : Measure Ω))) :
+    ∃ (η : Kernel X Ω) (_ : IsMarkovKernel η),
+      ∀ᵐ x ∂(P : Measure X), (x, (⟨η x, inferInstance⟩ : ProbabilityMeasure Ω)) ∈ 𝒟 ∧
+        (x ∈ A → κ x ≪ η x) := by
+  classical
+  let K (x : X) : ProbabilityMeasure Ω := ⟨κ x, inferInstance⟩
+  have hK : Measurable K := κ.measurable.subtype_mk
+  let G : Set (X × ProbabilityMeasure Ω) :=
+    {p | p ∈ 𝒟 ∧ (p.1 ∈ A → κ p.1 ≪ (p.2 : Measure Ω))}
+  have hB : MeasurableSet {p : X × ProbabilityMeasure Ω | κ p.1 ≪ (p.2 : Measure Ω)} :=
+    ProbabilityMeasure.measurableSet_family_absolutelyContinuous
+      (hK.comp measurable_fst) measurable_snd
+  have hG : IsMeasurableAnalytic G := hD.inter (by
+    simpa only [imp_iff_not_or] using
+      ((hA.preimage measurable_fst).compl.union hB).isMeasurableAnalytic)
+  let : Nonempty (ProbabilityMeasure Ω) :=
+    ⟨⟨Measure.dirac (Classical.arbitrary Ω), inferInstance⟩⟩
+  obtain ⟨R, hRm, hR⟩ := hG.exists_selection
+  have hRa := measurable_universalCompletion_iff.1 hRm (P : Measure X) P.2
+  let R' := hRa.mk R
+  let η : Kernel X Ω := ⟨fun x ↦ (R' x : Measure Ω),
+    measurable_subtype_coe.comp hRa.measurable_mk⟩
+  letI : IsMarkovKernel η := ⟨fun x ↦ (R' x).2⟩
+  refine ⟨η, inferInstance, ?_⟩
+  filter_upwards [hκ, hRa.ae_eq_mk] with x ⟨T, hT, hdom⟩ hr
+  have he : (⟨η x, inferInstance⟩ : ProbabilityMeasure Ω) = R x :=
+    ProbabilityMeasure.toMeasure_injective
+      (congrArg (fun s : ProbabilityMeasure Ω ↦ (s : Measure Ω)) hr.symm)
+  change (x, (⟨η x, inferInstance⟩ : ProbabilityMeasure Ω)) ∈ G
+  rw [he]
+  exact hR x ⟨(x, T), ⟨hT, hdom⟩, rfl⟩
+
 /-- A universally measurable choice of one-step prices can be used as a Markov kernel under
 a fixed initial reference `P`. Select the witnessing priors after taking the version under `P`;
 their kernel has allowed fibres `P`-almost surely. Every initial law dominated by `P` can then
@@ -84,44 +127,21 @@ theorem exists_dominated_markov_versions
       ∀ ν : Measure X, ν ≪ (P : Measure X) → ν ⊗ₘ κ ≪ (P : Measure X) ⊗ₘ η := by
   have hQa := measurable_universalCompletion_iff.1 hQm (P : Measure X) P.2
   let Q' := hQa.mk Q
-  let G : Set (X × ProbabilityMeasure Ω) :=
-    {p | p ∈ 𝒟 ∧ (Q' p.1 : Measure Ω) ≪ (p.2 : Measure Ω)}
-  have hAC : MeasurableSet
-      {p : X × ProbabilityMeasure Ω | (Q' p.1 : Measure Ω) ≪ (p.2 : Measure Ω)} :=
-    ProbabilityMeasure.measurableSet_family_absolutelyContinuous
-      (hQa.measurable_mk.comp measurable_fst) measurable_snd
-  have hG : IsMeasurableAnalytic G := hD.inter hAC.isMeasurableAnalytic
-  let : Nonempty (ProbabilityMeasure Ω) :=
-    ⟨⟨Measure.dirac (Classical.arbitrary Ω), inferInstance⟩⟩
-  obtain ⟨R, hRm, hR⟩ := hG.exists_selection
-  have hRa := measurable_universalCompletion_iff.1 hRm (P : Measure X) P.2
-  let R' := hRa.mk R
   let κ : Kernel X Ω := ⟨fun a ↦ (Q' a : Measure Ω),
     measurable_subtype_coe.comp hQa.measurable_mk⟩
-  let η : Kernel X Ω := ⟨fun a ↦ (R' a : Measure Ω),
-    measurable_subtype_coe.comp hRa.measurable_mk⟩
-  let hk : IsMarkovKernel κ := ⟨fun a ↦ (Q' a).2⟩
-  let hn : IsMarkovKernel η := ⟨fun a ↦ (R' a).2⟩
+  letI : IsMarkovKernel κ := ⟨fun a ↦ (Q' a).2⟩
+  have he : ∀ᵐ a ∂(P : Measure X), κ a = (Q a : Measure Ω) :=
+    hQa.ae_eq_mk.mono fun a ha ↦ congrArg (fun p : ProbabilityMeasure Ω ↦ (p : Measure Ω)) ha.symm
+  obtain ⟨η, _, hη⟩ := exists_markov_prior_on hD P κ (A := univ) MeasurableSet.univ (by
+    filter_upwards [hQ, he] with a ⟨R, hR, hdom⟩ ha
+    exact ⟨R, hR, fun _ ↦ ha ▸ hdom⟩)
   have hvalid : ∀ᵐ a ∂(P : Measure X),
       (a, (⟨η a, inferInstance⟩ : ProbabilityMeasure Ω)) ∈ 𝒟 ∧
       κ a = (Q a : Measure Ω) ∧ κ a ≪ η a := by
-    filter_upwards [hQ, hQa.ae_eq_mk, hRa.ae_eq_mk] with a ha hqa hra
-    obtain ⟨R₀, hprior, hdom⟩ := ha
-    have hqa' : Q a = Q' a := hqa
-    have hra' : R a = R' a := hra
-    have hp : a ∈ Prod.fst '' G := ⟨(a, R₀), ⟨hprior, by rw [← hqa']; exact hdom⟩, rfl⟩
-    have hv := hR a hp
-    have he : (⟨η a, inferInstance⟩ : ProbabilityMeasure Ω) = R a :=
-      ProbabilityMeasure.toMeasure_injective
-        (congrArg (fun p : ProbabilityMeasure Ω ↦ (p : Measure Ω)) hra'.symm)
-    refine ⟨?_, ?_, ?_⟩
-    · rw [he]
-      exact hv.1
-    · exact congrArg (fun p : ProbabilityMeasure Ω ↦ (p : Measure Ω)) hqa'.symm
-    · change (Q' a : Measure Ω) ≪ (R' a : Measure Ω)
-      rw [← hra']
-      exact hv.2
-  exact ⟨κ, η, hk, hn, hvalid, fun ν hν ↦ hν.compProd (hν.ae_le (hvalid.mono fun _ h ↦ h.2.2))⟩
+    filter_upwards [hη, he] with a ha hEq
+    exact ⟨ha.1, hEq, ha.2 (mem_univ _)⟩
+  exact ⟨κ, η, inferInstance, inferInstance, hvalid, fun ν hν ↦
+    hν.compProd (hν.ae_le (hvalid.mono fun _ h ↦ h.2.2))⟩
 
 /-- Integrate a two-step hedge under an initial pricing law and conditionally centered stock
 increments. The second holding needs no integrability assumption on the whole product: once

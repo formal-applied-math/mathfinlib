@@ -928,6 +928,7 @@ public import MathFinLib.Pricing.FTAP.NondominatedSemistatic
 public import MathFinLib.Pricing.FTAP.NondominatedHoldings
 public import MathFinLib.Pricing.FTAP.NondominatedProduct
 public import MathFinLib.Pricing.FTAP.NondominatedBellman
+public import MathFinLib.Pricing.FTAP.NondominatedProductMixture
 -- Phase 20: first-principles core derivations
 public import MathFinLib.Pricing.NoArbitrageDerivations
 -- Phase 1 (convex-duality unification): fundamental superhedging bound — every EMM prices a claim

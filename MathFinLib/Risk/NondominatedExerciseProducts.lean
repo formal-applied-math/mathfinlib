@@ -34,6 +34,8 @@ prior graph copied to each noticed history. It does not impose an inception opti
 * `Exercise.noArbitrage_liftedPriors`: adding an untraded exercise coordinate does not introduce
   initial arbitrage.
 * `Exercise.twoStep_dynamic_dual`: the bounded two-step dynamic dual with exercise information.
+* `Exercise.twoStepPricingMeasures_map_section`: native product pricing laws extend to any
+  fixed exercise date.
 
 ## References
 
@@ -177,5 +179,54 @@ theorem twoStep_dynamic_dual {priors : Set (ProbabilityMeasure X)}
     (hY₀.comp measurable_fst) (hY₁.comp (by fun_prop)) hf.isUpperSemianalytic hfC hP
     (directedOn_liftedPriors hT hdir₀) (noArbitrage_liftedPriors hT hNA₀)
     (fun a ↦ hne₁ a.1) (fun a ↦ hdir₁ a.1) (fun a ↦ hNA₁ a.1)
+
+/-- Embedding a native pricing product at a fixed exercise date preserves both conditional
+centering and domination by an admissible product. This allows different native laws at
+different exercise dates without imposing the same conditional law on their mixture. -/
+theorem twoStepPricingMeasures_map_section {T : ℕ} (d : Fin T)
+    {priors : Set (ProbabilityMeasure X)} {𝒟 : Set (X × ProbabilityMeasure Ω)}
+    {Y₀ : X → F} {Y₁ : X × Ω → G} (hY₀ : StronglyMeasurable Y₀)
+    {S : ProbabilityMeasure (X × Ω)} (hS : S ∈ twoStepPricingMeasures priors 𝒟 Y₀ Y₁) :
+    (S.map (fun p ↦ ((p.1, d), p.2))) ∈
+      twoStepPricingMeasures (liftedPriors T priors) (twoStepPriorGraph T 𝒟) (lift Y₀)
+        (fun p ↦ Y₁ (p.1.1, p.2)) := by
+  let i : X → X × Fin T := fun a ↦ (a, d)
+  let j : X × Ω → (X × Fin T) × Ω := fun p ↦ (i p.1, p.2)
+  have hi : MeasurableEmbedding i := measurableEmbedding_prod_mk_right d
+  have hj : Measurable j := (hi.measurable.comp measurable_fst).prodMk measurable_snd
+  have hproj (P : ProbabilityMeasure X) : (P.map i).map Prod.fst = P := by
+    apply ProbabilityMeasure.toMeasure_injective
+    change Measure.map Prod.fst (Measure.map i (P : Measure X)) = (P : Measure X)
+    rw [Measure.map_map measurable_fst hi.measurable]
+    exact Measure.map_id
+  have hlift (P : ProbabilityMeasure X) (hP : P ∈ priors) : P.map i ∈ liftedPriors T priors := by
+    change (P.map i).map Prod.fst ∈ priors
+    rwa [hproj]
+  let extend (κ : Kernel X Ω) := κ.comap (Prod.fst : X × Fin T → X) measurable_fst
+  have hprod (P : ProbabilityMeasure X) (κ : Kernel X Ω) [IsMarkovKernel κ] :
+      ((P.map i : ProbabilityMeasure (X × Fin T)) : Measure (X × Fin T)) ⊗ₘ extend κ =
+        (((P : Measure X) ⊗ₘ κ).map j) := by
+    change Measure.map i (P : Measure X) ⊗ₘ extend κ = _
+    ext A hA
+    rw [Measure.compProd_apply hA, Measure.map_apply hj hA, Measure.compProd_apply (hj hA),
+      lintegral_map (Kernel.measurable_kernel_prodMk_left hA) hi.measurable]
+    rfl
+  obtain ⟨Q, hQ, κ, _, hκ, hS, P, hP, η, _, hη, hdom⟩ := hS
+  have hmeas : StronglyMeasurable (lift (T := T) Y₀) := hY₀.comp_measurable measurable_fst
+  have hQ' : Q.map i ∈ pricingMeasures (liftedPriors T priors) (lift Y₀) := by
+    obtain ⟨P₀, hP₀, hQP₀⟩ := hQ.2.2
+    refine ⟨?_, ?_, P₀.map i, hlift P₀ hP₀, hQP₀.map hi.measurable⟩
+    · exact (integrable_map_measure hmeas.aestronglyMeasurable hi.measurable.aemeasurable).2 hQ.1
+    · rw [integral_map hi.measurable.aemeasurable hmeas.aestronglyMeasurable]
+      exact hQ.2.1
+  refine ⟨Q.map i, hQ', extend κ, inferInstance, ?_, ?_, P.map i, hlift P hP, extend η,
+    inferInstance, ?_, ?_⟩
+  · exact hi.ae_map_iff.2 hκ
+  · change (S : Measure (X × Ω)).map j = _
+    rw [hprod, hS]
+  · exact hi.ae_map_iff.2 hη
+  · change (S : Measure (X × Ω)).map j ≪ _
+    rw [hprod]
+    exact hdom.map hj
 
 end MathFinLib.Exercise

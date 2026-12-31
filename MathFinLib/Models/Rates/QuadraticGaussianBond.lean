@@ -165,4 +165,142 @@ theorem qgBondA_nonpos {κ σ q δ₀ : ℝ} (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 +
   rw [intervalIntegral.integral_const, smul_zero] at h
   linarith
 
+/-! ### The price as the Feynman–Kac formula -/
+
+/-- The exponent of the quadratic Gaussian bond price at `(t, x)` for maturity `T`:
+`A(T − t) + C(T − t)·x²`. -/
+private noncomputable def qgExponent (κ σ q δ₀ T : ℝ) (p : ℝ × (Unit → ℝ)) : ℝ :=
+  qgBondA κ σ q δ₀ (T - p.1) + qgBondC κ σ q (T - p.1) * p.2 () ^ 2
+
+/-- The candidate price function `u(t, x) = exp(A(T − t) + C(T − t)·x²)` of the quadratic
+Gaussian model: it pays one at maturity, where `A(0) = C(0) = 0`. -/
+private noncomputable def qgPriceFun (κ σ q δ₀ T : ℝ) (p : ℝ × (Unit → ℝ)) : ℝ :=
+  Real.exp (qgExponent κ σ q δ₀ T p)
+
+/-- Its derivative in time: `u·(−A′ − C′·x²)`. -/
+private noncomputable def qgPriceFunT (κ σ q δ₀ T : ℝ) (p : ℝ × (Unit → ℝ)) : ℝ :=
+  qgPriceFun κ σ q δ₀ T p
+    * (-(σ ^ 2 * qgBondC κ σ q (T - p.1) - δ₀)
+      - (2 * σ ^ 2 * qgBondC κ σ q (T - p.1) ^ 2 - 2 * κ * qgBondC κ σ q (T - p.1) - q)
+        * p.2 () ^ 2)
+
+/-- Its derivative in the state: `u·2Cx`. -/
+private noncomputable def qgPriceFunX (κ σ q δ₀ T : ℝ) (_ : Unit) (p : ℝ × (Unit → ℝ)) : ℝ :=
+  qgPriceFun κ σ q δ₀ T p * (2 * qgBondC κ σ q (T - p.1) * p.2 ())
+
+/-- Its second derivative in the state: `u·(2C + 4C²x²)`. -/
+private noncomputable def qgPriceFunXX (κ σ q δ₀ T : ℝ) (_ _ : Unit) (p : ℝ × (Unit → ℝ)) : ℝ :=
+  qgPriceFun κ σ q δ₀ T p
+    * (2 * qgBondC κ σ q (T - p.1) + 4 * qgBondC κ σ q (T - p.1) ^ 2 * p.2 () ^ 2)
+
+private lemma hasDerivAt_qgExponent_time {κ σ q δ₀ T x : ℝ}
+    (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) (t : ℝ) :
+    HasDerivAt (fun s : ℝ ↦ qgExponent κ σ q δ₀ T (t + s, fun _ ↦ x))
+      (-(σ ^ 2 * qgBondC κ σ q (T - t) - δ₀)
+        - (2 * σ ^ 2 * qgBondC κ σ q (T - t) ^ 2 - 2 * κ * qgBondC κ σ q (T - t) - q) * x ^ 2) 0 := by
+  have h1 : HasDerivAt (fun s : ℝ ↦ qgBondA κ σ q δ₀ ((T - t) - s))
+      (-(σ ^ 2 * qgBondC κ σ q (T - t) - δ₀)) 0 :=
+    HasDerivAt.comp_const_sub (T - t) 0
+      (by rw [sub_zero]; exact hasDerivAt_qgBondA hq hγq (T - t))
+  have h2 : HasDerivAt (fun s : ℝ ↦ qgBondC κ σ q ((T - t) - s))
+      (-(2 * σ ^ 2 * qgBondC κ σ q (T - t) ^ 2 - 2 * κ * qgBondC κ σ q (T - t) - q)) 0 :=
+    HasDerivAt.comp_const_sub (T - t) 0
+      (by rw [sub_zero]; exact hasDerivAt_qgBondC hq hγq (T - t))
+  have h3 := h1.add (h2.mul_const (x ^ 2))
+  have hsub : ∀ s : ℝ, T - (t + s) = T - t - s := fun s ↦ by ring
+  refine h3.congr_of_eventuallyEq (.of_forall fun s ↦ ?_) |>.congr_deriv (by ring)
+  simp only [Pi.add_apply, qgExponent, hsub]
+
+private lemma qgPoint_add_time (p : ℝ × (Unit → ℝ)) (s : ℝ) :
+    p + s • (1, 0) = (p.1 + s, fun _ ↦ p.2 ()) := by
+  apply Prod.ext
+  · simp
+  · funext u
+    rw [show u = () from Subsingleton.elim _ _]
+    simp
+
+private lemma qgPoint_add_space (p : ℝ × (Unit → ℝ)) (i : Unit) (s : ℝ) :
+    p + s • (0, Pi.single i 1) = (p.1, fun _ ↦ p.2 () + s) := by
+  apply Prod.ext
+  · simp
+  · funext u
+    simp
+
+private lemma hasC12On_qgPriceFun {κ σ q δ₀ T : ℝ} (hq : 0 ≤ q)
+    (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) :
+    HasC12On (qgPriceFun κ σ q δ₀ T) (qgPriceFunT κ σ q δ₀ T) (qgPriceFunX κ σ q δ₀ T)
+      (qgPriceFunXX κ σ q δ₀ T) univ := by
+  have hTsub : Continuous fun p : (ℝ × (Unit → ℝ)) ↦ (T - p.1 : ℝ) := by fun_prop
+  have hx : Continuous fun p : ℝ × (Unit → ℝ) ↦ (p.2 () : ℝ) := by fun_prop
+  have hx2 : Continuous fun p : ℝ × (Unit → ℝ) ↦ (p.2 () : ℝ) ^ 2 := by fun_prop
+  have hAt : Continuous fun p : ℝ × (Unit → ℝ) ↦ qgBondA κ σ q δ₀ (T - p.1) :=
+    (continuous_qgBondA hq hγq).comp hTsub
+  have hCt : Continuous fun p : ℝ × (Unit → ℝ) ↦ qgBondC κ σ q (T - p.1) :=
+    (continuous_qgBondC hq hγq).comp hTsub
+  have hCt2 : Continuous fun p : ℝ × (Unit → ℝ) ↦ (qgBondC κ σ q (T - p.1)) ^ 2 := hCt.pow 2
+  have hU : Continuous (qgPriceFun κ σ q δ₀ T) := by
+    unfold qgPriceFun qgExponent
+    fun_prop
+  have hUt : Continuous (qgPriceFunT κ σ q δ₀ T) := by
+    unfold qgPriceFunT qgPriceFun qgExponent
+    fun_prop
+  have hUx : ∀ i : Unit, Continuous (qgPriceFunX κ σ q δ₀ T i) := by
+    intro i
+    unfold qgPriceFunX qgPriceFun qgExponent
+    fun_prop
+  have hUxx : ∀ i k : Unit, Continuous (qgPriceFunXX κ σ q δ₀ T i k) := by
+    intro i k
+    unfold qgPriceFunXX qgPriceFun qgExponent
+    fun_prop
+  refine
+    { time p _ := by
+        rw [HasLineDerivAt]
+        have h := (@hasDerivAt_qgExponent_time κ σ q δ₀ T (p.2 ()) hq hγq p.1).exp
+        have hval : Real.exp (qgExponent κ σ q δ₀ T (p.1 + 0, fun _ ↦ p.2 ()))
+            = qgPriceFun κ σ q δ₀ T p := by
+          simp only [add_zero, qgPriceFun, qgExponent]
+        exact (h.congr_deriv (by rw [hval, qgPriceFunT])).congr_of_eventuallyEq
+          (.of_forall fun s ↦ by simp only [qgPoint_add_time]; rfl)
+      space i p _ := by
+        rw [HasLineDerivAt]
+        have hE : HasDerivAt
+            (fun s : ℝ ↦ qgExponent κ σ q δ₀ T (p.1, fun _ ↦ p.2 () + s))
+            (qgBondC κ σ q (T - p.1) * 2 * p.2 ()) 0 :=
+          (HasDerivAt.const_add (qgBondA κ σ q δ₀ (T - p.1))
+            (HasDerivAt.const_mul (qgBondC κ σ q (T - p.1))
+              (HasDerivAt.pow ((hasDerivAt_id' (0 : ℝ)).const_add (p.2 ())) 2))).congr_deriv
+            (by ring) |>.congr_of_eventuallyEq (.of_forall fun _ ↦ rfl)
+        have hval : Real.exp (qgExponent κ σ q δ₀ T (p.1, fun _ ↦ p.2 ()))
+            * (qgBondC κ σ q (T - p.1) * 2 * p.2 ())
+            = qgPriceFunX κ σ q δ₀ T i p := by
+          simp only [qgPriceFunX, qgPriceFun, qgExponent]
+          ring
+        exact (hE.exp.congr_deriv (by rw [add_zero]; exact hval)).congr_of_eventuallyEq
+          (.of_forall fun s ↦ by simp only [qgPoint_add_space]; rfl)
+      space_space i k p _ := by
+        rw [HasLineDerivAt]
+        have hE : HasDerivAt
+            (fun s : ℝ ↦ qgExponent κ σ q δ₀ T (p.1, fun _ ↦ p.2 () + s))
+            (qgBondC κ σ q (T - p.1) * 2 * p.2 ()) 0 :=
+          (HasDerivAt.const_add (qgBondA κ σ q δ₀ (T - p.1))
+            (HasDerivAt.const_mul (qgBondC κ σ q (T - p.1))
+              (HasDerivAt.pow ((hasDerivAt_id' (0 : ℝ)).const_add (p.2 ())) 2))).congr_deriv
+            (by ring) |>.congr_of_eventuallyEq (.of_forall fun _ ↦ rfl)
+        have he1 := hE.exp
+        have he2 : HasDerivAt
+            (fun s : ℝ ↦ 2 * qgBondC κ σ q (T - p.1) * (p.2 () + s))
+            (2 * qgBondC κ σ q (T - p.1)) 0 :=
+          (HasDerivAt.const_mul (2 * qgBondC κ σ q (T - p.1))
+            ((hasDerivAt_id' (0 : ℝ)).const_add (p.2 ()))).congr_deriv (by ring)
+        have h := he1.mul he2
+        refine h.congr_of_eventuallyEq (.of_forall fun s ↦ ?_) |>.congr_deriv ?_
+        · simp only [qgPoint_add_space, qgPriceFunX]
+          rfl
+        · simp only [add_zero, qgPriceFunXX, qgPriceFun, qgExponent]
+          ring
+      continuousOn := hU.continuousOn
+      continuousOn_time := hUt.continuousOn
+      continuousOn_space i := (hUx i).continuousOn
+      continuousOn_space_space i k := (hUxx i k).continuousOn }
+
 end MathFinLib.Rates

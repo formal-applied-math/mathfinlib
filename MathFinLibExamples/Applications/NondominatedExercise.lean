@@ -656,6 +656,42 @@ private theorem abs_orderedAmericanQuote_le (p : NoticedState) : |orderedAmerica
   unfold orderedAmericanQuote digital
   split <;> norm_num
 
+private def orderedNoticeSection (d : Fin 2) (p : Bool × State) : NoticedState :=
+  ((p.1, d), p.2)
+
+private theorem measurable_orderedNoticeSection (d : Fin 2) :
+    Measurable (orderedNoticeSection d) :=
+  (measurable_fst.prodMk measurable_const).prodMk measurable_snd
+
+private noncomputable def orderedNoticeLaw (d : Fin 2) (R : ProbabilityMeasure (Bool × State)) :
+    ProbabilityMeasure NoticedState :=
+  R.map (orderedNoticeSection d)
+
+private theorem orderedNoticeLaw_mem (d : Fin 2) {R : ProbabilityMeasure (Bool × State)}
+    (hR : R ∈ Nondominated.twoStepPricingMeasures univ orderedPriors forwardSize
+      (fun p ↦ move p.2)) :
+    orderedNoticeLaw d R ∈ Nondominated.twoStepPricingMeasures
+      (Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool)))
+      (Exercise.twoStepPriorGraph 2 orderedPriors) (Exercise.lift forwardSize) (fun p ↦ move p.2) :=
+  Exercise.twoStepPricingMeasures_map_section d measurable_forwardSize.stronglyMeasurable hR
+
+private theorem integral_orderedNoticeLaw (d : Fin 2) (R : ProbabilityMeasure (Bool × State))
+    {f : NoticedState → ℝ} (hf : Measurable f) :
+    (∫ p, f p ∂(orderedNoticeLaw d R : Measure NoticedState)) =
+      ∫ p, f (orderedNoticeSection d p) ∂(R : Measure (Bool × State)) := by
+  change (∫ p, f p ∂Measure.map (orderedNoticeSection d) (R : Measure (Bool × State))) = _
+  exact integral_map (measurable_orderedNoticeSection d).aemeasurable hf.aestronglyMeasurable
+
+private theorem integral_orderedNoticeLaw_quote (d : Fin 2) (R : ProbabilityMeasure (Bool × State)) :
+    (∫ p, orderedAmericanQuote p ∂(orderedNoticeLaw d R : Measure NoticedState)) =
+      (∫ p, digital p.2 ∂(R : Measure (Bool × State))) - 1 / 2 := by
+  rw [integral_orderedNoticeLaw d R measurable_orderedAmericanQuote]
+  have hi : Integrable (fun p ↦ digital p.2) (R : Measure (Bool × State)) :=
+    .of_bound (measurable_digital.comp measurable_snd).aestronglyMeasurable 1
+      (ae_of_all _ fun p ↦ by unfold digital; split <;> norm_num)
+  change (∫ p, digital p.2 - 1 / 2 ∂(R : Measure (Bool × State))) = _
+  rw [integral_sub hi (integrable_const _), integral_const, probReal_univ, one_smul]
+
 private theorem orderedAmerican_notice_pair :
     let P := Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool))
     let D := Exercise.twoStepPriorGraph 2 orderedPriors
@@ -667,53 +703,17 @@ private theorem orderedAmerican_notice_pair :
       (∫ p, orderedAmericanReward p ∂(Re : Measure NoticedState)) = 1 / 2 ∧
       (∫ p, orderedAmericanReward p ∂(Rl : Measure NoticedState)) = 1 := by
   intro P D S
-  let f := orderedAmericanReward
-  let g := orderedAmericanQuote
-  have hfm : Measurable f := measurable_orderedAmericanReward
-  have hgm : Measurable g := measurable_orderedAmericanQuote
-  let j (d : Fin 2) (p : Bool × State) := ((p.1, d), p.2)
-  have hj (d : Fin 2) : Measurable (j d) :=
-    ((measurable_fst.prodMk measurable_const).prodMk measurable_snd)
   obtain ⟨Rf, hRf, hflat⟩ := orderedDigital_value_law true
   obtain ⟨Rw, hRw, hwing⟩ := orderedDigital_value_law false
-  let Re := Rw.map (j 0)
-  let Rl := Rf.map (j 1)
-  have hRe : Re ∈ S :=
-    Exercise.twoStepPricingMeasures_map_section 0 measurable_forwardSize.stronglyMeasurable hRw
-  have hRl : Rl ∈ S :=
-    Exercise.twoStepPricingMeasures_map_section 1 measurable_forwardSize.stronglyMeasurable hRf
-  have hflat' : (∫ p, digital p.2 ∂(Rf : Measure (Bool × State))) = 1 := hflat
-  have hwing' : (∫ p, digital p.2 ∂(Rw : Measure (Bool × State))) = 0 := hwing
-  have hdf (R : ProbabilityMeasure (Bool × State)) :
-      Integrable (fun p ↦ digital p.2) (R : Measure (Bool × State)) :=
-    .of_bound (measurable_digital.comp measurable_snd).aestronglyMeasurable 1
-      (ae_of_all _ fun p ↦ by unfold digital; split <;> norm_num)
-  have hmapg (R : ProbabilityMeasure (Bool × State)) (d : Fin 2) :
-      (∫ p, g p ∂((R.map (j d) : ProbabilityMeasure ((Bool × Fin 2) × State)) : Measure _)) =
-        (∫ p, digital p.2 ∂(R : Measure (Bool × State))) - 1 / 2 := by
-    change (∫ p, g p ∂((R : Measure (Bool × State)).map (j d))) = _
-    rw [integral_map (hj d).aemeasurable hgm.aestronglyMeasurable]
-    change (∫ p, digital p.2 - 1 / 2 ∂(R : Measure (Bool × State))) = _
-    rw [integral_sub (hdf R) (integrable_const _), integral_const, probReal_univ, one_smul]
-  have hRe_g : ∫ p, g p ∂(Re : Measure _) = -(1 / 2) := by
-    change (∫ p, g p ∂((Rw.map (j 0) : ProbabilityMeasure ((Bool × Fin 2) × State)) :
-      Measure _)) = _
-    rw [hmapg Rw 0, hwing', zero_sub]
-  have hRl_g : ∫ p, g p ∂(Rl : Measure _) = 1 / 2 := by
-    change (∫ p, g p ∂((Rf.map (j 1) : ProbabilityMeasure ((Bool × Fin 2) × State)) :
-      Measure _)) = _
-    rw [hmapg Rf 1, hflat']
-    norm_num
-  have hRe_f : ∫ p, f p ∂(Re : Measure _) = 1 / 2 := by
-    change (∫ p, f p ∂((Rw : Measure (Bool × State)).map (j 0))) = _
-    rw [integral_map (hj 0).aemeasurable hfm.aestronglyMeasurable]
+  refine ⟨orderedNoticeLaw 0 Rw, orderedNoticeLaw_mem 0 hRw,
+    orderedNoticeLaw 1 Rf, orderedNoticeLaw_mem 1 hRf, ?_, ?_, ?_, ?_⟩
+  · rw [integral_orderedNoticeLaw_quote, hwing] <;> norm_num
+  · rw [integral_orderedNoticeLaw_quote, hflat] <;> norm_num
+  · rw [integral_orderedNoticeLaw 0 Rw measurable_orderedAmericanReward]
     change (∫ _ : Bool × State, (1 / 2 : ℝ) ∂(Rw : Measure (Bool × State))) = _
     rw [integral_const, probReal_univ, one_smul]
-  have hRl_f : ∫ p, f p ∂(Rl : Measure _) = 1 := by
-    change (∫ p, f p ∂((Rf : Measure (Bool × State)).map (j 1))) = _
-    rw [integral_map (hj 1).aemeasurable hfm.aestronglyMeasurable]
-    exact hflat'
-  exact ⟨Re, hRe, Rl, hRl, hRe_g, hRl_g, hRe_f, hRl_f⟩
+  · rw [integral_orderedNoticeLaw 1 Rf measurable_orderedAmericanReward]
+    exact hflat
 
 private theorem orderedAmerican_pricing_witness :
     let P := Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool))
@@ -776,10 +776,14 @@ theorem orderedAmerican_quoted_capital_iff {x : ℝ} :
     obtain ⟨Rc, hRc, hc_g, hc_f⟩ := orderedAmerican_pricing_witness
     have hIf : Integrable f (Rc : Measure NoticedState) :=
       .of_bound measurable_orderedAmericanReward.aestronglyMeasurable 1
-        (ae_of_all _ fun p ↦ by simpa only [Real.norm_eq_abs] using abs_orderedAmericanReward_le p)
+        (ae_of_all _ fun p ↦ by
+          change ‖orderedAmericanReward p‖ ≤ 1
+          exact (Real.norm_eq_abs _).symm ▸ abs_orderedAmericanReward_le p)
     have hIg : Integrable g (Rc : Measure NoticedState) :=
       .of_bound measurable_orderedAmericanQuote.aestronglyMeasurable (1 / 2)
-        (ae_of_all _ fun p ↦ by simpa only [Real.norm_eq_abs] using abs_orderedAmericanQuote_le p)
+        (ae_of_all _ fun p ↦ by
+          change ‖orderedAmericanQuote p‖ ≤ 1 / 2
+          exact (Real.norm_eq_abs _).symm ▸ abs_orderedAmericanQuote_le p)
     have he := hedge.integral_le hRc (hIf.sub (hIg.const_mul h))
     rw [integral_sub hIf (hIg.const_mul h), integral_const_mul] at he
     change (∫ p, orderedAmericanReward p ∂(Rc : Measure NoticedState)) -

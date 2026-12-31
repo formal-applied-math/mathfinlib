@@ -107,20 +107,21 @@ theorem _root_.MeasureTheory.Measure.exists_markovKernel_compProd_add
   have hA : MeasurableSet A := measurableSet_eq_fun (hu.add hv) measurable_const
   let w := A.piecewise u (fun _ ↦ 1)
   let z := A.piecewise v (fun _ ↦ 0)
-  have hw : Measurable w := hA.piecewise hu measurable_const
-  have hz : Measurable z := hA.piecewise hv measurable_const
+  have hw : Measurable w := Measurable.piecewise hA hu measurable_const
+  have hz : Measurable z := Measurable.piecewise hA hv measurable_const
   have hwz (x : X) : w x + z x = 1 := by
     by_cases hx : x ∈ A
-    · simpa only [w, z, Set.piecewise_eq_of_mem A _ _ hx] using hx
+    · have he : u x + v x = 1 := hx
+      simpa only [w, z, Set.piecewise_eq_of_mem A _ _ hx] using he
     · simp [w, z, hx]
-  have hfin (x : X) : w x < ∞ ∧ z x < ∞ :=
-    ENNReal.add_lt_top.mp (by rw [hwz]; exact ENNReal.one_lt_top)
   have hw' : Measurable (Function.uncurry (fun (x : X) (_ : Ω) ↦ w x)) := hw.comp measurable_fst
   have hz' : Measurable (Function.uncurry (fun (x : X) (_ : Ω) ↦ z x)) := hz.comp measurable_fst
-  letI : IsSFiniteKernel (κ.withDensity (fun x _ ↦ w x)) :=
-    IsSFiniteKernel.withDensity κ (fun x _ ↦ (hfin x).1.ne)
-  letI : IsSFiniteKernel (η.withDensity (fun x _ ↦ z x)) :=
-    IsSFiniteKernel.withDensity η (fun x _ ↦ (hfin x).2.ne)
+  let : IsFiniteKernel (κ.withDensity (fun x _ ↦ w x)) :=
+    Kernel.isFiniteKernel_withDensity_of_bounded κ ENNReal.one_ne_top (fun x _ ↦
+      (show w x ≤ w x + z x from le_self_add).trans_eq (hwz x))
+  let : IsFiniteKernel (η.withDensity (fun x _ ↦ z x)) :=
+    Kernel.isFiniteKernel_withDensity_of_bounded η ENNReal.one_ne_top (fun x _ ↦
+      (show z x ≤ w x + z x from le_add_self).trans_eq (hwz x))
   let τ := κ.withDensity (fun x _ ↦ w x) + η.withDensity (fun x _ ↦ z x)
   have hτ (x : X) : τ x = w x • κ x + z x • η x := by
     change κ.withDensity (fun y _ ↦ w y) x + η.withDensity (fun y _ ↦ z y) x = _
@@ -137,8 +138,8 @@ theorem _root_.MeasureTheory.Measure.exists_markovKernel_compProd_add
   refine ⟨τ, inferInstance, ?_, ?_⟩
   · change ρ ⊗ₘ (κ.withDensity (fun x _ ↦ w x) + η.withDensity (fun x _ ↦ z x)) = _
     rw [Measure.compProd_add_right, Measure.compProd_withDensity hw',
-      Measure.compProd_withDensity hz', Measure.withDensity_compProd hw,
-      Measure.withDensity_compProd hz, hμ, hν]
+      Measure.compProd_withDensity hz', ← Measure.withDensity_compProd hw,
+      ← Measure.withDensity_compProd hz, hμ, hν]
   · filter_upwards [hsum, hw_eq, hz_eq] with x hs hwx hzx
     exact ⟨hs, by rw [hτ, hwx, hzx]⟩
 
@@ -169,7 +170,7 @@ theorem exists_twoStepPricingMeasures_smul_add
   letI : IsFiniteMeasure μ := (Q₁ : Measure X).smul_finite hfin.1.ne
   letI : IsFiniteMeasure ν := (Q₂ : Measure X).smul_finite hfin.2.ne
   let Q : ProbabilityMeasure X :=
-    ⟨μ + ν, Measure.isProbabilityMeasure_smul_add (μ := Q₁) (ν := Q₂) hab⟩
+    ⟨a • (Q₁ : Measure X) + b • (Q₂ : Measure X), Measure.isProbabilityMeasure_smul_add hab⟩
   have hQ : Q ∈ pricingMeasures priors Y₀ :=
     pricingMeasures_smul_add hab hdir₀ (fun _ ↦ hQ₁) (fun _ ↦ hQ₂)
   obtain ⟨P, hP, hQP⟩ := hQ.2.2

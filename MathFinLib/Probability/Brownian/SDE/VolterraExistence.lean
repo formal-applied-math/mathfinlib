@@ -444,7 +444,11 @@ private lemma volterraPart_zero (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) 
     Pi.zero_apply]
   exact Finset.sum_eq_zero fun j _ ↦ h i j
 
-private lemma lintegral_growth_rpow_le {X : Ω → ι → ℝ} {a : Ω → ℝ≥0∞} {L : ℝ≥0∞}
+/-- On a probability space, the moment of a nonnegative observable bounded by linear growth
+is controlled by the moment of the state and the growth constant. -/
+theorem _root_.MeasureTheory.lintegral_rpow_le_of_eNorm_growth
+    {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
+    {X : Ω → E} {a : Ω → ℝ≥0∞} {L : ℝ≥0∞}
     {p : ℝ} (hp : 1 ≤ p) (hXm : Measurable X) (ha : ∀ ω, a ω ≤ L * (‖X ω‖ₑ + 1)) :
     ∫⁻ ω, a ω ^ p ∂μ ≤ L ^ p * 2 ^ (p - 1) * (∫⁻ ω, ‖X ω‖ₑ ^ p ∂μ + 1) := by
   have hp0 : 0 ≤ p := zero_le_one.trans hp
@@ -467,7 +471,7 @@ private lemma exists_lintegral_coeff_rpow_le (hL : IsLipschitzCoeff b σ) {p : �
     (ENNReal.rpow_ne_top_of_nonneg (zero_le_one.trans hp)
       (ENNReal.mul_ne_top ENNReal.ofNat_ne_top ENNReal.coe_ne_top))
     (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top),
-    fun X s hs hXm ↦ lintegral_growth_rpow_le hp hXm fun ω ↦ ?_⟩
+    fun X s hs hXm ↦ lintegral_rpow_le_of_eNorm_growth hp hXm fun ω ↦ ?_⟩
   refine (add_le_add (hL.enorm_drift_le hs _) (hL.enorm_diffusion_le hs _)).trans_eq ?_
   rw [ENNReal.coe_one]
   ring
@@ -517,7 +521,7 @@ theorem IsVolterraSolution.exists_uniform_moment_bound {Λ : Type*}
     have hσm : Measurable (fun z : ℝ≥0 × Ω ↦ σ' a z.1 (X a z.1 z.2)) := (hσ a).comp harg
     have hvm : Measurable (Function.uncurry v) := hβm.eNorm.add hσm.eNorm
     have hvg (s : ℝ≥0) : ∫⁻ ω, v s ω ^ p ∂μ ≤ D * (u a s + 1) := by
-      exact lintegral_growth_rpow_le (μ := μ) (X := X a s) (a := v s) (L := L)
+      exact lintegral_rpow_le_of_eNorm_growth (μ := μ) (X := X a s) (a := v s) (L := L)
         (one_le_two.trans hp) (hXm s) fun ω ↦ hG a s (X a s ω)
     let d (ω : Ω) (i : ι) := (∫ s in Ioc 0 t, K (t - s) * β a s (X a s ω) i ∂timeMeasure)
       + ∑ j, localItoMod (hB.filtered j) ((hX a).diffusion t ht i j) t ω
@@ -573,9 +577,10 @@ theorem IsVolterraSolution.exists_uniform_moment_bound {Λ : Type*}
       ENNReal.ofReal_ne_top, hv⟩, fun a t ht ↦ ?_⟩
   rcases (zero_le (a := t)).eq_or_lt with rfl | ht₀
   · have he : u a 0 = ‖v₀‖ₑ ^ p := by
-      refine (lintegral_congr_ae (((hX a).zero_ae hBc).mono fun ω h ↦ ?_)).trans ?_
-      · exact congrArg (fun x : ι → ℝ ↦ ‖x‖ₑ ^ p) h
-      · rw [lintegral_const, measure_univ, mul_one]
+      have hz : (fun ω ↦ ‖X a 0 ω‖ₑ ^ p) =ᵐ[μ] (fun _ ↦ ‖v₀‖ₑ ^ p) :=
+        ((hX a).zero_ae hBc).mono fun _ h ↦ congrArg (fun x : ι → ℝ ↦ ‖x‖ₑ ^ p) h
+      dsimp only [u]
+      rw [lintegral_congr_ae hz, lintegral_const, measure_univ, mul_one]
     change u a 0 ≤ _
     rw [he]
     exact le_add_self

@@ -875,10 +875,11 @@ noncomputable def orderedDirectionalDigital (p : Bool × State) : ℝ :=
 
 private theorem measurable_orderedDigitalBook (i : Fin 2) : Measurable (orderedDigitalBook i) := by
   have hd := measurable_digital.comp (measurable_snd : Measurable (Prod.snd : Bool × State → State))
-  by_cases hi : i = 0
-  · simpa only [orderedDigitalBook, if_pos hi] using hd.sub measurable_const
-  · simpa only [orderedDigitalBook, if_neg hi] using
-      (measurable_forwardSize.comp measurable_fst).mul hd
+  change Measurable (fun p : Bool × State ↦
+    if i = 0 then digital p.2 - 1 / 2 else forwardSize p.1 * digital p.2)
+  split_ifs
+  · exact hd.sub (measurable_const (a := (1 / 2 : ℝ)))
+  · exact (measurable_forwardSize.comp measurable_fst).mul hd
 
 private theorem abs_orderedDigitalBook_le (i : Fin 2) (p : Bool × State) :
     |orderedDigitalBook i p| ≤ 1 := by
@@ -902,7 +903,10 @@ private theorem orderedDigitalBook_value_law (flatAt : Bool → Bool) :
     have hu := hvalue (fun _ ↦ 1)
     simpa only [one_mul, e] using congrArg (fun x : ℝ ↦ x - 1 / 2) hu
   · change (∫ p, forwardSize p.1 * digital p.2 ∂(Q : Measure (Bool × State))) = _
-    simpa [forwardSize, e] using hvalue forwardSize
+    have hw := hvalue forwardSize
+    change (∫ p, forwardSize p.1 * digital p.2 ∂(Q : Measure (Bool × State))) =
+      ((-1) * e false + 1 * e true) / 2 at hw
+    simpa only [neg_one_mul, one_mul] using hw
 
 /-- The whole two-quote book is used to price the digital paid on a long order. The first quote
 allows opposite deviations under the flat and wing laws. Once it is matched, choosing the flat
@@ -978,8 +982,12 @@ theorem orderedDirectionalDigital_book_capital_iff {x : ℝ} :
       change digital p.2 + forwardSize p.1 * digital p.2 =
         (1 / 2 + (digital p.2 - 1 / 2)) + forwardSize p.1 * digital p.2
       ring
-    rw [integral_congr_ae (ae_of_all _ he), integral_add ((integrable_const _).add (hI 0)) (hI 1),
-      integral_add (integrable_const _) (hI 0), integral_const, probReal_univ, one_smul,
+    have hconst : Integrable (fun _ : Bool × State ↦ (1 / 2 : ℝ)) (Q : Measure (Bool × State)) :=
+      integrable_const _
+    have hsum : Integrable (fun p ↦ (1 / 2 : ℝ) + orderedDigitalBook 0 p) (Q : Measure _) :=
+      hconst.add (hI 0)
+    rw [integral_congr_ae (ae_of_all _ he), integral_add hsum (hI 1),
+      integral_add hconst (hI 0), integral_const, probReal_univ, one_smul,
       hz 0, hz 1, add_zero, add_zero]
     exact hx
 

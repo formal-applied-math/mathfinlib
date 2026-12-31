@@ -217,7 +217,8 @@ theorem twoStepPricingMeasures_map_section {T : ℕ} (d : Fin T)
     obtain ⟨P₀, hP₀, hQP₀⟩ := hQ.2.2
     refine ⟨?_, ?_, P₀.map i, hlift P₀ hP₀, hQP₀.map hi.measurable⟩
     · exact (integrable_map_measure hmeas.aestronglyMeasurable hi.measurable.aemeasurable).2 hQ.1
-    · rw [integral_map hi.measurable.aemeasurable hmeas.aestronglyMeasurable]
+    · change (∫ z, lift Y₀ z ∂Measure.map i (Q : Measure X)) = 0
+      rw [integral_map hi.measurable.aemeasurable hmeas.aestronglyMeasurable]
       exact hQ.2.1
   refine ⟨Q.map i, hQ', extend κ, inferInstance, ?_, ?_, P.map i, hlift P hP, extend η,
     inferInstance, ?_, ?_⟩

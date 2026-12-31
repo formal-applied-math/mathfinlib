@@ -203,7 +203,8 @@ private lemma hasDerivAt_qgExponent_time {κ σ q δ₀ T x : ℝ}
     (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) (t : ℝ) :
     HasDerivAt (fun s : ℝ ↦ qgExponent κ σ q δ₀ T (t + s, fun _ ↦ x))
       (-(σ ^ 2 * qgBondC κ σ q (T - t) - δ₀)
-        - (2 * σ ^ 2 * qgBondC κ σ q (T - t) ^ 2 - 2 * κ * qgBondC κ σ q (T - t) - q) * x ^ 2) 0 := by
+        - (2 * σ ^ 2 * qgBondC κ σ q (T - t) ^ 2 - 2 * κ * qgBondC κ σ q (T - t)
+              - q) * x ^ 2) 0 := by
   have h1 : HasDerivAt (fun s : ℝ ↦ qgBondA κ σ q δ₀ ((T - t) - s))
       (-(σ ^ 2 * qgBondC κ σ q (T - t) - δ₀)) 0 :=
     HasDerivAt.comp_const_sub (T - t) 0

@@ -12276,6 +12276,11 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.roughVarianceKernel_has_boundary_resolvent
 
+/-- info: 'MathFinLib.Heston.roughVarianceKernel_shifted_memory' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.roughVarianceKernel_shifted_memory
+
 /-- info: 'MathFinLib.Heston.IsRoughHestonState.mean_variance_volterra' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

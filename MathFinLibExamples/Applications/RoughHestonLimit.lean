@@ -31,9 +31,11 @@ coefficients of the Volterra equation are path-integrable (`pathIntegrableCoeff_
 continuous adapted process has admissible integrands, and only the equation has to be checked.
 At `H = 1/4`, the first-kind measure recovers a signed impulse, gives no more mass to the
 second unit window than the first, and the example's variance drift at zero is `0.08` with no noise.
-A null-augmented Brownian filtration carries the cutoff approximations with one fourth-moment
-bound over all cutoffs and deterministic times in the first year. At cutoff `1/16`, both errors
-against the actual Heston variance row on nonnegative states are at most `1/8`.
+For a linear first-year variance history from `0.09` to `0.10`, the shifted memory term stays
+between these two values. A null-augmented Brownian filtration carries the cutoff approximations
+with one fourth-moment bound over all cutoffs and deterministic times in the first year.
+At cutoff `1/16`, both errors against the actual Heston variance row on nonnegative states
+are at most `1/8`.
 
 ## Scope
 
@@ -135,6 +137,51 @@ theorem rough_variance_boundary_and_impulse (x v : ℝ) :
   · letI := hpoints
     rw [Measure.restrict_congr_set (Ioc_ae_eq_Icc (μ := L)).symm, integral_const_mul,
       (hconvolution 1 zero_lt_one).2, mul_one]
+
+/-- A first-year variance history increasing from `0.09` to `0.10` gives a shifted-memory past
+term within that range. This includes the initial value with weight `1 - q(1)` and the history
+with Stieltjes mass `q(1)`; it does not include the future noise. -/
+theorem rough_memory_first_year_bounds :
+    let w := fractionalShiftedMemoryStieltjes (α := 3 / 4) (by norm_num) (by norm_num)
+      (h := 1 / 4) (by norm_num)
+    let past := (1 - w 1) * 0.09 + ∫ s in Set.Ioc 0 1,
+      (0.09 + 0.01 * ((1 - s : ℝ≥0) : ℝ)) ∂w.measure
+    0.09 ≤ past ∧ past ≤ 0.10 := by
+  intro w past
+  let x (s : ℝ≥0) : ℝ := 0.09 + 0.01 * (s : ℝ)
+  have hα : 0 < (3 / 4 : ℝ) := by norm_num
+  have hα₁ : (3 / 4 : ℝ) < 1 := by norm_num
+  have hh : 0 < (1 / 4 : ℝ≥0) := by norm_num
+  have h0 : w 0 = 0 := fractionalShiftedMemoryWeight_zero _ _
+  have hq : w 1 ∈ Set.Icc 0 1 := fractionalShiftedMemoryWeight_mem_Icc hα hα₁ hh 1
+  have hm : w.measure (Set.Ioc 0 1) = ENNReal.ofReal (w 1) := by
+    rw [w.measure_Ioc, h0, sub_zero]
+  have hconst (r : ℝ) : ∫ _ in Set.Ioc 0 1, r ∂w.measure = w 1 * r := by
+    rw [setIntegral_const, measureReal_def, hm, ENNReal.toReal_ofReal hq.1, smul_eq_mul]
+  have hci (r : ℝ) : IntegrableOn (fun _ ↦ r) (Set.Ioc 0 1) w.measure := by
+    apply integrableOn_const
+    rw [hm]
+    exact ENNReal.ofReal_ne_top
+  have hx : Continuous x := by
+    unfold x
+    exact continuous_const.add (continuous_const.mul continuous_subtype_val)
+  have hi : IntegrableOn (fun s ↦ x (1 - s)) (Set.Ioc 0 1) w.measure :=
+    (fractionalShiftedMemory_past_nonneg hα hα₁ hh (t := 1) hx.continuousOn
+      (fun s _ ↦ by dsimp [x]; positivity)).1
+  have hlow := setIntegral_mono_on (hci 0.09) hi measurableSet_Ioc fun s _ ↦
+    (le_add_of_nonneg_right (by positivity : 0 ≤ (0.01 : ℝ) * ((1 - s : ℝ≥0) : ℝ)))
+  have hhigh := setIntegral_mono_on hi (hci 0.10) measurableSet_Ioc fun s _ ↦ by
+    have hs : ((1 - s : ℝ≥0) : ℝ) ≤ 1 := by exact_mod_cast (tsub_le_self : 1 - s ≤ 1)
+    dsimp [x]
+    linarith only [hs]
+  rw [hconst] at hlow hhigh
+  change 0.09 ≤ (1 - w 1) * 0.09 + (∫ s in Set.Ioc 0 1, x (1 - s) ∂w.measure) ∧
+    (1 - w 1) * 0.09 + (∫ s in Set.Ioc 0 1, x (1 - s) ∂w.measure) ≤ 0.10
+  constructor
+  · linarith only [hlow]
+  · have h := mul_le_mul_of_nonneg_left (by norm_num : (0.09 : ℝ) ≤ 0.10)
+      (sub_nonneg.mpr hq.2)
+    linarith only [h, hhigh]
 
 /-- All cutoffs of the desk variance share a fourth-moment bound at deterministic times in the
 first year on the same Brownian filtration. The bound is not a fourth moment of the path maximum. -/

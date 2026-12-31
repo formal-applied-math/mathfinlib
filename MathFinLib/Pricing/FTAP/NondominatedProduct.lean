@@ -90,9 +90,13 @@ theorem exists_markov_prior_on
   have hB : MeasurableSet {p : X × ProbabilityMeasure Ω | κ p.1 ≪ (p.2 : Measure Ω)} :=
     ProbabilityMeasure.measurableSet_family_absolutelyContinuous
       (hK.comp measurable_fst) measurable_snd
-  have hG : IsMeasurableAnalytic G := hD.inter (by
-    simpa only [imp_iff_not_or] using
-      ((hA.preimage measurable_fst).compl.union hB).isMeasurableAnalytic)
+  have hG : IsMeasurableAnalytic G := by
+    suffices h : G = 𝒟 ∩ ((Prod.fst ⁻¹' A)ᶜ ∪ {p | κ p.1 ≪ (p.2 : Measure Ω)}) by
+      rw [h]
+      exact hD.inter ((hA.preimage measurable_fst).compl.union hB).isMeasurableAnalytic
+    ext p
+    simp only [G, mem_setOf_eq, mem_inter_iff, mem_union, mem_compl_iff, mem_preimage,
+      imp_iff_not_or]
   let : Nonempty (ProbabilityMeasure Ω) :=
     ⟨⟨Measure.dirac (Classical.arbitrary Ω), inferInstance⟩⟩
   obtain ⟨R, hRm, hR⟩ := hG.exists_selection

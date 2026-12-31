@@ -462,7 +462,8 @@ theorem orderedForward_pricing_bound_iff {x : ℝ} :
       _ = 1 + |move p.2| := by rw [abs_mul, h₀, h₁, one_mul]
       _ ≤ 2 := by linarith only [h₂]
   exact (Nondominated.twoStepSuperhedges_iff_forall_integral_le (priors := univ)
-    isMeasurableAnalytic_orderedPriors measurable_forwardSize (measurable_move.comp measurable_snd)
+    (Y₁ := fun p ↦ move p.2) isMeasurableAnalytic_orderedPriors measurable_forwardSize
+    (measurable_move.comp measurable_snd)
     measurable_orderedForward.isUpperSemianalytic hC
     ⟨⟨Measure.dirac false, inferInstance⟩, mem_univ _⟩
     directedOn_forwardPriors noArbitrage_forwardSize
@@ -470,7 +471,7 @@ theorem orderedForward_pricing_bound_iff {x : ℝ} :
     (fun b ↦ Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b})
     (fun b ↦ noArbitrage_of_opposite_atoms (u := orderAtom b 2) (d := orderAtom b 0)
       (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl)).symm.trans (by
-    simpa only [Nondominated.TwoStepSuperhedges, mem_univ, true_implies] using
+    simpa only [Nondominated.TwoStepSuperhedges, mem_univ, true_implies, Function.comp_apply] using
       (orderedForward_capital_iff (x := x)))
 
 section Exercise

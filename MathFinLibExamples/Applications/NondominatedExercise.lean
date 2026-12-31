@@ -857,7 +857,9 @@ theorem orderedNotice_stock_capital_iff {x : ℝ} :
         mem_univ _
       have hD : ((b, 0), pointLaw (orderAtom b i)) ∈ D :=
         atom_mem_orderedPriors b i
-      exact ordered_at_atom hh hP hD
+      have he := ordered_at_atom hh hP hD
+      simp only [Real.inner_apply, Exercise.lift, Prod.fst, Prod.snd] at he
+      exact he
     have hb (b : Bool) : (1 / 2 : ℝ) ≤ x + a * forwardSize b := by
       have hd := hm b 0
       have hf := hm b 1
@@ -873,6 +875,7 @@ theorem orderedNotice_stock_capital_iff {x : ℝ} :
     refine ⟨0, 0, H, (measurable_of_finite H).mono le_universalCompletion le_rfl,
       fun Q _ κ _ _ ↦ ae_of_all _ fun p ↦ ?_⟩
     rcases p with ⟨⟨b, d⟩, ω⟩
+    simp only [Real.inner_apply, Exercise.lift, Prod.fst, Prod.snd]
     change (if d.val + 1 = 1 then (1 / 2 : ℝ) else move ω) -
       0 * (digital ω - 1 / 2) ≤ x + 0 * forwardSize b + H (b, d) * move ω
     fin_cases d <;> norm_num [H] <;> linarith only [hx]
@@ -886,8 +889,9 @@ theorem orderedNative_stock_capital_iff {x : ℝ} :
   · rintro ⟨h, a, H, -, hh⟩
     have hm (b : Bool) (i : Fin 3) :
         max (1 / 2) (move (orderAtom b i)) - h * (digital (orderAtom b i) - 1 / 2) ≤
-          x + a * forwardSize b + H b * move (orderAtom b i) :=
-      ordered_at_atom hh (mem_univ _) (atom_mem_orderedPriors b i)
+          x + a * forwardSize b + H b * move (orderAtom b i) := by
+      simpa only [Real.inner_apply, Prod.fst, Prod.snd] using
+        ordered_at_atom hh (mem_univ _) (atom_mem_orderedPriors b i)
     have hb (b : Bool) : (5 / 8 : ℝ) ≤ x + a * forwardSize b := by
       have hd := hm b 0
       have hf := hm b 1
@@ -902,13 +906,15 @@ theorem orderedNative_stock_capital_iff {x : ℝ} :
     refine ⟨-(1 / 4), 0, fun _ ↦ 1 / 4, measurable_const,
       fun Q _ κ _ _ ↦ ae_of_all _ fun p ↦ ?_⟩
     rcases p with ⟨b, i, u⟩
+    simp only [Real.inner_apply, Prod.fst, Prod.snd]
     change max (1 / 2) (move (i, u)) - (-(1 / 4)) * (digital (i, u) - 1 / 2) ≤
       x + 0 * forwardSize b + (1 / 4) * move (i, u)
     fin_cases i <;> norm_num [move, digital, max_def] <;> linarith only [hx]
 
 /-- The very product priors used to price both notices are nondominated. Even the early notice
 on the long order allows a distinct atom at every noise point in `[0,1/4]`. -/
-theorem orderedNotice_no_dominating_probability (R : ProbabilityMeasure NoticedState) :
+theorem orderedNotice_no_dominating_probability
+    (R : ProbabilityMeasure ((Bool × Fin 2) × State)) :
     ¬ ∀ Q ∈ Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool)),
       ∀ (κ : Kernel (Bool × Fin 2) State) [IsMarkovKernel κ],
       (∀ᵐ b ∂(Q : Measure (Bool × Fin 2)), (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈

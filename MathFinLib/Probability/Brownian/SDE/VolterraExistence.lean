@@ -8,8 +8,6 @@ module
 public import MathFinLib.Probability.Brownian.SDE.ContinuousFlow
 public import MathFinLib.Probability.Brownian.SDE.VolterraKernel
 public import MathFinLib.Probability.Brownian.SDE.VolterraPath
-public import BrownianMotion.Continuity.HasBoundedInternalCoveringNumber
-public import BrownianMotion.Continuity.KolmogorovChentsov
 public import Mathlib.MeasureTheory.Constructions.Polish.StronglyMeasurable
 public import Mathlib.MeasureTheory.Function.LpSpace.Complete
 
@@ -64,7 +62,7 @@ namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc measurePreserving_sub_left_timeMeasure)
-open MathFinLib.ItoLocalMartingale (nullsAlg stronglyAdapted_of_ae_eq)
+open MathFinLib.ItoLocalMartingale (nullsAlg)
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
@@ -992,77 +990,6 @@ private lemma exists_lintegral_volterraPart_increment_le_of_isLipschitzCoeff
     (fun _ hu x ↦ enorm_coeff_le_of_lipschitzCoeff hLc hu x) hX hXc hXM
     (fun u _ i ω ↦ (hc u).drift (hXc ω) i)
     (fun u _ ↦ (hc u).pathwiseSquareIntegrable hX hXc) s t hst ht
-
-/-! ### The continuous version -/
-
-/-- An adapted process that starts at zero and whose moments of increments are Hölder of an order
-above one has a continuous adapted version. -/
-private lemma exists_continuous_adapted_version (h0 : nullsAlg mΩ μ ≤ ℱ 0)
-    {U : ℝ≥0 → Ω → ι → ℝ} (hU : StronglyAdapted ℱ U) (hU0 : ∀ᵐ ω ∂μ, U 0 ω = 0) {p q : ℝ}
-    (hp : 0 < p) (hq : 1 < q) (h : ∀ N : ℕ, ∃ M : ℝ≥0, ∀ s t, s ≤ t → t ≤ (N : ℝ≥0) →
-      ∫⁻ ω, ‖U t ω - U s ω‖ₑ ^ p ∂μ ≤ M * ((t - s : ℝ≥0) : ℝ≥0∞) ^ q) :
-    ∃ Z : ℝ≥0 → Ω → ι → ℝ, StronglyAdapted ℱ Z ∧ (∀ ω, Continuous fun t ↦ Z t ω) ∧
-      ∀ t, Z t =ᵐ[μ] U t := by
-  have key (i : ι) : ∃ Z : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ Z ∧ (∀ ω, Continuous fun t ↦ Z t ω) ∧
-      (∀ ω, Z 0 ω = 0) ∧ ∀ t, Z t =ᵐ[μ] fun ω ↦ U t ω i := by
-    refine exists_continuous_version_of_forall h0 fun n ↦ ?_
-    obtain ⟨M, hM⟩ := h n
-    set V : ℝ≥0 → Ω → ℝ := fun t ω ↦ U (min t n) ω i with hV
-    have hVa : StronglyAdapted ℱ V := fun t ↦ (continuous_apply i).comp_stronglyMeasurable
-      ((hU _).mono (ℱ.mono (min_le_left _ _)))
-    have hVm (t : ℝ≥0) : Measurable (V t) := ((hVa t).mono (ℱ.le t)).measurable
-    have hinc (s t : ℝ≥0) (hst : s ≤ t) :
-        ∫⁻ ω, edist (V s ω) (V t ω) ^ p ∂μ ≤ M * edist s t ^ q := by
-      have hd : min t n - min s n ≤ t - s := by
-        rw [tsub_le_iff_right]
-        rcases le_total s n with hs | hs
-        · rw [min_eq_left hs, tsub_add_cancel_of_le hst]
-          exact min_le_left _ _
-        · rw [min_eq_right hs]
-          exact (min_le_right _ _).trans le_add_self
-      have he : edist s t = ((t - s : ℝ≥0) : ℝ≥0∞) := by
-        rw [edist_nndist, NNReal.nndist_eq, tsub_eq_zero_of_le hst, max_eq_right zero_le]
-      rw [he]
-      refine le_trans (lintegral_mono fun ω ↦ ENNReal.rpow_le_rpow ?_ hp.le)
-        ((hM _ _ (min_le_min_right _ hst) (min_le_right _ _)).trans (mul_le_mul' le_rfl
-          (ENNReal.rpow_le_rpow (ENNReal.coe_le_coe.2 hd) (zero_le_one.trans hq.le))))
-      rw [edist_comm, eDist_eq_eNorm_sub]
-      exact eNorm_le_iff_norm_le.2 (norm_le_pi_norm (U (min t n) ω - U (min s n) ω) i)
-    have hKol : IsKolmogorovProcess V μ p q M := by
-      refine .mk_of_secondCountableTopology hVm (fun s t ↦ ?_) hp (zero_lt_one.trans hq)
-      rcases le_total s t with hst | hst
-      · exact hinc s t hst
-      · simp only [edist_comm (V s _), edist_comm s t]
-        exact hinc t s hst
-    obtain ⟨Y, hYm, hYV, hYc⟩ := exists_modification_holder_iSup
-      isCoverWithBoundedCoveringNumber_Ico_nnreal (fun _ ↦ hKol.IsAEKolmogorovProcess)
-      (fun _ ↦ by finiteness) zero_lt_one (fun _ ↦ hq)
-    have hr : 0 < (q - 1) / p := div_pos (sub_pos.2 hq) hp
-    have hcont (ω : Ω) : Continuous fun t ↦ Y t ω := by
-      refine continuous_iff_continuousAt.2 fun x ↦ ?_
-      obtain ⟨W, hW, hWβ⟩ := hYc ω x ((q - 1) / p / 2).toNNReal (by simpa using half_pos hr) (by
-        rw [ciSup_const, Real.coe_toNNReal _ (half_pos hr).le]
-        exact half_lt_self hr)
-      obtain ⟨C, hC⟩ := hWβ
-      exact (hC.continuousOn (by simpa using half_pos hr)).continuousAt hW
-    have hY0 : ∀ᵐ ω ∂μ, Y 0 ω = 0 := by
-      filter_upwards [hYV 0, hU0] with ω h1 h2
-      rw [h1]
-      simp [hV, h2]
-    have hZV (t : ℝ≥0) : (fun ω ↦ Y t ω - Y 0 ω) =ᵐ[μ] V t := by
-      filter_upwards [hYV t, hY0] with ω h1 h2
-      rw [h1, h2, sub_zero]
-    refine ⟨fun t ω ↦ Y t ω - Y 0 ω, ?_, fun ω ↦ (hcont ω).sub continuous_const,
-      fun ω ↦ sub_self _, fun t ht ↦ ?_⟩
-    · exact stronglyAdapted_of_ae_eq h0 hVa (fun t ↦ (hYm t).sub (hYm 0)) hZV
-    · refine (hZV t).trans (Eventually.of_forall fun ω ↦ ?_)
-      simp only [hV, min_eq_left ht]
-  choose Z hZa hZc _ hZU using key
-  refine ⟨fun t ω i ↦ Z i t ω, fun t ↦ Measurable.stronglyMeasurable <|
-    @Measurable.of_eval _ _ _ (ℱ t) _ _ fun i ↦ (hZa i t).measurable,
-    fun ω ↦ continuous_pi fun i ↦ hZc i ω, fun t ↦ ?_⟩
-  filter_upwards [ae_all_iff.2 fun i ↦ hZU i t] with ω h
-  exact funext h
 
 /-! ### Existence -/
 

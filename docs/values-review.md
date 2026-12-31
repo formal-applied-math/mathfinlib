@@ -5922,6 +5922,23 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   between the iterated value and the supremum over calibrated products for bounded claims.
   Inception static quotes and the general exercise-information dual remain open.
 
+## 2026-12-31 — corpus 1691, modules 2097 — finite quote slices and exercise notice
+
+- **First principles and coherence.** Work with expectations of the net payoffs under actual
+  dominated dynamic pricing products. In a finite book, the next quote must either calibrate
+  everywhere or admit both signs on the slice calibrating all earlier quotes.
+- **Economy and idiom.** Apply the supporting-slope proof successively to those slices. The
+  single-quote theorem is the one-element case of the finite-book theorem, not a second market.
+- **Ingenuity and use.** For early cash and late stock payoff, the notice-aware seller needs `1/2`;
+  the notice-blind seller needs `5/8`. Same order history, native prior fibres, stock increments
+  and inception digital quote. The lower bounds cancel the dynamic gains and quote deviation
+  using permitted point products. The upper bounds display the distinct holdings.
+- **Architecture and clarity.** This compares all-date hedges, not two holder stopping values.
+  The uncountable atom test concerns the admitted notice prior products, not the smaller
+  calibrated pricing family. The book theorem assumes prefix quote viability; it does not infer
+  it from general semistatic no-arbitrage. Neither result extends the dynamic dual beyond two
+  trading dates.
+
 ## 2026-12-31 — corpus 1691, modules 2097 — priced exercise notices
 
 - **First principles and coherence.** Lift the initial state law by adding the notice date, not by

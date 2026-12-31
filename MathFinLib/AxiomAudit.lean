@@ -12271,6 +12271,11 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Nondominated.convex_twoStepPricingMeasures
 
+/-- info: 'MathFinLib.Nondominated.twoStep_inception_book_superhedges_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.twoStep_inception_book_superhedges_iff
+
 /-- info: 'MathFinLib.Nondominated.twoStep_inception_superhedges_iff' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

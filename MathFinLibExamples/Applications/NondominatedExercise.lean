@@ -919,7 +919,7 @@ theorem orderedNotice_no_dominating_probability
       ∀ (κ : Kernel (Bool × Fin 2) State) [IsMarkovKernel κ],
       (∀ᵐ b ∂(Q : Measure (Bool × Fin 2)), (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈
         Exercise.twoStepPriorGraph 2 orderedPriors) →
-      (Q : Measure (Bool × Fin 2)) ⊗ₘ κ ≪ (R : Measure NoticedState) := by
+      (Q : Measure (Bool × Fin 2)) ⊗ₘ κ ≪ (R : Measure ((Bool × Fin 2) × State)) := by
   intro h
   let A := {p : NoticedState | (R : Measure NoticedState) {p} ≠ 0}
   have hA : A.Countable := countable_setOf_measure_singleton_ne_zero (R : Measure NoticedState)
@@ -931,7 +931,8 @@ theorem orderedNotice_no_dominating_probability
     let a : Bool × Fin 2 := (true, 0)
     have hz : noiseOrder ω = forwardSize true := by
       have hu₀ : u < (1 / 2 : ℝ) := hu.2.trans_lt (by norm_num)
-      simp [noiseOrder, forwardSize, ω, hu₀]
+      change (if u < (1 / 2 : ℝ) then 1 else -1) = (1 : ℝ)
+      rw [if_pos hu₀]
     have ha : (a, pointLaw ω) ∈ Exercise.twoStepPriorGraph 2 orderedPriors := by
       change ∀ᵐ v ∂Measure.dirac ω, noiseOrder v = forwardSize true
       simpa only [ae_dirac_eq, Filter.eventually_pure] using hz

@@ -12281,10 +12281,30 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.exists_roughVarianceApprox_family
 
+/-- info: 'MathFinLib.Heston.roughVarianceApprox_family_increment_bound' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.roughVarianceApprox_family_increment_bound
+
 /-- info: 'MathFinLib.Heston.roughVarianceKernel_has_boundary_resolvent' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.roughVarianceKernel_has_boundary_resolvent
+
+/-- info: 'MathFinLib.FilteredIto.integral_fractionalResolvent_drift_convolution'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.integral_fractionalResolvent_drift_convolution
+
+/-- info: 'MathFinLib.Heston.roughVarianceApprox_drift_recovery' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.roughVarianceApprox_drift_recovery
+
+/-- info: 'MathFinLib.Heston.roughVarianceKernel_shifted_memory' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.roughVarianceKernel_shifted_memory
 
 /-- info: 'MathFinLib.Heston.IsRoughHestonState.mean_variance_volterra' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

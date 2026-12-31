@@ -44,6 +44,8 @@ of the stochastic equation.
   kernel's `L²` increment estimates and square integrability on bounded maturities.
 * `roughVarianceKernel_has_boundary_resolvent`: the rough kernel and its first-kind resolvent
   meet the deterministic kernel conditions for the nonnegative variance boundary.
+* `roughVarianceKernel_shifted_memory`: the shifted first-kind weight in the variance boundary
+  argument increases continuously from zero and is bounded by one.
 * `IsRoughHestonState.mean_variance_volterra`: the deterministic equation for mean variance.
 * `IsRoughHestonState.exists_mean_variance_profile`: that equation has a continuous profile, and
   it agrees with any continuous mean of an admissible stochastic solution.
@@ -155,6 +157,31 @@ theorem roughVarianceKernel_has_boundary_resolvent {H : ℝ} (hH : 0 < H) (hH₂
     fractionalResolventMeasure_Icc_lt_top hα₁,
     fractionalResolventMeasure_antitone_window hα hα₁,
     fun _ ht ↦ integral_fractionalKernel_resolventMeasure hα hα₁ ht⟩
+
+/-- The shifted rough variance kernel against its first-kind resolvent gives the weight of
+the past in the scalar boundary argument. It is continuous, nondecreasing, zero at time zero,
+and strictly positive and at most `1` at positive times. Its complement is the integrable tail
+against the translated density of order `1/2 - H`. -/
+theorem roughVarianceKernel_shifted_memory {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2)
+    {h : ℝ≥0} (hh : 0 < h) :
+    let L := fractionalResolventMeasure (H + 1 / 2)
+    let q (t : ℝ≥0) := ∫ s in Icc 0 t, roughVarianceKernel H (t + h - s) ∂L
+    Monotone q ∧ Continuous q ∧ q 0 = 0 ∧
+      ∀ t, q t ∈ Icc 0 1 ∧ (0 < t → 0 < q t) ∧
+        IntegrableOn (fun s ↦ roughVarianceKernel H (t + h - s)) (Icc 0 t) L ∧
+        IntegrableOn (fun u ↦ roughVarianceKernel H (h - u) * fractionalKernel (1 / 2 - H) (t + u))
+          (Ioc 0 h) timeMeasure ∧
+        q t = 1 - ∫ u in Ioc 0 h, roughVarianceKernel H (h - u) *
+          fractionalKernel (1 / 2 - H) (t + u) ∂timeMeasure := by
+  have hα : 0 < H + 1 / 2 := by linarith
+  have hα₁ : H + 1 / 2 < 1 := by linarith
+  refine ⟨fractionalShiftedMemoryWeight_monotone hα hα₁ hh,
+    continuous_fractionalShiftedMemoryWeight hα hα₁ hh, fractionalShiftedMemoryWeight_zero _ _,
+    fun t ↦ ⟨fractionalShiftedMemoryWeight_mem_Icc hα hα₁ hh t,
+      fractionalShiftedMemoryWeight_pos hα hα₁ hh, ?_⟩⟩
+  simpa only [roughVarianceKernel, fractionalShiftedMemoryWeight,
+    show 1 - (H + 1 / 2) = 1 / 2 - H by ring] using
+    fractionalShiftedMemoryWeight_resolvent hα hα₁ hh t
 
 /-- Both rows of the Heston kernel are locally square integrable. -/
 theorem roughHestonKernel_integrableOn_sq {H : ℝ} (hH : 0 < H) (t : ℝ≥0) :

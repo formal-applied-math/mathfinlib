@@ -5881,6 +5881,24 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   For continuous-path tightness the increment exponent must exceed one; a fourth-moment bound
   at `H = 1/4` by itself cannot establish that condition.
 
+## 2026-12-31 — corpus 1691, modules 2094 — path increments and deterministic rough deconvolution
+
+- **First principles and coherence.** Subtract the actual Volterra equations at two times.
+  The same kernel difference treats the old history and the new interval. The estimate uses
+  common growth and common moments, not a common cutoff Lipschitz constant.
+- **Economy and idiom.** Keep the weighted Itô and drift estimates in the Volterra proof and
+  share the adapted continuous modification with the other Kolmogorov arguments. Reuse the
+  normalized fractional kernel and its first-kind measure instead of a separate representation.
+- **Ingenuity and use.** The same first-year solution family, at `H = 1/4`, has a common
+  sixth-moment increment bound with exponent `3/2`. The resolvent recovers a signed drift
+  by Fubini: the integral of the absolute triangular column is exactly the absolute drift.
+  For the specified increasing variance history, the actual Heston drift integrates to a
+  value in `[-0.12, -0.10]`, and the shifted past is in `[0.09, 0.10]`.
+- **Architecture and clarity.** These weights act on a prescribed deterministic history;
+  neither their sign nor the cutoff's inward drift proves path positivity. Interchanging
+  the resolvent with the local Itô convolution and evaluating a common version at a
+  downcrossing are separate from the drift proof. There is no identified weak limit or price.
+
 ## 2026-12-31 — corpus 1691, modules 2093 — conditional product hedges and rough-variance cutoffs
 
 - **First principles and coherence.** The one-step dual uses a Borel representative relative to

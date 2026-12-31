@@ -41,11 +41,13 @@ Gronwall inequality for a singular kernel is needed. With `k` the difference of 
 * `exists_isVolterraSolution_of_isLipschitzCoeff`: existence, with all moments.
 * `IsVolterraSolution.exists_uniform_moment_bound`: a bound independent of the coefficient index
   for solutions with common linear growth and constant forcing.
+* `IsVolterraSolution.exists_uniform_increment_bound`: an increment moment bound for such
+  families with bounded deterministic-time moments, using the kernel's `L²` exponent.
 
 ## References
 
 * [E. Abi Jaber, M. Larsson and S. Pulido, *Affine Volterra processes*][AbiJaberLarssonPulido2019],
-  Theorem 3.3
+  the increment estimate in Section 2 and Theorem 3.3
 * [M. A. Berger and V. J. Mizel, *Volterra equations with Itô integrals. I*][BergerMizel1980]
 
 ## Tags
@@ -394,13 +396,21 @@ theorem IsVolterraSolution.ae_forall_eq_of_lipschitzWith {g X Y : ℝ≥0 → Ω
 
 /-! ### The integral part of the equation -/
 
+/-- The drift and noise at a fixed time, with the diffusion integrability witness at that time. -/
+private def volterraPartAt (hB : IsBrownianFamily B ℱ μ)
+    {X : ℝ≥0 → Ω → ι → ℝ} {t : ℝ≥0}
+    (hdiff : ∀ i j, PathwiseSquareIntegrable ℱ t fun s ω ↦ convCoeff K σ t s (X s ω) i j)
+    (ω : Ω) : ι → ℝ := fun i ↦
+  ∫ s in Ioc 0 t, K (t - s) * b s (X s ω) i ∂timeMeasure
+    + ∑ j, localItoMod (hB.filtered j) (hdiff i j) t ω
+
 /-- The drift and noise of the equation along a continuous adapted process. -/
 private def volterraPart (hB : IsBrownianFamily B ℱ μ)
     (hc : ∀ t, PathIntegrableCoeff (convCoeff K b t) (convCoeff K σ t) t)
     {X : ℝ≥0 → Ω → ι → ℝ} (hX : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω)
-    (t : ℝ≥0) (ω : Ω) : ι → ℝ := fun i ↦
-  ∫ s in Ioc 0 t, K (t - s) * b s (X s ω) i ∂timeMeasure
-    + ∑ j, localItoMod (hB.filtered j) ((hc t).pathwiseSquareIntegrable hX hXc i j) t ω
+    (t : ℝ≥0) (ω : Ω) : ι → ℝ :=
+  volterraPartAt hB (K := K) (b := b) (σ := σ) (X := X) (t := t)
+    ((hc t).pathwiseSquareIntegrable hX hXc) ω
 
 section Part
 
@@ -440,8 +450,8 @@ private lemma volterraPart_zero (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) 
     ((hc 0).pathwiseSquareIntegrable hX hXc i j)
   filter_upwards [ae_all_iff.2 fun i ↦ ae_all_iff.2 (h i)] with ω h
   funext i
-  simp only [volterraPart, Ioc_self, Measure.restrict_empty, integral_zero_measure, zero_add,
-    Pi.zero_apply]
+  simp only [volterraPart, volterraPartAt, Ioc_self, Measure.restrict_empty,
+    integral_zero_measure, zero_add, Pi.zero_apply]
   exact Finset.sum_eq_zero fun j _ ↦ h i j
 
 /-- On a probability space, the moment of a nonnegative observable bounded by linear growth
@@ -461,6 +471,14 @@ theorem _root_.MeasureTheory.lintegral_rpow_le_of_eNorm_growth
   rw [lintegral_const_mul _ ((hXm.eNorm.pow_const p).add_const 1),
     lintegral_add_right _ measurable_const, lintegral_const, measure_univ, mul_one]
 
+/-- The sum of the two coefficient norms grows at most linearly. -/
+private lemma enorm_coeff_le_of_lipschitzCoeff {L : ℝ≥0} (hL : LipschitzCoeff b σ T L)
+    {s : ℝ≥0} (hs : s ≤ T) (x : ι → ℝ) :
+    ‖b s x‖ₑ + ‖σ s x‖ₑ ≤ (2 * L : ℝ≥0∞) * (‖x‖ₑ + 1) := by
+  refine (add_le_add (hL.enorm_drift_le hs x) (hL.enorm_diffusion_le hs x)).trans_eq ?_
+  rw [ENNReal.coe_one]
+  ring
+
 /-- The size of the coefficients along a process. -/
 private lemma exists_lintegral_coeff_rpow_le (hL : IsLipschitzCoeff b σ) {p : ℝ} (hp : 1 ≤ p)
     (T : ℝ≥0) : ∃ c : ℝ≥0∞, c ≠ ∞ ∧ ∀ X : ℝ≥0 → Ω → ι → ℝ, ∀ s ≤ T,
@@ -471,10 +489,8 @@ private lemma exists_lintegral_coeff_rpow_le (hL : IsLipschitzCoeff b σ) {p : �
     (ENNReal.rpow_ne_top_of_nonneg (zero_le_one.trans hp)
       (ENNReal.mul_ne_top ENNReal.ofNat_ne_top ENNReal.coe_ne_top))
     (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top),
-    fun X s hs hXm ↦ lintegral_rpow_le_of_eNorm_growth hp hXm fun ω ↦ ?_⟩
-  refine (add_le_add (hL.enorm_drift_le hs _) (hL.enorm_diffusion_le hs _)).trans_eq ?_
-  rw [ENNReal.coe_one]
-  ring
+    fun X s hs hXm ↦ lintegral_rpow_le_of_eNorm_growth hp hXm
+      fun ω ↦ enorm_coeff_le_of_lipschitzCoeff hL hs (X s ω)⟩
 
 /-- A family of convolution solutions with constant initial state and a common linear growth
 bound has uniformly bounded moments of order `p ≥ 2` on the given horizon, if each member
@@ -700,7 +716,7 @@ private lemma exists_lintegral_volterraPart_sub_rpow_le
       rw [← integral_sub hdX hdY]
       refine setIntegral_congr_fun measurableSet_Ioc fun s _ ↦ ?_
       simp only [hβ, Pi.sub_apply, mul_sub]
-    simp only [volterraPart, Pi.sub_apply]
+    simp only [volterraPart, volterraPartAt, Pi.sub_apply]
     rw [hdrift, Finset.sum_congr rfl fun j _ ↦ h3 i j, Finset.sum_sub_distrib]
     ring
   refine (lintegral_congr_ae (h2.mono fun ω h ↦ by rw [h])).trans_le (h1.trans ?_)
@@ -790,31 +806,38 @@ private lemma lintegral_sq_kernel_sub_le (hKm : Measurable K) {C : ℝ≥0∞} {
     _ ≤ C * ((t - s : ℝ≥0) : ℝ≥0∞) ^ γ + C * ((t - s : ℝ≥0) : ℝ≥0∞) ^ γ := add_le_add h1 h2
     _ = _ := by ring
 
-/-- **The increments of the integral part** of a process with bounded moments. -/
+/-- **The increments of the integral part** under common linear growth and moment bounds. -/
 private lemma exists_lintegral_volterraPart_increment_le
-    {hc : ∀ t, PathIntegrableCoeff (convCoeff K b t) (convCoeff K σ t) t}
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {γ : ℝ} (hK : IsVolterraKernel K γ)
-    (hL : IsLipschitzCoeff b σ) {p : ℝ} (hp : 2 ≤ p) (N : ℝ≥0) {M : ℝ≥0∞} (hM : M ≠ ∞) :
-    ∃ M' : ℝ≥0, ∀ (X : ℝ≥0 → Ω → ι → ℝ) (hX : StronglyAdapted ℱ X)
-      (hXc : ∀ ω, Continuous fun t ↦ X t ω), (∀ u ≤ N, ∫⁻ ω, ‖X u ω‖ₑ ^ p ∂μ ≤ M) →
-      ∀ s t, s ≤ t → t ≤ N →
-      ∫⁻ ω, ‖volterraPart hB hc hX hXc t ω - volterraPart hB hc hX hXc s ω‖ₑ ^ p ∂μ
-        ≤ M' * ((t - s : ℝ≥0) : ℝ≥0∞) ^ (γ * (p / 2)) := by
+    {p : ℝ} (hp : 2 ≤ p) (N : ℝ≥0) {L M : ℝ≥0∞} (hL : L ≠ ∞) (hM : M ≠ ∞) :
+    ∃ M' : ℝ≥0, ∀ {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}
+      {X : ℝ≥0 → Ω → ι → ℝ},
+      Measurable (Function.uncurry b) → Measurable (Function.uncurry σ) →
+      (∀ u ≤ N, ∀ x, ‖b u x‖ₑ + ‖σ u x‖ₑ ≤ L * (‖x‖ₑ + 1)) →
+      StronglyAdapted ℱ X → (∀ ω, Continuous fun t ↦ X t ω) →
+      (∀ u ≤ N, ∫⁻ ω, ‖X u ω‖ₑ ^ p ∂μ ≤ M) →
+      (∀ t ≤ N, ∀ i ω, IntegrableOn
+        (fun u ↦ convCoeff K b t u (X u ω) i) (Ioc 0 t) timeMeasure) →
+      ∀ (hdiff : ∀ t ≤ N, ∀ i j,
+        PathwiseSquareIntegrable ℱ t fun u ω ↦ convCoeff K σ t u (X u ω) i j)
+        (s t : ℝ≥0) (hst : s ≤ t) (ht : t ≤ N),
+      ∫⁻ ω, ‖volterraPartAt hB (K := K) (b := b) (σ := σ) (X := X) (t := t) (hdiff t ht) ω -
+        volterraPartAt hB (K := K) (b := b) (σ := σ) (X := X) (t := s) (hdiff s (hst.trans ht)) ω‖ₑ
+        ^ p ∂μ ≤ M' * ((t - s : ℝ≥0) : ℝ≥0∞) ^ (γ * (p / 2)) := by
   have hp0 : 0 ≤ p := zero_le_two.trans hp
   have hp1 : 1 ≤ p := one_le_two.trans hp
   have hKm := hK.measurable
-  obtain ⟨L, hLc⟩ := hL N
-  have hb := hLc.measurable_drift
-  have hσ := hLc.measurable_diffusion
   obtain ⟨C, hCt, hC⟩ := exists_lintegral_volterra_rpow_le (ι := ι) hB hBc hp N
-  obtain ⟨c, hct, hc'⟩ := exists_lintegral_coeff_rpow_le (μ := μ) hL hp1 N
+  let c : ℝ≥0∞ := L ^ p * 2 ^ (p - 1)
+  have hct : c ≠ ∞ := ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hp0 hL)
+    (ENNReal.rpow_ne_top_of_nonneg (by linarith) ENNReal.ofNat_ne_top)
   obtain ⟨CK, hCK⟩ := hK.bound N
   set A : ℝ≥0∞ := C * (2 * CK) ^ (p / 2) * (c * (M + 1)) with hA
   have hAt : A ≠ ∞ := ENNReal.mul_ne_top (ENNReal.mul_ne_top hCt
     (ENNReal.rpow_ne_top_of_nonneg (by positivity)
       (ENNReal.mul_ne_top ENNReal.ofNat_ne_top ENNReal.coe_ne_top)))
     (ENNReal.mul_ne_top hct (ENNReal.add_ne_top.2 ⟨hM, ENNReal.one_ne_top⟩))
-  refine ⟨A.toNNReal, fun X hX hXc hXM s t hst ht ↦ ?_⟩
+  refine ⟨A.toNNReal, fun {b σ X} hb hσ hG hX hXc hXM hdr hdiff s t hst ht ↦ ?_⟩
   rw [ENNReal.coe_toNNReal hAt]
   have hXj : Measurable (Function.uncurry X) :=
     measurable_uncurry_of_continuous_of_measurable hXc fun t ↦ ((hX t).mono (ℱ.le t)).measurable
@@ -823,8 +846,8 @@ private lemma exists_lintegral_volterraPart_increment_le
   set k : ℝ≥0 → ℝ := fun u ↦ K (t - u) - (Iic s).indicator (fun u ↦ K (s - u)) u with hk
   have hkm : Measurable k := (hKm.comp (measurable_const.sub measurable_id)).sub
     ((hKm.comp (measurable_const.sub measurable_id)).indicator measurableSet_Iic)
-  have hXt (i : ι) (j : J) := (hc t).pathwiseSquareIntegrable (ℱ := ℱ) hX hXc i j
-  have hXs (i : ι) (j : J) := (hc s).pathwiseSquareIntegrable (ℱ := ℱ) hX hXc i j
+  have hXt (i : ι) (j : J) := hdiff t ht i j
+  have hXs (i : ι) (j : J) := hdiff s (hst.trans ht) i j
   have hψ (i : ι) (j : J) : PathwiseSquareIntegrable ℱ t fun u ω ↦
       stopFactor (fun _ ↦ s) (u, ω) * convCoeff K σ s u (X u ω) i j := by
     refine ⟨(measurable_stopFactor (isStop_const s)).stronglyMeasurable.mul (hXs i j).predictable,
@@ -851,7 +874,8 @@ private lemma exists_lintegral_volterraPart_increment_le
   have h1 := hC t ht k (fun u ω ↦ b u (X u ω)) (fun u ω ↦ σ u (X u ω))
     (fun u ω ↦ ‖b u (X u ω)‖ₑ + ‖σ u (X u ω)‖ₑ) hkm (hbX.eNorm.add hσX.eNorm)
     (fun _ _ ↦ le_self_add) (fun _ _ ↦ le_add_self) hγ
-  have h2 : ∀ᵐ ω ∂μ, volterraPart hB hc hX hXc t ω - volterraPart hB hc hX hXc s ω
+  have h2 : ∀ᵐ ω ∂μ, volterraPartAt hB (K := K) (b := b) (σ := σ) (X := X) (t := t) hXt ω -
+      volterraPartAt hB (K := K) (b := b) (σ := σ) (X := X) (t := s) hXs ω
       = fun i ↦ ∫ u in Ioc 0 t, k u * b u (X u ω) i ∂timeMeasure
         + ∑ j, localItoMod (hB.filtered j) (hγ i j) t ω := by
     have h3 (i : ι) (j : J) : ∀ᵐ ω ∂μ, localItoMod (hB.filtered j) (hγ i j) t ω
@@ -871,9 +895,9 @@ private lemma exists_lintegral_volterraPart_increment_le
         = (∫ u in Ioc 0 t, K (t - u) * b u (X u ω) i ∂timeMeasure)
           - ∫ u in Ioc 0 s, K (s - u) * b u (X u ω) i ∂timeMeasure := by
       have hdt : IntegrableOn (fun u ↦ K (t - u) * b u (X u ω) i) (Ioc 0 t) timeMeasure :=
-        (hc t).drift (hXc ω) i
+        hdr t ht i ω
       have hds : IntegrableOn (fun u ↦ K (s - u) * b u (X u ω) i) (Ioc 0 s) timeMeasure :=
-        (hc s).drift (hXc ω) i
+        hdr s (hst.trans ht) i ω
       have hind : IntegrableOn ((Iic s).indicator fun u ↦ K (s - u) * b u (X u ω) i) (Ioc 0 t)
           timeMeasure := by
         rw [IntegrableOn, integrable_indicator_iff measurableSet_Iic, IntegrableOn,
@@ -886,7 +910,7 @@ private lemma exists_lintegral_volterraPart_increment_le
       refine setIntegral_congr_fun measurableSet_Ioc fun u _ ↦ ?_
       simp only [hk, indicator_apply, mem_Iic]
       split_ifs <;> ring
-    simp only [volterraPart, Pi.sub_apply]
+    simp only [volterraPartAt, Pi.sub_apply]
     rw [hdrift, Finset.sum_congr rfl fun j _ ↦ h3 i j, Finset.sum_sub_distrib]
     ring
   refine (lintegral_congr_ae (h2.mono fun ω h ↦ by rw [h])).trans_le (h1.trans ?_)
@@ -897,8 +921,11 @@ private lemma exists_lintegral_volterraPart_increment_le
       ≤ W * (c * (M + 1)) := by
     rw [hW, ← lintegral_mul_const _ (hkm.eNorm.pow_const 2)]
     refine setLIntegral_mono' measurableSet_Ioc fun u hu ↦ mul_le_mul' le_rfl ?_
-    refine (hc' X u (hu.2.trans ht) ((hX u).mono (ℱ.le u)).measurable).trans
-      (mul_le_mul' le_rfl (add_le_add (hXM u (hu.2.trans ht)) le_rfl))
+    have huN := hu.2.trans ht
+    exact (lintegral_rpow_le_of_eNorm_growth (μ := μ) (X := X u)
+      (a := fun ω ↦ ‖b u (X u ω)‖ₑ + ‖σ u (X u ω)‖ₑ)
+      hp1 ((hX u).mono (ℱ.le u)).measurable (fun ω ↦ hG u huN (X u ω))).trans
+      (mul_le_mul' le_rfl (add_le_add (hXM u huN) le_rfl))
   have h6 : W ^ (p / 2 - 1) * W = W ^ (p / 2) := by
     conv_rhs => rw [show p / 2 = (p / 2 - 1) + 1 by ring]
     rw [ENNReal.rpow_add_of_nonneg _ _ (by linarith) zero_le_one, ENNReal.rpow_one]
@@ -913,6 +940,58 @@ private lemma exists_lintegral_volterraPart_increment_le
     _ = A * ((t - s : ℝ≥0) : ℝ≥0∞) ^ (γ * (p / 2)) := by
         rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity : 0 ≤ p / 2), ← ENNReal.rpow_mul, hA]
         ring
+
+/-- A family of convolution solutions with the same constant forcing, common linear growth,
+and a uniform moment bound of order `p ≥ 2` has a uniform increment moment bound on `[0, T]`.
+If the kernel has `L²` increment exponent `γ`, the bound is proportional to
+`(t - s) ^ (γ * (p / 2))` for `s ≤ t ≤ T`. -/
+theorem IsVolterraSolution.exists_uniform_increment_bound {Λ : Type*}
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    {β : Λ → ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ' : Λ → ℝ≥0 → (ι → ℝ) → ι → J → ℝ}
+    {X : Λ → ℝ≥0 → Ω → ι → ℝ} {v₀ : ι → ℝ} {p γ : ℝ} (hp : 2 ≤ p)
+    (hK : IsVolterraKernel K γ) (hb : ∀ a, Measurable (Function.uncurry (β a)))
+    (hσ : ∀ a, Measurable (Function.uncurry (σ' a))) {L M : ℝ≥0∞} (hL : L ≠ ∞)
+    (hG : ∀ a u, u ≤ T → ∀ x, ‖β a u x‖ₑ + ‖σ' a u x‖ₑ ≤ L * (‖x‖ₑ + 1))
+    (hX : ∀ a, IsVolterraSolution hB (convCoeff K (β a)) (convCoeff K (σ' a)) T
+      (fun _ _ ↦ v₀) (X a))
+    (hMfin : M ≠ ∞) (hM : ∀ a t, t ≤ T → ∫⁻ ω, ‖X a t ω‖ₑ ^ p ∂μ ≤ M) :
+    ∃ C : ℝ≥0, ∀ a s t, s ≤ t → t ≤ T →
+      ∫⁻ ω, ‖X a t ω - X a s ω‖ₑ ^ p ∂μ
+        ≤ C * ((t - s : ℝ≥0) : ℝ≥0∞) ^ (γ * (p / 2)) := by
+  obtain ⟨C, hC⟩ := exists_lintegral_volterraPart_increment_le (ι := ι) (hB := hB)
+    hBc hK hp T hL hMfin
+  refine ⟨C, fun a s t hst ht ↦ ?_⟩
+  have hEq (u : ℝ≥0) (hu : u ≤ T) :
+      ∀ᵐ ω ∂μ, X a u ω = v₀ + volterraPartAt hB (K := K) (b := β a) (σ := σ' a)
+        (X := X a) (t := u) ((hX a).diffusion u hu) ω := by
+    filter_upwards [(hX a).equation u hu] with ω h
+    funext i
+    simpa only [volterraPartAt, convCoeff, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_assoc]
+      using h i
+  refine (lintegral_congr_ae ?_).trans_le
+    (hC (hb a) (hσ a) (hG a) (hX a).adapted (hX a).continuous (hM a)
+      (hX a).drift (hX a).diffusion s t hst ht)
+  filter_upwards [hEq s (hst.trans ht), hEq t ht] with ω hs he
+  rw [hs, he, add_sub_add_left_eq_sub]
+
+/-- The integral-part estimate for the Lipschitz Picard iteration. -/
+private lemma exists_lintegral_volterraPart_increment_le_of_isLipschitzCoeff
+    {hc : ∀ t, PathIntegrableCoeff (convCoeff K b t) (convCoeff K σ t) t}
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {γ : ℝ} (hK : IsVolterraKernel K γ)
+    (hL : IsLipschitzCoeff b σ) {p : ℝ} (hp : 2 ≤ p) (N : ℝ≥0) {M : ℝ≥0∞} (hM : M ≠ ∞) :
+    ∃ C : ℝ≥0, ∀ (X : ℝ≥0 → Ω → ι → ℝ) (hX : StronglyAdapted ℱ X)
+      (hXc : ∀ ω, Continuous fun t ↦ X t ω), (∀ u ≤ N, ∫⁻ ω, ‖X u ω‖ₑ ^ p ∂μ ≤ M) →
+      ∀ s t, s ≤ t → t ≤ N →
+      ∫⁻ ω, ‖volterraPart hB hc hX hXc t ω - volterraPart hB hc hX hXc s ω‖ₑ ^ p ∂μ
+        ≤ C * ((t - s : ℝ≥0) : ℝ≥0∞) ^ (γ * (p / 2)) := by
+  obtain ⟨L, hLc⟩ := hL N
+  obtain ⟨C, hC⟩ := exists_lintegral_volterraPart_increment_le (ι := ι) (hB := hB)
+    hBc hK hp N (L := 2 * L) (ENNReal.mul_ne_top ENNReal.ofNat_ne_top ENNReal.coe_ne_top) hM
+  refine ⟨C, fun X hX hXc hXM s t hst ht ↦ ?_⟩
+  exact hC hLc.measurable_drift hLc.measurable_diffusion
+    (fun _ hu x ↦ enorm_coeff_le_of_lipschitzCoeff hLc hu x) hX hXc hXM
+    (fun u _ i ω ↦ (hc u).drift (hXc ω) i)
+    (fun u _ ↦ (hc u).pathwiseSquareIntegrable hX hXc) s t hst ht
 
 /-! ### The continuous version -/
 
@@ -1066,8 +1145,8 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
       (stronglyAdapted_volterraPart (hB := hB) (hc := hc) (hX := hX) (hXc := hXc) hBc hKm hb)
       (volterraPart_zero hBc) hp0 hpγ fun N ↦ by
         obtain ⟨M, hMt, hM⟩ := hXM N
-        obtain ⟨M', hM'⟩ := exists_lintegral_volterraPart_increment_le (ℱ := ℱ) (hB := hB)
-          (hc := hc) hBc hK hL hp N hMt
+        obtain ⟨M', hM'⟩ := exists_lintegral_volterraPart_increment_le_of_isLipschitzCoeff
+          (hB := hB) (hc := hc) hBc hK hL hp N hMt
         exact ⟨M', hM' X hX hXc hM⟩
     have hZ (t : ℝ≥0) : ∀ᵐ ω ∂μ, g t + V t ω = g t + volterraPart hB hc hX hXc t ω :=
       (hV t).mono fun ω h ↦ by rw [h]
@@ -1294,8 +1373,8 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
     (U := fun t ω ↦ Y t ω - g t) (fun t ↦ (hYa t).sub stronglyMeasurable_const)
     (hY0.mono fun ω h ↦ by simp only [h, sub_self]) hp0 hpγ fun N ↦ by
       obtain ⟨B₀, -, -, hB₀t, -, -, hu, -, -⟩ := hdecay N
-      obtain ⟨M', hM'⟩ := exists_lintegral_volterraPart_increment_le (ℱ := ℱ) (hB := hB)
-        (hc := hc) hBc hK hL hp N hB₀t
+      obtain ⟨M', hM'⟩ := exists_lintegral_volterraPart_increment_le_of_isLipschitzCoeff
+        (hB := hB) (hc := hc) hBc hK hL hp N hB₀t
       refine ⟨M', fun s t hst ht ↦ ?_⟩
       refine hfatou (fun n ω ↦ ((Z (n + 1)).1 t ω - g t) - ((Z (n + 1)).1 s ω - g s)) _
         (fun n ↦ ((hZm _ t).sub measurable_const).sub ((hZm _ s).sub measurable_const)) ?_ _
@@ -1423,7 +1502,7 @@ theorem exists_isVolterraSolution_of_isLipschitzCoeff (hB : IsBrownianFamily B �
       fun t _ ↦ (hc t).pathwiseSquareIntegrable hX hXc,
       fun t _ ↦ (h t).mono fun ω h i ↦ by
         rw [h]
-        simp only [volterraPart, Pi.add_apply, add_assoc]
+        simp only [volterraPart, volterraPartAt, Pi.add_apply, add_assoc]
         rfl⟩
   set p₀ : ℝ := 2 + 4 / γ with hp₀
   have hp₀2 : 2 ≤ p₀ := le_add_of_nonneg_right (div_nonneg (by norm_num) hγ.le)

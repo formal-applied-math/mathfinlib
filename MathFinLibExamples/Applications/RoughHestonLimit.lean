@@ -32,8 +32,10 @@ continuous adapted process has admissible integrands, and only the equation has 
 At `H = 1/4`, the first-kind measure recovers a signed impulse, gives no more mass to the
 second unit window than the first, and the example's variance drift at zero is `0.08` with no noise.
 A null-augmented Brownian filtration carries the cutoff approximations with one fourth-moment
-bound over all cutoffs and deterministic times in the first year. At cutoff `1/16`, both errors
-against the actual Heston variance row on nonnegative states are at most `1/8`.
+bound over all cutoffs and deterministic times in the first year. The same paths' sixth moments
+of increments are bounded uniformly in the cutoff by a constant times `(t - s) ^ (3 / 2)`.
+At cutoff `1/16`, both errors against the actual Heston variance row on nonnegative states are
+at most `1/8`.
 
 ## Scope
 
@@ -136,6 +138,36 @@ theorem rough_variance_boundary_and_impulse (x v : ℝ) :
     rw [Measure.restrict_congr_set (Ioc_ae_eq_Icc (μ := L)).symm, integral_const_mul,
       (hconvolution 1 zero_lt_one).2, mul_one]
 
+/-- In the first year the same cutoff solutions share a fourth-moment bound at deterministic times
+and a sixth-moment bound on increments with exponent `3/2 > 1`. Neither bound is for a path maximum. -/
+theorem uniform_cutoff_variance_desk_with_increments :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
+      (𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : Unit → ℝ≥0 → Ω → ℝ)
+      (hB : IsBrownianFamily B 𝓕 Q) (V : {δ : ℝ // 0 < δ} → ℝ≥0 → Ω → Unit → ℝ),
+        (∀ δ T, IsVolterraSolution hB
+          (convCoeff (roughVarianceKernel (1 / 4))
+            (fun _ v _ ↦ roughVarianceDriftApprox params.kappa params.theta δ.1 (v ())))
+          (convCoeff (roughVarianceKernel (1 / 4))
+            (fun _ v _ _ ↦ roughVarianceDiffusionApprox params.xi δ.1 (v ())))
+          T (fun _ _ _ ↦ 0.09) (V δ)) ∧
+        (∀ δ, ∀ᵐ ω ∂Q, V δ 0 ω () = 0.09) ∧
+        (∃ M : ℝ≥0∞, M ≠ ∞ ∧ ∀ δ t, t ≤ 1 → ∫⁻ ω, ‖V δ t ω ()‖ₑ ^ (4 : ℝ) ∂Q ≤ M) ∧
+        1 < (3 / 2 : ℝ) ∧
+        ∃ C : ℝ≥0, ∀ δ s t, s ≤ t → t ≤ 1 →
+          ∫⁻ ω, ‖V δ t ω () - V δ s ω ()‖ₑ ^ (6 : ℝ) ∂Q
+            ≤ C * ((t - s : ℝ≥0) : ℝ≥0∞) ^ (3 / 2 : ℝ) := by
+  obtain ⟨Ω, _, Q, _, 𝓕, B, hB, hBc, -⟩ := exists_isBrownianFamily Unit
+  obtain ⟨V, hV, hstart, hmoment⟩ :=
+    exists_roughVarianceApprox_family hB.nullAugmentation hBc le_sup_right
+      (H := 1 / 4) (by norm_num) (by norm_num) params.kappa params.theta params.xi 0.09
+  obtain ⟨M, hMfin, hM⟩ := hmoment 6 (by norm_num) 1
+  obtain ⟨C, hC⟩ := roughVarianceApprox_family_increment_bound hB.nullAugmentation hBc
+    (H := 1 / 4) (by norm_num) (by norm_num) params.kappa params.theta params.xi 0.09
+    (p := 6) (by norm_num) (fun δ ↦ hV δ 1) hMfin hM
+  refine ⟨Ω, _, Q, inferInstance, nullAugmentation 𝓕 Q, B, hB.nullAugmentation, V, hV, hstart,
+    hmoment 4 (by norm_num) 1, by norm_num, C, fun δ s t hst ht ↦ ?_⟩
+  simpa only [show (2 : ℝ) * (1 / 4) * (6 / 2) = 3 / 2 by norm_num] using hC δ s t hst ht
+
 /-- All cutoffs of the desk variance share a fourth-moment bound at deterministic times in the
 first year on the same Brownian filtration. The bound is not a fourth moment of the path maximum. -/
 theorem uniform_cutoff_variance_desk :
@@ -150,12 +182,9 @@ theorem uniform_cutoff_variance_desk :
           T (fun _ _ _ ↦ 0.09) (V δ)) ∧
         (∀ δ, ∀ᵐ ω ∂Q, V δ 0 ω () = 0.09) ∧
         ∃ M : ℝ≥0∞, M ≠ ∞ ∧ ∀ δ t, t ≤ 1 → ∫⁻ ω, ‖V δ t ω ()‖ₑ ^ (4 : ℝ) ∂Q ≤ M := by
-  obtain ⟨Ω, _, Q, _, 𝓕, B, hB, hBc, -⟩ := exists_isBrownianFamily Unit
-  obtain ⟨V, hV, hstart, hmoment⟩ :=
-    exists_roughVarianceApprox_family hB.nullAugmentation hBc le_sup_right
-      (H := 1 / 4) (by norm_num) (by norm_num) params.kappa params.theta params.xi 0.09
-  refine ⟨Ω, _, Q, inferInstance, nullAugmentation 𝓕 Q, B, hB.nullAugmentation, V, hV, hstart, ?_⟩
-  exact hmoment 4 (by norm_num) 1
+  obtain ⟨Ω, _, Q, _, 𝓕, B, hB, V, hV, hstart, hmoment, -⟩ :=
+    uniform_cutoff_variance_desk_with_increments
+  exact ⟨Ω, _, Q, inferInstance, 𝓕, B, hB, V, hV, hstart, hmoment⟩
 
 /-- The example has a stochastic rough variance approximation at `H = 1/4` and cutoff `1/16`,
 starting at `0.09`. On nonnegative variance states both errors against the actual Heston

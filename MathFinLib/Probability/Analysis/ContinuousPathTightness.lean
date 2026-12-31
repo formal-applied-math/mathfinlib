@@ -100,7 +100,8 @@ theorem _root_.ContinuousMap.dist_le_rpow_of_dense_increment_bound {S : Type*} [
       hD.denseRange_val ?_ (fun u v ↦ ?_) s t
     · exact isClosed_le (ENNReal.continuous_rpow_const.comp
         ((f.continuous.comp continuous_fst).edist (f.continuous.comp continuous_snd)))
-        (continuous_const.mul (ENNReal.continuous_rpow_const.comp continuous_edist))
+        ((ENNReal.continuous_const_mul hR).comp
+          (ENNReal.continuous_rpow_const.comp continuous_edist))
     · by_cases huv : (u : S) = (v : S)
       · simp [huv, ENNReal.zero_rpow_of_pos hp]
       · have hd₀ : edist (u : S) (v : S) ^ (β * p) ≠ 0 :=

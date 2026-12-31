@@ -716,6 +716,28 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The quadratic Gaussian short-rate bond price (2026-12-31)
+
+One `reduced_core` entry, `mf-quadratic-gaussian-bond-price`, in
+`MathFinLib/Models/Rates/QuadraticGaussianBond.lean` (corpus 1691 → 1692, reduced 18 → 19).
+
+For the OU state `dX = −κX dt + σ dB` from `x₀` and the quadratic rate `qX² + δ₀`
+(`q ≥ 0`, `κ² + 2σ²q > 0`), the quadratic loading `C = −q·cirBondB(2κ)(2σ√q)` solves its Riccati
+equation `C' = 2σ²C² − 2κC − q` with `C(0) = 0` (`hasDerivAt_qgBondC`) and stays nonpositive
+(`qgBondC_nonpos`); the level loading `A' = σ²C − δ₀`, `A(0) = 0` (`hasDerivAt_qgBondA`), is
+nonpositive whenever `δ₀ ≥ 0` (`qgBondA_nonpos`). The bond price is the Feynman–Kac conditional
+expectation of the discounted unit claim, `𝔼[exp(−∫₀ᵀ (qX² + δ₀)) | ℱ_t] = exp(−∫₀ᵗ (qX² + δ₀)) ·
+exp(A(T−t) + C(T−t) X_t²)` (`qgBondPrice_condExp`, via `HasItoDifferential.condExp_discounted_eq`),
+its time-zero form `𝔼[exp(−∫₀ᵀ (qX² + δ₀))] = exp(A(T) + C(T) x₀²)` (`qgBondPrice_eq`), and the
+price is at most one when the rate is nonnegative (`qgBondPrice_le_one`). The OU path satisfies the
+model's state equation (`isScalarSDESolution_gaussRatePath_zero_forcing`), so the hypotheses are
+satisfiable. The loading's Riccati equation is a transport of the CIR loading's
+(`hasDerivAt_cirBondB`), which is what keeps the entry on the map.
+
+Not proved (the narrowing that makes the entry `reduced_core`): the linear loading `B` of the
+book's full exponent `exp(A + Bx + Cx²)` — its Riccati equation `B' = 2σ²BC − κB − δ` and the
+complete-the-square domination bound `−B²/(4C)` it needs — and the multifactor/matrix form.
+
 ### The Obizhaeva-Wang execution schedule under exponential resilience (2026-12-30)
 
 One `full` entry, `mf-obizhaeva-wang-schedule`, in

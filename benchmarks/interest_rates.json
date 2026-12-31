@@ -2865,6 +2865,31 @@
           "refined": "rescoped to the forward-measure law as the entry's headline at the first review"
         }
       }
+    },
+  {
+    "id": "mf-quadratic-gaussian-bond-price",
+    "name": "The quadratic Gaussian short-rate bond price",
+    "description": "Let the state solve dX = -κX dt + σ dB from x0 on [0, T] for a Brownian family on the filtration. With rate qX^2 + δ0 (q ≥ 0, κ^2 + 2σ^2 q > 0), the loading C = -q·cirBondB(2κ)(2σ√q) solves C' = 2σ^2 C^2 - 2κC - q, C(0) = 0, stays ≤ 0, and the zero-coupon price is the Feynman-Kac expectation E[exp(-∫0^T (qX^2 + δ0))] = exp(A(T) + C(T) x0^2), A' = σ^2 C - δ0, A(0) = 0; the price is at most one when δ0 ≥ 0.",
+    "domain": "mathematical_finance",
+    "code": {
+      "lean": "import MathFinLib.Models.Rates.QuadraticGaussianBond\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.FilteredIto MathFinLib.AdaptedDrift (driftPath)\n\nvariable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}\n  {κ σ q δ₀ x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n\ntheorem checked_quadratic_gaussian_bond_price\n    (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)\n    (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)\n    (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) :\n    ∫ ω, Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T ω) ∂μ\n      = Real.exp (qgBondA κ σ q δ₀ ↑T + qgBondC κ σ q ↑T * x₀ ^ 2) :=\n  qgBondPrice_eq hBc hX hq hγq\n"
+    },
+    "metadata": {
+      "chapter": 12,
+      "reference": "Quadratic Gaussian short-rate models (Bagaria ch. 12 remark; Brigo-Mercurio Ch 3)",
+      "citations": [
+        {
+          "key": "BagariaFIDP",
+          "locator": "Ch 12"
+        },
+        {
+          "key": "BrigoMercurio2006"
+        }
+      ],
+      "difficulty": "intermediate",
+      "formalization_status": "reduced_core",
+      "formalization_scope": "Reduced core. The scalar one-factor quadratic Gaussian model in the δ = 0 slice: the rate is qX^2 + δ0, the price exponent is A(T) + C(T) x0^2 with the linear loading B ≡ 0. The book's general exponent exp(A + Bx + Cx^2) with the linear-loading Riccati equation B' = 2σ^2 BC - κB - δ is not derived (its Feynman-Kac domination needs a complete-the-square bound uniform in maturity), and the multifactor/matrix form is out of scope. What is proved: the quadratic loading as a scaled CIR B-loading with its Riccati derivative and sign, the level loading A, the conditional price at every t ≤ T (qgBondPrice_condExp), the time-zero price, and price ≤ 1 under δ0 ≥ 0."
     }
-  ]
+  }
+]
 }

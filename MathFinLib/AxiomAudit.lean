@@ -12139,4 +12139,22 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.deductible_convexOrder
 
+/-! ### The quadratic Gaussian short-rate bond price (2026-12-31) -/
+
+/-- info: 'MathFinLib.Rates.hasDerivAt_qgBondC' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.hasDerivAt_qgBondC
+
+/-- info: 'MathFinLib.Rates.qgBondPrice_condExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.qgBondPrice_condExp
+
+/-- info: 'MathFinLib.Rates.qgBondPrice_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.qgBondPrice_eq
+
+/-- info: 'MathFinLib.Rates.qgBondPrice_le_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.qgBondPrice_le_one
+
 end MathFinLib.AxiomAudit

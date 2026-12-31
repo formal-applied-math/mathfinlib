@@ -100,6 +100,14 @@ area = "valuation/forwards"
 family = "term"
 
 [[node]]
+label = "thm:fixed-collateral-currency-pricing"
+title = "Discounting and FX conversion with a fixed cash collateral currency"
+statement = "In a frictionless multi-currency market let rᵢ be the bounded adapted cash-account rate in currency i, cₖ the bounded adapted collateral rate in the fixed currency k, and Qⁱ the cash-account pricing measure in currency i. With full continuous cash margining, no default or gap loss, and true integrable discounted gains including the collateral yield (rₖ − cₖ)V on the signed derivative value V, the ex-dividend value of an integrable fixed payment schedule under Qⁱ is the conditional sum of its remaining payments discounted at rᵢ − (rₖ − cₖ). For two currency views of the same market, converting a payment at settlement gives the same value as valuing it under the foreign cash-account law with the same collateral currency and converting the price at valuation."
+uses = ["thm:cashflow-deflated-gains", "thm:cashflow-ex-dividend-numeraire"]
+area = "valuation/forwards"
+family = "term"
+
+[[node]]
 label = "thm:hjm-musiela"
 title = "HJM Musiela parametrization"
 statement = "With r(t,x) = f(t,t+x) in the HJM model under the drift condition, r satisfies the mild equation r(t,x) = r(0,t+x) + ∫₀ᵗ α(s,t+x)ds + ∫₀ᵗ σ(s,t+x)dW_s. When the initial curve and the coefficients are continuously differentiable in the maturity it solves dr(t,x) = (∂ₓr(t,x) + σ(t,t+x)∫₀ˣσ(t,t+y)dy)dt + σ(t,t+x)dW_t for each x."

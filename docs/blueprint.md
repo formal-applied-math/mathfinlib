@@ -1414,6 +1414,7 @@ graph TD
     twoAssetOptionFormulas["Heynen–Kat two-asset barrier option at any correlation"]:::frontier
   end
   subgraph frontier_valuationForwards["⏳ frontier · Valuation · Forwards, FX and commodities"]
+    fixedCollateralCurrencyPricing["Discounting and FX conversion with a fixed cash collateral currency"]:::frontier
     futuresForwardConvexity["Futures–forward convexity adjustment for a term rate"]:::frontier
     futuresPriceExpectation["The futures price is the pricing-measure expectation, and differs from the forward price by a covariance (Cox-Ingersoll-Ross)"]:::frontier
     siegelParadox["Siegel's paradox"]:::frontier
@@ -6597,6 +6598,8 @@ graph TD
   robustAsymptoticGrowth --> finiteHorizonArbitrageLimit
   regularVariation --> fisherTippettGnedenko
   quantile --> fisherTippettGnedenko
+  cashflowDeflatedGains --> fixedCollateralCurrencyPricing
+  cashflowExDividendNumeraire --> fixedCollateralCurrencyPricing
   conditionalFullSupport --> fixedCostBuyAndHold
   coherentRiskMeasure --> foldingScoreLawInvariant
   lawInvariant --> foldingScoreLawInvariant
@@ -8388,6 +8391,7 @@ graph TD
 | `thm:finite-difference-scheme` Finite-difference schemes for the Black–Scholes equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-difference-scheme%22%20in%3Abody) |
 | `thm:finite-horizon-arbitrage-limit` Long-horizon limit of the optimal arbitrage | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-horizon-arbitrage-limit%22%20in%3Abody) |
 | `thm:fisher-tippett-gnedenko` Limit laws of maxima and their domains of attraction | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afisher-tippett-gnedenko%22%20in%3Abody) |
+| `thm:fixed-collateral-currency-pricing` Discounting and FX conversion with a fixed cash collateral currency | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afixed-collateral-currency-pricing%22%20in%3Abody) |
 | `thm:fixed-cost-buy-and-hold` With fixed transaction costs the cheapest superhedge is buy-and-hold | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afixed-cost-buy-and-hold%22%20in%3Abody) |
 | `thm:folding-score-law-invariant` Long and short capital and the absolute value | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afolding-score-law-invariant%22%20in%3Abody) |
 | `thm:follmer-measure` The Föllmer measure of a nonnegative local martingale | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afollmer-measure%22%20in%3Abody) |

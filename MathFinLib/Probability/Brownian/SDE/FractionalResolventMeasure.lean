@@ -102,7 +102,7 @@ theorem integral_fractionalKernel_resolventMeasure {α : ℝ} (hα : 0 < α) (h�
   constructor
   · rw [fractionalResolventMeasure, IntegrableOn, restrict_withDensity measurableSet_Ioc,
       integrable_withDensity_iff_integrable_smul' hm hfinite]
-    simpa only [hreal, smul_eq_mul, mul_comm] using
+    simpa only [IntegrableOn, hreal, smul_eq_mul, mul_comm] using
       integrableOn_fractionalKernel_convolution hα hβ t
   · rw [fractionalResolventMeasure, setIntegral_withDensity_eq_setIntegral_toReal_smul
       hm hfinite _ measurableSet_Ioc]

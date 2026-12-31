@@ -34,8 +34,8 @@ only for individual priors.
 * `Nondominated.superhedges_iff_forall_integral_le`: real-capital duality including its boundary.
 * `Nondominated.directedOn_of_convex`: the usual convex-family hypothesis implies directedness.
 * `Nondominated.isMeasurableAnalytic_localPricingGraph`: analyticity of the local pricing graph.
-* `Nondominated.superhedges_section_iff_upperExpectation_le`: its extended upper expectation prices a
-  Borel continuation in the one-step market.
+* `Nondominated.superhedges_section_iff_upperExpectation_le`: extended upper expectation gives the
+  hedge threshold for a Borel continuation.
 * `Nondominated.exists_nearOptimalPricingKernel`: universally measurable, near-optimal pricing laws
   for one continuation step.
 
@@ -380,11 +380,13 @@ theorem superhedges_section_iff_upperExpectation_le {𝒟 : Set (X × Probabilit
     refine iSup_le fun Q ↦ iSup_le fun hQ ↦ ?_
     obtain ⟨hYQ, hfair, R, hR, hQR⟩ := (show
       Q ∈ pricingMeasures {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω)) from hQ)
-    have hi := hYQ.const_inner θ
+    have hi := Integrable.const_inner (𝕜 := ℝ) θ hYQ
     have hI : Integrable (fun ω ↦ x + inner ℝ θ (Y (a, ω))) (Q : Measure Ω) :=
       (integrable_const x).add hi
-    refine (erealIntegral_mono ((hQR.ae_le (hθ R hR)).mono
-      fun _ hω ↦ EReal.coe_le_coe_iff.mpr hω)).trans ?_
+    have he : (fun ω ↦ (f (a, ω) : EReal)) ≤ᵐ[(Q : Measure Ω)]
+        (fun ω ↦ ((x + inner ℝ θ (Y (a, ω)) : ℝ) : EReal)) :=
+      (hQR.ae_le (hθ R hR)).mono fun _ hω ↦ EReal.coe_le_coe_iff.mpr hω
+    refine (erealIntegral_mono he).trans ?_
     rw [erealIntegral_coe hI, integral_add (integrable_const _) hi, integral_inner (𝕜 := ℝ) hYQ,
       hfair, inner_zero_right, add_zero, integral_const, probReal_univ, one_smul]
   · intro h

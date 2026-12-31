@@ -272,7 +272,7 @@ theorem continuous_fractionalShiftedMemoryWeight {α : ℝ} (hα : 0 < α) (hα�
     unfold fractionalKernel
     have hp := Real.continuousAt_rpow_const (↑(t + u) : ℝ) (1 - α - 1)
       (Or.inl (NNReal.coe_pos.2 htu).ne')
-    exact (hp.comp (hc.continuousAt (x := t))).div_const _
+    exact ((hp.comp_of_eq (hc.continuousAt (x := t))) rfl).div_const _
 
 /-- The increasing, continuous shifted weight as a Stieltjes function on nonnegative time. -/
 def fractionalShiftedMemoryStieltjes {α : ℝ} (hα : 0 < α) (hα₁ : α < 1)

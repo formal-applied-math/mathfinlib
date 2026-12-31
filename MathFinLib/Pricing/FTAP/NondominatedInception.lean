@@ -128,7 +128,7 @@ theorem exists_inception_book_position_of_calibrated_bound {n : ℕ}
         exact h j.succ (Nat.succ_lt_succ hj)
       rcases hquote i.succ with hz | ⟨⟨p, ⟨hp, hpz⟩, hpos⟩, ⟨q, ⟨hq, hqz⟩, hneg⟩⟩
       · left
-        rintro _ ⟨_, ⟨p, ⟨hp, hp₀⟩, rfl⟩, hpt⟩
+        rintro _ ⟨⟨p, ⟨hp, hp₀⟩, rfl⟩, hpt⟩
         exact hz p ⟨hp, hpull p hp₀ hpt⟩
       · exact Or.inr ⟨⟨tail p, hpush p hp hpz, hpos⟩, ⟨tail q, hpush q hq hqz, hneg⟩⟩
     have hBx : ∀ p ∈ B, (∀ i, p.1 i = 0) → p.2 ≤ x := by

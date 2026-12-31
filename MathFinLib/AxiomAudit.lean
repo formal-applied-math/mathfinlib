@@ -12261,6 +12261,16 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Nondominated.exists_twoStep_superhedge
 
+/-- info: 'MathFinLib.Nondominated.exists_dominated_markov_versions'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.exists_dominated_markov_versions
+
+/-- info: 'MathFinLib.Nondominated.integral_le_of_twoStep_superhedge'
+depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Nondominated.integral_le_of_twoStep_superhedge
+
 /-- info: 'MathFinLib.Heston.exists_roughVarianceApprox' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

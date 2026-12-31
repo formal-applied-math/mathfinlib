@@ -34,8 +34,8 @@ is the least capital to hedge all exercise dates with one initial static portfol
   `least_dynamic_digital_capital`: exact prices and the attaining static trade.
 * `historySizedForward_holdings`: calibrated upper expectations supply measurable one-step
   hedges of both forward directions, but no constant holding works with cash slack below one.
-* `orderedForward_twoStep_at_zero`: the forward is hedgeable at zero with the correct prior fibres;
-  pooling both fibres forces greater initial capital even with history-dependent holdings.
+* `orderedForward_capital_iff`: zero is the least capital for the forward with the correct
+  conditional prior fibres. Pooling the fibres forces at least one unit of capital.
 * `native_exercise_value`, `signal_market_calibrated`, `signal_exercise_value`:
   the exercise information gap.
 * `greatest_calibrated_augmented_exercise_value`, `least_augmented_exercise_capital`:
@@ -281,6 +281,36 @@ private theorem noArbitrage_of_opposite_atoms {A : Type*} [MeasurableSpace A]
     mul_neg, neg_nonneg] at h₁ h₂
   exact fun _ _ ↦ ae_of_all _ fun _ ↦ by rw [le_antisymm h₂ h₁, inner_zero_left]
 
+private theorem measurable_noiseOrder : Measurable noiseOrder :=
+  Measurable.ite (measurableSet_lt (continuous_subtype_val.measurable.comp measurable_snd)
+    measurable_const) measurable_const measurable_const
+
+private theorem measurable_forwardSize : Measurable forwardSize := measurable_of_finite _
+
+private theorem measurable_orderedForward : Measurable orderedForward := by
+  change Measurable (fun p : Bool × State ↦ forwardSize p.1 + noiseOrder p.2 * move p.2)
+  exact (measurable_forwardSize.comp measurable_fst).add
+    ((measurable_noiseOrder.comp measurable_snd).mul (measurable_move.comp measurable_snd))
+
+private theorem isMeasurableAnalytic_orderedPriors : IsMeasurableAnalytic orderedPriors := by
+  have hS : MeasurableSet {p : Bool × State | noiseOrder p.2 = forwardSize p.1} :=
+    measurableSet_eq_fun (measurable_noiseOrder.comp measurable_snd)
+      (measurable_forwardSize.comp measurable_fst)
+  exact hS.setOf_ae_mem.isMeasurableAnalytic
+
+private theorem directedOn_forwardPriors : DirectedOn
+    (fun P R : ProbabilityMeasure Bool ↦ (P : Measure Bool) ≪ (R : Measure Bool)) univ := by
+  have hU : {P : ProbabilityMeasure Bool | ∀ᵐ b ∂(P : Measure Bool), b ∈ (univ : Set Bool)} =
+      univ := by
+    ext P
+    exact ⟨fun _ ↦ mem_univ _, fun _ ↦ ae_of_all _ fun _ ↦ mem_univ _⟩
+  rw [← hU]
+  exact Nondominated.directedOn_carriedBy univ
+
+private theorem noArbitrage_forwardSize :
+    Nondominated.NoArbitrage (univ : Set (ProbabilityMeasure Bool)) forwardSize :=
+  noArbitrage_of_opposite_atoms (u := true) (d := false) (mem_univ _) (mem_univ _) rfl rfl
+
 /-- With the correct prior fibres the forward is hedgeable at zero under every allowed product
 law. Pooling the fibres forces capital of at least one, even with history-dependent holdings. -/
 theorem orderedForward_twoStep_at_zero {ε : ℝ} (hε₁ : ε < 1) :
@@ -296,25 +326,6 @@ theorem orderedForward_twoStep_at_zero {ε : ℝ} (hε₁ : ε < 1) :
           (d, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈ orderedPriors) →
         ∀ᵐ p ∂((P : Measure Bool) ⊗ₘ κ),
           orderedForward p ≤ ε + inner ℝ a (forwardSize p.1) + inner ℝ (H p.1) (move p.2)) := by
-  have hm : Measurable noiseOrder :=
-    Measurable.ite (measurableSet_lt (continuous_subtype_val.measurable.comp measurable_snd)
-      measurable_const) measurable_const measurable_const
-  have hf₀ : Measurable forwardSize := measurable_of_finite _
-  have hf : Measurable orderedForward := by
-    change Measurable (fun p : Bool × State ↦ forwardSize p.1 + noiseOrder p.2 * move p.2)
-    exact (hf₀.comp measurable_fst).add ((hm.comp measurable_snd).mul
-      (measurable_move.comp measurable_snd))
-  have hS : MeasurableSet {p : Bool × State | noiseOrder p.2 = forwardSize p.1} :=
-    measurableSet_eq_fun (hm.comp measurable_snd) (hf₀.comp measurable_fst)
-  have hD : IsMeasurableAnalytic orderedPriors := hS.setOf_ae_mem.isMeasurableAnalytic
-  have hdir₀ : DirectedOn (fun P R : ProbabilityMeasure Bool ↦
-      (P : Measure Bool) ≪ (R : Measure Bool)) univ := by
-    have hU : {P : ProbabilityMeasure Bool | ∀ᵐ b ∂(P : Measure Bool), b ∈ (univ : Set Bool)} =
-        univ := by
-      ext P
-      exact ⟨fun _ ↦ mem_univ _, fun _ ↦ ae_of_all _ fun _ ↦ mem_univ _⟩
-    rw [← hU]
-    exact Nondominated.directedOn_carriedBy univ
   have hvalue (b : Bool) :
       upperExpectation (Nondominated.localPricingGraph orderedPriors (fun p ↦ move p.2))
         (fun p ↦ (orderedForward p : EReal)) b ≤ (forwardSize b : EReal) := by
@@ -336,10 +347,10 @@ theorem orderedForward_twoStep_at_zero {ε : ℝ} (hε₁ : ε < 1) :
       add_zero, integral_const, probReal_univ, one_smul]
   have ht := Nondominated.exists_twoStep_superhedge (priors := univ)
     (Y₀ := forwardSize) (Y₁ := fun p ↦ move p.2) (c := forwardSize) (x := 0)
-    hD hf₀ (measurable_move.comp measurable_snd) hf.isUpperSemianalytic
-    (hf₀.mono le_universalCompletion le_rfl)
-    ⟨⟨Measure.dirac false, inferInstance⟩, mem_univ _⟩ hdir₀
-    (noArbitrage_of_opposite_atoms (u := true) (d := false) (mem_univ _) (mem_univ _) rfl rfl)
+    isMeasurableAnalytic_orderedPriors measurable_forwardSize (measurable_move.comp measurable_snd)
+    measurable_orderedForward.isUpperSemianalytic (measurable_forwardSize.mono
+      le_universalCompletion le_rfl)
+    ⟨⟨Measure.dirac false, inferInstance⟩, mem_univ _⟩ directedOn_forwardPriors noArbitrage_forwardSize
     (fun b ↦ ⟨pointLaw (orderAtom b 0), atom_mem_orderedPriors _ _⟩)
     (fun b ↦ Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b})
     (fun b ↦ noArbitrage_of_opposite_atoms (u := orderAtom b 2) (d := orderAtom b 0)
@@ -377,6 +388,64 @@ theorem orderedForward_twoStep_at_zero {ε : ℝ} (hε₁ : ε < 1) :
     simp only [orderedForward, noiseOrder_atom, Real.inner_apply] at huu hud hdu hdd
     norm_num [forwardSize, move, orderAtom] at huu hud hdu hdd
     linarith only [huu, hud, hdu, hdd, hε₁]
+
+/-- With the correct conditional prior fibres, zero is the least capital for the forward.
+A calibrated product taking the matching flat atom at the second step supplies the lower bound. -/
+theorem orderedForward_capital_iff {x : ℝ} :
+    (∃ a : ℝ, ∃ H : Bool → ℝ, Measurable[universalCompletion Bool] H ∧
+      ∀ (P : ProbabilityMeasure Bool) (κ : Kernel Bool State) [IsMarkovKernel κ],
+        (∀ᵐ b ∂(P : Measure Bool), (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State))
+          ∈ orderedPriors) →
+        ∀ᵐ p ∂((P : Measure Bool) ⊗ₘ κ),
+          orderedForward p ≤ x + inner ℝ a (forwardSize p.1) + inner ℝ (H p.1) (move p.2)) ↔
+    0 ≤ x := by
+  constructor
+  · rintro ⟨a, H, -, h⟩
+    obtain ⟨Q, hQ, -⟩ := (Nondominated.noArbitrage_iff measurable_forwardSize
+      directedOn_forwardPriors).1 noArbitrage_forwardSize
+        ⟨Measure.dirac false, inferInstance⟩ (mem_univ _)
+    obtain ⟨P, -, hQP⟩ := hQ.2.2
+    let U (b : Bool) := pointLaw (orderAtom b 1)
+    have hu (b : Bool) : ∀ᵐ ω ∂(U b : Measure State), move ω = 0 := by
+      change ∀ᵐ ω ∂Measure.dirac (orderAtom b 1), move ω = 0
+      rw [ae_dirac_eq, Filter.eventually_pure]
+      norm_num [move, orderAtom]
+    obtain ⟨κ, η, _, _, hvalid, hdom⟩ := Nondominated.exists_dominated_markov_versions
+      isMeasurableAnalytic_orderedPriors P ((measurable_of_finite U).mono le_universalCompletion
+        le_rfl) (ae_of_all _ fun b ↦ ⟨U b, atom_mem_orderedPriors b 1, .rfl⟩)
+    have hQκ : ∀ᵐ b ∂(Q : Measure Bool), κ b = (U b : Measure State) :=
+      hQP.ae_le (hvalid.mono fun _ hb ↦ hb.2.1)
+    have hcent : ∀ᵐ b ∂(Q : Measure Bool),
+        Integrable (fun ω : State ↦ move ω) (κ b) ∧ ∫ ω, move ω ∂κ b = 0 := by
+      filter_upwards [hQκ] with b hb
+      rw [hb]
+      exact ⟨(integrable_congr (hu b)).2 (integrable_const 0), by
+        rw [integral_congr_ae (hu b), integral_zero]⟩
+    have he : orderedForward =ᵐ[((Q : Measure Bool) ⊗ₘ κ)] fun p ↦ forwardSize p.1 := by
+      refine Measure.ae_compProd_of_ae_ae
+        (measurableSet_eq_fun measurable_orderedForward
+          (measurable_forwardSize.comp measurable_fst)) ?_
+      filter_upwards [hQκ] with b hb
+      rw [hb]
+      filter_upwards [hu b] with ω hω
+      simp [orderedForward, hω]
+    have hi : Integrable forwardSize (((Q : Measure Bool) ⊗ₘ κ).map Prod.fst) := by
+      rw [← Measure.fst, Measure.fst_compProd]
+      exact hQ.1
+    have hf : Integrable orderedForward ((Q : Measure Bool) ⊗ₘ κ) :=
+      (integrable_congr he).2 (hi.comp_measurable measurable_fst)
+    have hh : ∀ᵐ p ∂((Q : Measure Bool) ⊗ₘ κ),
+        orderedForward p ≤ x + inner ℝ a (forwardSize p.1) + inner ℝ (H p.1) (move p.2) :=
+      (hdom Q hQP).ae_le (h P η (hvalid.mono fun _ hp ↦ hp.1))
+    have hval := Nondominated.integral_le_of_twoStep_superhedge Q κ
+      (Y₁ := fun p ↦ move p.2) hQ.1 hQ.2.1 hcent hf hh
+    rwa [integral_congr_ae he, ← integral_map measurable_fst.aemeasurable hi.1,
+      ← Measure.fst, Measure.fst_compProd, hQ.2.1] at hval
+  · intro hx
+    obtain ⟨⟨a, H, hm, hh⟩, -⟩ := orderedForward_twoStep_at_zero (ε := 0) zero_lt_one
+    refine ⟨a, H, hm, fun P κ _ hk ↦ ?_⟩
+    filter_upwards [hh P κ hk] with p hp
+    exact hp.trans (add_le_add (le_add_of_nonneg_left hx) le_rfl)
 
 section Exercise
 

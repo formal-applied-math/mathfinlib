@@ -240,7 +240,7 @@ theorem exists_roughVarianceApprox_family (hB : IsBrownianFamily B ℱ μ)
     have hσ : ‖σ δ s x‖ₑ = ‖roughVarianceDiffusionApprox ξ δ.1 v‖ₑ := by
       simp only [σ, v, ← ofReal_norm, pi_norm_const]
     rw [enorm_unit (b δ s x), enorm_unit x, hσ]
-    simpa only [b, v, eNorm_eq_ofReal_abs] using he
+    simpa only [b, v, ← ofReal_norm, Real.norm_eq_abs] using he
   have hK := isVolterraKernel_roughVarianceKernel hH hH₂
   obtain ⟨M, hMfin, hbound⟩ := IsVolterraSolution.exists_uniform_moment_bound hBc hp
     hK.measurable (hK.lintegral_sq_ne_top T) (fun δ ↦ (hm δ).1) (fun δ ↦ (hm δ).2)

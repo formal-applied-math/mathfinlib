@@ -1433,6 +1433,9 @@ public import MathFinLib.Models.Rates.GSRPiecewiseVol
 public import MathFinLib.Models.Rates.GSRBondPriceAt
 -- GSR with an n-piece piecewise-constant volatility, its forward-measure law and bond put
 public import MathFinLib.Models.Rates.GSRPiecewiseVolN
+-- Quadratic Gaussian short rate: the loading C is a scaled CIR B-loading, and the
+-- δ = 0 bond price is the Feynman-Kac expectation exp(A + C x_0^2)
+public import MathFinLib.Models.Rates.QuadraticGaussianBond
 -- LSV calibration: the leverage-posterior core (L²·E[v | S = K] = σ_loc²)
 public import MathFinLib.Models.StochVol.LSVLeverage
 -- Upstream (Degenne BrownianMotion) modules consumed ONLY by benchmark

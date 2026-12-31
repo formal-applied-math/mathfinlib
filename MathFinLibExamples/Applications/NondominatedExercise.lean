@@ -39,6 +39,8 @@ is the least capital to hedge all exercise dates with one initial static portfol
   least one unit of capital.
 * `orderedAmerican_quoted_capital_iff`: a quoted digital and observed notice give capital `3/4`
   for early cash versus the late digital, with a calibrated law attaining the amount.
+* `orderedDirectionalDigital_book_capital_iff`: two distinct inception quotes price a digital
+  paid only on the long order. The second quote has both signs after calibrating the first.
 * `orderedNotice_stock_capital_iff`, `orderedNative_stock_capital_iff`,
   `orderedNotice_no_dominating_probability`: in the same ordered market, early cash versus the
   late stock payoff needs `1/2` with notice and `5/8` without it, despite the same digital quote.
@@ -480,11 +482,11 @@ theorem orderedForward_pricing_bound_iff {x : ℝ} :
     simpa only [Nondominated.TwoStepSuperhedges, mem_univ, true_implies, Function.comp_apply] using
       (orderedForward_capital_iff (x := x)))
 
-private theorem orderedDigital_value_law (flat : Bool) :
+private theorem orderedDigital_weighted_value_law (flatAt : Bool → Bool) :
     ∃ R ∈ Nondominated.twoStepPricingMeasures univ orderedPriors forwardSize (fun p ↦ move p.2),
-      (∫ p, digital p.2 ∂(R : Measure (Bool × State))) = if flat then 1 else 0 := by
+      ∀ w : Bool → ℝ, (∫ p, w p.1 * digital p.2 ∂(R : Measure (Bool × State))) =
+        (w false * (if flatAt false then 1 else 0) + w true * (if flatAt true then 1 else 0)) / 2 := by
   let Y₁ := fun p : Bool × State ↦ move p.2
-  let f := fun p : Bool × State ↦ digital p.2
   let a : ℝ≥0∞ := 1 / 2
   have ha : a + a = 1 := ENNReal.add_halves 1
   have haf : a ≠ ∞ := ne_top_of_le_ne_top ENNReal.one_ne_top (ha ▸ le_self_add : a ≤ 1)
@@ -535,29 +537,54 @@ private theorem orderedDigital_value_law (flat : Bool) :
     · rw [hwing, har]; norm_num [digital, orderAtom]
     · change (∫ ω, digital ω ∂Measure.dirac (orderAtom b 1)) = 1
       rw [integral_dirac]; norm_num [digital, orderAtom]
-  have hfm : Measurable f := measurable_digital.comp measurable_snd
-  have hfC (p : Bool × State) : |f p| ≤ 1 := by unfold f digital; split <;> norm_num
-  have hfI (R : ProbabilityMeasure (Bool × State)) : Integrable f (R : Measure (Bool × State)) :=
-    .of_bound hfm.aestronglyMeasurable 1 (ae_of_all _ fun p ↦ by simpa using hfC p)
-  let κ : Kernel Bool State := ⟨fun b ↦ U flat b, measurable_of_finite _⟩
-  letI : IsMarkovKernel κ := ⟨fun b ↦ (U flat b).2⟩
+  let κ : Kernel Bool State := ⟨fun b ↦ U (flatAt b) b, measurable_of_finite _⟩
+  letI : IsMarkovKernel κ := ⟨fun b ↦ (U (flatAt b) b).2⟩
   let R : ProbabilityMeasure (Bool × State) := ⟨(Q₀ : Measure Bool) ⊗ₘ κ, inferInstance⟩
   have hκ (b : Bool) : (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈
       Nondominated.localPricingGraph orderedPriors Y₁ := by
-    change U flat b ∈ Nondominated.pricingMeasures {P | (b, P) ∈ orderedPriors} move
+    change U (flatAt b) b ∈ Nondominated.pricingMeasures {P | (b, P) ∈ orderedPriors} move
     refine ⟨.of_bound measurable_move.aestronglyMeasurable 1 (ae_of_all _ fun ω ↦ ?_),
-      hcenter flat b, U flat b, hallowed flat b, Measure.AbsolutelyContinuous.rfl⟩
+      hcenter (flatAt b) b, U (flatAt b) b, hallowed (flatAt b) b, Measure.AbsolutelyContinuous.rfl⟩
     unfold move
     split_ifs <;> norm_num
   refine ⟨R, ⟨Q₀, hQ₀, κ, inferInstance, ae_of_all _ hκ, rfl, Q₀, mem_univ _,
-    κ, inferInstance, ae_of_all _ (hallowed flat), Measure.AbsolutelyContinuous.rfl⟩, ?_⟩
-  have h := hfI R
-  change Integrable f ((Q₀ : Measure Bool) ⊗ₘ κ) at h
+    κ, inferInstance, ae_of_all _ (fun b ↦ hallowed (flatAt b) b),
+    Measure.AbsolutelyContinuous.rfl⟩, ?_⟩
+  intro w
+  let f (p : Bool × State) := w p.1 * digital p.2
+  have hfm : Measurable f :=
+    ((measurable_of_finite w).comp measurable_fst).mul (measurable_digital.comp measurable_snd)
+  have hbound (p : Bool × State) : ‖f p‖ ≤ max |w false| |w true| := by
+    change ‖w p.1 * digital p.2‖ ≤ _
+    rw [Real.norm_eq_abs, abs_mul]
+    have hd : |digital p.2| ≤ 1 := by unfold digital; split <;> norm_num
+    refine (mul_le_mul_of_nonneg_left hd (abs_nonneg _)).trans ?_
+    rw [mul_one]
+    rcases p with ⟨b, ω⟩
+    cases b
+    · exact le_max_left _ _
+    · exact le_max_right _ _
+  have hfI : Integrable f ((Q₀ : Measure Bool) ⊗ₘ κ) := by
+    change Integrable f (R : Measure (Bool × State))
+    exact .of_bound hfm.aestronglyMeasurable _ (ae_of_all _ hbound)
   change (∫ p, f p ∂((Q₀ : Measure Bool) ⊗ₘ κ)) = _
-  rw [Measure.integral_compProd h]
-  change (∫ b, ∫ ω, digital ω ∂(U flat b : Measure State) ∂(Q₀ : Measure Bool)) = _
-  simp_rw [hvalue]
-  rw [integral_const, probReal_univ, one_smul]
+  rw [Measure.integral_compProd hfI]
+  change (∫ b, ∫ ω, w b * digital ω ∂(U (flatAt b) b : Measure State) ∂(Q₀ : Measure Bool)) = _
+  simp_rw [integral_const_mul, hvalue]
+  let v (b : Bool) := w b * (if flatAt b then 1 else 0)
+  have hI (b : Bool) : Integrable v (a • Measure.dirac b) :=
+    (integrable_dirac (lt_top_iff_ne_top.2 eNorm_ne_top)).smul_measure haf
+  change (∫ b, v b ∂(a • Measure.dirac false + a • Measure.dirac true)) = (v false + v true) / 2
+  rw [integral_add_measure (hI false) (hI true), integral_smul_measure, integral_smul_measure,
+    integral_dirac, integral_dirac, har, smul_eq_mul, smul_eq_mul]
+  ring
+
+private theorem orderedDigital_value_law (flat : Bool) :
+    ∃ R ∈ Nondominated.twoStepPricingMeasures univ orderedPriors forwardSize (fun p ↦ move p.2),
+      (∫ p, digital p.2 ∂(R : Measure (Bool × State))) = if flat then 1 else 0 := by
+  obtain ⟨R, hR, hval⟩ := orderedDigital_weighted_value_law (fun _ ↦ flat)
+  refine ⟨R, hR, ?_⟩
+  cases flat <;> simpa using hval (fun _ ↦ 1 : Bool → ℝ)
 
 /-- Buying the two-step market's digital at its inception quote of `1/2` reduces its least
 hedging capital from `1` to `1/2`. A matched flat conditional law values it at `1`, an equal
@@ -837,6 +864,124 @@ private theorem ordered_at_atom {X : Type*} [MeasurableSpace X] [MeasurableSingl
   have he := hf ⟨Measure.dirac a, inferInstance⟩ hP κ hκ
   change ∀ᵐ p ∂((Measure.dirac a) ⊗ₘ κ), f p at he
   simpa only [hμ, ae_dirac_eq, Filter.eventually_pure] using he
+
+/-- Net payoffs of the digital quoted at `1/2` and its order-signed payoff quoted at zero. -/
+noncomputable def orderedDigitalBook (i : Fin 2) (p : Bool × State) : ℝ :=
+  if i = 0 then digital p.2 - 1 / 2 else forwardSize p.1 * digital p.2
+
+/-- Pay twice the digital on the long order and zero on the short order. -/
+noncomputable def orderedDirectionalDigital (p : Bool × State) : ℝ :=
+  digital p.2 + forwardSize p.1 * digital p.2
+
+private theorem measurable_orderedDigitalBook (i : Fin 2) : Measurable (orderedDigitalBook i) := by
+  have hd := measurable_digital.comp (measurable_snd : Measurable (Prod.snd : Bool × State → State))
+  by_cases hi : i = 0
+  · simpa only [orderedDigitalBook, if_pos hi] using hd.sub measurable_const
+  · simpa only [orderedDigitalBook, if_neg hi] using
+      (measurable_forwardSize.comp measurable_fst).mul hd
+
+private theorem abs_orderedDigitalBook_le (i : Fin 2) (p : Bool × State) :
+    |orderedDigitalBook i p| ≤ 1 := by
+  rcases p with ⟨b, ω⟩
+  cases b <;> unfold orderedDigitalBook digital forwardSize <;> split_ifs <;> norm_num
+
+private theorem orderedDigitalBook_value_law (flatAt : Bool → Bool) :
+    ∃ Q ∈ Nondominated.twoStepPricingMeasures univ orderedPriors forwardSize (fun p ↦ move p.2),
+      let e (b : Bool) : ℝ := if flatAt b then 1 else 0
+      (∫ p, orderedDigitalBook 0 p ∂(Q : Measure (Bool × State))) = (e false + e true) / 2 - 1 / 2 ∧
+      (∫ p, orderedDigitalBook 1 p ∂(Q : Measure (Bool × State))) = (-e false + e true) / 2 := by
+  obtain ⟨Q, hQ, hvalue⟩ := orderedDigital_weighted_value_law flatAt
+  refine ⟨Q, hQ, ?_⟩
+  intro e
+  have hd : Integrable (fun p ↦ digital p.2) (Q : Measure (Bool × State)) :=
+    .of_bound (measurable_digital.comp measurable_snd).aestronglyMeasurable 1
+      (ae_of_all _ fun p ↦ by unfold digital; split <;> norm_num)
+  constructor
+  · change (∫ p, digital p.2 - 1 / 2 ∂(Q : Measure (Bool × State))) = _
+    rw [integral_sub hd (integrable_const _), integral_const, probReal_univ, one_smul]
+    have hu := hvalue (fun _ ↦ 1)
+    simpa only [one_mul, e] using congrArg (fun x : ℝ ↦ x - 1 / 2) hu
+  · change (∫ p, forwardSize p.1 * digital p.2 ∂(Q : Measure (Bool × State))) = _
+    simpa [forwardSize, e] using hvalue forwardSize
+
+/-- The whole two-quote book is used to price the digital paid on a long order. The first quote
+allows opposite deviations under the flat and wing laws. Once it is matched, choosing the flat
+branch at only one order gives both signs for the second quote. Both quotes fix the value at
+`1/2`, which is attained as a hedge threshold. -/
+theorem orderedDirectionalDigital_book_capital_iff {x : ℝ} :
+    (∃ h : Fin 2 → ℝ, Nondominated.TwoStepSuperhedges univ orderedPriors forwardSize
+      (fun p ↦ move p.2) (fun p ↦ orderedDirectionalDigital p - ∑ i, h i * orderedDigitalBook i p) x) ↔
+      1 / 2 ≤ x := by
+  have hf : Measurable orderedDirectionalDigital :=
+    (measurable_digital.comp measurable_snd).add
+      ((measurable_forwardSize.comp measurable_fst).mul (measurable_digital.comp measurable_snd))
+  have hfC (p : Bool × State) : |orderedDirectionalDigital p| ≤ 2 := by
+    rcases p with ⟨b, ω⟩
+    cases b <;> unfold orderedDirectionalDigital digital forwardSize <;> split_ifs <;> norm_num
+  have hdual := Nondominated.twoStep_inception_book_superhedges_iff (g := orderedDigitalBook)
+    (priors := univ) (Y₁ := fun p ↦ move p.2)
+    isMeasurableAnalytic_orderedPriors measurable_forwardSize (measurable_move.comp measurable_snd)
+    hf.isUpperSemianalytic measurable_orderedDigitalBook hfC
+    abs_orderedDigitalBook_le ⟨⟨Measure.dirac false, inferInstance⟩, mem_univ _⟩
+    directedOn_forwardPriors noArbitrage_forwardSize
+    (fun b ↦ ⟨pointLaw (orderAtom b 0), atom_mem_orderedPriors b 0⟩)
+    (fun b ↦ Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b})
+    (fun b ↦ noArbitrage_of_opposite_atoms (u := orderAtom b 2) (d := orderAtom b 0)
+      (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl) (x := x) (by
+    intro i
+    by_cases hi : i = 0
+    · subst i
+      obtain ⟨Qf, hQf, hf₀, _⟩ := orderedDigitalBook_value_law (fun _ ↦ true)
+      obtain ⟨Qw, hQw, hw₀, _⟩ := orderedDigitalBook_value_law (fun _ ↦ false)
+      refine Or.inr ⟨⟨Qf, ⟨hQf, ?_⟩, ?_⟩, ⟨Qw, ⟨hQw, ?_⟩, ?_⟩⟩
+      · exact fun j hj ↦ (Nat.not_lt_zero j.val hj).elim
+      · rw [hf₀]; norm_num
+      · exact fun j hj ↦ (Nat.not_lt_zero j.val hj).elim
+      · rw [hw₀]; norm_num
+    · have hi₁ : i = 1 := by fin_cases i <;> simp_all
+      subst i
+      obtain ⟨Qp, hQp, hp₀, hp₁⟩ := orderedDigitalBook_value_law id
+      obtain ⟨Qn, hQn, hn₀, hn₁⟩ := orderedDigitalBook_value_law (fun b ↦ !b)
+      have hj₀ (j : Fin 2) (hj : j < 1) : j = 0 := by fin_cases j <;> simp_all
+      refine Or.inr ⟨⟨Qp, ⟨hQp, ?_⟩, ?_⟩, ⟨Qn, ⟨hQn, ?_⟩, ?_⟩⟩
+      · intro j hj; rw [hj₀ j hj, hp₀]; norm_num
+      · rw [hp₁]; norm_num
+      · intro j hj; rw [hj₀ j hj, hn₀]; norm_num
+      · rw [hn₁]; norm_num)
+  constructor
+  · rintro ⟨h, a, H, -, hh⟩
+    have hm (b : Bool) (i : Fin 3) :
+        orderedDirectionalDigital (b, orderAtom b i) - ∑ j, h j * orderedDigitalBook j
+          (b, orderAtom b i) ≤ x + a * forwardSize b + H b * move (orderAtom b i) := by
+      simpa only [Real.inner_apply, Prod.fst, Prod.snd] using
+        ordered_at_atom hh (mem_univ _) (atom_mem_orderedPriors b i)
+    have hb (b : Bool) : (1 + forwardSize b) / 2 - h 1 * (forwardSize b / 2) ≤
+        x + a * forwardSize b := by
+      have hd := hm b 0
+      have hf' := hm b 1
+      have hu := hm b 2
+      cases b <;>
+        norm_num [orderedDirectionalDigital, orderedDigitalBook, Fin.sum_univ_two,
+          forwardSize, orderAtom, digital, move] at hd hf' hu ⊢ <;>
+        linarith only [hd, hf', hu]
+    have hp := hb true
+    have hn := hb false
+    norm_num [forwardSize] at hp hn
+    linarith only [hp, hn]
+  · intro hx
+    refine hdual.2 fun Q _ hz ↦ ?_
+    have hI (i : Fin 2) : Integrable (orderedDigitalBook i) (Q : Measure (Bool × State)) :=
+      .of_bound (measurable_orderedDigitalBook i).aestronglyMeasurable 1
+        (ae_of_all _ fun p ↦ by simpa only [Real.norm_eq_abs] using abs_orderedDigitalBook_le i p)
+    have he (p : Bool × State) :
+        orderedDirectionalDigital p = (1 / 2 + orderedDigitalBook 0 p) + orderedDigitalBook 1 p := by
+      change digital p.2 + forwardSize p.1 * digital p.2 =
+        (1 / 2 + (digital p.2 - 1 / 2)) + forwardSize p.1 * digital p.2
+      ring
+    rw [integral_congr_ae (ae_of_all _ he), integral_add ((integrable_const _).add (hI 0)) (hI 1),
+      integral_add (integrable_const _) (hI 0), integral_const, probReal_univ, one_smul,
+      hz 0, hz 1, add_zero, add_zero]
+    exact hx
 
 /-- With exercise notice, hold one stock for late settlement and none for early settlement.
 The shared digital position is allowed, but cannot reduce capital below `1/2`: combine

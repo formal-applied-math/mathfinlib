@@ -79,7 +79,7 @@ theorem fractionalResolventMeasure_antitone_window {α : ℝ} (hα : 0 < α) (h�
   rw [hmove t, hmove s]
   refine setLIntegral_mono' measurableSet_Ioc fun r hr ↦ ENNReal.ofReal_le_ofReal ?_
   have hs : 0 < s + r := hr.1.trans_le le_add_self
-  have hst' : s + r ≤ t + r := add_le_add_right hst r
+  have hst' : s + r ≤ t + r := add_le_add hst le_rfl
   exact fractionalKernel_antitoneOn (sub_pos.mpr hα₁) (by linarith) hs (hs.trans_le hst') hst'
 
 /-- Convolution of the fractional kernel against its first-kind resolvent measure has value

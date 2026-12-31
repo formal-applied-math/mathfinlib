@@ -15823,7 +15823,7 @@
   "name":
   "MathFinLib.FilteredIto.exists_isVolterraSolution_of_isLipschitzCoeff",
   "module": "MathFinLib.Probability.Brownian.SDE.VolterraExistence",
-  "line": 1396,
+  "line": 1402,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:stochastic-volterra-lipschitz",

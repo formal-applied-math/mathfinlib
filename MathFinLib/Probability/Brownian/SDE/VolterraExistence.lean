@@ -513,10 +513,12 @@ theorem IsVolterraSolution.exists_uniform_moment_bound {Λ : Type*}
     let v (s : ℝ≥0) (ω : Ω) := ‖β a s (X a s ω)‖ₑ + ‖σ' a s (X a s ω)‖ₑ
     have harg : Measurable fun z : ℝ≥0 × Ω ↦ (z.1, X a z.1 z.2) :=
       measurable_fst.prodMk hXj
-    have hvm : Measurable (Function.uncurry v) :=
-      ((hb a).eNorm.comp harg).add ((hσ a).eNorm.comp harg)
-    have hvg (s : ℝ≥0) : ∫⁻ ω, v s ω ^ p ∂μ ≤ D * (u a s + 1) :=
-      lintegral_growth_rpow_le (one_le_two.trans hp) (hXm s) (fun ω ↦ hG a s (X a s ω))
+    have hβm : Measurable (fun z : ℝ≥0 × Ω ↦ β a z.1 (X a z.1 z.2)) := (hb a).comp harg
+    have hσm : Measurable (fun z : ℝ≥0 × Ω ↦ σ' a z.1 (X a z.1 z.2)) := (hσ a).comp harg
+    have hvm : Measurable (Function.uncurry v) := hβm.eNorm.add hσm.eNorm
+    have hvg (s : ℝ≥0) : ∫⁻ ω, v s ω ^ p ∂μ ≤ D * (u a s + 1) := by
+      exact lintegral_growth_rpow_le (μ := μ) (X := X a s) (a := v s) (L := L)
+        (one_le_two.trans hp) (hXm s) fun ω ↦ hG a s (X a s ω)
     let d (ω : Ω) (i : ι) := (∫ s in Ioc 0 t, K (t - s) * β a s (X a s ω) i ∂timeMeasure)
       + ∑ j, localItoMod (hB.filtered j) ((hX a).diffusion t ht i j) t ω
     have he : ∀ᵐ ω ∂μ, X a t ω = v₀ + d ω := by

@@ -68,14 +68,16 @@ theorem absolutelyContinuous_prod_of_date_atoms {E : Type*} [MeasurableSpace E]
     have h : e = d := mem_singleton_iff.1 he
     subst e
     exact hd
-  have h := (ae_of_ae_map measurable_fst.aemeasurable (hP.ae_le hsec)).mono fun z hz ↦ hz z.2
+  have h : ∀ᵐ z ∂ρ, z ∉ A :=
+    (ae_of_ae_map measurable_fst.aemeasurable (hP.ae_le hsec)).mono fun z hz ↦ hz z.2
   simpa only [ae_iff, not_not, setOf_mem_eq] using h
 
 /-- Lifted priors with positive finite exercise horizon are directed by absolute continuity
 whenever the native priors are. A comparison prior uses the uniform exercise-date law, but
 membership in the lifted family imposes no restriction on the date law. -/
 theorem directedOn_liftedPriors {T : ℕ} (hT : 0 < T) {priors : Set (ProbabilityMeasure X)}
-    (hdir : DirectedOn (fun P R : ProbabilityMeasure X ↦ (P : Measure X) ≪ (R : Measure X)) priors) :
+    (hdir : DirectedOn
+      (fun P R : ProbabilityMeasure X ↦ (P : Measure X) ≪ (R : Measure X)) priors) :
     DirectedOn (fun P R : ProbabilityMeasure (X × Fin T) ↦
       (P : Measure (X × Fin T)) ≪ (R : Measure (X × Fin T))) (liftedPriors T priors) := by
   let U := Measure.uniformOfFinset (Finset.univ : Finset (Fin T))
@@ -83,15 +85,18 @@ theorem directedOn_liftedPriors {T : ℕ} (hT : 0 < T) {priors : Set (Probabilit
   let : IsProbabilityMeasure U := ⟨by
     rw [Measure.uniformOfFinset_apply]
     simp only [mem_univ, Finset.filter_true, Finset.card_univ, Fintype.card_fin]
-    exact ENNReal.div_self hcard ENNReal.natCast_ne_top⟩
+    exact ENNReal.div_self hcard (ENNReal.natCast_ne_top T)⟩
   have hpos (d : Fin T) : U {d} ≠ 0 := by
     rw [Measure.uniformOfFinset_apply_singleton_of_mem (Finset.mem_univ d)]
     simp only [Finset.card_univ, Fintype.card_fin, ne_eq, ENNReal.inv_eq_zero]
-    exact ENNReal.natCast_ne_top
+    exact ENNReal.natCast_ne_top T
   intro P hP Q hQ
   obtain ⟨R, hR, hPR, hQR⟩ := hdir (P.map Prod.fst) hP (Q.map Prod.fst) hQ
   let S : ProbabilityMeasure (X × Fin T) := ⟨(R : Measure X).prod U, inferInstance⟩
-  have hS : S.map Prod.fst = R := ProbabilityMeasure.toMeasure_injective (Measure.fst_prod _)
+  have hS : S.map Prod.fst = R := by
+    apply ProbabilityMeasure.toMeasure_injective
+    change ((R : Measure X).prod U).fst = _
+    exact Measure.fst_prod
   refine ⟨S, ?_, absolutelyContinuous_prod_of_date_atoms hPR hpos,
     absolutelyContinuous_prod_of_date_atoms hQR hpos⟩
   change S.map Prod.fst ∈ priors
@@ -101,7 +106,8 @@ theorem directedOn_liftedPriors {T : ℕ} (hT : 0 < T) {priors : Set (Probabilit
 make an arbitrage in the lifted family if it cannot in the native family. -/
 theorem noArbitrage_liftedPriors {T : ℕ} (hT : 0 < T) {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] {priors : Set (ProbabilityMeasure X)} {Y₀ : X → F}
-    (hNA : NoArbitrage priors Y₀) : NoArbitrage (liftedPriors T priors) (lift Y₀) := by
+    (hNA : Nondominated.NoArbitrage priors Y₀) :
+    Nondominated.NoArbitrage (liftedPriors T priors) (lift Y₀) := by
   intro H hH
   rw [ae_liftedPriors_iff] at hH ⊢
   exact fun P hP _ ↦ hNA H (fun Q hQ ↦ hH Q hQ ⟨0, hT⟩) P hP
@@ -123,18 +129,19 @@ variable [StandardBorelSpace Ω] [Nonempty Ω] {F G : Type*}
 all dynamic pricing products exactly when it buys a hedge. The first holding is shared across
 exercise dates. The second may depend on the first observation and the notice, not on the last
 move. The permitted priors at the last step are the corresponding native fibres. -/
-theorem twoStep_dynamic_dual {priors : Set (ProbabilityMeasure X)} {𝒟 : Set (X × ProbabilityMeasure Ω)}
+theorem twoStep_dynamic_dual {priors : Set (ProbabilityMeasure X)}
+    {𝒟 : Set (X × ProbabilityMeasure Ω)}
     {Y₀ : X → F} {Y₁ : X × Ω → G} {early : X → ℝ} {late : X × Ω → ℝ}
     (hD : IsMeasurableAnalytic 𝒟) (hY₀ : Measurable Y₀) (hY₁ : Measurable Y₁)
     (he : Measurable early) (hl : Measurable late) {C : ℝ}
     (heC : ∀ a, |early a| ≤ C) (hlC : ∀ p, |late p| ≤ C)
     (hne₀ : priors.Nonempty)
     (hdir₀ : DirectedOn (fun P R : ProbabilityMeasure X ↦ (P : Measure X) ≪ (R : Measure X)) priors)
-    (hNA₀ : NoArbitrage priors Y₀)
+    (hNA₀ : Nondominated.NoArbitrage priors Y₀)
     (hne₁ : ∀ a, ({R | (a, R) ∈ 𝒟} : Set (ProbabilityMeasure Ω)).Nonempty)
     (hdir₁ : ∀ a, DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))
       {R | (a, R) ∈ 𝒟})
-    (hNA₁ : ∀ a, NoArbitrage {R | (a, R) ∈ 𝒟} (fun ω ↦ Y₁ (a, ω))) {x : ℝ} :
+    (hNA₁ : ∀ a, Nondominated.NoArbitrage {R | (a, R) ∈ 𝒟} (fun ω ↦ Y₁ (a, ω))) {x : ℝ} :
     let Z₁ (p : (X × Fin 2) × Ω) := Y₁ (p.1.1, p.2)
     let D := twoStepPriorGraph 2 𝒟
     let P := liftedPriors 2 priors
@@ -158,7 +165,10 @@ theorem twoStep_dynamic_dual {priors : Set (ProbabilityMeasure X)} {𝒟 : Set (
     obtain ⟨R, hR⟩ := hne₀
     let U := Measure.dirac (0 : Fin 2)
     let S : ProbabilityMeasure (X × Fin 2) := ⟨(R : Measure X).prod U, inferInstance⟩
-    have hS : S.map Prod.fst = R := ProbabilityMeasure.toMeasure_injective (Measure.fst_prod _)
+    have hS : S.map Prod.fst = R := by
+      apply ProbabilityMeasure.toMeasure_injective
+      change ((R : Measure X).prod U).fst = _
+      exact Measure.fst_prod
     refine ⟨S, ?_⟩
     change S.map Prod.fst ∈ priors
     rwa [hS]

@@ -32,6 +32,8 @@ is the least capital to hedge all exercise dates with one initial static portfol
 * `no_dominating_probability`, `calibrated_family_covers_priors`: genuine nondomination and the FTAP.
 * `calibrated_digital_value`, `digital_replication`, `least_digital_capital`,
   `least_dynamic_digital_capital`: exact prices and the attaining static trade.
+* `historySizedForward_holdings`: measurable one-step hedge of both forward directions, with
+  strictly different holdings when the cash slack is less than one.
 * `native_exercise_value`, `signal_market_calibrated`, `signal_exercise_value`:
   the exercise information gap.
 * `greatest_calibrated_augmented_exercise_value`, `least_augmented_exercise_capital`:
@@ -189,6 +191,36 @@ theorem least_dynamic_digital_capital :
   refine ⟨⟨0, qs_iff_forall.2 fun ω ↦ ?_⟩, fun x ⟨θ, hθ⟩ ↦ ?_⟩
   · by_cases h : ω.1 = 1 <;> simp [digital, h]
   · simpa [move, digital] using qs_iff_forall.1 hθ (1, 0)
+
+private def forwardSize (long : Bool) : ℝ := if long then 1 else -1
+
+/-- An order at the start of the last period fixes the direction of a forward, but reveals
+nothing about the terminal stock. With cash slack less than one, one measurable rule hedges
+both directions under every prior, and the two holdings must differ. -/
+theorem historySizedForward_holdings {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
+    ∃ H : Bool → ℝ, Measurable[universalCompletion Bool] H ∧
+      (∀ b ω, (if b then (1 : ℝ) else -1) * move ω ≤ ε + H b * move ω) ∧ H false < H true := by
+  let D : Set (Bool × ProbabilityMeasure State) := univ
+  have hD : IsMeasurableAnalytic D := MeasurableSet.univ.isMeasurableAnalytic
+  have hY : Measurable (fun p : Bool × State ↦ move p.2) :=
+    measurable_move.comp measurable_snd
+  have hf : Measurable (fun p : Bool × State ↦ forwardSize p.1 * move p.2) :=
+    ((measurable_of_finite forwardSize).comp measurable_fst).mul hY
+  have hb (p : Bool × State) : ‖move p.2‖ ≤ (1 : ℝ) := by
+    simp only [move]
+    split_ifs <;> norm_num
+  obtain ⟨H, hH, hall⟩ := Nondominated.exists_universallyMeasurable_holding
+    (c := fun _ : Bool ↦ 0) hD hY hf measurable_const hb
+    (fun b ↦ ⟨forwardSize b, fun P _ ↦ ae_of_all (P : Measure State) fun ω ↦ by
+      simp [Real.inner_apply, mul_comm]⟩) hε
+  have hh (b : Bool) (ω : State) : forwardSize b * move ω ≤ ε + H b * move ω :=
+    qs_iff_forall.1 (fun P _ ↦ by
+      simpa only [zero_add, Real.inner_apply, mul_comm] using hall b P
+        (show (b, P) ∈ D from mem_univ _)) ω
+  have hlong := hh true (2, 0)
+  have hshort := hh false (0, 0)
+  norm_num [forwardSize, move] at hlong hshort
+  exact ⟨H, hH, hh, by linarith only [hlong, hshort, hε₁]⟩
 
 section Exercise
 

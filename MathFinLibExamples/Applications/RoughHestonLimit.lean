@@ -29,11 +29,13 @@ with the variance `0.09`.
 For every `H > 0`, and so for the rough model, the kernels are square integrable and the
 coefficients of the Volterra equation are path-integrable (`pathIntegrableCoeff_rough`): every
 continuous adapted process has admissible integrands, and only the equation has to be checked.
+At `H = 1/4`, the first-kind measure recovers a signed impulse, gives no more mass to the
+second unit window than the first, and the example's variance drift at zero is `0.08` with no noise.
 
 ## Scope
 
-Nothing is said about the model with `H < 1/2`: neither that a solution exists nor that it is
-unique. Each desk takes the expectation under the measure for which its state solves the equation;
+For `H < 1/2` these are deterministic checks; neither existence nor uniqueness of the state is
+proved. Each desk takes the expectation under the measure for which its state solves the equation;
 that the discounted asset is a martingale under it is not proved here. A payoff without a finite
 mean has the value `0` on both desks.
 
@@ -64,7 +66,7 @@ namespace MathFinLib.Examples.RoughHestonLimit
 open MeasureTheory ProbabilityTheory MathFinLib.Contracts MathFinLib.Heston
 open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
-open scoped NNReal
+open scoped NNReal ENNReal
 
 /-- The parameters of the test. -/
 def params : Parameters where
@@ -110,6 +112,23 @@ theorem variance_impulse_size_from_deconvolution (hH : 0 < H) (hH₂ : H < 1 / 2
         roughVarianceKernel H s ∂timeMeasure := by
       simp only [← integral_const_mul, mul_left_comm]
     _ = v := by rw [(roughVarianceKernel_resolvent hH hH₂ ht).2, mul_one]
+
+/-- At `H = 1/4` the model's variance drift at zero is `0.08` and its noise vanishes there.
+The locally finite first-kind measure recovers a signed impulse exactly and has no greater
+mass in the second year than in the first. These checks do not assert stochastic existence. -/
+theorem rough_variance_boundary_and_impulse (x v : ℝ) :
+    hestonDrift params ![x, 0] 1 = 0.08 ∧ (∀ j, hestonDiffusion params ![x, 0] 1 j = 0) ∧
+      ∃ L : Measure ℝ≥0, L (Set.Icc 1 2) ≤ L (Set.Icc 0 1) ∧ L (Set.Icc 0 1) < ∞ ∧
+        (∫ s in Set.Ioc 0 1, v * roughVarianceKernel (1 / 4) (1 - s) ∂L) = v := by
+  obtain ⟨_, _, _, _, L, hfinite, hwindow, hconvolution⟩ :=
+    roughVarianceKernel_has_boundary_resolvent (H := 1 / 4) (by norm_num) (by norm_num)
+  refine ⟨?_, fun _ ↦ ?_, L, ?_, hfinite 1, ?_⟩
+  · norm_num [hestonDrift, params]
+  · simp [hestonDiffusion]
+  · have hs := hwindow 1 (show (0 : ℝ≥0) ≤ 1 from zero_le)
+    norm_num at hs
+    exact hs
+  · rw [integral_const_mul, (hconvolution 1 zero_lt_one).2, mul_one]
 
 end Kernel
 

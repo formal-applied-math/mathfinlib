@@ -11,7 +11,7 @@ public import MathFinLib.Pricing.Market
 public import MathFinLib.Probability.Analysis.TimeClamp
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedIntegral
-public import MathFinLib.Probability.Brownian.SDE.FractionalKernelResolvent
+public import MathFinLib.Probability.Brownian.SDE.FractionalResolventMeasure
 public import MathFinLib.Probability.Brownian.SDE.VolterraKernel
 public import MathFinLib.Probability.Brownian.SDE.VolterraPath
 
@@ -22,7 +22,7 @@ The log-spot has kernel `1`. The variance uses `K_H(t) = t^(H − 1/2) / Γ(H + 
 square-root coefficient of Heston, with no restriction on the volatility of variance in the
 results below. The rough regime is `0 < H < 1/2`.
 
-This module starts from a solution of the stochastic Volterra equation. The variance equation
+The stochastic claims start from a solution of the stochastic Volterra equation. The variance equation
 identifies its mean by a deterministic linear Volterra equation under moment hypotheses. The
 log-spot equation identifies the carry-adjusted stock with the stochastic exponential of the
 correlated Brownian integral; finiteness of the Novikov moment makes it a true martingale.
@@ -42,6 +42,8 @@ of the stochastic equation.
 
 * `isVolterraKernel_roughVarianceKernel`, `roughVarianceKernel_integrableOn_sq`: the fractional
   kernel's `L²` increment estimates and square integrability on bounded maturities.
+* `roughVarianceKernel_has_boundary_resolvent`: the rough kernel and its first-kind resolvent
+  meet the deterministic kernel conditions for the nonnegative variance boundary.
 * `IsRoughHestonState.mean_variance_volterra`: the deterministic equation for mean variance.
 * `IsRoughHestonState.exists_mean_variance_profile`: that equation has a continuous profile, and
   it agrees with any continuous mean of an admissible stochastic solution.
@@ -129,6 +131,29 @@ theorem roughVarianceKernel_resolvent {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2)
       roughVarianceKernel H s ∂timeMeasure) = 1 := by
   simpa only [roughVarianceKernel, show 1 - (H + 1 / 2) = 1 / 2 - H by ring] using
     integral_fractionalKernel_complement (α := H + 1 / 2) (by linarith) (by linarith) ht
+
+/-- The rough variance kernel has the quantitative `L²` increments, positive continuous
+decreasing kernel, and nonnegative first-kind measure with decreasing closed-window mass
+used in the nonnegative-orthant argument. This checks the deterministic inputs only. -/
+theorem roughVarianceKernel_has_boundary_resolvent {H : ℝ} (hH : 0 < H) (hH₂ : H < 1 / 2) :
+    IsVolterraKernel (roughVarianceKernel H) (2 * H) ∧
+      (∀ t : ℝ≥0, 0 < t → 0 < roughVarianceKernel H t) ∧
+      ContinuousOn (roughVarianceKernel H) (Ioi 0) ∧
+      AntitoneOn (roughVarianceKernel H) (Ioi 0) ∧
+      ∃ L : Measure ℝ≥0, (∀ T, L (Icc 0 T) < ∞) ∧
+        (∀ h, Antitone fun s : ℝ≥0 ↦ L (Icc s (s + h))) ∧
+        ∀ t > 0, IntegrableOn (fun s ↦ roughVarianceKernel H (t - s)) (Ioc 0 t) L ∧
+          (∫ s in Ioc 0 t, roughVarianceKernel H (t - s) ∂L) = 1 := by
+  have hα : 0 < H + 1 / 2 := by linarith
+  have hα₁ : H + 1 / 2 < 1 := by linarith
+  have hc : ContinuousOn (roughVarianceKernel H) (Ioi 0) := by
+    refine (ContinuousOn.rpow_const (f := fun t : ℝ≥0 ↦ (t : ℝ)) continuous_subtype_val.continuousOn
+      (fun t ht ↦ Or.inl (NNReal.coe_pos.2 ht).ne')).div_const _
+  exact ⟨isVolterraKernel_roughVarianceKernel hH hH₂.le,
+    fun _ ht ↦ fractionalKernel_pos hα ht, hc, fractionalKernel_antitoneOn hα hα₁.le,
+    fractionalResolventMeasure (H + 1 / 2), fractionalResolventMeasure_Icc_lt_top hα₁,
+    fractionalResolventMeasure_antitone_window hα hα₁,
+    fun _ ht ↦ integral_fractionalKernel_resolventMeasure hα hα₁ ht⟩
 
 /-- Both rows of the Heston kernel are locally square integrable. -/
 theorem roughHestonKernel_integrableOn_sq {H : ℝ} (hH : 0 < H) (t : ℝ≥0) :

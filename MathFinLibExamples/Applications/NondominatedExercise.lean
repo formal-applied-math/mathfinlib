@@ -474,27 +474,11 @@ theorem orderedForward_pricing_bound_iff {x : ℝ} :
     simpa only [Nondominated.TwoStepSuperhedges, mem_univ, true_implies, Function.comp_apply] using
       (orderedForward_capital_iff (x := x)))
 
-/-- Buying the two-step market's digital at its inception quote of `1/2` reduces its least
-hedging capital from `1` to `1/2`. A matched flat conditional law values it at `1`, an equal
-mix of the matched wings at `0`, and their product-law mixture calibrates it at `1/2`. -/
-theorem orderedDigital_quote_lowers_capital {x : ℝ} :
-    let Y₁ := fun p : Bool × State ↦ move p.2
-    let f := fun p : Bool × State ↦ digital p.2
-    let g := fun p ↦ f p - 1 / 2
-    (Nondominated.TwoStepSuperhedges univ orderedPriors forwardSize Y₁ f x ↔ 1 ≤ x) ∧
-      ((∃ h : ℝ, Nondominated.TwoStepSuperhedges univ orderedPriors forwardSize Y₁
-        (fun p ↦ f p - h * g p) x) ↔ 1 / 2 ≤ x) := by
-  intro Y₁ f g
-  let S := Nondominated.twoStepPricingMeasures univ orderedPriors forwardSize Y₁
-  have hne₁ (b : Bool) : ({R | (b, R) ∈ orderedPriors} : Set (ProbabilityMeasure State)).Nonempty :=
-    ⟨pointLaw (orderAtom b 0), atom_mem_orderedPriors b 0⟩
-  have hdir₁ (b : Bool) : DirectedOn (fun P R : ProbabilityMeasure State ↦
-      (P : Measure State) ≪ (R : Measure State)) {R | (b, R) ∈ orderedPriors} :=
-    Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b}
-  have hNA₁ (b : Bool) :
-      Nondominated.NoArbitrage {R | (b, R) ∈ orderedPriors} (fun ω ↦ Y₁ (b, ω)) :=
-    noArbitrage_of_opposite_atoms (u := orderAtom b 2) (d := orderAtom b 0)
-      (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl
+private theorem orderedDigital_value_law (flat : Bool) :
+    ∃ R ∈ Nondominated.twoStepPricingMeasures univ orderedPriors forwardSize (fun p ↦ move p.2),
+      (∫ p, digital p.2 ∂(R : Measure (Bool × State))) = if flat then 1 else 0 := by
+  let Y₁ := fun p : Bool × State ↦ move p.2
+  let f := fun p : Bool × State ↦ digital p.2
   let a : ℝ≥0∞ := 1 / 2
   have ha : a + a = 1 := ENNReal.add_halves 1
   have haf : a ≠ ∞ := ne_top_of_le_ne_top ENNReal.one_ne_top (ha ▸ le_self_add : a ≤ 1)
@@ -549,29 +533,57 @@ theorem orderedDigital_quote_lowers_capital {x : ℝ} :
   have hfC (p : Bool × State) : |f p| ≤ 1 := by unfold f digital; split <;> norm_num
   have hfI (R : ProbabilityMeasure (Bool × State)) : Integrable f (R : Measure (Bool × State)) :=
     .of_bound hfm.aestronglyMeasurable 1 (ae_of_all _ fun p ↦ by simpa using hfC p)
-  have hLaw (flat : Bool) : ∃ R ∈ S,
-      (∫ p, f p ∂(R : Measure (Bool × State))) = if flat then 1 else 0 := by
-    let κ : Kernel Bool State := ⟨fun b ↦ U flat b, measurable_of_finite _⟩
-    letI : IsMarkovKernel κ := ⟨fun b ↦ (U flat b).2⟩
-    let R : ProbabilityMeasure (Bool × State) := ⟨(Q₀ : Measure Bool) ⊗ₘ κ, inferInstance⟩
-    have hκ (b : Bool) : (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈
-        Nondominated.localPricingGraph orderedPriors Y₁ := by
-      change U flat b ∈ Nondominated.pricingMeasures {P | (b, P) ∈ orderedPriors} move
-      refine ⟨.of_bound measurable_move.aestronglyMeasurable 1 (ae_of_all _ fun ω ↦ ?_),
-        hcenter flat b, U flat b, hallowed flat b, Measure.AbsolutelyContinuous.rfl⟩
-      unfold move
-      split_ifs <;> norm_num
-    refine ⟨R, ⟨Q₀, hQ₀, κ, inferInstance, ae_of_all _ hκ, rfl, Q₀, mem_univ _,
-      κ, inferInstance, ae_of_all _ (hallowed flat), Measure.AbsolutelyContinuous.rfl⟩, ?_⟩
-    have h := hfI R
-    change Integrable f ((Q₀ : Measure Bool) ⊗ₘ κ) at h
-    change (∫ p, f p ∂((Q₀ : Measure Bool) ⊗ₘ κ)) = _
-    rw [Measure.integral_compProd h]
-    change (∫ b, ∫ ω, digital ω ∂(U flat b : Measure State) ∂(Q₀ : Measure Bool)) = _
-    simp_rw [hvalue]
-    rw [integral_const, probReal_univ, one_smul]
-  obtain ⟨Rf, hRf, hflat⟩ := hLaw true
-  obtain ⟨Rw, hRw, hwing'⟩ := hLaw false
+  let κ : Kernel Bool State := ⟨fun b ↦ U flat b, measurable_of_finite _⟩
+  letI : IsMarkovKernel κ := ⟨fun b ↦ (U flat b).2⟩
+  let R : ProbabilityMeasure (Bool × State) := ⟨(Q₀ : Measure Bool) ⊗ₘ κ, inferInstance⟩
+  have hκ (b : Bool) : (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈
+      Nondominated.localPricingGraph orderedPriors Y₁ := by
+    change U flat b ∈ Nondominated.pricingMeasures {P | (b, P) ∈ orderedPriors} move
+    refine ⟨.of_bound measurable_move.aestronglyMeasurable 1 (ae_of_all _ fun ω ↦ ?_),
+      hcenter flat b, U flat b, hallowed flat b, Measure.AbsolutelyContinuous.rfl⟩
+    unfold move
+    split_ifs <;> norm_num
+  refine ⟨R, ⟨Q₀, hQ₀, κ, inferInstance, ae_of_all _ hκ, rfl, Q₀, mem_univ _,
+    κ, inferInstance, ae_of_all _ (hallowed flat), Measure.AbsolutelyContinuous.rfl⟩, ?_⟩
+  have h := hfI R
+  change Integrable f ((Q₀ : Measure Bool) ⊗ₘ κ) at h
+  change (∫ p, f p ∂((Q₀ : Measure Bool) ⊗ₘ κ)) = _
+  rw [Measure.integral_compProd h]
+  change (∫ b, ∫ ω, digital ω ∂(U flat b : Measure State) ∂(Q₀ : Measure Bool)) = _
+  simp_rw [hvalue]
+  rw [integral_const, probReal_univ, one_smul]
+
+/-- Buying the two-step market's digital at its inception quote of `1/2` reduces its least
+hedging capital from `1` to `1/2`. A matched flat conditional law values it at `1`, an equal
+mix of the matched wings at `0`, and their product-law mixture calibrates it at `1/2`. -/
+theorem orderedDigital_quote_lowers_capital {x : ℝ} :
+    let Y₁ := fun p : Bool × State ↦ move p.2
+    let f := fun p : Bool × State ↦ digital p.2
+    let g := fun p ↦ f p - 1 / 2
+    (Nondominated.TwoStepSuperhedges univ orderedPriors forwardSize Y₁ f x ↔ 1 ≤ x) ∧
+      ((∃ h : ℝ, Nondominated.TwoStepSuperhedges univ orderedPriors forwardSize Y₁
+        (fun p ↦ f p - h * g p) x) ↔ 1 / 2 ≤ x) := by
+  intro Y₁ f g
+  let S := Nondominated.twoStepPricingMeasures univ orderedPriors forwardSize Y₁
+  have hne₁ (b : Bool) : ({R | (b, R) ∈ orderedPriors} : Set (ProbabilityMeasure State)).Nonempty :=
+    ⟨pointLaw (orderAtom b 0), atom_mem_orderedPriors b 0⟩
+  have hdir₁ (b : Bool) : DirectedOn (fun P R : ProbabilityMeasure State ↦
+      (P : Measure State) ≪ (R : Measure State)) {R | (b, R) ∈ orderedPriors} :=
+    Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b}
+  have hNA₁ (b : Bool) :
+      Nondominated.NoArbitrage {R | (b, R) ∈ orderedPriors} (fun ω ↦ Y₁ (b, ω)) :=
+    noArbitrage_of_opposite_atoms (u := orderAtom b 2) (d := orderAtom b 0)
+      (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl
+  let a : ℝ≥0∞ := 1 / 2
+  have ha : a + a = 1 := ENNReal.add_halves 1
+  have haf : a ≠ ∞ := ne_top_of_le_ne_top ENNReal.one_ne_top (ha ▸ le_self_add : a ≤ 1)
+  have har : a.toReal = 1 / 2 := by norm_num [a, ENNReal.toReal_div]
+  have hfm : Measurable f := measurable_digital.comp measurable_snd
+  have hfC (p : Bool × State) : |f p| ≤ 1 := by unfold f digital; split <;> norm_num
+  have hfI (R : ProbabilityMeasure (Bool × State)) : Integrable f (R : Measure (Bool × State)) :=
+    .of_bound hfm.aestronglyMeasurable 1 (ae_of_all _ fun p ↦ by simpa using hfC p)
+  obtain ⟨Rf, hRf, hflat⟩ := orderedDigital_value_law true
+  obtain ⟨Rw, hRw, hwing'⟩ := orderedDigital_value_law false
   have hnet (R : ProbabilityMeasure (Bool × State)) :
       (∫ p, g p ∂(R : Measure (Bool × State))) =
         (∫ p, f p ∂(R : Measure (Bool × State))) - 1 / 2 := by
@@ -592,7 +604,8 @@ theorem orderedDigital_quote_lowers_capital {x : ℝ} :
     unfold g f digital
     split <;> norm_num
   have hY : Measurable Y₁ := measurable_move.comp measurable_snd
-  have hnonempty : (univ : Set (ProbabilityMeasure Bool)).Nonempty := ⟨Q₀, mem_univ _⟩
+  have hnonempty : (univ : Set (ProbabilityMeasure Bool)).Nonempty :=
+    ⟨⟨Measure.dirac false, inferInstance⟩, mem_univ _⟩
   have hd := Nondominated.twoStepSuperhedges_iff_forall_integral_le
     isMeasurableAnalytic_orderedPriors measurable_forwardSize hY hfm.isUpperSemianalytic hfC
     hnonempty directedOn_forwardPriors noArbitrage_forwardSize hne₁ hdir₁ hNA₁ (x := x)
@@ -610,6 +623,135 @@ theorem orderedDigital_quote_lowers_capital {x : ℝ} :
     simpa only [hprice] using h Rc hRc hz
   · rw [hnet] at hz
     rwa [sub_eq_zero.mp hz]
+
+/-- In the exercise-time market, the holder can take `1/2` at date one or the digital at date
+two. Buying half of the digital at inception hedges both notices for `3/4` in cash. For the
+lower bound, one pricing law exercises early on the wing branch and another exercises late
+on the flat branch. Their initial notice marginals are disjoint; their mixture calibrates
+the quote and attains `3/4`. -/
+theorem orderedAmerican_quoted_capital_iff {x : ℝ} :
+    let P := Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool))
+    let D := Exercise.twoStepPriorGraph 2 orderedPriors
+    let Y₀ := Exercise.lift (T := 2) forwardSize
+    let Y₁ := fun p : (Bool × Fin 2) × State ↦ move p.2
+    let f := Exercise.twoStepExercisePayoff (fun _ : Bool ↦ 1 / 2) (fun p ↦ digital p.2)
+    let g := fun p : (Bool × Fin 2) × State ↦ digital p.2 - 1 / 2
+    (∃ h : ℝ, Nondominated.TwoStepSuperhedges P D Y₀ Y₁ (fun p ↦ f p - h * g p) x) ↔
+      3 / 4 ≤ x := by
+  intro P D Y₀ Y₁ f g
+  let S := Nondominated.twoStepPricingMeasures P D Y₀ Y₁
+  have hY₀ : Measurable Y₀ := measurable_forwardSize.comp measurable_fst
+  have hY₁ : Measurable Y₁ := measurable_move.comp measurable_snd
+  have hdm : Measurable (fun p : (Bool × Fin 2) × State ↦ digital p.2) :=
+    measurable_digital.comp measurable_snd
+  have hgm : Measurable g := hdm.sub measurable_const
+  have hfm : Measurable f := by
+    change Measurable (fun p : (Bool × Fin 2) × State ↦
+      if p.1.2.val + 1 = 1 then 1 / 2 else digital p.2)
+    have hm : Measurable (fun p : (Bool × Fin 2) × State ↦ p.1.2.val + 1) :=
+      Measurable.of_discrete.comp (measurable_snd.comp measurable_fst)
+    exact Measurable.ite (hm (measurableSet_singleton 1)) measurable_const hdm
+  have hgC (p : (Bool × Fin 2) × State) : |g p| ≤ (1 / 2 : ℝ) := by
+    unfold g digital
+    split <;> norm_num
+  have hfC (p : (Bool × Fin 2) × State) : |f p| ≤ (1 : ℝ) := by
+    unfold f Exercise.twoStepExercisePayoff Exercise.terminalPayoff
+    split
+    · norm_num
+    · unfold digital
+      split <;> norm_num
+  let j (d : Fin 2) (p : Bool × State) := ((p.1, d), p.2)
+  have hj (d : Fin 2) : Measurable (j d) :=
+    ((measurable_fst.prodMk measurable_const).prodMk measurable_snd)
+  obtain ⟨Rf, hRf, hflat⟩ := orderedDigital_value_law true
+  obtain ⟨Rw, hRw, hwing⟩ := orderedDigital_value_law false
+  let Re := Rw.map (j 0)
+  let Rl := Rf.map (j 1)
+  have hRe : Re ∈ S :=
+    Exercise.twoStepPricingMeasures_map_section 0 measurable_forwardSize.stronglyMeasurable hRw
+  have hRl : Rl ∈ S :=
+    Exercise.twoStepPricingMeasures_map_section 1 measurable_forwardSize.stronglyMeasurable hRf
+  have hflat' : (∫ p, digital p.2 ∂(Rf : Measure (Bool × State))) = 1 := hflat
+  have hwing' : (∫ p, digital p.2 ∂(Rw : Measure (Bool × State))) = 0 := hwing
+  have hdf (R : ProbabilityMeasure (Bool × State)) :
+      Integrable (fun p ↦ digital p.2) (R : Measure (Bool × State)) :=
+    .of_bound (measurable_digital.comp measurable_snd).aestronglyMeasurable 1
+      (ae_of_all _ fun p ↦ by unfold digital; split <;> norm_num)
+  have hmapg (R : ProbabilityMeasure (Bool × State)) (d : Fin 2) :
+      (∫ p, g p ∂((R.map (j d) : ProbabilityMeasure ((Bool × Fin 2) × State)) : Measure _)) =
+        (∫ p, digital p.2 ∂(R : Measure (Bool × State))) - 1 / 2 := by
+    change (∫ p, g p ∂((R : Measure (Bool × State)).map (j d))) = _
+    rw [integral_map (hj d).aemeasurable hgm.aestronglyMeasurable]
+    change (∫ p, digital p.2 - 1 / 2 ∂(R : Measure (Bool × State))) = _
+    rw [integral_sub (hdf R) (integrable_const _), integral_const, probReal_univ, one_smul]
+  have hRe_g : ∫ p, g p ∂(Re : Measure _) = -(1 / 2) := by
+    change (∫ p, g p ∂((Rw.map (j 0) : ProbabilityMeasure ((Bool × Fin 2) × State)) :
+      Measure _)) = _
+    rw [hmapg, hwing', zero_sub]
+  have hRl_g : ∫ p, g p ∂(Rl : Measure _) = 1 / 2 := by
+    change (∫ p, g p ∂((Rf.map (j 1) : ProbabilityMeasure ((Bool × Fin 2) × State)) :
+      Measure _)) = _
+    rw [hmapg, hflat']
+    norm_num
+  have hRe_f : ∫ p, f p ∂(Re : Measure _) = 1 / 2 := by
+    change (∫ p, f p ∂((Rw : Measure (Bool × State)).map (j 0))) = _
+    rw [integral_map (hj 0).aemeasurable hfm.aestronglyMeasurable]
+    change (∫ _ : Bool × State, (1 / 2 : ℝ) ∂(Rw : Measure (Bool × State))) = _
+    rw [integral_const, probReal_univ, one_smul]
+  have hRl_f : ∫ p, f p ∂(Rl : Measure _) = 1 := by
+    change (∫ p, f p ∂((Rf : Measure (Bool × State)).map (j 1))) = _
+    rw [integral_map (hj 1).aemeasurable hfm.aestronglyMeasurable]
+    exact hflat'
+  have hD : IsMeasurableAnalytic D :=
+    isMeasurableAnalytic_orderedPriors.preimage
+      (f := fun p : (Bool × Fin 2) × ProbabilityMeasure State ↦ (p.1.1, p.2)) (by fun_prop)
+  have hne₀ : P.Nonempty := ⟨⟨Measure.dirac (false, 0), inferInstance⟩, mem_univ _⟩
+  have hdir₀ := Exercise.directedOn_liftedPriors (T := 2) (by decide) directedOn_forwardPriors
+  have hNA₀ := Exercise.noArbitrage_liftedPriors (T := 2) (by decide) noArbitrage_forwardSize
+  have hne₁ (b : Bool × Fin 2) :
+      ({R | (b, R) ∈ D} : Set (ProbabilityMeasure State)).Nonempty :=
+    ⟨pointLaw (orderAtom b.1 0), atom_mem_orderedPriors b.1 0⟩
+  have hdir₁ (b : Bool × Fin 2) : DirectedOn (fun Q R : ProbabilityMeasure State ↦
+      (Q : Measure State) ≪ (R : Measure State)) {R | (b, R) ∈ D} :=
+    Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b.1}
+  have hNA₁ (b : Bool × Fin 2) : Nondominated.NoArbitrage {R | (b, R) ∈ D}
+      (fun ω ↦ Y₁ (b, ω)) :=
+    noArbitrage_of_opposite_atoms (u := orderAtom b.1 2) (d := orderAtom b.1 0)
+      (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl
+  let a : ℝ≥0∞ := 1 / 2
+  have ha : a + a = 1 := ENNReal.add_halves 1
+  have haf : a ≠ ∞ := ne_top_of_le_ne_top ENNReal.one_ne_top (ha ▸ le_self_add : a ≤ 1)
+  have har : a.toReal = 1 / 2 := by norm_num [a, ENNReal.toReal_div]
+  obtain ⟨Rc, hRc, hc⟩ :=
+    Nondominated.exists_twoStepPricingMeasures_smul_add hD hdir₀ hne₁ hdir₁ hRe hRl ha
+  have hmixInt (k : (Bool × Fin 2) × State → ℝ) (hkm : Measurable k) {C : ℝ}
+      (hk : ∀ z, |k z| ≤ C) :
+      (∫ p, k p ∂(Rc : Measure _)) =
+        a.toReal • (∫ p, k p ∂(Re : Measure _)) + a.toReal • (∫ p, k p ∂(Rl : Measure _)) := by
+    have hi (R : ProbabilityMeasure ((Bool × Fin 2) × State)) : Integrable k (R : Measure _) :=
+      .of_bound hkm.aestronglyMeasurable C (ae_of_all _ fun p ↦ by simpa using hk p)
+    rw [hc, integral_add_measure ((hi Re).smul_measure haf) ((hi Rl).smul_measure haf),
+      integral_smul_measure, integral_smul_measure]
+  have hc_g : (∫ p, g p ∂(Rc : Measure _)) = 0 := by
+    rw [hmixInt g hgm hgC, hRe_g, hRl_g, har]
+    norm_num
+  have hc_f : (∫ p, f p ∂(Rc : Measure _)) = 3 / 4 := by
+    rw [hmixInt f hfm hfC, hRe_f, hRl_f, har]
+    norm_num
+  have hquote' : ((∃ Q ∈ S, 0 < ∫ p, g p ∂(Q : Measure _)) ∧
+      ∃ Q ∈ S, (∫ p, g p ∂(Q : Measure _)) < 0) :=
+    ⟨⟨Rl, hRl, by rw [hRl_g]; norm_num⟩, ⟨Re, hRe, by rw [hRe_g]; norm_num⟩⟩
+  constructor
+  · intro h
+    have hd := Nondominated.twoStep_inception_superhedges_iff
+      (𝒟 := D) (Y₀ := Y₀) (Y₁ := Y₁) (g := g) hD hY₀ hY₁ hfm.isUpperSemianalytic hgm hfC hgC
+      hne₀ hdir₀ hNA₀ hne₁ hdir₁ hNA₁ (Or.inr hquote')
+    simpa only [hc_f] using hd.1 h Rc hRc hc_g
+  · intro hx
+    refine ⟨1 / 2, 0, fun _ ↦ 0, measurable_const, fun Q _ η _ _ ↦ ae_of_all _ fun p ↦ ?_⟩
+    simp only [inner_zero_left, add_zero]
+    unfold f g Exercise.twoStepExercisePayoff Exercise.terminalPayoff digital
+    split_ifs <;> norm_num <;> linarith only [hx]
 
 section Exercise
 

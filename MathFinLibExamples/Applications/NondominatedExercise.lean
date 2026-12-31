@@ -614,7 +614,11 @@ theorem orderedDigital_quote_lowers_capital {x : ℝ} :
     (hfm.sub measurable_const) hfC hDg hnonempty directedOn_forwardPriors noArbitrage_forwardSize
     hne₁ hdir₁ hNA₁ (Or.inr hQuotes) (x := x)
   refine ⟨hd.trans ⟨fun h ↦ ?_, fun hx Q _ ↦ ?_⟩, hs.trans ⟨fun h ↦ ?_, fun hx Q _ hz ↦ ?_⟩⟩
-  · simpa only [hflat, if_true] using h Rf hRf
+  · have he : (∫ p, f p ∂(Rf : Measure (Bool × State))) = 1 := by
+      change (∫ p, digital p.2 ∂(Rf : Measure (Bool × State))) = 1
+      exact hflat
+    have hr := h Rf hRf
+    rwa [he] at hr
   · refine (integral_mono_ae (hfI Q) (integrable_const 1)
       (ae_of_all _ fun p ↦ (le_abs_self _).trans (hfC p))).trans ?_
     rwa [integral_const, probReal_univ, one_smul]
@@ -624,42 +628,48 @@ theorem orderedDigital_quote_lowers_capital {x : ℝ} :
   · rw [hnet] at hz
     rwa [sub_eq_zero.mp hz]
 
-/-- In the exercise-time market, the holder can take `1/2` at date one or the digital at date
-two. Buying half of the digital at inception hedges both notices for `3/4` in cash. For the
-lower bound, one pricing law exercises early on the wing branch and another exercises late
-on the flat branch. Their initial notice marginals are disjoint; their mixture calibrates
-the quote and attains `3/4`. -/
-theorem orderedAmerican_quoted_capital_iff {x : ℝ} :
+private abbrev NoticedState := (Bool × Fin 2) × State
+
+private noncomputable def orderedAmericanReward : NoticedState → ℝ :=
+  Exercise.twoStepExercisePayoff (fun _ : Bool ↦ 1 / 2) (fun p ↦ digital p.2)
+
+private noncomputable def orderedAmericanQuote (p : NoticedState) : ℝ := digital p.2 - 1 / 2
+
+private theorem measurable_orderedAmericanReward : Measurable orderedAmericanReward := by
+  change Measurable (fun p : NoticedState ↦ if p.1.2.val + 1 = 1 then 1 / 2 else digital p.2)
+  have hm : Measurable (fun d : Fin 2 ↦ d.val + 1) := measurable_of_finite _
+  exact Measurable.ite
+    ((hm.comp (measurable_snd.comp measurable_fst)) (measurableSet_singleton 1))
+    measurable_const (measurable_digital.comp measurable_snd)
+
+private theorem abs_orderedAmericanReward_le (p : NoticedState) : |orderedAmericanReward p| ≤ 1 := by
+  change |if p.1.2.val + 1 = 1 then (1 / 2 : ℝ) else digital p.2| ≤ 1
+  split
+  · norm_num
+  · unfold digital
+    split <;> norm_num
+
+private theorem measurable_orderedAmericanQuote : Measurable orderedAmericanQuote :=
+  (measurable_digital.comp measurable_snd).sub measurable_const
+
+private theorem abs_orderedAmericanQuote_le (p : NoticedState) : |orderedAmericanQuote p| ≤ 1 / 2 := by
+  unfold orderedAmericanQuote digital
+  split <;> norm_num
+
+private theorem orderedAmerican_pricing_witnesses :
     let P := Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool))
     let D := Exercise.twoStepPriorGraph 2 orderedPriors
-    let Y₀ := Exercise.lift (T := 2) forwardSize
-    let Y₁ := fun p : (Bool × Fin 2) × State ↦ move p.2
-    let f := Exercise.twoStepExercisePayoff (fun _ : Bool ↦ 1 / 2) (fun p ↦ digital p.2)
-    let g := fun p : (Bool × Fin 2) × State ↦ digital p.2 - 1 / 2
-    (∃ h : ℝ, Nondominated.TwoStepSuperhedges P D Y₀ Y₁ (fun p ↦ f p - h * g p) x) ↔
-      3 / 4 ≤ x := by
-  intro P D Y₀ Y₁ f g
-  let S := Nondominated.twoStepPricingMeasures P D Y₀ Y₁
-  have hY₀ : Measurable Y₀ := measurable_forwardSize.comp measurable_fst
-  have hY₁ : Measurable Y₁ := measurable_move.comp measurable_snd
-  have hdm : Measurable (fun p : (Bool × Fin 2) × State ↦ digital p.2) :=
-    measurable_digital.comp measurable_snd
-  have hgm : Measurable g := hdm.sub measurable_const
-  have hfm : Measurable f := by
-    change Measurable (fun p : (Bool × Fin 2) × State ↦
-      if p.1.2.val + 1 = 1 then 1 / 2 else digital p.2)
-    have hm : Measurable (fun p : (Bool × Fin 2) × State ↦ p.1.2.val + 1) :=
-      Measurable.of_discrete.comp (measurable_snd.comp measurable_fst)
-    exact Measurable.ite (hm (measurableSet_singleton 1)) measurable_const hdm
-  have hgC (p : (Bool × Fin 2) × State) : |g p| ≤ (1 / 2 : ℝ) := by
-    unfold g digital
-    split <;> norm_num
-  have hfC (p : (Bool × Fin 2) × State) : |f p| ≤ (1 : ℝ) := by
-    unfold f Exercise.twoStepExercisePayoff Exercise.terminalPayoff
-    split
-    · norm_num
-    · unfold digital
-      split <;> norm_num
+    let S := Nondominated.twoStepPricingMeasures P D (Exercise.lift forwardSize)
+      (fun p ↦ move p.2)
+    (∃ Rc ∈ S, (∫ p, orderedAmericanQuote p ∂(Rc : Measure NoticedState)) = 0 ∧
+      (∫ p, orderedAmericanReward p ∂(Rc : Measure NoticedState)) = 3 / 4) ∧
+      (∃ Q ∈ S, 0 < ∫ p, orderedAmericanQuote p ∂(Q : Measure NoticedState)) ∧
+      ∃ Q ∈ S, (∫ p, orderedAmericanQuote p ∂(Q : Measure NoticedState)) < 0 := by
+  intro P D S
+  let f := orderedAmericanReward
+  let g := orderedAmericanQuote
+  have hfm : Measurable f := measurable_orderedAmericanReward
+  have hgm : Measurable g := measurable_orderedAmericanQuote
   let j (d : Fin 2) (p : Bool × State) := ((p.1, d), p.2)
   have hj (d : Fin 2) : Measurable (j d) :=
     ((measurable_fst.prodMk measurable_const).prodMk measurable_snd)
@@ -705,19 +715,13 @@ theorem orderedAmerican_quoted_capital_iff {x : ℝ} :
   have hD : IsMeasurableAnalytic D :=
     isMeasurableAnalytic_orderedPriors.preimage
       (f := fun p : (Bool × Fin 2) × ProbabilityMeasure State ↦ (p.1.1, p.2)) (by fun_prop)
-  have hne₀ : P.Nonempty := ⟨⟨Measure.dirac (false, 0), inferInstance⟩, mem_univ _⟩
   have hdir₀ := Exercise.directedOn_liftedPriors (T := 2) (by decide) directedOn_forwardPriors
-  have hNA₀ := Exercise.noArbitrage_liftedPriors (T := 2) (by decide) noArbitrage_forwardSize
   have hne₁ (b : Bool × Fin 2) :
       ({R | (b, R) ∈ D} : Set (ProbabilityMeasure State)).Nonempty :=
     ⟨pointLaw (orderAtom b.1 0), atom_mem_orderedPriors b.1 0⟩
   have hdir₁ (b : Bool × Fin 2) : DirectedOn (fun Q R : ProbabilityMeasure State ↦
       (Q : Measure State) ≪ (R : Measure State)) {R | (b, R) ∈ D} :=
     Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b.1}
-  have hNA₁ (b : Bool × Fin 2) : Nondominated.NoArbitrage {R | (b, R) ∈ D}
-      (fun ω ↦ Y₁ (b, ω)) :=
-    noArbitrage_of_opposite_atoms (u := orderAtom b.1 2) (d := orderAtom b.1 0)
-      (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl
   let a : ℝ≥0∞ := 1 / 2
   have ha : a + a = 1 := ENNReal.add_halves 1
   have haf : a ≠ ∞ := ne_top_of_le_ne_top ENNReal.one_ne_top (ha ▸ le_self_add : a ≤ 1)
@@ -733,25 +737,65 @@ theorem orderedAmerican_quoted_capital_iff {x : ℝ} :
     rw [hc, integral_add_measure ((hi Re).smul_measure haf) ((hi Rl).smul_measure haf),
       integral_smul_measure, integral_smul_measure]
   have hc_g : (∫ p, g p ∂(Rc : Measure _)) = 0 := by
-    rw [hmixInt g hgm hgC, hRe_g, hRl_g, har]
+    rw [hmixInt g hgm abs_orderedAmericanQuote_le, hRe_g, hRl_g, har]
     norm_num
   have hc_f : (∫ p, f p ∂(Rc : Measure _)) = 3 / 4 := by
-    rw [hmixInt f hfm hfC, hRe_f, hRl_f, har]
+    rw [hmixInt f hfm abs_orderedAmericanReward_le, hRe_f, hRl_f, har]
     norm_num
-  have hquote' : ((∃ Q ∈ S, 0 < ∫ p, g p ∂(Q : Measure _)) ∧
-      ∃ Q ∈ S, (∫ p, g p ∂(Q : Measure _)) < 0) :=
-    ⟨⟨Rl, hRl, by rw [hRl_g]; norm_num⟩, ⟨Re, hRe, by rw [hRe_g]; norm_num⟩⟩
+  exact ⟨⟨Rc, hRc, hc_g, hc_f⟩, ⟨Rl, hRl, by rw [hRl_g]; norm_num⟩,
+    ⟨Re, hRe, by rw [hRe_g]; norm_num⟩⟩
+
+/-- In the exercise-time market, the holder can take `1/2` at date one or the digital at date
+two. Buying half of the digital at inception hedges both notices for `3/4` in cash. For the
+lower bound, one pricing law exercises early on the wing branch and another exercises late
+on the flat branch. Their initial notice marginals are disjoint; their mixture calibrates
+the quote and attains `3/4`. -/
+theorem orderedAmerican_quoted_capital_iff {x : ℝ} :
+    let P := Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool))
+    let D := Exercise.twoStepPriorGraph 2 orderedPriors
+    let Y₀ := Exercise.lift (T := 2) forwardSize
+    let Y₁ := fun p : (Bool × Fin 2) × State ↦ move p.2
+    let f := Exercise.twoStepExercisePayoff (fun _ : Bool ↦ 1 / 2) (fun p ↦ digital p.2)
+    let g := fun p : (Bool × Fin 2) × State ↦ digital p.2 - 1 / 2
+    (∃ h : ℝ, Nondominated.TwoStepSuperhedges P D Y₀ Y₁ (fun p ↦ f p - h * g p) x) ↔
+      3 / 4 ≤ x := by
+  intro P D Y₀ Y₁ f g
+  have hD : IsMeasurableAnalytic D :=
+    isMeasurableAnalytic_orderedPriors.preimage
+      (f := fun p : (Bool × Fin 2) × ProbabilityMeasure State ↦ (p.1.1, p.2)) (by fun_prop)
+  have hne₀ : P.Nonempty := ⟨⟨Measure.dirac (false, 0), inferInstance⟩, mem_univ _⟩
+  have hdir₀ := Exercise.directedOn_liftedPriors (T := 2) (by decide) directedOn_forwardPriors
+  have hNA₀ := Exercise.noArbitrage_liftedPriors (T := 2) (by decide) noArbitrage_forwardSize
+  have hne₁ (b : Bool × Fin 2) :
+      ({R | (b, R) ∈ D} : Set (ProbabilityMeasure State)).Nonempty :=
+    ⟨pointLaw (orderAtom b.1 0), atom_mem_orderedPriors b.1 0⟩
+  have hdir₁ (b : Bool × Fin 2) : DirectedOn (fun Q R : ProbabilityMeasure State ↦
+      (Q : Measure State) ≪ (R : Measure State)) {R | (b, R) ∈ D} :=
+    Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b.1}
+  have hNA₁ (b : Bool × Fin 2) : Nondominated.NoArbitrage {R | (b, R) ∈ D}
+      (fun ω ↦ Y₁ (b, ω)) :=
+    noArbitrage_of_opposite_atoms (u := orderAtom b.1 2) (d := orderAtom b.1 0)
+      (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl
   constructor
   · intro h
+    obtain ⟨⟨Rc, hRc, hc_g, hc_f⟩, hquote'⟩ := orderedAmerican_pricing_witnesses
     have hd := Nondominated.twoStep_inception_superhedges_iff
-      (𝒟 := D) (Y₀ := Y₀) (Y₁ := Y₁) (g := g) hD hY₀ hY₁ hfm.isUpperSemianalytic hgm hfC hgC
-      hne₀ hdir₀ hNA₀ hne₁ hdir₁ hNA₁ (Or.inr hquote')
-    simpa only [hc_f] using hd.1 h Rc hRc hc_g
+      (𝒟 := D) (Y₀ := Y₀) (Y₁ := Y₁) (f := f) (g := g) hD
+      (measurable_forwardSize.comp measurable_fst) (measurable_move.comp measurable_snd)
+      measurable_orderedAmericanReward.isUpperSemianalytic measurable_orderedAmericanQuote
+      abs_orderedAmericanReward_le abs_orderedAmericanQuote_le
+      hne₀ hdir₀ hNA₀ hne₁ hdir₁ hNA₁ (Or.inr hquote') (x := x)
+    have hr := hd.1 h Rc hRc hc_g
+    change (∫ p, orderedAmericanReward p ∂(Rc : Measure NoticedState)) ≤ x at hr
+    rwa [hc_f] at hr
   · intro hx
     refine ⟨1 / 2, 0, fun _ ↦ 0, measurable_const, fun Q _ η _ _ ↦ ae_of_all _ fun p ↦ ?_⟩
     simp only [inner_zero_left, add_zero]
-    unfold f g Exercise.twoStepExercisePayoff Exercise.terminalPayoff digital
-    split_ifs <;> norm_num <;> linarith only [hx]
+    refine le_trans ?_ hx
+    change (if p.1.2.val + 1 = 1 then 1 / 2 else digital p.2) -
+      1 / 2 * (digital p.2 - 1 / 2) ≤ 3 / 4
+    unfold digital
+    split_ifs <;> norm_num
 
 section Exercise
 

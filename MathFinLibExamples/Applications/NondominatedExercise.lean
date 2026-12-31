@@ -34,7 +34,7 @@ is the least capital to hedge all exercise dates with one initial static portfol
   `least_dynamic_digital_capital`: exact prices and the attaining static trade.
 * `historySizedForward_holdings`: calibrated upper expectations supply measurable one-step
   hedges of both forward directions, but no constant holding works with cash slack below one.
-* `orderedForward_twoStep`: the two-step hedge uses different prior fibres at the two histories;
+* `orderedForward_twoStep_at_zero`: the forward is hedgeable at zero with the correct prior fibres;
   pooling both fibres forces greater initial capital even with history-dependent holdings.
 * `native_exercise_value`, `signal_market_calibrated`, `signal_exercise_value`:
   the exercise information gap.
@@ -281,16 +281,15 @@ private theorem noArbitrage_of_opposite_atoms {A : Type*} [MeasurableSpace A]
     mul_neg, neg_nonneg] at h₁ h₂
   exact fun _ _ ↦ ae_of_all _ fun _ ↦ by rw [le_antisymm h₂ h₁, inner_zero_left]
 
-/-- Calibrated laws bound the two-step forward's value by zero, one step at a time. Positive
-slack gives a predictable hedge under every allowed product law. Pooling the fibres forces
-initial capital of at least one, even with history-dependent second holdings. -/
-theorem orderedForward_twoStep {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
+/-- With the correct prior fibres the forward is hedgeable at zero under every allowed product
+law. Pooling the fibres forces capital of at least one, even with history-dependent holdings. -/
+theorem orderedForward_twoStep_at_zero {ε : ℝ} (hε₁ : ε < 1) :
     (∃ a : ℝ, ∃ H : Bool → ℝ, Measurable[universalCompletion Bool] H ∧
       ∀ (P : ProbabilityMeasure Bool) (κ : Kernel Bool State) [IsMarkovKernel κ],
         (∀ᵐ b ∂(P : Measure Bool), (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈
           orderedPriors) →
         ∀ᵐ p ∂((P : Measure Bool) ⊗ₘ κ),
-          orderedForward p ≤ ε + inner ℝ a (forwardSize p.1) + inner ℝ (H p.1) (move p.2)) ∧
+          orderedForward p ≤ inner ℝ a (forwardSize p.1) + inner ℝ (H p.1) (move p.2)) ∧
     ¬ (∃ (a : ℝ) (H : Bool → ℝ),
       ∀ (P : ProbabilityMeasure Bool) (κ : Kernel Bool State) [IsMarkovKernel κ],
         (∀ᵐ b ∂(P : Measure Bool), ∃ d,
@@ -316,9 +315,6 @@ theorem orderedForward_twoStep {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
       exact ⟨fun _ ↦ mem_univ _, fun _ ↦ ae_of_all _ fun _ ↦ mem_univ _⟩
     rw [← hU]
     exact Nondominated.directedOn_carriedBy univ
-  have hM (p : Bool × State) : ‖move p.2‖ ≤ (1 : ℝ) := by
-    simp only [move]
-    split_ifs <;> norm_num
   have hvalue (b : Bool) :
       upperExpectation (Nondominated.localPricingGraph orderedPriors (fun p ↦ move p.2))
         (fun p ↦ (orderedForward p : EReal)) b ≤ (forwardSize b : EReal) := by
@@ -338,10 +334,10 @@ theorem orderedForward_twoStep {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
     rw [erealIntegral_coe ((integrable_congr he).2 hsum), integral_congr_ae he,
       integral_add (integrable_const _) hmul, integral_const_mul, hfair, mul_zero,
       add_zero, integral_const, probReal_univ, one_smul]
-  have ht := Nondominated.exists_twoStep_superhedge_with_slack (priors := univ)
+  have ht := Nondominated.exists_twoStep_superhedge (priors := univ)
     (Y₀ := forwardSize) (Y₁ := fun p ↦ move p.2) (c := forwardSize) (x := 0)
     hD hf₀ (measurable_move.comp measurable_snd) hf.isUpperSemianalytic
-    (hf₀.mono le_universalCompletion le_rfl) hM hε
+    (hf₀.mono le_universalCompletion le_rfl)
     ⟨⟨Measure.dirac false, inferInstance⟩, mem_univ _⟩ hdir₀
     (noArbitrage_of_opposite_atoms (u := true) (d := false) (mem_univ _) (mem_univ _) rfl rfl)
     (fun b ↦ ⟨pointLaw (orderAtom b 0), atom_mem_orderedPriors _ _⟩)
@@ -364,7 +360,7 @@ theorem orderedForward_twoStep {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
         refine ae_of_all _ fun b' ↦ ⟨d, ?_⟩
         have hpoint : (⟨κ b', inferInstance⟩ : ProbabilityMeasure State) =
             pointLaw (orderAtom d i) :=
-          ProbabilityMeasure.toMeasure_injective (Kernel.const_apply _ _ _)
+          ProbabilityMeasure.toMeasure_injective (Kernel.const_apply _ _)
         rw [hpoint]
         exact atom_mem_orderedPriors d i
       have hp := hall ⟨Measure.dirac b, inferInstance⟩ κ hκ
@@ -381,6 +377,25 @@ theorem orderedForward_twoStep {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
     simp only [orderedForward, noiseOrder_atom, Real.inner_apply] at huu hud hdu hdd
     norm_num [forwardSize, move, orderAtom] at huu hud hdu hdd
     linarith only [huu, hud, hdu, hdd, hε₁]
+
+/-- The zero-capital product hedge is also feasible with positive cash slack. -/
+theorem orderedForward_twoStep {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
+    (∃ a : ℝ, ∃ H : Bool → ℝ, Measurable[universalCompletion Bool] H ∧
+      ∀ (P : ProbabilityMeasure Bool) (κ : Kernel Bool State) [IsMarkovKernel κ],
+        (∀ᵐ b ∂(P : Measure Bool), (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State))
+          ∈ orderedPriors) →
+        ∀ᵐ p ∂((P : Measure Bool) ⊗ₘ κ),
+          orderedForward p ≤ ε + inner ℝ a (forwardSize p.1) + inner ℝ (H p.1) (move p.2)) ∧
+    ¬ (∃ (a : ℝ) (H : Bool → ℝ),
+      ∀ (P : ProbabilityMeasure Bool) (κ : Kernel Bool State) [IsMarkovKernel κ],
+        (∀ᵐ b ∂(P : Measure Bool), ∃ d,
+          (d, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈ orderedPriors) →
+        ∀ᵐ p ∂((P : Measure Bool) ⊗ₘ κ),
+          orderedForward p ≤ ε + inner ℝ a (forwardSize p.1) + inner ℝ (H p.1) (move p.2)) := by
+  obtain ⟨⟨a, H, hm, hh⟩, hpool⟩ := orderedForward_twoStep_at_zero hε₁
+  refine ⟨⟨a, H, hm, fun P κ _ hk ↦ ?_⟩, hpool⟩
+  filter_upwards [hh P κ hk] with p hp
+  exact hp.trans (add_le_add (le_add_of_nonneg_left hε.le) le_rfl)
 
 section Exercise
 

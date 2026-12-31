@@ -212,11 +212,12 @@ theorem historySizedForward_holdings {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
   obtain ⟨H, hH, hall⟩ := Nondominated.exists_universallyMeasurable_holding
     (c := fun _ : Bool ↦ 0) hD hY hf measurable_const hb
     (fun b ↦ ⟨forwardSize b, fun P _ ↦ ae_of_all (P : Measure State) fun ω ↦ by
-      simp [Real.inner_apply, mul_comm]⟩) hε
-  have hh (b : Bool) (ω : State) : forwardSize b * move ω ≤ ε + H b * move ω :=
-    qs_iff_forall.1 (fun P _ ↦ by
-      simpa only [zero_add, Real.inner_apply, mul_comm] using hall b P
-        (show (b, P) ∈ D from mem_univ _)) ω
+      change forwardSize b * move ω ≤ 0 + inner ℝ (forwardSize b) (move ω)
+      simpa only [Real.inner_apply, zero_add] using le_rfl (a := forwardSize b * move ω)⟩) hε
+  have hh (b : Bool) (ω : State) : forwardSize b * move ω ≤ ε + H b * move ω := by
+    refine (qs_iff_forall (p := fun u ↦ forwardSize b * move u ≤ ε + H b * move u)).1 ?_ ω
+    intro P _
+    simpa only [zero_add, Real.inner_apply] using hall b P (show (b, P) ∈ D from mem_univ _)
   have hlong := hh true (2, 0)
   have hshort := hh false (0, 0)
   norm_num [forwardSize, move] at hlong hshort

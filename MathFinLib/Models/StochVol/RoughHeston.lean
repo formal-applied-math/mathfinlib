@@ -22,8 +22,8 @@ The log-spot has kernel `1`. The variance uses `K_H(t) = t^(H − 1/2) / Γ(H + 
 square-root coefficient of Heston, with no restriction on the volatility of variance in the
 results below. The rough regime is `0 < H < 1/2`.
 
-The stochastic claims start from a solution of the stochastic Volterra equation. The variance equation
-identifies its mean by a deterministic linear Volterra equation under moment hypotheses. The
+The stochastic claims start from a solution of the stochastic Volterra equation. Under moment
+hypotheses, the variance equation identifies its mean by a deterministic linear equation. The
 log-spot equation identifies the carry-adjusted stock with the stochastic exponential of the
 correlated Brownian integral; finiteness of the Novikov moment makes it a true martingale.
 The real Riccati–Volterra equation also has a unique local solution, using the same polynomial

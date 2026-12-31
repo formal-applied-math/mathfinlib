@@ -71,7 +71,7 @@ theorem isCompact_continuousMap_dist_le_rpow {S : Type*} [MetricSpace S] (t₀ :
       (dist_triangle (f t) (f t₀) 0).trans (add_le_add (hf.2 t t₀) hf.1)
   have hmod : Tendsto (fun r : ℝ ↦ R * r ^ β) (𝓝 0) (𝓝 0) := by
     have hcont := (Real.continuous_rpow_const (q := β) hβ.le).const_mul R
-    simpa only [Real.zero_rpow hβ.ne', mul_zero] using hcont.continuousAt (x := (0 : ℝ))
+    simpa only [Real.zero_rpow hβ.ne', mul_zero] using (hcont.continuousAt (x := (0 : ℝ))).tendsto
   have hG_eqcont : Equicontinuous (fun f : G ↦ (f : S → ℝ)) :=
     Metric.equicontinuous_of_continuity_modulus _ hmod _ (fun s t f ↦ f.2.2 s t)
   let K : Set C(S, ℝ) := {f | (f : S → ℝ) ∈ G}
@@ -87,13 +87,41 @@ theorem isCompact_continuousMap_dist_le_rpow {S : Type*} [MetricSpace S] (t₀ :
     exact h_image.symm ▸ hG_compact
   · exact hG_eqcont.comp fun f : K ↦ (⟨(f.1 : S → ℝ), f.2⟩ : G)
 
+/-- A bound on the powered increment quotients of a continuous path on a dense set gives
+the corresponding Hölder estimate at all pairs of points. -/
+theorem _root_.ContinuousMap.dist_le_rpow_of_dense_increment_bound {S : Type*} [MetricSpace S]
+    {D : Set S} (hD : Dense D) (f : C(S, ℝ)) {p β : ℝ} (hp : 0 < p) (hβ : 0 < β)
+    {R : ℝ≥0∞} (hR : R ≠ ∞)
+    (h : ∀ u v : D, edist (f u) (f v) ^ p / edist (u : S) (v : S) ^ (β * p) ≤ R)
+    (s t : S) : dist (f s) (f t) ≤ (R ^ p⁻¹).toReal * dist s t ^ β := by
+  have hc (s t : S) : edist (f s) (f t) ^ p ≤ R * edist s t ^ (β * p) := by
+    refine isClosed_property2 hD.denseRange_val ?_ (fun u v ↦ ?_) s t
+    · exact isClosed_le (ENNReal.continuous_rpow_const.comp
+        ((f.continuous.comp continuous_fst).edist (f.continuous.comp continuous_snd)))
+        (continuous_const.mul (ENNReal.continuous_rpow_const.comp continuous_edist))
+    · by_cases huv : (u : S) = (v : S)
+      · simp [huv, ENNReal.zero_rpow_of_pos hp]
+      · have hd₀ : edist (u : S) (v : S) ^ (β * p) ≠ 0 :=
+          (ENNReal.rpow_pos_of_nonneg (edist_pos.2 huv) (mul_nonneg hβ.le hp.le)).ne'
+        have hd := ENNReal.rpow_ne_top_of_nonneg (mul_nonneg hβ.le hp.le)
+          (edist_ne_top (u : S) (v : S))
+        exact (ENNReal.div_le_iff hd₀ hd).1 (h u v)
+  have hr : edist (f s) (f t) ≤ R ^ p⁻¹ * edist s t ^ β := by
+    apply (ENNReal.rpow_le_rpow_iff hp).1
+    rw [ENNReal.mul_rpow_of_nonneg _ _ hp.le, ENNReal.rpow_inv_rpow hp.ne', ← ENNReal.rpow_mul]
+    exact hc s t
+  have hfin := ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.mpr hp.le) hR)
+    (ENNReal.rpow_ne_top_of_nonneg hβ.le (edist_ne_top s t))
+  simpa only [dist_edist, ENNReal.toReal_mul, ← ENNReal.toReal_rpow] using
+    (ENNReal.toReal_mono hfin hr)
+
 /-- A common bound `A` at the anchor and common Kolmogorov data imply a quantitative
 compact-containment bound. The compact set uses the Hölder radius `R^(1/p)` and is the same
 for every index. For `d < q` and `0 < β < (q - d) / p`, the Chentsov constant is finite
 when the covering constant is finite. No modification of the paths is made. -/
 theorem exists_isCompact_path_compl_le_of_kolmogorov {S Ω ι : Type*}
     [MetricSpace S] [CompactSpace S] [SecondCountableTopology S] [MeasurableSpace Ω]
-    {μ : Measure Ω} {X : ι → Ω → C(S, ℝ)} {c A R : ℝ≥0∞} {M : ℝ≥0} {p q d β : ℝ}
+    {μ : Measure Ω} {X : ι → Ω → C(S, ℝ)} {c A R : ℝ≥0∞} {M β : ℝ≥0} {p q d : ℝ}
     (hCover : HasCoveringExponent (Set.univ : Set S) c d) (t₀ : S)
     (hd : 0 < d) (hdq : d < q) (hβ : 0 < β) (hp : 0 < p)
     (hR₀ : R ≠ 0) (hR : R ≠ ∞)
@@ -112,20 +140,10 @@ theorem exists_isCompact_path_compl_le_of_kolmogorov {S Ω ι : Type*}
     countable_kolmogorov_chentsov hCover (hX i).IsAEKolmogorovProcess hd hdq hβ D
       (subset_univ D)
   let r := (R ^ p⁻¹).toReal
-  have hroot {d' : ℝ≥0∞} (hd' : d' ≠ ∞) {x y : ℝ}
-      (h : edist x y ^ p ≤ R * d' ^ (β * p)) :
-      dist x y ≤ r * d'.toReal ^ β := by
-    have hr : edist x y ≤ R ^ p⁻¹ * d' ^ β := by
-      apply (ENNReal.rpow_le_rpow_iff hp).1
-      rw [ENNReal.mul_rpow_of_nonneg _ _ hp.le, ENNReal.rpow_inv_rpow hp.ne', ← ENNReal.rpow_mul]
-      exact h
-    have hfin := ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.mpr hp.le) hR)
-      (ENNReal.rpow_ne_top_of_nonneg hβ.le hd')
-    simpa only [r, dist_edist, ENNReal.toReal_mul, ← ENNReal.toReal_rpow] using
-      (ENNReal.toReal_mono hfin hr)
+  have hr : R ^ p⁻¹ ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.mpr hp.le) hR
   let K : Set C(S, ℝ) := {f | dist (f t₀) 0 ≤ r ∧
     ∀ s t, dist (f s) (f t) ≤ r * dist s t ^ β}
-  have hK : IsCompact K := isCompact_continuousMap_dist_le_rpow t₀ hβ r
+  have hK : IsCompact K := isCompact_continuousMap_dist_le_rpow t₀ (NNReal.coe_pos.2 hβ) r
   refine ⟨K, hK, fun i ↦ ?_⟩
   let V (ω : Ω) := edist (X i ω t₀) 0 ^ p + H i ω
   have hAnchor_meas : Measurable (fun ω ↦ edist (X i ω t₀) 0 ^ p) :=
@@ -143,25 +161,14 @@ theorem exists_isCompact_path_compl_le_of_kolmogorov {S Ω ι : Type*}
       have hAnchor_le : edist (X i ω t₀) 0 ^ p ≤ R := le_self_add.trans hV.le
       have hH_le : H i ω ≤ R := le_add_self.trans hV.le
       refine ⟨?_, fun s t ↦ ?_⟩
-      · simpa using hroot (d' := 1) (by simp)
-          (x := X i ω t₀) (y := 0) (by simpa using hAnchor_le)
-      · have hAll (s t : S) :
-            edist (X i ω s) (X i ω t) ^ p ≤ R * edist s t ^ (β * p) := by
-          refine isClosed_property2 hD.denseRange_val ?_ (fun u v ↦ ?_) s t
-          · exact isClosed_le (ENNReal.continuous_rpow_const.comp
-              (((X i ω).continuous.comp continuous_fst).edist
-                ((X i ω).continuous.comp continuous_snd)))
-              (continuous_const.mul (ENNReal.continuous_rpow_const.comp continuous_edist))
-          · by_cases huv : (u : S) = (v : S)
-            · simp [huv, ENNReal.zero_rpow_of_pos hp]
-            · have hden₀ : edist (u : S) (v : S) ^ (β * p) ≠ 0 :=
-                (ENNReal.rpow_pos_of_nonneg (edist_pos.2 huv) (mul_nonneg hβ.le hp.le)).ne'
-              have hden : edist (u : S) (v : S) ^ (β * p) ≠ ∞ :=
-                ENNReal.rpow_ne_top_of_nonneg (mul_nonneg hβ.le hp.le) (edist_ne_top _ _)
-              apply (ENNReal.div_le_iff hden₀ hden).1
-              exact (le_iSup₂ (f := fun s t : D ↦ edist (X i ω s) (X i ω t) ^ p /
-                edist (s : S) (t : S) ^ (β * p)) u v).trans hH_le
-        simpa only [← dist_edist] using hroot (edist_ne_top s t) (hAll s t)
+      · rw [dist_edist]
+        apply ENNReal.toReal_mono hr
+        apply (ENNReal.rpow_le_rpow_iff hp).1
+        rwa [ENNReal.rpow_inv_rpow hp.ne']
+      · apply (X i ω).dist_le_rpow_of_dense_increment_bound hD hp (NNReal.coe_pos.2 hβ) hR _ s t
+        intro u v
+        exact (le_iSup₂ (f := fun s t : D ↦ edist (X i ω s) (X i ω t) ^ p /
+          edist (s : S) (t : S) ^ (β * p)) u v).trans hH_le
     _ ≤ (∫⁻ ω, V ω ∂μ) / R :=
       meas_ge_le_lintegral_div (hAnchor_meas.add (hH i)).aemeasurable hR₀ hR
     _ ≤ (A + M * constL c d p q β) / R := by
@@ -205,10 +212,14 @@ theorem isTightMeasureSet_map_continuousPath_of_increment_moment {Ω ι : Type*}
     (hIncr : ∀ i s t, ∫⁻ ω, ‖X i ω s - X i ω t‖ₑ ^ p ∂μ ≤ M * edist s t ^ q) :
     IsTightMeasureSet (Set.range fun i ↦ μ.map (X i)) := by
   obtain ⟨c, hc, hCover⟩ := exists_coveringExponent_Icc_nnreal T
-  let β := (q - 1) / (2 * p)
-  have hβ : 0 < β := div_pos (sub_pos.2 hq) (mul_pos two_pos hp)
-  have hβ_lt : β < (q - 1) / p :=
-    div_lt_div_of_pos_left (sub_pos.2 hq) hp (by simpa only [two_mul] using lt_add_of_pos_left p hp)
+  have hβ₀ : 0 < (q - 1) / (2 * p) := div_pos (sub_pos.2 hq) (mul_pos two_pos hp)
+  let β := ((q - 1) / (2 * p)).toNNReal
+  have hβeq : (β : ℝ) = (q - 1) / (2 * p) := Real.coe_toNNReal _ hβ₀.le
+  have hβ : 0 < β := NNReal.coe_pos.1 (by rw [hβeq]; exact hβ₀)
+  have hβ_lt : (β : ℝ) < (q - 1) / p := by
+    rw [hβeq]
+    exact div_lt_div_of_pos_left (sub_pos.2 hq) hp (by
+      simpa only [two_mul] using lt_add_of_pos_left p hp)
   have hKol (i : ι) : IsKolmogorovProcess (fun t ω ↦ X i ω t) μ p q M :=
     IsKolmogorovProcess.mk_of_secondCountableTopology (hMeas i)
       (by simpa only [eDist_eq_eNorm_sub] using hIncr i) hp (zero_lt_one.trans hq)
@@ -230,6 +241,6 @@ theorem isTightMeasureSet_map_continuousPath_of_increment_moment {Ω ι : Type*}
   refine (hK_compl i).trans (ENNReal.div_le_of_le_mul ?_)
   calc
     D = D / ε * ε := (ENNReal.div_mul_cancel hε.ne' hε_top).symm
-    _ ≤ ε * R := by rw [mul_comm ε]; exact mul_le_mul_right' le_self_add ε
+    _ ≤ ε * R := by rw [mul_comm ε]; exact mul_le_mul_right le_self_add ε
 
 end MathFinLib

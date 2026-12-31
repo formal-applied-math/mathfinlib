@@ -2888,7 +2888,7 @@
       ],
       "difficulty": "intermediate",
       "formalization_status": "reduced_core",
-      "formalization_scope": "Reduced core. The scalar one-factor quadratic Gaussian model in the δ = 0 slice: the rate is qX^2 + δ0, the price exponent is A(T) + C(T) x0^2 with the linear loading B ≡ 0. The book's general exponent exp(A + Bx + Cx^2) with the linear-loading Riccati equation B' = 2σ^2 BC - κB - δ is not derived (its Feynman-Kac domination needs a complete-the-square bound uniform in maturity), and the multifactor/matrix form is out of scope. What is proved: the quadratic loading as a scaled CIR B-loading with its Riccati derivative and sign, the level loading A, the conditional price at every t ≤ T (qgBondPrice_condExp), the time-zero price, and price ≤ 1 under δ0 ≥ 0."
+      "formalization_scope": "Reduced core. The scalar one-factor quadratic Gaussian model in the δ = 0 slice: the rate is qX^2 + δ0, the price exponent is A(T) + C(T) x0^2 with the linear loading B ≡ 0. The book's general exponent exp(A + Bx + Cx^2) with the linear-loading Riccati equation B' = 2σ^2 BC - κB - δ is not derived (its Feynman-Kac domination needs a complete-the-square bound uniform in maturity), and the multifactor/matrix form is out of scope. What is proved: the quadratic loading as a scaled CIR B-loading with its Riccati derivative and sign, the level loading A, the conditional price at every t ≤ T (qgBondPrice_condExp), the time-zero price, price ≤ 1 under δ0 ≥ 0, and the zero-coupon bond as a market price (price_zeroCouponBond_qg) under the ω-integrability of the integrated rate that price_fixedFlows_ofShortRate assumes."
     }
   }
 ]

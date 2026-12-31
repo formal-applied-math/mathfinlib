@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Models.Rates.CIRRiccati
 public import MathFinLib.Models.Rates.GaussianShortRateSDE
+public import MathFinLib.Models.Rates.ShortRateMarket
 public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKac
 
@@ -62,6 +63,8 @@ makes the hypotheses of the price theorem satisfiable.
 * `qgBondPrice_eq` — the bond price at `0`: `exp(A(T) + C(T) x₀²)`.
 * `qgBondPrice_le_one` — at `q, δ₀ ≥ 0` the rate is nonnegative and the price is at most one.
 * `isScalarSDESolution_gaussRatePath_zero_forcing` — the OU state satisfies the state equation.
+* `price_zeroCouponBond_qg` — the zero-coupon bond is a market price: in the market of the
+  quadratic Gaussian short rate, the bond of maturity `T' ≤ T` is worth `exp(A(T') + C(T') x₀²)`.
 
 ## References
 
@@ -80,6 +83,7 @@ Feynman–Kac formula, Ornstein–Uhlenbeck, positive rates, MSC 91G30, MSC 60J6
 namespace MathFinLib.Rates
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
+open MathFinLib.Contracts
 open scoped NNReal
 open MathFinLib.FilteredIto
 open MathFinLib.AdaptedDrift (driftPath driftPath_zero driftPath_const
@@ -218,21 +222,6 @@ private lemma hasDerivAt_qgExponent_time {κ σ q δ₀ T x : ℝ}
   refine h3.congr_of_eventuallyEq (.of_forall fun s ↦ ?_) |>.congr_deriv (by ring)
   simp only [Pi.add_apply, qgExponent, hsub]
 
-private lemma qgPoint_add_time (p : ℝ × (Unit → ℝ)) (s : ℝ) :
-    p + s • (1, 0) = (p.1 + s, fun _ ↦ p.2 ()) := by
-  apply Prod.ext
-  · simp
-  · funext u
-    rw [show u = () from Subsingleton.elim _ _]
-    simp
-
-private lemma qgPoint_add_space (p : ℝ × (Unit → ℝ)) (i : Unit) (s : ℝ) :
-    p + s • (0, Pi.single i 1) = (p.1, fun _ ↦ p.2 () + s) := by
-  apply Prod.ext
-  · simp
-  · funext u
-    simp
-
 private lemma hasC12On_qgPriceFun {κ σ q δ₀ T : ℝ} (hq : 0 ≤ q)
     (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) :
     HasC12On (qgPriceFun κ σ q δ₀ T) (qgPriceFunT κ σ q δ₀ T) (qgPriceFunX κ σ q δ₀ T)
@@ -267,7 +256,15 @@ private lemma hasC12On_qgPriceFun {κ σ q δ₀ T : ℝ} (hq : 0 ≤ q)
             = qgPriceFun κ σ q δ₀ T p := by
           simp only [add_zero, qgPriceFun, qgExponent]
         exact (h.congr_deriv (by rw [hval, qgPriceFunT])).congr_of_eventuallyEq
-          (.of_forall fun s ↦ by simp only [qgPoint_add_time]; rfl)
+          (.of_forall fun s ↦ by
+            have hp : p + s • (1, 0) = (p.1 + s, fun _ ↦ p.2 ()) := by
+              apply Prod.ext
+              · simp
+              · funext u
+                rw [show u = () from Subsingleton.elim _ _]
+                simp
+            simp only [hp]
+            rfl)
       space i p _ := by
         rw [HasLineDerivAt]
         have hE : HasDerivAt
@@ -283,7 +280,14 @@ private lemma hasC12On_qgPriceFun {κ σ q δ₀ T : ℝ} (hq : 0 ≤ q)
           simp only [qgPriceFunX, qgPriceFun, qgExponent]
           ring
         exact (hE.exp.congr_deriv (by rw [add_zero]; exact hval)).congr_of_eventuallyEq
-          (.of_forall fun s ↦ by simp only [qgPoint_add_space]; rfl)
+          (.of_forall fun s ↦ by
+            have hp : p + s • (0, Pi.single i 1) = (p.1, fun _ ↦ p.2 () + s) := by
+              apply Prod.ext
+              · simp
+              · funext u
+                simp
+            simp only [hp]
+            rfl)
       space_space i k p _ := by
         rw [HasLineDerivAt]
         have hE : HasDerivAt
@@ -301,7 +305,13 @@ private lemma hasC12On_qgPriceFun {κ σ q δ₀ T : ℝ} (hq : 0 ≤ q)
             ((hasDerivAt_id' (0 : ℝ)).const_add (p.2 ()))).congr_deriv (by ring)
         have h := he1.mul he2
         refine h.congr_of_eventuallyEq (.of_forall fun s ↦ ?_) |>.congr_deriv ?_
-        · simp only [qgPoint_add_space, qgPriceFunX]
+        · have hp : ∀ j : Unit, p + s • (0, Pi.single j 1) = (p.1, fun _ ↦ p.2 () + s) := by
+            intro j
+            apply Prod.ext
+            · simp
+            · funext u
+              simp
+          simp only [hp, qgPriceFunX]
           rfl
         · simp only [add_zero, qgPriceFunXX, qgPriceFun, qgExponent]
           ring
@@ -469,5 +479,42 @@ theorem isScalarSDESolution_gaussRatePath_zero_forcing {Ω : Type*} [mΩ : Measu
   rw [show (fun _ r ↦ -κ * r) = (fun t r ↦ (fun _ ↦ 0) t - κ * r) from by
     funext t r; simp [zero_sub]]
   exact isScalarSDESolution_gaussRatePath hB hBc continuous_const κ σ x₀ T
+
+
+/-! ### The market of the quadratic Gaussian short rate -/
+
+/-- **The zero-coupon bond is a market price**: in the market of the quadratic Gaussian short rate
+`qX² + δ₀`, whose numéraire is the bank account and whose assets are zero-coupon bonds, the bond
+of maturity `T' ≤ T` is worth `exp(A(T') + C(T') x₀²)`. This joins the family to the trunk: the
+reference measure prices this market (`Market.isPricingMeasure_ofShortRate`). -/
+theorem price_zeroCouponBond_qg {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {ι : Type*} {τ : ι → ℝ≥0} {κ σ q δ₀ x₀ : ℝ}
+    {X : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+    (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
+    (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
+    (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) {T' : ℝ≥0} (hT' : T' ≤ T)
+    (hRi : Integrable (driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T') μ) :
+    (Market.ofShortRate μ ℱ (driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀)) τ).price μ
+        (zeroCouponBond T')
+      = Real.exp (qgBondA κ σ q δ₀ ↑T' + qgBondC κ σ q ↑T' * x₀ ^ 2) := by
+  have hadapt : StronglyAdapted ℱ (fun s ω ↦ q * X s ω ^ 2 + δ₀) := fun s ↦
+    ((((hX.adapted s).measurable.pow_const 2).const_mul q).add
+      measurable_const).stronglyMeasurable
+  have hρpred : IsStronglyPredictable ℱ (fun s ω ↦ q * X s ω ^ 2 + δ₀) :=
+    StronglyAdapted.isStronglyPredictable_of_leftContinuous hadapt fun ω _ ↦
+      ((((hX.continuous ω).pow 2).const_mul q).add continuous_const).continuousWithinAt
+  have hRa : StronglyAdapted ℱ (driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀)) :=
+    AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive hρpred.isStronglyProgressive
+  have hint0 : Integrable (driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) 0) μ := by
+    rw [show driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) 0 = fun _ ↦ (0 : ℝ) from
+      funext fun ω ↦ driftPath_zero _ ω]
+    exact integrable_const (0 : ℝ)
+  have h0 := condExp_of_stronglyMeasurable (ℱ.le 0) (hRa 0) hint0
+  have hT := condExp_of_stronglyMeasurable (ℱ.le T') (hRa T') hRi
+  rw [Market.price_zeroCouponBond, ← qgBondPrice_eq hBc (hX.mono_horizon hBc hT') hq hγq]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
+  simp only [Market.deflator, Market.ofShortRate]
+  rw [congrFun h0 ω, driftPath_zero, Real.exp_zero, congrFun hT ω, one_div, Real.exp_neg]
 
 end MathFinLib.Rates

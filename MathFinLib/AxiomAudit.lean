@@ -12157,4 +12157,8 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.qgBondPrice_le_one
 
+/-- info: 'MathFinLib.Rates.price_zeroCouponBond_qg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.price_zeroCouponBond_qg
+
 end MathFinLib.AxiomAudit

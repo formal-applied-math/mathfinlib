@@ -735,6 +735,12 @@ model's state equation (`isScalarSDESolution_gaussRatePath_zero_forcing`), so th
 satisfiable. The loading's Riccati equation is a transport of the CIR loading's
 (`hasDerivAt_cirBondB`), which is what keeps the entry on the map.
 
+The bond is a market price: in the market of the quadratic Gaussian short rate
+(`price_zeroCouponBond_qg`, via `Market.ofShortRate` and `Market.price_zeroCouponBond`), the
+zero-coupon bond of maturity `T' ≤ T` is worth `exp(A(T') + C(T') x₀²)`, under the same
+ω-integrability of the integrated rate that the library's `price_fixedFlows_ofShortRate`
+assumes. This joins the family to the trunk.
+
 Not proved (the narrowing that makes the entry `reduced_core`): the linear loading `B` of the
 book's full exponent `exp(A + Bx + Cx²)` — its Riccati equation `B' = 2σ²BC − κB − δ` and the
 complete-the-square domination bound `−B²/(4C)` it needs — and the multifactor/matrix form.

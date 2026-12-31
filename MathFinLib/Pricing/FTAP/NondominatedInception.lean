@@ -217,7 +217,7 @@ theorem twoStep_inception_book_superhedges_iff {n : ℕ} {g : Fin n → X × Ω 
     have hm : Measurable (fun p ↦ ∑ i, h i * g i p) :=
       Finset.measurable_sum _ fun i _ ↦ measurable_const.mul (hg i)
     have hfu : IsUpperSemianalytic (fun p ↦ f p - ∑ i, h i * g i p) := by
-      simpa only [sub_eq_add_neg] using hf.add hm.neg.isUpperSemianalytic
+      simpa only [sub_eq_add_neg, Pi.neg_apply] using hf.add hm.neg.isUpperSemianalytic
     have hbound (p : X × Ω) : |f p - ∑ i, h i * g i p| ≤ C + ∑ i, |h i| * D i := by
       calc
         _ ≤ |f p| + |∑ i, h i * g i p| := by

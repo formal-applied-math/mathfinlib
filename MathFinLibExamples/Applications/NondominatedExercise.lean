@@ -672,8 +672,11 @@ private theorem orderedNoticeLaw_mem (d : Fin 2) {R : ProbabilityMeasure (Bool �
       (fun p ↦ move p.2)) :
     orderedNoticeLaw d R ∈ Nondominated.twoStepPricingMeasures
       (Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool)))
-      (Exercise.twoStepPriorGraph 2 orderedPriors) (Exercise.lift forwardSize) (fun p ↦ move p.2) :=
-  Exercise.twoStepPricingMeasures_map_section d measurable_forwardSize.stronglyMeasurable hR
+      (Exercise.twoStepPriorGraph 2 orderedPriors) (Exercise.lift forwardSize) (fun p ↦ move p.2) := by
+  unfold orderedNoticeLaw orderedNoticeSection
+  exact Exercise.twoStepPricingMeasures_map_section (X := Bool) (Ω := State) (F := ℝ) (G := ℝ)
+    (T := 2) d (priors := univ) (𝒟 := orderedPriors) (Y₀ := forwardSize)
+    (Y₁ := fun p ↦ move p.2) (S := R) measurable_forwardSize.stronglyMeasurable hR
 
 private theorem integral_orderedNoticeLaw (d : Fin 2) (R : ProbabilityMeasure (Bool × State))
     {f : NoticedState → ℝ} (hf : Measurable f) :
@@ -682,7 +685,8 @@ private theorem integral_orderedNoticeLaw (d : Fin 2) (R : ProbabilityMeasure (B
   change (∫ p, f p ∂Measure.map (orderedNoticeSection d) (R : Measure (Bool × State))) = _
   exact integral_map (measurable_orderedNoticeSection d).aemeasurable hf.aestronglyMeasurable
 
-private theorem integral_orderedNoticeLaw_quote (d : Fin 2) (R : ProbabilityMeasure (Bool × State)) :
+private theorem integral_orderedNoticeLaw_quote (d : Fin 2)
+    (R : ProbabilityMeasure (Bool × State)) :
     (∫ p, orderedAmericanQuote p ∂(orderedNoticeLaw d R : Measure NoticedState)) =
       (∫ p, digital p.2 ∂(R : Measure (Bool × State))) - 1 / 2 := by
   rw [integral_orderedNoticeLaw d R measurable_orderedAmericanQuote]

@@ -81,8 +81,8 @@ theorem integral_fractionalResolvent_drift_convolution {α : ℝ} (hα : 0 < α)
       have he : u ∈ A ↔ s + u ≤ t := by
         simpa only [A, mem_Ioc, hu.1, true_and] using le_tsub_iff_left hs.2.le
       by_cases hh : s + u ≤ t
-      · rw [F, if_pos hh, indicator_of_mem (he.2 hh), ← tsub_add_eq_tsub_tsub]
-      · rw [F, if_neg hh, indicator_of_notMem (he.not.2 hh)]
+      · simp only [F, k, if_pos hh, indicator_of_mem (he.2 hh), tsub_add_eq_tsub_tsub]
+      · simp only [F, if_neg hh, indicator_of_notMem (he.not.2 hh)]
     obtain ⟨hk, he⟩ := integral_fractionalKernel_resolventMeasure hα hα₁ (tsub_pos_of_lt hs.2)
     have hI : IntegrableOn (fun u ↦ k u * b s) A ν := by
       rw [IntegrableOn, hsub]
@@ -110,8 +110,8 @@ theorem integral_fractionalResolvent_drift_convolution {α : ℝ} (hα : 0 < α)
       have he : s ∈ A ↔ s + u ≤ t := by
         simpa only [A, mem_Ioc, hs.1, true_and] using le_tsub_iff_right hu.2
       by_cases hh : s + u ≤ t
-      · rw [F, if_pos hh, indicator_of_mem (he.2 hh), ← tsub_add_eq_tsub_tsub, add_comm u s]
-      · rw [F, if_neg hh, indicator_of_notMem (he.not.2 hh)]
+      · simp only [F, if_pos hh, indicator_of_mem (he.2 hh), tsub_add_eq_tsub_tsub_swap]
+      · simp only [F, if_neg hh, indicator_of_notMem (he.not.2 hh)]
     rw [integral_congr_ae hcon, integral_indicator measurableSet_Ioc,
       Measure.restrict_restrict_of_subset (Ioc_subset_Ioc_right tsub_le_self)]
   calc

@@ -159,7 +159,7 @@ theorem rough_memory_first_year_bounds :
   have hconst (r : ℝ) : ∫ _ in Set.Ioc 0 1, r ∂w.measure = w 1 * r := by
     rw [setIntegral_const, measureReal_def, hm, ENNReal.toReal_ofReal hq.1, smul_eq_mul]
   have hci (r : ℝ) : IntegrableOn (fun _ ↦ r) (Set.Ioc 0 1) w.measure := by
-    apply integrableOn_const
+    refine integrableOn_const ?_ eNorm_ne_top
     rw [hm]
     exact ENNReal.ofReal_ne_top
   have hx : Continuous x := by

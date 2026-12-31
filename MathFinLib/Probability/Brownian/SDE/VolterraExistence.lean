@@ -547,8 +547,10 @@ theorem IsVolterraSolution.exists_uniform_moment_bound {Λ : Type*}
         _ = _ := by simp only [U, mul_assoc]
     have hsplit : ∫⁻ s in Ioc 0 t, w (t - s) * (u a s + 1) ∂timeMeasure ≤
         (∫⁻ s in Ioc 0 t, w (t - s) * u a s ∂timeMeasure) + W := by
+      have hwm : Measurable (fun s : ℝ≥0 ↦ w (t - s)) :=
+        hw.comp (measurable_const.sub measurable_id)
       simp only [mul_add, mul_one]
-      rw [lintegral_add_right _ (hw.comp (measurable_const.sub measurable_id))]
+      rw [lintegral_add_right _ hwm]
       exact add_le_add le_rfl hW
     calc
       u a t ≤ ∫⁻ ω, R * (‖v₀‖ₑ ^ p + ‖d ω‖ₑ ^ p) ∂μ := by
@@ -574,6 +576,7 @@ theorem IsVolterraSolution.exists_uniform_moment_bound {Λ : Type*}
       refine (lintegral_congr_ae (((hX a).zero_ae hBc).mono fun ω h ↦ ?_)).trans ?_
       · exact congrArg (fun x : ι → ℝ ↦ ‖x‖ₑ ^ p) h
       · rw [lintegral_const, measure_univ, mul_one]
+    change u a 0 ≤ _
     rw [he]
     exact le_add_self
   · obtain ⟨M, hMfin, hMLe⟩ := hM a

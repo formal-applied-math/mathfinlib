@@ -314,6 +314,7 @@ supply some of the ingredients. They do not change the scope of the checked entr
 
 | Corpus entry | What a complete proof still needs |
 |---|---|
+| `mf-quadratic-gaussian-bond-price` | The linear loading `B` of the book's full exponent `exp(A + Bx + Cx²)`: its Riccati equation `B' = 2σ²BC − κB − δ` and the complete-the-square domination bound `−B²/(4C)` that makes the Feynman–Kac domination uniform in maturity; the multifactor matrix form. |
 | `mc-thm-1.4.25` | Existence and uniqueness of the invariant probability for a countable irreducible positive recurrent chain. The current proof uses finiteness. |
 | `mc-thm-1.4.32` | Almost-sure ergodic convergence for the countable positive recurrent chain. The entry gives mean-square convergence on a finite space. |
 | `mc-thm-1.4.40` | Aperiodic convergence on a countable space without the uniform contraction supplied by a finite positive matrix power. |

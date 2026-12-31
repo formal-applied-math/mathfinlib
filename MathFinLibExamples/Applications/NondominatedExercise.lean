@@ -656,15 +656,16 @@ private theorem abs_orderedAmericanQuote_le (p : NoticedState) : |orderedAmerica
   unfold orderedAmericanQuote digital
   split <;> norm_num
 
-private theorem orderedAmerican_pricing_witnesses :
+private theorem orderedAmerican_notice_pair :
     let P := Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool))
     let D := Exercise.twoStepPriorGraph 2 orderedPriors
     let S := Nondominated.twoStepPricingMeasures P D (Exercise.lift forwardSize)
       (fun p ↦ move p.2)
-    (∃ Rc ∈ S, (∫ p, orderedAmericanQuote p ∂(Rc : Measure NoticedState)) = 0 ∧
-      (∫ p, orderedAmericanReward p ∂(Rc : Measure NoticedState)) = 3 / 4) ∧
-      (∃ Q ∈ S, 0 < ∫ p, orderedAmericanQuote p ∂(Q : Measure NoticedState)) ∧
-      ∃ Q ∈ S, (∫ p, orderedAmericanQuote p ∂(Q : Measure NoticedState)) < 0 := by
+    ∃ Re ∈ S, ∃ Rl ∈ S,
+      (∫ p, orderedAmericanQuote p ∂(Re : Measure NoticedState)) = -(1 / 2) ∧
+      (∫ p, orderedAmericanQuote p ∂(Rl : Measure NoticedState)) = 1 / 2 ∧
+      (∫ p, orderedAmericanReward p ∂(Re : Measure NoticedState)) = 1 / 2 ∧
+      (∫ p, orderedAmericanReward p ∂(Rl : Measure NoticedState)) = 1 := by
   intro P D S
   let f := orderedAmericanReward
   let g := orderedAmericanQuote
@@ -697,11 +698,11 @@ private theorem orderedAmerican_pricing_witnesses :
   have hRe_g : ∫ p, g p ∂(Re : Measure _) = -(1 / 2) := by
     change (∫ p, g p ∂((Rw.map (j 0) : ProbabilityMeasure ((Bool × Fin 2) × State)) :
       Measure _)) = _
-    rw [hmapg, hwing', zero_sub]
+    rw [hmapg Rw 0, hwing', zero_sub]
   have hRl_g : ∫ p, g p ∂(Rl : Measure _) = 1 / 2 := by
     change (∫ p, g p ∂((Rf.map (j 1) : ProbabilityMeasure ((Bool × Fin 2) × State)) :
       Measure _)) = _
-    rw [hmapg, hflat']
+    rw [hmapg Rf 1, hflat']
     norm_num
   have hRe_f : ∫ p, f p ∂(Re : Measure _) = 1 / 2 := by
     change (∫ p, f p ∂((Rw : Measure (Bool × State)).map (j 0))) = _
@@ -712,6 +713,17 @@ private theorem orderedAmerican_pricing_witnesses :
     change (∫ p, f p ∂((Rf : Measure (Bool × State)).map (j 1))) = _
     rw [integral_map (hj 1).aemeasurable hfm.aestronglyMeasurable]
     exact hflat'
+  exact ⟨Re, hRe, Rl, hRl, hRe_g, hRl_g, hRe_f, hRl_f⟩
+
+private theorem orderedAmerican_pricing_witness :
+    let P := Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool))
+    let D := Exercise.twoStepPriorGraph 2 orderedPriors
+    let S := Nondominated.twoStepPricingMeasures P D (Exercise.lift forwardSize)
+      (fun p ↦ move p.2)
+    ∃ Rc ∈ S, (∫ p, orderedAmericanQuote p ∂(Rc : Measure NoticedState)) = 0 ∧
+      (∫ p, orderedAmericanReward p ∂(Rc : Measure NoticedState)) = 3 / 4 := by
+  intro P D S
+  obtain ⟨Re, hRe, Rl, hRl, hRe_g, hRl_g, hRe_f, hRl_f⟩ := orderedAmerican_notice_pair
   have hD : IsMeasurableAnalytic D :=
     isMeasurableAnalytic_orderedPriors.preimage
       (f := fun p : (Bool × Fin 2) × ProbabilityMeasure State ↦ (p.1.1, p.2)) (by fun_prop)
@@ -736,14 +748,13 @@ private theorem orderedAmerican_pricing_witnesses :
       .of_bound hkm.aestronglyMeasurable C (ae_of_all _ fun p ↦ by simpa using hk p)
     rw [hc, integral_add_measure ((hi Re).smul_measure haf) ((hi Rl).smul_measure haf),
       integral_smul_measure, integral_smul_measure]
-  have hc_g : (∫ p, g p ∂(Rc : Measure _)) = 0 := by
-    rw [hmixInt g hgm abs_orderedAmericanQuote_le, hRe_g, hRl_g, har]
+  refine ⟨Rc, hRc, ?_, ?_⟩
+  · rw [hmixInt orderedAmericanQuote measurable_orderedAmericanQuote abs_orderedAmericanQuote_le,
+      hRe_g, hRl_g, har]
     norm_num
-  have hc_f : (∫ p, f p ∂(Rc : Measure _)) = 3 / 4 := by
-    rw [hmixInt f hfm abs_orderedAmericanReward_le, hRe_f, hRl_f, har]
+  · rw [hmixInt orderedAmericanReward measurable_orderedAmericanReward
+      abs_orderedAmericanReward_le, hRe_f, hRl_f, har]
     norm_num
-  exact ⟨⟨Rc, hRc, hc_g, hc_f⟩, ⟨Rl, hRl, by rw [hRl_g]; norm_num⟩,
-    ⟨Re, hRe, by rw [hRe_g]; norm_num⟩⟩
 
 /-- In the exercise-time market, the holder can take `1/2` at date one or the digital at date
 two. Buying half of the digital at inception hedges both notices for `3/4` in cash. For the
@@ -760,34 +771,20 @@ theorem orderedAmerican_quoted_capital_iff {x : ℝ} :
     (∃ h : ℝ, Nondominated.TwoStepSuperhedges P D Y₀ Y₁ (fun p ↦ f p - h * g p) x) ↔
       3 / 4 ≤ x := by
   intro P D Y₀ Y₁ f g
-  have hD : IsMeasurableAnalytic D :=
-    isMeasurableAnalytic_orderedPriors.preimage
-      (f := fun p : (Bool × Fin 2) × ProbabilityMeasure State ↦ (p.1.1, p.2)) (by fun_prop)
-  have hne₀ : P.Nonempty := ⟨⟨Measure.dirac (false, 0), inferInstance⟩, mem_univ _⟩
-  have hdir₀ := Exercise.directedOn_liftedPriors (T := 2) (by decide) directedOn_forwardPriors
-  have hNA₀ := Exercise.noArbitrage_liftedPriors (T := 2) (by decide) noArbitrage_forwardSize
-  have hne₁ (b : Bool × Fin 2) :
-      ({R | (b, R) ∈ D} : Set (ProbabilityMeasure State)).Nonempty :=
-    ⟨pointLaw (orderAtom b.1 0), atom_mem_orderedPriors b.1 0⟩
-  have hdir₁ (b : Bool × Fin 2) : DirectedOn (fun Q R : ProbabilityMeasure State ↦
-      (Q : Measure State) ≪ (R : Measure State)) {R | (b, R) ∈ D} :=
-    Nondominated.directedOn_carriedBy {ω | noiseOrder ω = forwardSize b.1}
-  have hNA₁ (b : Bool × Fin 2) : Nondominated.NoArbitrage {R | (b, R) ∈ D}
-      (fun ω ↦ Y₁ (b, ω)) :=
-    noArbitrage_of_opposite_atoms (u := orderAtom b.1 2) (d := orderAtom b.1 0)
-      (atom_mem_orderedPriors _ _) (atom_mem_orderedPriors _ _) rfl rfl
   constructor
-  · intro h
-    obtain ⟨⟨Rc, hRc, hc_g, hc_f⟩, hquote'⟩ := orderedAmerican_pricing_witnesses
-    have hd := Nondominated.twoStep_inception_superhedges_iff
-      (𝒟 := D) (Y₀ := Y₀) (Y₁ := Y₁) (f := f) (g := g) hD
-      (measurable_forwardSize.comp measurable_fst) (measurable_move.comp measurable_snd)
-      measurable_orderedAmericanReward.isUpperSemianalytic measurable_orderedAmericanQuote
-      abs_orderedAmericanReward_le abs_orderedAmericanQuote_le
-      hne₀ hdir₀ hNA₀ hne₁ hdir₁ hNA₁ (Or.inr hquote') (x := x)
-    have hr := hd.1 h Rc hRc hc_g
-    change (∫ p, orderedAmericanReward p ∂(Rc : Measure NoticedState)) ≤ x at hr
-    rwa [hc_f] at hr
+  · rintro ⟨h, hedge⟩
+    obtain ⟨Rc, hRc, hc_g, hc_f⟩ := orderedAmerican_pricing_witness
+    have hIf : Integrable f (Rc : Measure NoticedState) :=
+      .of_bound measurable_orderedAmericanReward.aestronglyMeasurable 1
+        (ae_of_all _ fun p ↦ by simpa only [Real.norm_eq_abs] using abs_orderedAmericanReward_le p)
+    have hIg : Integrable g (Rc : Measure NoticedState) :=
+      .of_bound measurable_orderedAmericanQuote.aestronglyMeasurable (1 / 2)
+        (ae_of_all _ fun p ↦ by simpa only [Real.norm_eq_abs] using abs_orderedAmericanQuote_le p)
+    have he := hedge.integral_le hRc (hIf.sub (hIg.const_mul h))
+    rw [integral_sub hIf (hIg.const_mul h), integral_const_mul] at he
+    change (∫ p, orderedAmericanReward p ∂(Rc : Measure NoticedState)) -
+      h * (∫ p, orderedAmericanQuote p ∂(Rc : Measure NoticedState)) ≤ x at he
+    simpa only [hc_f, hc_g, mul_zero, sub_zero] using he
   · intro hx
     refine ⟨1 / 2, 0, fun _ ↦ 0, measurable_const, fun Q _ η _ _ ↦ ae_of_all _ fun p ↦ ?_⟩
     simp only [inner_zero_left, add_zero]

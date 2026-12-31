@@ -79,6 +79,10 @@ Feynman–Kac formula, Ornstein–Uhlenbeck, positive rates, MSC 91G30, MSC 60J6
 namespace MathFinLib.Rates
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
+open scoped NNReal
+open MathFinLib.FilteredIto
+open MathFinLib.AdaptedDrift (driftPath driftPath_const driftPath_add_of_integrableOn driftPath_nonneg)
+open MathFinLib.ItoIntegralL2 (timeMeasure integrableOn_Ioc_of_continuousOn)
 
 /-- The **quadratic loading** of the one-factor quadratic Gaussian short rate with OU state
 `dX = −κX dt + σ dB` and rate `q X² + δ₀`: the coefficient of `x²` in the bond-price exponent
@@ -302,5 +306,121 @@ private lemma hasC12On_qgPriceFun {κ σ q δ₀ T : ℝ} (hq : 0 ≤ q)
       continuousOn_time := hUt.continuousOn
       continuousOn_space i := (hUx i).continuousOn
       continuousOn_space_space i k := (hUxx i k).continuousOn }
+
+/-! ### The bond price -/
+
+/-- **The bond price of the quadratic Gaussian short rate** (the `δ = 0` slice: the rate is
+`q X² + δ₀`). Let the state `X` solve `dX = −κX dt + σ dB` on `[0, T]` from `x₀` for a Brownian
+family `B` on `ℱ`, with `q ≥ 0` and `κ² + 2σ²q > 0`. For `t ≤ T`,
+
+  `𝔼[exp(−∫₀ᵀ (qX² + δ₀)) | ℱ_t] = exp(−∫₀ᵗ (qX² + δ₀)) · exp(A(T − t) + C(T − t) X_t²)`
+
+almost surely: the price at `t` of one unit paid at `T` is
+`exp(qgBondA κ σ q δ₀ (T − t) + qgBondC κ σ q (T − t) X_t²)`, with the loadings of this file.
+The measure is read as the pricing measure. The proof is the Feynman–Kac formula
+`condExp_discounted_eq` for `u(t, x) = exp(A(T − t) + C(T − t) x²)`: its PDE equality is the
+pair of loading equations `A' = σ²C − δ₀` and `C' = 2σ²C² − 2κC − q` (already built into the
+definitions of `qgPriceFunT` and `qgPriceFunXX`), and the domination uses `q ≥ 0`, `C ≤ 0`
+and a compact bound of `A`. -/
+theorem qgBondPrice_condExp {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {κ σ q δ₀ x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+    (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
+    (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
+    (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) {t : ℝ≥0} (ht : t ≤ T) :
+    μ[fun ω ↦ Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T ω) | ℱ t]
+      =ᵐ[μ] fun ω ↦ Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) t ω)
+        * Real.exp (qgBondA κ σ q δ₀ ↑(T - t) + qgBondC κ σ q ↑(T - t) * X t ω ^ 2) := by
+  classical
+  have hb : Measurable (Function.uncurry fun (s : ℝ≥0) (r : ℝ) ↦ -κ * r) := by fun_prop
+  have hXd : HasItoDifferential hB T X (fun s ω ↦ -κ * X s ω) fun _ _ _ ↦ σ :=
+    hX.hasItoDifferential hBc hb
+  have hadapt : StronglyAdapted ℱ (fun s ω ↦ q * X s ω ^ 2 + δ₀) := fun s ↦
+    ((((hX.adapted s).measurable.pow_const 2).const_mul q).add
+      measurable_const).stronglyMeasurable
+  have hρpred : IsStronglyPredictable ℱ (fun s ω ↦ q * X s ω ^ 2 + δ₀) :=
+    StronglyAdapted.isStronglyPredictable_of_leftContinuous hadapt fun ω _ ↦
+      ((((hX.continuous ω).pow 2).const_mul q).add continuous_const).continuousWithinAt
+  have hρi : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ q * X s ω ^ 2 + δ₀) (Ioc 0 T) timeMeasure :=
+    ae_of_all _ fun ω ↦ integrableOn_Ioc_of_continuousOn
+      (((((hX.continuous ω).pow 2).const_mul q).add continuous_const)).continuousOn
+  have hpathC : Continuous fun s : ℝ≥0 ↦ qgBondC κ σ q (↑T - ↑s) :=
+    (continuous_qgBondC hq hγq).comp (continuous_const.sub NNReal.continuous_coe)
+  have hpathA : Continuous fun s : ℝ≥0 ↦ qgBondA κ σ q δ₀ (↑T - ↑s) :=
+    (continuous_qgBondA hq hγq).comp (continuous_const.sub NNReal.continuous_coe)
+  have hlim : ∀ᵐ ω ∂μ, Tendsto (fun s : ℝ≥0 ↦ qgPriceFun κ σ q δ₀ T (↑s, fun _ ↦ X s ω))
+      (𝓝[<] T) (𝓝 (qgPriceFun κ σ q δ₀ T (↑T, fun _ ↦ X T ω))) := by
+    refine ae_of_all _ fun ω ↦ ?_
+    have hXω : Continuous fun s : ℝ≥0 ↦ X s ω := hX.continuous ω
+    have hc : Continuous fun s : ℝ≥0 ↦ qgPriceFun κ σ q δ₀ T (↑s, fun _ ↦ X s ω) := by
+      unfold qgPriceFun qgExponent
+      fun_prop
+    exact hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+  have hm : ∀ s ≤ T, StronglyMeasurable[ℱ s]
+      fun ω ↦ qgPriceFun κ σ q δ₀ T (↑s, fun _ ↦ X s ω) := by
+    intro s _
+    simp only [qgPriceFun, qgExponent]
+    exact (Real.continuous_exp.comp
+      (continuous_const.add (continuous_const.mul (continuous_pow 2)))).comp_stronglyMeasurable
+      (hX.adapted s)
+  obtain ⟨K, hK⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := (T : ℝ))).exists_bound_of_continuousOn
+    (continuous_qgBondA hq hγq).continuousOn
+  have hVG : ∀ᵐ ω ∂μ, ∀ u ≤ T,
+      |Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) u ω)
+        * qgPriceFun κ σ q δ₀ T (↑u, fun _ ↦ X u ω)| ≤ Real.exp (K + |δ₀| * ↑T) := by
+    refine ae_of_all _ fun ω u hu ↦ ?_
+    have hadd : driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) u ω
+        = driftPath (fun s ω ↦ q * X s ω ^ 2) u ω + driftPath (fun _ _ ↦ δ₀) u ω :=
+      driftPath_add_of_integrableOn
+        (integrableOn_Ioc_of_continuousOn
+          ((((hX.continuous ω).pow 2).const_mul q)).continuousOn)
+        (integrableOn_Ioc_of_continuousOn continuousOn_const)
+    have hnonneg : 0 ≤ driftPath (fun s ω ↦ q * X s ω ^ 2) u ω :=
+      driftPath_nonneg (b := fun s ω ↦ q * X s ω ^ 2) (ω := ω)
+        (fun s ↦ mul_nonneg hq (sq_nonneg (X s ω))) u
+    have hconst : driftPath (fun _ _ ↦ δ₀) u ω = ↑u * δ₀ := driftPath_const δ₀ u ω
+    have hTu : (0 : ℝ) ≤ ↑T - ↑u := sub_nonneg.2 (NNReal.coe_le_coe.2 hu)
+    have hAub : qgBondA κ σ q δ₀ (↑T - ↑u) ≤ K := by
+      have hmem : ((T : ℝ) - (u : ℝ)) ∈ Icc (0 : ℝ) (T : ℝ) :=
+        ⟨hTu, by linarith [NNReal.coe_nonneg u]⟩
+      exact le_trans (le_abs_self _) (hK _ hmem)
+    have hCub : qgBondC κ σ q (↑T - ↑u) * X u ω ^ 2 ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg (qgBondC_nonpos hq hTu) (sq_nonneg (X u ω))
+    have htime : |↑u * δ₀| ≤ |δ₀| * ↑T := by
+      rw [abs_mul, abs_of_nonneg (NNReal.coe_nonneg u), mul_comm ↑u |δ₀|]
+      exact mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 hu) (abs_nonneg δ₀)
+    have huδ₀lo : -(|δ₀| * ↑T) ≤ ↑u * δ₀ := (abs_le.1 htime).1
+    have huδ₀hi : ↑u * δ₀ ≤ |δ₀| * ↑T := (abs_le.1 htime).2
+    have hpf : 0 ≤ qgPriceFun κ σ q δ₀ ↑T (↑u, fun x => X u ω) := by
+      simp only [qgPriceFun, qgExponent]
+      positivity
+    have hed : 0 ≤ Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) u ω) :=
+      Real.exp_nonneg _
+    rw [abs_of_nonneg (mul_nonneg hed hpf), hadd, hconst]
+    simp only [qgPriceFun, qgExponent]
+    rw [← Real.exp_add]
+    refine Real.exp_le_exp.2 ?_
+    linarith
+  have hG : Integrable (fun _ ↦ Real.exp (K + |δ₀| * ↑T)) μ := integrable_const _
+  have hXU : ∀ᵐ ω ∂μ, ∀ s < T, (↑s, fun _ : Unit ↦ X s ω) ∈ (univ : Set (ℝ × (Unit → ℝ))) :=
+    ae_of_all _ fun _ _ _ ↦ mem_univ _
+  have hpde : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T, s < T →
+      itoDriftND (ι := Unit) (J := Unit)
+        (qgPriceFunT κ σ q δ₀ T) (qgPriceFunX κ σ q δ₀ T) (qgPriceFunXX κ σ q δ₀ T)
+        (↑s, fun _ ↦ X s ω) (fun _ ↦ -κ * X s ω) (fun _ _ ↦ σ)
+        = (q * X s ω ^ 2 + δ₀) * qgPriceFun κ σ q δ₀ T (↑s, fun _ ↦ X s ω) := by
+    refine ae_of_all _ fun ω ↦ ae_of_all _ fun s _ ↦ ?_
+    simp only [itoDriftND, Finset.univ_unique, Finset.sum_const, Finset.card_singleton,
+      qgPriceFunT, qgPriceFunX, qgPriceFunXX, qgPriceFun, qgExponent]
+    ring
+  have hFK := HasItoDifferential.condExp_discounted_eq (ι := Unit) (J := Unit) (U := univ)
+    (X := fun _ s ω ↦ X s ω) (a := fun _ s ω ↦ -κ * X s ω) (σ := fun _ _ _ _ ↦ σ)
+    (ρ := fun s ω ↦ q * X s ω ^ 2 + δ₀) (u := qgPriceFun κ σ q δ₀ T)
+    (u_t := qgPriceFunT κ σ q δ₀ T) (u_x := qgPriceFunX κ σ q δ₀ T)
+    (u_xx := qgPriceFunXX κ σ q δ₀ T) (G := fun _ ↦ Real.exp (K + |δ₀| * ↑T))
+    hBc (fun _ ↦ hXd) hρpred hρi isOpen_univ (hasC12On_qgPriceFun hq hγq) hXU hpde hlim hm hG
+    hVG ht
+  simpa only [qgPriceFun, qgExponent, sub_self, qgBondA_zero, qgBondC_zero, zero_add, zero_mul,
+    Real.exp_zero, mul_one, NNReal.coe_sub ht] using hFK
 
 end MathFinLib.Rates

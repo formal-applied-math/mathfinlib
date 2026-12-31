@@ -21,7 +21,7 @@ universal completion of the history σ-algebra.
 * `Nondominated.exists_universallyMeasurable_holding`: selects a holding with cash slack when an
   exact hedge exists in every fibre.
 * `Nondominated.exists_universallyMeasurable_holding_of_upperExpectation_le`: obtains the same
-  selection from the local dual threshold for a bounded Borel continuation.
+  selection from the local dual threshold for a Borel continuation.
 
 ## References
 
@@ -64,37 +64,21 @@ theorem exists_universallyMeasurable_holding
     ∀ P : ProbabilityMeasure Ω, (a, P) ∈ 𝒟 →
       ∀ᵐ ω ∂(P : Measure Ω), f (a, ω) ≤ c a + ε + inner ℝ (u n) (Y (a, ω))
   have hgood (n : ℕ) : MeasurableSet[universalCompletion X] {a | good a n} := by
-    let B : Set (X × Ω) := {p | c p.1 + ε + inner ℝ (u n) (Y p) < f p}
+    let B : Set (X × Ω) := {p | f p ≤ c p.1 + ε + inner ℝ (u n) (Y p)}
     have hB : MeasurableSet B :=
-      measurableSet_lt (((hc.comp measurable_fst).add measurable_const).add
-        (hY.const_inner (𝕜 := ℝ))) hf
-    let mass (p : X × ProbabilityMeasure Ω) : ℝ≥0∞ :=
-      (p.2 : Measure Ω) {ω | (p.1, ω) ∈ B}
-    have hmass : Measurable mass := by
-      have hI : Measurable (B.indicator (1 : X × Ω → ℝ≥0∞)) := measurable_one.indicator hB
-      have hEq (p : X × ProbabilityMeasure Ω) :
-          (∫⁻ ω, B.indicator (1 : X × Ω → ℝ≥0∞) (p.1, ω) ∂(p.2 : Measure Ω)) = mass p := by
-        change (∫⁻ ω, {ω | (p.1, ω) ∈ B}.indicator 1 ω ∂(p.2 : Measure Ω)) = _
-        exact lintegral_indicator_one (measurable_prodMk_left hB)
-      simpa only [hEq] using hI.lintegral_probabilityMeasure
+      measurableSet_le hf (((hc.comp measurable_fst).add measurable_const).add
+        (hY.const_inner (𝕜 := ℝ)))
     have hbad : IsMeasurableAnalytic {a | ∃ P : ProbabilityMeasure Ω,
-        (a, P) ∈ 𝒟 ∧ 0 < mass (a, P)} :=
-      (h𝒟.inter (measurableSet_lt measurable_const hmass).isMeasurableAnalytic).setOf_exists
-    have hzero (a : X) (P : ProbabilityMeasure Ω) :
-        (∀ᵐ ω ∂(P : Measure Ω), f (a, ω) ≤ c a + ε + inner ℝ (u n) (Y (a, ω))) ↔
-          mass (a, P) = 0 := by
-      simp only [ae_iff, mass, B, mem_ofPred_eq, not_le]
-    have heq : {a | good a n} =
-        {a | ∃ P : ProbabilityMeasure Ω, (a, P) ∈ 𝒟 ∧ 0 < mass (a, P)}ᶜ := by
-      ext a
-      change good a n ↔ ¬ ∃ P : ProbabilityMeasure Ω, (a, P) ∈ 𝒟 ∧ 0 < mass (a, P)
-      constructor
-      · rintro ha ⟨P, hP, hpos⟩
-        exact (ne_of_gt hpos) ((hzero a P).1 (ha P hP))
-      · intro ha P hP
-        exact (hzero a P).2 (nonpos_iff_eq_zero.1 (not_lt.1 fun hpos ↦ ha ⟨P, hP, hpos⟩))
-    rw [heq]
-    exact hbad.measurableSet_universalCompletion.compl
+        (a, P) ∈ 𝒟 ∧ ¬ ∀ᵐ ω ∂(P : Measure Ω), (a, ω) ∈ B} :=
+      (h𝒟.inter hB.setOf_ae_mem.compl.isMeasurableAnalytic).setOf_exists
+    convert hbad.measurableSet_universalCompletion.compl using 1
+    ext a
+    change good a n ↔ ¬ ∃ P : ProbabilityMeasure Ω,
+      (a, P) ∈ 𝒟 ∧ ¬ ∀ᵐ ω ∂(P : Measure Ω), (a, ω) ∈ B
+    constructor
+    · rintro ha ⟨P, hP, hn⟩
+      exact hn (ha P hP)
+    · exact fun ha P hP ↦ not_not.mp fun hn ↦ ha ⟨P, hP, hn⟩
   have hsome (a : X) : ∃ n, good a n := by
     obtain ⟨θ, hθ⟩ := hexact a
     let K := max M 1
@@ -116,12 +100,12 @@ theorem exists_universallyMeasurable_holding
   exact ⟨fun a ↦ u (Nat.find (hsome a)), (measurable_of_countable u).comp hindex,
     fun a ↦ Nat.find_spec (hsome a)⟩
 
-/-- In nonempty, directed, arbitrage-free fibres, the upper expectation bound at a Borel cash
-level supplies an exact fibrewise hedge for a bounded Borel continuation. Adding positive slack
-then gives a universally measurable holding for all histories at once. -/
+/-- In nonempty, directed, arbitrage-free fibres, the extended upper expectation bound at a Borel
+cash level supplies an exact fibrewise hedge for a Borel continuation. Adding positive slack then
+gives a universally measurable holding for all histories at once. -/
 theorem exists_universallyMeasurable_holding_of_upperExpectation_le
     (h𝒟 : IsMeasurableAnalytic 𝒟) (hY : Measurable Y) (hf : Measurable f) (hc : Measurable c)
-    {M C : ℝ} (hM : ∀ p, ‖Y p‖ ≤ M) (hC : ∀ p, |f p| ≤ C)
+    {M : ℝ} (hM : ∀ p, ‖Y p‖ ≤ M)
     (hne : ∀ a, ({P | (a, P) ∈ 𝒟} : Set (ProbabilityMeasure Ω)).Nonempty)
     (hdir : ∀ a, DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))
       {P | (a, P) ∈ 𝒟})
@@ -133,7 +117,7 @@ theorem exists_universallyMeasurable_holding_of_upperExpectation_le
       ∀ a P, (a, P) ∈ 𝒟 →
         ∀ᵐ ω ∂(P : Measure Ω), f (a, ω) ≤ c a + ε + inner ℝ (H a) (Y (a, ω)) :=
   exists_universallyMeasurable_holding h𝒟 hY hf hc hM (fun a ↦
-    (superhedges_section_iff_upperExpectation_le hY hf a (hne a) (hdir a) (hNA a)
-      (fun ω ↦ hC (a, ω))).2 (hvalue a)) hε
+    (superhedges_section_iff_upperExpectation_le hY hf a (hne a) (hdir a) (hNA a)).2
+      (hvalue a)) hε
 
 end MathFinLib.Nondominated

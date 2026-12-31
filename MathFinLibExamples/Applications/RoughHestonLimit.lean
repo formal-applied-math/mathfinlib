@@ -119,8 +119,8 @@ mass in the second year than in the first. These checks do not assert stochastic
 theorem rough_variance_boundary_and_impulse (x v : ℝ) :
     hestonDrift params ![x, 0] 1 = 0.08 ∧ (∀ j, hestonDiffusion params ![x, 0] 1 j = 0) ∧
       ∃ L : Measure ℝ≥0, L (Set.Icc 1 2) ≤ L (Set.Icc 0 1) ∧ L (Set.Icc 0 1) < ∞ ∧
-        (∫ s in Set.Ioc 0 1, v * roughVarianceKernel (1 / 4) (1 - s) ∂L) = v := by
-  obtain ⟨_, _, _, _, L, hfinite, hwindow, hconvolution⟩ :=
+        (∫ s in Set.Icc 0 1, v * roughVarianceKernel (1 / 4) (1 - s) ∂L) = v := by
+  obtain ⟨_, _, _, _, L, hpoints, hfinite, hwindow, hconvolution⟩ :=
     roughVarianceKernel_has_boundary_resolvent (H := 1 / 4) (by norm_num) (by norm_num)
   refine ⟨?_, fun _ ↦ ?_, L, ?_, hfinite 1, ?_⟩
   · norm_num [hestonDrift, params]
@@ -128,7 +128,9 @@ theorem rough_variance_boundary_and_impulse (x v : ℝ) :
   · have hs := hwindow 1 (show (0 : ℝ≥0) ≤ 1 from zero_le)
     norm_num at hs
     exact hs
-  · rw [integral_const_mul, (hconvolution 1 zero_lt_one).2, mul_one]
+  · letI := hpoints
+    rw [Measure.restrict_congr_set (Ioc_ae_eq_Icc (μ := L)).symm, integral_const_mul,
+      (hconvolution 1 zero_lt_one).2, mul_one]
 
 end Kernel
 

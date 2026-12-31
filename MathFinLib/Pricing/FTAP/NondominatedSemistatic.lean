@@ -34,7 +34,7 @@ only for individual priors.
 * `Nondominated.superhedges_iff_forall_integral_le`: real-capital duality including its boundary.
 * `Nondominated.directedOn_of_convex`: the usual convex-family hypothesis implies directedness.
 * `Nondominated.isMeasurableAnalytic_localPricingGraph`: analyticity of the local pricing graph.
-* `Nondominated.superhedges_section_iff_upperExpectation_le`: its upper expectation prices a bounded
+* `Nondominated.superhedges_section_iff_upperExpectation_le`: its extended upper expectation prices a
   Borel continuation in the one-step market.
 * `Nondominated.exists_nearOptimalPricingKernel`: universally measurable, near-optimal pricing laws
   for one continuation step.
@@ -360,32 +360,35 @@ theorem isMeasurableAnalytic_localPricingGraph {𝒟 : Set (X × ProbabilityMeas
     exact ⟨⟨(hY.comp measurable_prodMk_left).aestronglyMeasurable, hI⟩, h0, R, hR, hQR⟩
 
 omit [StandardBorelSpace Ω] in
-/-- The upper expectation of a bounded Borel continuation is the one-step hedge threshold at a
-history. This identifies the objective of the pricing-law selector with the local primal problem;
-it does not assert the holdings themselves have been chosen measurably in the history. -/
+/-- For a Borel continuation, a finite cash level superhedges at a history exactly when it bounds
+the extended upper expectation. In the forward direction, the hedge is an integrable upper bound
+under every pricing law. This does not choose the holdings measurably in the history. -/
 theorem superhedges_section_iff_upperExpectation_le {𝒟 : Set (X × ProbabilityMeasure Ω)}
     {Y : X × Ω → F} (hY : Measurable Y) {f : X × Ω → ℝ} (hf : Measurable f)
     (a : X) (hne : ({R | (a, R) ∈ 𝒟} : Set (ProbabilityMeasure Ω)).Nonempty)
     (hdir : DirectedOn (fun P R : ProbabilityMeasure Ω ↦ (P : Measure Ω) ≪ (R : Measure Ω))
       {R | (a, R) ∈ 𝒟})
-    (hNA : NoArbitrage {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω))) {C x : ℝ}
-    (hC : ∀ ω, |f (a, ω)| ≤ C) :
+    (hNA : NoArbitrage {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω))) {x : ℝ} :
     Superhedges {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω)) (fun ω ↦ f (a, ω)) x ↔
       upperExpectation (localPricingGraph 𝒟 Y) (fun p ↦ (f p : EReal)) a ≤ (x : EReal) := by
   have hfm : Measurable (fun ω : Ω ↦ f (a, ω)) := hf.comp measurable_prodMk_left
   have hYm : Measurable (fun ω : Ω ↦ Y (a, ω)) := hY.comp measurable_prodMk_left
-  have hfi (Q : ProbabilityMeasure Ω) :
-      Integrable (fun ω ↦ f (a, ω)) (Q : Measure Ω) :=
-    .of_bound hfm.aestronglyMeasurable C
-      (ae_of_all _ fun ω ↦ by simpa only [Real.norm_eq_abs] using hC ω)
-  rw [superhedges_iff_forall_integral_le hne hYm hdir hNA hfm]
   constructor
-  · intro h
+  · rintro ⟨θ, hθ⟩
     change (⨆ Q, ⨆ (_ : (a, Q) ∈ localPricingGraph 𝒟 Y),
       erealIntegral (Q : Measure Ω) (fun ω ↦ (f (a, ω) : EReal))) ≤ (x : EReal)
-    exact iSup_le fun Q ↦ iSup_le fun hQ ↦
-      (erealIntegral_coe (hfi Q)).trans_le (EReal.coe_le_coe_iff.mpr (h Q hQ (hfi Q)))
-  · intro h Q hQ hI
+    refine iSup_le fun Q ↦ iSup_le fun hQ ↦ ?_
+    obtain ⟨hYQ, hfair, R, hR, hQR⟩ := (show
+      Q ∈ pricingMeasures {R | (a, R) ∈ 𝒟} (fun ω ↦ Y (a, ω)) from hQ)
+    have hi := hYQ.const_inner θ
+    have hI : Integrable (fun ω ↦ x + inner ℝ θ (Y (a, ω))) (Q : Measure Ω) :=
+      (integrable_const x).add hi
+    refine (erealIntegral_mono ((hQR.ae_le (hθ R hR)).mono
+      fun _ hω ↦ EReal.coe_le_coe_iff.mpr hω)).trans ?_
+    rw [erealIntegral_coe hI, integral_add (integrable_const _) hi, integral_inner (𝕜 := ℝ) hYQ,
+      hfair, inner_zero_right, add_zero, integral_const, probReal_univ, one_smul]
+  · intro h
+    refine (superhedges_iff_forall_integral_le hne hYm hdir hNA hfm).2 fun Q hQ hI ↦ ?_
     have h' := (erealIntegral_le_upperExpectation
       (f := fun p ↦ (f p : EReal)) (show (a, Q) ∈ localPricingGraph 𝒟 Y from hQ)).trans h
     rwa [erealIntegral_coe hI, EReal.coe_le_coe_iff] at h'

@@ -32,8 +32,8 @@ is the least capital to hedge all exercise dates with one initial static portfol
 * `no_dominating_probability`, `calibrated_family_covers_priors`: genuine nondomination and the FTAP.
 * `calibrated_digital_value`, `digital_replication`, `least_digital_capital`,
   `least_dynamic_digital_capital`: exact prices and the attaining static trade.
-* `historySizedForward_holdings`: measurable one-step hedge of both forward directions, with
-  strictly different holdings when the cash slack is less than one.
+* `historySizedForward_holdings`: calibrated upper expectations supply measurable one-step
+  hedges of both forward directions, but no constant holding works with cash slack below one.
 * `native_exercise_value`, `signal_market_calibrated`, `signal_exercise_value`:
   the exercise information gap.
 * `greatest_calibrated_augmented_exercise_value`, `least_augmented_exercise_capital`:
@@ -194,12 +194,13 @@ theorem least_dynamic_digital_capital :
 
 private def forwardSize (long : Bool) : ℝ := if long then 1 else -1
 
-/-- An order at the start of the last period fixes the direction of a forward, but reveals
-nothing about the terminal stock. With cash slack less than one, one measurable rule hedges
-both directions under every prior, and the two holdings must differ. -/
+/-- An order fixes the direction of a forward without revealing the terminal stock. Under the
+calibrated laws each order has value zero. Positive cash slack gives one measurable rule for
+both orders, but no constant holding covers both if the slack is below one. -/
 theorem historySizedForward_holdings {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1) :
-    ∃ H : Bool → ℝ, Measurable[universalCompletion Bool] H ∧
-      (∀ b ω, (if b then (1 : ℝ) else -1) * move ω ≤ ε + H b * move ω) ∧ H false < H true := by
+    (∃ H : Bool → ℝ, Measurable[universalCompletion Bool] H ∧
+      ∀ (b : Bool) ω, (if b then (1 : ℝ) else -1) * move ω ≤ ε + H b * move ω) ∧
+    ¬ ∃ a : ℝ, ∀ (b : Bool) ω, (if b then (1 : ℝ) else -1) * move ω ≤ ε + a * move ω := by
   let D : Set (Bool × ProbabilityMeasure State) := univ
   have hD : IsMeasurableAnalytic D := MeasurableSet.univ.isMeasurableAnalytic
   have hY : Measurable (fun p : Bool × State ↦ move p.2) :=
@@ -209,19 +210,35 @@ theorem historySizedForward_holdings {ε : ℝ} (hε : 0 < ε) (hε₁ : ε < 1)
   have hb (p : Bool × State) : ‖move p.2‖ ≤ (1 : ℝ) := by
     simp only [move]
     split_ifs <;> norm_num
-  obtain ⟨H, hH, hall⟩ := Nondominated.exists_universallyMeasurable_holding
+  have hNA : Nondominated.NoArbitrage priors move := by
+    intro a ha
+    have hs := qs_iff_forall.1 ha
+    have hdown := hs (0, 0)
+    have hup := hs (2, 0)
+    norm_num [move, Real.inner_apply] at hdown hup
+    have ha₀ : a = 0 := by linarith only [hdown, hup]
+    exact qs_iff_forall.2 fun _ ↦ by simp only [ha₀, inner_zero_left]
+  have hvalue (b : Bool) :
+      upperExpectation (Nondominated.localPricingGraph D (fun p ↦ move p.2))
+        (fun p ↦ ((forwardSize p.1 * move p.2 : ℝ) : EReal)) b ≤ ((0 : ℝ) : EReal) := by
+    change (⨆ Q, ⨆ (_ : (b, Q) ∈ Nondominated.localPricingGraph D (fun p ↦ move p.2)),
+      erealIntegral (Q : Measure State) (fun ω ↦ ((forwardSize b * move ω : ℝ) : EReal))) ≤ _
+    refine iSup_le fun Q ↦ iSup_le fun hQ ↦ ?_
+    have hP : Q ∈ Nondominated.pricingMeasures priors move := hQ
+    rw [erealIntegral_coe (hP.1.const_mul _), integral_const_mul, hP.2.1, mul_zero]
+  obtain ⟨H, hH, hall⟩ := Nondominated.exists_universallyMeasurable_holding_of_upperExpectation_le
     (c := fun _ : Bool ↦ 0) hD hY hf measurable_const hb
-    (fun b ↦ ⟨forwardSize b, fun P _ ↦ ae_of_all (P : Measure State) fun ω ↦ by
-      change forwardSize b * move ω ≤ 0 + inner ℝ (forwardSize b) (move ω)
-      simpa only [Real.inner_apply, zero_add] using le_rfl (a := forwardSize b * move ω)⟩) hε
+    (fun _ ↦ ⟨pointLaw (0, 0), mem_univ _⟩) (fun _ ↦ priorDirected) (fun _ ↦ hNA) hvalue hε
   have hh (b : Bool) (ω : State) : forwardSize b * move ω ≤ ε + H b * move ω := by
     refine (qs_iff_forall (p := fun u ↦ forwardSize b * move u ≤ ε + H b * move u)).1 ?_ ω
     intro P _
     simpa only [zero_add, Real.inner_apply] using hall b P (show (b, P) ∈ D from mem_univ _)
-  have hlong := hh true (2, 0)
-  have hshort := hh false (0, 0)
-  norm_num [forwardSize, move] at hlong hshort
-  exact ⟨H, hH, hh, by linarith only [hlong, hshort, hε₁]⟩
+  refine ⟨⟨H, hH, hh⟩, ?_⟩
+  rintro ⟨a, ha⟩
+  have hlong := ha true (2, 0)
+  have hshort := ha false (0, 0)
+  norm_num [move] at hlong hshort
+  linarith only [hlong, hshort, hε₁]
 
 section Exercise
 

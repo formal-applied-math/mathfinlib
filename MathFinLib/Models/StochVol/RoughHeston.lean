@@ -140,7 +140,7 @@ theorem roughVarianceKernel_has_boundary_resolvent {H : ℝ} (hH : 0 < H) (hH₂
       (∀ t : ℝ≥0, 0 < t → 0 < roughVarianceKernel H t) ∧
       ContinuousOn (roughVarianceKernel H) (Ioi 0) ∧
       AntitoneOn (roughVarianceKernel H) (Ioi 0) ∧
-      ∃ L : Measure ℝ≥0, (∀ T, L (Icc 0 T) < ∞) ∧
+      ∃ L : Measure ℝ≥0, NullSingletonClass L ∧ (∀ T, L (Icc 0 T) < ∞) ∧
         (∀ h, Antitone fun s : ℝ≥0 ↦ L (Icc s (s + h))) ∧
         ∀ t > 0, IntegrableOn (fun s ↦ roughVarianceKernel H (t - s)) (Ioc 0 t) L ∧
           (∫ s in Ioc 0 t, roughVarianceKernel H (t - s) ∂L) = 1 := by
@@ -151,7 +151,8 @@ theorem roughVarianceKernel_has_boundary_resolvent {H : ℝ} (hH : 0 < H) (hH₂
       (fun t ht ↦ Or.inl (NNReal.coe_pos.2 ht).ne')).div_const _
   exact ⟨isVolterraKernel_roughVarianceKernel hH hH₂.le,
     fun _ ht ↦ fractionalKernel_pos hα ht, hc, fractionalKernel_antitoneOn hα hα₁.le,
-    fractionalResolventMeasure (H + 1 / 2), fractionalResolventMeasure_Icc_lt_top hα₁,
+    fractionalResolventMeasure (H + 1 / 2), by unfold fractionalResolventMeasure; infer_instance,
+    fractionalResolventMeasure_Icc_lt_top hα₁,
     fractionalResolventMeasure_antitone_window hα hα₁,
     fun _ ht ↦ integral_fractionalKernel_resolventMeasure hα hα₁ ht⟩
 

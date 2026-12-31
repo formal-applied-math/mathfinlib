@@ -94,15 +94,19 @@ theorem integral_fractionalKernel_resolventMeasure {α : ℝ} (hα : 0 < α) (h�
   have hreal (r : ℝ≥0) :
       (ENNReal.ofReal (fractionalKernel (1 - α) r)).toReal = fractionalKernel (1 - α) r :=
     ENNReal.toReal_ofReal (fractionalKernel_nonneg hβ r)
-  have hEq : (∫ r in Ioc 0 t, fractionalKernel α (t - r) ∂fractionalResolventMeasure α) = 1 := by
-    rw [fractionalResolventMeasure, setIntegral_withDensity_eq_setIntegral_toReal_smul
-      (measurable_fractionalKernel _).ennreal_ofReal (.of_forall fun _ ↦ ENNReal.ofReal_lt_top)
-      _ measurableSet_Ioc]
+  have hm : Measurable (fun r ↦ ENNReal.ofReal (fractionalKernel (1 - α) r)) :=
+    (measurable_fractionalKernel _).ennreal_ofReal
+  have hfinite : ∀ᵐ r ∂timeMeasure.restrict (Ioc 0 t),
+      ENNReal.ofReal (fractionalKernel (1 - α) r) < ∞ :=
+    .of_forall fun _ ↦ ENNReal.ofReal_lt_top
+  constructor
+  · rw [fractionalResolventMeasure, IntegrableOn, restrict_withDensity measurableSet_Ioc,
+      integrable_withDensity_iff_integrable_smul' hm hfinite]
+    simpa only [hreal, smul_eq_mul, mul_comm] using
+      integrableOn_fractionalKernel_convolution hα hβ t
+  · rw [fractionalResolventMeasure, setIntegral_withDensity_eq_setIntegral_toReal_smul
+      hm hfinite _ measurableSet_Ioc]
     simpa only [hreal, smul_eq_mul, mul_comm] using
       (integral_fractionalKernel_complement hα hα₁ ht).1
-  refine ⟨?_, hEq⟩
-  by_contra hn
-  rw [integral_undef hn] at hEq
-  exact zero_ne_one hEq
 
 end MathFinLib.FilteredIto

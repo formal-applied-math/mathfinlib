@@ -542,7 +542,7 @@ theorem IsVolterraSolution.exists_uniform_moment_bound {Λ : Type*}
       calc
         _ ≤ (C * W ^ (p / 2 - 1)) * (D * ∫⁻ s in Ioc 0 t, w (t - s) * (u a s + 1) ∂timeMeasure) :=
           mul_le_mul' (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hW (by linarith))) hconv
-        _ = _ := by rw [mul_assoc]
+        _ = _ := by simp only [U, mul_assoc]
     have hsplit : ∫⁻ s in Ioc 0 t, w (t - s) * (u a s + 1) ∂timeMeasure ≤
         (∫⁻ s in Ioc 0 t, w (t - s) * u a s ∂timeMeasure) + W := by
       simp only [mul_add, mul_one]
@@ -573,11 +573,11 @@ theorem IsVolterraSolution.exists_uniform_moment_bound {Λ : Type*}
       · exact congrArg (fun x : ι → ℝ ↦ ‖x‖ₑ ^ p) h
       · rw [lintegral_const, measure_univ, mul_one]
     rw [he]
-    exact le_self_add
+    exact le_add_self
   · obtain ⟨M, hMfin, hMLe⟩ := hM a
     exact (hbound hMfin (fun t _ ht ↦ hMLe t ht) (fun t _ ht ↦ hrec a t ht) t ht₀ ht).trans
       ((mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2
-        (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 ht) hk)))).trans le_add_self)
+        (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 ht) hk)))).trans le_self_add)
 
 /-- **The moments of the integral part** are bounded by a convolution of those of the process. -/
 private lemma exists_lintegral_volterraPart_rpow_le (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)

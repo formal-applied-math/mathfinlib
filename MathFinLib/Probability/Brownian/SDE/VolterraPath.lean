@@ -133,7 +133,7 @@ theorem exists_exp_bound_of_le_add_convolution {w : ℝ≥0 → ℝ≥0∞} (hw 
     | zero =>
       intro s hs0 hs
       rw [pow_zero, mul_one]
-      exact (hu s hs0 hs).trans ((le_self_add : M ≤ 2 * A + M).trans
+      exact (hu s hs0 hs).trans ((le_add_self : M ≤ 2 * A + M).trans
         (le_mul_of_one_le_right zero_le (he₁ s)))
     | succ n ih =>
       intro s hs0 hs

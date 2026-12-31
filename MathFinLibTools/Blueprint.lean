@@ -58,7 +58,7 @@ def reachesNode (env : Environment) (tagged : Array Name) : Array Bool := Id.run
 
 /-- The nodes and axioms that `root` depends on, as `Architect.collectUsed` returns them: those of
 the statement, and the others. -/
-partial def usedNodes (env : Environment) (enter : Array Bool) (root : Name) :
+partial def usedNodes (env : Environment) (enter : Array Bool) (root : Name) (also : NameSet := {}) :
     NameSet × NameSet := Id.run do
   let some info := env.find? root | return ({}, {})
   let run (cs : Array Name) := cs.forM go
@@ -69,7 +69,7 @@ where
   go (c : Name) : StateM (NameSet × NameSet) Unit := do
     if (← get).1.contains c then return
     modify fun (seen, used) ↦ (seen.insert c, used)
-    if c != root && (blueprintExt.find? env c).isSome then
+    if c != root && ((blueprintExt.find? env c).isSome || also.contains c) then
       modify fun (seen, used) ↦ (seen, used.insert c)
       return
     let some info := env.find? c | return
@@ -81,14 +81,60 @@ where
     if let some v := info.value? (allowOpaque := true) then v.getUsedConstants.forM go
     if let .inductInfo v := info then v.ctors.forM go
 
+private def placementChecks : Array (String × Array Name) := #[
+  ("mf-marshall-olkin-default-covariance", #[`MathFinLib.covariance_indicator_marshallOlkin]),
+  ("dist-exp-min", #[`MathFinLib.minimum_survival]),
+  ("mf-mm-value-function", #[`MathFinLib.valueFunction_satisfies_approxHJ]),
+  ("mf-mm-quotes", #[`MathFinLib.mmHalfSpread_const, `MathFinLib.mmSkew_linear,
+    `MathFinLib.objective_lt_at_expIntensityQuote_cara,
+    `MathFinLib.objective_lt_at_expIntensityQuote_riskNeutral]),
+  ("mf-mm-matrix-value", #[`MathFinLib.hasDerivAt_mmMatrixValueCoeff]),
+  ("mf-ftap-multi-state-measure-form", #[`MathFinLib.hasEMMMultiState_iff_exists_isEMM]),
+  ("mf-relative-drawdown-scale-invariant", #[`MathFinLib.maxRelativeDrawdown_const_mul,
+    `MathFinLib.maximumDrawdown_scale, `MathFinLib.relativeDrawdown_const_mul]),
+  ("mf-performance-gain_to_pain", #[`MathFinLib.gainToPain_nonneg, `MathFinLib.one_le_gainToPain_iff]),
+  ("mf-performance-upside_capture", #[`MathFinLib.upCapture_smul]),
+  ("mf-frac-diff-binomial-series", #[`MathFinLib.hasSum_fracDiffWeight_mul_pow]),
+  ("qrm-default-correlation-bound", #[`MathFinLib.covariance_indicator_one_le]),
+  ("qrm-marshall-olkin-ftd", #[`MathFinLib.marshallOlkin_firstToDefault_spread_lt]),
+  ("sc-discrete-cubing-identity", #[`MathFinLib.discrete_cubing_identity])]
+
+/-- Verification-only diagnostic: use compiled declarations without adding graph nodes. -/
+private def checkPlacements (env : Environment) (tags : Array Name) : IO Unit := do
+  let citations := placementChecks.flatMap Prod.snd
+  let extra := citations.foldl (fun (s : NameSet) n ↦ s.insert n) {}
+  let enter := reachesNode env tags
+  let enterExtra := reachesNode env (tags ++ citations)
+  let incoming := tags.map fun root ↦
+    let (ty, value) := usedNodes env enterExtra root extra
+    (root, ty ∪ value)
+  let mut missing := 0
+  for (id, constants) in placementChecks do
+    let rests := constants.findSome? fun c ↦
+      if tags.contains c then some c else
+        let (ty, value) := usedNodes env enter c
+        tags.find? fun n ↦ ty.contains n || value.contains n
+    let feeds := incoming.find? fun p ↦ constants.any fun c ↦ p.2.contains c
+    if let some n := rests then
+      IO.eprintln s!"placement {id}: rests on {n}"
+    else if let some (n, _) := feeds then
+      IO.eprintln s!"placement {id}: feeds {n}"
+    else
+      missing := missing + 1
+      IO.eprintln s!"placement {id}: no compiled connection found"
+  unless missing == 0 do
+    throw <| IO.userError s!"{missing} of {placementChecks.size} tracked entries are not placed"
+
 def main (args : List String) : IO Unit := do
   let module := ((args.head?).map (·.toName)).getD `MathFinLib.Blueprint
   runEnvOfImports #[module] {} do
     let contents ← getBlueprintContents module
     let env ← getEnv
-    let enter := reachesNode env <| contents.filterMap fun
+    let tags := contents.filterMap fun
       | .node node => some node.name
       | _ => none
+    let enter := reachesNode env tags
+    checkPlacements env tags
     let mut out : Array Json := #[]
     for c in contents do
       if let .node node := c then

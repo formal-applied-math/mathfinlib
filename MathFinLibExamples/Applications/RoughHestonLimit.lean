@@ -32,6 +32,9 @@ continuous adapted process has admissible integrands, and only the equation has 
 At `H = 1/4`, the first-kind measure recovers a signed impulse, gives no more mass to the
 second unit window than the first, and the example's variance drift at zero is `0.08` with no noise.
 For a linear first-year variance history from `0.09` to `0.10`, the shifted memory term stays
+between these two values and deconvolution recovers the signed drift in `[-0.12, -0.10]`.
+A null-augmented Brownian filtration carries the cutoff approximations with one first-year
+fourth-moment bound and one sixth-moment increment estimate proportional to `(t - s) ^ (3 / 2)`.
 At cutoff `1/16`, both errors against the actual Heston variance row on nonnegative states
 are at most `1/8`.
 

@@ -5903,3 +5903,19 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   not a moment of the path maximum. It does not give a time-increment bound or nonnegative paths.
   For continuous-path tightness the increment exponent must exceed one; a fourth-moment bound
   at `H = 1/4` by itself cannot establish that condition.
+
+## 2026-12-31 — corpus 1691, modules 2093 — uniform increments for rough-variance cutoffs
+
+- **First principles and coherence.** Subtract the actual Volterra equations at the two
+  deterministic times. The old history and the new interval use the same kernel-difference
+  estimate. Common growth and common moments determine the bound; the cutoff-specific
+  Lipschitz constants are needed only to construct each solution.
+- **Economy and idiom.** Reuse the weighted Itô and drift estimates and the kernel's squared
+  translation bound. Put the adapted continuous modification proof with the other
+  Kolmogorov continuity results and keep its Volterra call sites.
+- **Worked use and ingenuity.** The single first-year family has both fourth moments of the
+  variance and sixth moments of its increments. The latter exponent is `3/2` at `H = 1/4`;
+  the fourth-moment bound is not an input to that sixth-moment estimate.
+- **Architecture and clarity.** This is a uniform upper bound at deterministic times, not a
+  matching lower bound, a path-maximum moment, continuous-path tightness, or positivity.
+  A subsequential law would still have to be shown to solve the variance equation.

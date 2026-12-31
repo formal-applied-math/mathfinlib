@@ -12276,6 +12276,16 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Nondominated.twoStep_inception_superhedges_iff
 
+/-- info: 'MathFinLib.Exercise.twoStep_dynamic_dual' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Exercise.twoStep_dynamic_dual
+
+/-- info: 'MathFinLib.Exercise.twoStepPricingMeasures_map_section' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Exercise.twoStepPricingMeasures_map_section
+
 /-- info: 'MathFinLib.Nondominated.integral_le_of_twoStep_superhedge'
 depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

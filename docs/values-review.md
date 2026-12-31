@@ -5922,6 +5922,24 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   between the iterated value and the supremum over calibrated products for bounded claims.
   Inception static quotes and the general exercise-information dual remain open.
 
+## 2026-12-31 — corpus 1691, modules 2097 — priced exercise notices
+
+- **First principles and coherence.** Lift the initial state law by adding the notice date, not by
+  forcing one independent date law. The second-step fibres are those of the native state. A
+  pricing product at one fixed date retains both conditional centering and domination when lifted.
+- **Economy and idiom.** Share the one-sided integral bound used by the bounded dynamic dual.
+  Use the existing exercise payoff and the library's finite uniform law for a dominating comparison
+  of two given lifted priors, not as a restriction on admissible notice laws.
+- **Ingenuity and use.** A half-unit of the booked digital plus `3/4` cash hedges early cash and late
+  digital settlement. The pricing lower bound uses a calibrated mixture whose initial notice
+  marginals are disjoint: early under the wing law, late under the flat law. This exercises the
+  active-history mixture logic that the same-marginal digital client could not distinguish.
+- **Architecture and clarity.** One static position and one initial stock holding are shared across
+  notices; the second stock holding sees the notice but not the last move. This is a bounded two-date
+  payoff on the enlarged product.
+  The client does not establish equality with a native American hedge or a strict information gap,
+  nor does it prove the arbitrary-horizon finite-quote theorem.
+
 ## 2026-12-31 — corpus 1691, modules 2096 — dynamic product mixtures and one inception quote
 
 - **First principles and coherence.** Conditional mixture weights are densities relative to

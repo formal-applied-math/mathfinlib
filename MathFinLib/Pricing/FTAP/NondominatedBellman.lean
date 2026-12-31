@@ -27,6 +27,7 @@ reverse bound; this is not an assertion of joint integrability of the increments
 
 ## Main results
 
+* `Nondominated.TwoStepSuperhedges.integral_le`: the price bound under an actual pricing product.
 * `Nondominated.twoStepSuperhedges_iff_forall_integral_le`: the bounded-terminal price dual.
 
 ## References
@@ -73,6 +74,24 @@ def twoStepPricingMeasures (priors : Set (ProbabilityMeasure X))
       (∀ᵐ a ∂(P : Measure X), (a, (⟨η a, inferInstance⟩ : ProbabilityMeasure Ω)) ∈ 𝒟) ∧
         (S : Measure (X × Ω)) ≪ (P : Measure X) ⊗ₘ η}
 
+/-- A two-step hedge bounds the expectation of any integrable claim under each of the
+dominated pricing products. No second-position integrability on the whole product is needed. -/
+theorem TwoStepSuperhedges.integral_le [MeasurableSpace G] [CompleteSpace F] [CompleteSpace G]
+    {priors : Set (ProbabilityMeasure X)} {𝒟 : Set (X × ProbabilityMeasure Ω)}
+    {Y₀ : X → F} {Y₁ : X × Ω → G} {f : X × Ω → ℝ} {x : ℝ}
+    (hh : TwoStepSuperhedges priors 𝒟 Y₀ Y₁ f x) {S : ProbabilityMeasure (X × Ω)}
+    (hS : S ∈ twoStepPricingMeasures priors 𝒟 Y₀ Y₁) (hf : Integrable f (S : Measure (X × Ω))) :
+    ∫ p, f p ∂(S : Measure (X × Ω)) ≤ x := by
+  obtain ⟨H₀, H₁, -, hH⟩ := hh
+  obtain ⟨Q₀, hQ₀, κ, _, hκ, hS, P, hP, η, _, hη, hdom⟩ := hS
+  rw [hS] at hf hdom ⊢
+  have hκ' : ∀ᵐ a ∂(Q₀ : Measure X), Integrable (fun ω ↦ Y₁ (a, ω)) (κ a) ∧
+      ∫ ω, Y₁ (a, ω) ∂κ a = 0 := hκ.mono fun _ h ↦ ⟨h.1, h.2.1⟩
+  have hh : ∀ᵐ p ∂((Q₀ : Measure X) ⊗ₘ κ),
+      f p ≤ x + inner ℝ H₀ (Y₀ p.1) + inner ℝ (H₁ p.1) (Y₁ p) :=
+    hdom.ae_le (hH P hP η hη)
+  exact integral_le_of_twoStep_superhedge Q₀ κ hQ₀.1 hQ₀.2.1 hκ' hf hh
+
 private theorem integrable_of_abs_bound {E : Type*} [MeasurableSpace E] {μ : Measure E}
     [IsProbabilityMeasure μ] {f : E → ℝ} (hf : IsUpperSemianalytic f) {C : ℝ}
     (hC : ∀ z, |f z| ≤ C) : Integrable f μ :=
@@ -101,16 +120,7 @@ theorem twoStepSuperhedges_iff_forall_integral_le
     TwoStepSuperhedges priors 𝒟 Y₀ Y₁ f x ↔
       ∀ S ∈ twoStepPricingMeasures priors 𝒟 Y₀ Y₁, ∫ p, f p ∂(S : Measure (X × Ω)) ≤ x := by
   constructor
-  · rintro ⟨H₀, H₁, -, hH⟩ S
-      ⟨Q₀, hQ₀, κ, _, hκ, hS, P, hP, η, _, hη, hdom⟩
-    rw [hS] at hdom ⊢
-    have hκ' : ∀ᵐ a ∂(Q₀ : Measure X), Integrable (fun ω ↦ Y₁ (a, ω)) (κ a) ∧
-        ∫ ω, Y₁ (a, ω) ∂κ a = 0 := hκ.mono fun _ h ↦ ⟨h.1, h.2.1⟩
-    have hh : ∀ᵐ p ∂((Q₀ : Measure X) ⊗ₘ κ),
-        f p ≤ x + inner ℝ H₀ (Y₀ p.1) + inner ℝ (H₁ p.1) (Y₁ p) :=
-      hdom.ae_le (hH P hP η hη)
-    exact integral_le_of_twoStep_superhedge Q₀ κ hQ₀.1 hQ₀.2.1 hκ'
-      (integrable_of_abs_bound hf hC) hh
+  · exact fun hh _ hS ↦ hh.integral_le hS (integrable_of_abs_bound hf hC)
   · intro hprices
     let u (a : X) : EReal := upperExpectation (localPricingGraph 𝒟 Y₁) (fun p ↦ ↑(f p)) a
     let c (a : X) : ℝ := (u a).toReal

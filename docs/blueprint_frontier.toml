@@ -2250,6 +2250,14 @@ area = "valuation/american"
 family = "trees"
 
 [[node]]
+label = "thm:nondominated-semistatic-exercise-duality"
+title = "Calibrated American superhedging under nondominated priors"
+statement = "In a discrete-time product market of analytic convex prior kernels with semistatic quasi-sure no arbitrage, let a finite collection of options be traded once at inception and let the American reward at each eligible date be adapted and upper semianalytic as in Aksamit–Deng–Obłój–Tan. Enlarge the sample space by the exercise date and progressively reveal its notice, keeping one shared static holding and all laws whose state projections belong to the prior family. The American superhedging capital is the attained European hedge capital for the selected reward on that product, and equals the supremum under the product-space martingale laws dominated by a lifted prior and calibrated to the static quotes."
+uses = ["thm:robust-ftap-nondominated", "thm:robust-dynamic-programming-step", "def:stopping-rule"]
+area = "valuation/american"
+family = "model-free"
+
+[[node]]
 label = "thm:american-put-quote-conditions"
 title = "What European puts say about American puts"
 statement = "Let r ≥ 0, let the stock pay no dividend, S ≥ 0 with right-continuous paths, S_0 = s_0 and e^{−rt} S_t a martingale on [0, T]. For K ≥ 0 put E(K) = e^{−rT} E(K − S_T)⁺ and A(K) = sup over stopping times τ ≤ T of E[e^{−rτ} (K − S_τ)⁺]. Then A is nondecreasing and convex; K ↦ (A(K) − E(K))/K is nondecreasing on K > 0, so in particular the early exercise premium A − E is nondecreasing in the strike; and max(E(K), K − s_0) ≤ A(K) ≤ E(e^{rT} K)."

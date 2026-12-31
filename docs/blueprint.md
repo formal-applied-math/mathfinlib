@@ -1381,6 +1381,7 @@ graph TD
     lowerSnellEnvelope["Stopping under ambiguity: the lower Snell envelope"]:::frontier
     multipleStoppingDual["Martingale dual for several exercise rights"]:::frontier
     multipleStoppingSnell["Several exercise rights: iterated Snell envelopes"]:::frontier
+    nondominatedSemistaticExerciseDuality["Calibrated American superhedging under nondominated priors"]:::frontier
     perpetualGameCall["The perpetual cancellable call"]:::frontier
     robustAmericanIrregularDuality["Robust American hedging with irregular payoffs"]:::frontier
     sheppStoppingRule["Shepp's square-root stopping rule"]:::frontier
@@ -6910,6 +6911,9 @@ graph TD
   utilityConjugate --> nonConcaveUtilityConcavification
   equilibriumControl --> nonExponentialDiscountingMerton
   mertonAdaptedStrategies --> nonExponentialDiscountingMerton
+  robustFtapNondominated --> nondominatedSemistaticExerciseDuality
+  robustDynamicProgrammingStep --> nondominatedSemistaticExerciseDuality
+  stoppingRule --> nondominatedSemistaticExerciseDuality
   market --> nontradableNumeraireCompleteness
   continuousSecondFtap --> nontradableNumeraireCompleteness
   completeMixability --> normInequalitiesCompleteMixability
@@ -8538,6 +8542,7 @@ graph TD
 | `thm:no-trade-region-long-run` The no-trade region of long-run growth and its width at small costs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ano-trade-region-long-run%22%20in%3Abody) |
 | `thm:non-concave-utility-concavification` A non-concave utility and its concave envelope give the same optimal payoff | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anon-concave-utility-concavification%22%20in%3Abody) |
 | `thm:non-exponential-discounting-merton` Merton's problem with non-exponential discounting: the equilibrium strategy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anon-exponential-discounting-merton%22%20in%3Abody) |
+| `thm:nondominated-semistatic-exercise-duality` Calibrated American superhedging under nondominated priors | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anondominated-semistatic-exercise-duality%22%20in%3Abody) |
 | `thm:nontradable-numeraire-completeness` Completeness from a non-tradable numéraire | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anontradable-numeraire-completeness%22%20in%3Abody) |
 | `thm:norm-inequalities-complete-mixability` Norm inequalities and complete mixability | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anorm-inequalities-complete-mixability%22%20in%3Abody) |
 | `thm:numeraire-portfolio-existence` The numéraire portfolio exists exactly under NUPBR | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anumeraire-portfolio-existence%22%20in%3Abody) |

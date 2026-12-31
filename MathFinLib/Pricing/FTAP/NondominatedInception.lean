@@ -128,11 +128,14 @@ theorem twoStep_inception_superhedges_iff
       (ae_of_all _ fun p ↦ by simpa only [Real.norm_eq_abs] using hDg p)
   have hdual (h : ℝ) : TwoStepSuperhedges priors 𝒟 Y₀ Y₁ (fun p ↦ f p - h * g p) x ↔
       ∀ Q ∈ S, (m Q).2 - h * (m Q).1 ≤ x := by
+    have hm : Measurable (fun p ↦ -(h * g p)) :=
+      ((measurable_const (a := h)).mul hg).neg
     have hfu : IsUpperSemianalytic (fun p ↦ f p - h * g p) := by
-      simpa only [sub_eq_add_neg] using hf.add ((measurable_const.mul hg).neg.isUpperSemianalytic)
+      simpa only [sub_eq_add_neg] using hf.add hm.isUpperSemianalytic
     have hbound (p : X × Ω) : |f p - h * g p| ≤ C + |h| * D := by
       calc
-        _ ≤ |f p| + |h * g p| := by rw [sub_eq_add_neg]; simpa only [abs_neg] using abs_add_le _ _
+        _ ≤ |f p| + |h * g p| := by
+          simpa only [← sub_eq_add_neg, abs_neg] using abs_add_le (f p) (-(h * g p))
         _ = |f p| + |h| * |g p| := by rw [abs_mul]
         _ ≤ _ := add_le_add (hC p) (mul_le_mul_of_nonneg_left (hDg p) (abs_nonneg h))
     rw [twoStepSuperhedges_iff_forall_integral_le hD hY₀ hY₁ hfu hbound hne₀ hdir₀ hNA₀ hne₁
@@ -152,6 +155,8 @@ theorem twoStep_inception_superhedges_iff
         rw [← ENNReal.ofReal_add ha hb, hab, ENNReal.ofReal_one]
       obtain ⟨R, hR, he⟩ := convex_iff_add_mem.1 hmix
         ⟨P, hP, rfl⟩ ⟨Q, hQ, rfl⟩ zero_le zero_le hab'
+      change (R : Measure (X × Ω)) =
+        ENNReal.ofReal a • (P : Measure (X × Ω)) + ENNReal.ofReal b • (Q : Measure (X × Ω)) at he
       have hw (k : X × Ω → ℝ) (hP : Integrable k (P : Measure (X × Ω)))
           (hQ : Integrable k (Q : Measure (X × Ω))) :
           (∫ p, k p ∂(R : Measure (X × Ω))) =

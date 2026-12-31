@@ -31,8 +31,9 @@ coefficients of the Volterra equation are path-integrable (`pathIntegrableCoeff_
 continuous adapted process has admissible integrands, and only the equation has to be checked.
 At `H = 1/4`, the first-kind measure recovers a signed impulse, gives no more mass to the
 second unit window than the first, and the example's variance drift at zero is `0.08` with no noise.
-The cutoff `1/16` admits a stochastic approximation on a null-augmented Brownian filtration.
-The drift and diffusion errors against the positive-part Heston coefficients are each at most `1/8`.
+A null-augmented Brownian filtration carries the cutoff approximations with one fourth-moment
+bound over all cutoffs and deterministic times in the first year. At cutoff `1/16`, the drift
+and diffusion errors against the positive-part Heston coefficients are each at most `1/8`.
 
 ## Scope
 
@@ -135,6 +136,27 @@ theorem rough_variance_boundary_and_impulse (x v : ℝ) :
     rw [Measure.restrict_congr_set (Ioc_ae_eq_Icc (μ := L)).symm, integral_const_mul,
       (hconvolution 1 zero_lt_one).2, mul_one]
 
+/-- All cutoffs of the desk variance share a fourth-moment bound at deterministic times in the
+first year on the same Brownian filtration. The bound is not a fourth moment of the path maximum. -/
+theorem uniform_cutoff_variance_desk :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
+      (𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : Unit → ℝ≥0 → Ω → ℝ)
+      (hB : IsBrownianFamily B 𝓕 Q) (V : {δ : ℝ // 0 < δ} → ℝ≥0 → Ω → Unit → ℝ),
+        (∀ δ T, IsVolterraSolution hB
+          (convCoeff (roughVarianceKernel (1 / 4))
+            (fun _ v _ ↦ roughVarianceDriftApprox params.kappa params.theta δ.1 (v ())))
+          (convCoeff (roughVarianceKernel (1 / 4))
+            (fun _ v _ _ ↦ roughVarianceDiffusionApprox params.xi δ.1 (v ())))
+          T (fun _ _ _ ↦ 0.09) (V δ)) ∧
+        (∀ δ, ∀ᵐ ω ∂Q, V δ 0 ω () = 0.09) ∧
+        ∃ M : ℝ≥0∞, M ≠ ∞ ∧ ∀ δ t, t ≤ 1 → ∫⁻ ω, ‖V δ t ω ()‖ₑ ^ (4 : ℝ) ∂Q ≤ M := by
+  obtain ⟨Ω, _, Q, _, 𝓕, B, hB, hBc, -⟩ := exists_isBrownianFamily Unit
+  obtain ⟨V, hV, hstart, hmoment⟩ :=
+    exists_roughVarianceApprox_family hB.nullAugmentation hBc le_sup_right
+      (H := 1 / 4) (by norm_num) (by norm_num) params.kappa params.theta params.xi 0.09
+  refine ⟨Ω, _, Q, inferInstance, nullAugmentation 𝓕 Q, B, hB.nullAugmentation, V, hV, hstart, ?_⟩
+  exact hmoment 4 (by norm_num) 1
+
 /-- The example has a stochastic rough variance approximation at `H = 1/4` and cutoff `1/16`,
 starting at `0.09`. Each coefficient differs from the positive-part original by at most `1/8`.
 The resulting approximate path is not asserted to be nonnegative. -/
@@ -154,12 +176,9 @@ theorem cutoff_variance_desk :
       |roughVarianceDiffusionApprox params.xi (1 / 16) v -
         params.xi * Real.sqrt (max v 0)| ≤ 1 / 8 := by
   constructor
-  · obtain ⟨Ω, _, Q, _, 𝓕, B, hB, hBc, -⟩ := exists_isBrownianFamily Unit
-    obtain ⟨V, hV, hstart, -⟩ :=
-      exists_roughVarianceApprox hB.nullAugmentation hBc le_sup_right
-        (H := 1 / 4) (δ := 1 / 16) (by norm_num) (by norm_num) (by norm_num)
-        params.kappa params.theta params.xi 0.09
-    exact ⟨Ω, _, Q, inferInstance, nullAugmentation 𝓕 Q, B, hB.nullAugmentation, V, hV, hstart⟩
+  · obtain ⟨Ω, _, Q, _, 𝓕, B, hB, V, hV, hstart, -⟩ := uniform_cutoff_variance_desk
+    let δ : {δ : ℝ // 0 < δ} := ⟨1 / 16, by norm_num⟩
+    exact ⟨Ω, _, Q, inferInstance, 𝓕, B, hB, V δ, hV δ, hstart δ⟩
   · intro v
     have hs : Real.sqrt (1 / 16 : ℝ) = 1 / 4 := by
       rw [show (1 / 16 : ℝ) = (1 / 4) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]

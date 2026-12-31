@@ -12266,6 +12266,11 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Heston.exists_roughVarianceApprox
 
+/-- info: 'MathFinLib.Heston.exists_roughVarianceApprox_family' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Heston.exists_roughVarianceApprox_family
+
 /-- info: 'MathFinLib.Heston.roughVarianceKernel_has_boundary_resolvent' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

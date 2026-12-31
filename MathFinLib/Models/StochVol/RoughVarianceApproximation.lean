@@ -14,9 +14,9 @@ public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
 
 Below the cutoff `δ` the approximating drift is `κ * θ` and the approximating diffusion
 vanishes. In particular the drift is inward there when `κ * θ ≥ 0`. These are coefficient
-boundary conditions, not a proof that the approximating paths are nonnegative. The existence
-result is for each fixed positive cutoff and does not provide stochastic bounds uniform in `δ`
-or a limiting weak solution.
+boundary conditions, not a proof that the approximating paths are nonnegative. A uniform
+bound on deterministic-time moments is obtained from the common growth bound, not from the
+cutoff-dependent Lipschitz constants. No limiting weak solution is asserted.
 
 ## Main definitions
 
@@ -30,6 +30,8 @@ or a limiting weak solution.
   global Lipschitz bounds.
 * `exists_roughVarianceApprox`: a solution for the normalized variance kernel on the given
   Brownian filtration, with all nonnegative moments bounded on each finite time interval.
+* `exists_roughVarianceApprox_family`: solutions at all positive cutoffs whose deterministic-time
+  moments of order at least two have one bound per horizon, uniform in the cutoff.
 
 ## References
 
@@ -192,5 +194,58 @@ theorem exists_roughVarianceApprox (hB : IsBrownianFamily B ℱ μ)
     (g := fun _ _ ↦ v₀) continuous_const
   refine ⟨X, hX, ((hX 0).zero_ae hBc).mono (fun ω h ↦ congrFun h ()), ?_⟩
   simpa only [enorm_unit] using hM
+
+/-- On one Brownian basis there are cutoff solutions for all `δ > 0`, with a bound on each
+moment of order at least two uniform over both the cutoff and deterministic times in a compact
+horizon. The estimate does not use a uniform Lipschitz constant or assume path nonnegativity. -/
+theorem exists_roughVarianceApprox_family (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    {H : ℝ} (hH : 0 < H) (hH₂ : H ≤ 1 / 2) (κ θ ξ v₀ : ℝ) :
+    ∃ X : {δ : ℝ // 0 < δ} → ℝ≥0 → Ω → Unit → ℝ,
+      (∀ δ T, IsVolterraSolution hB
+        (convCoeff (roughVarianceKernel H) (fun _ x _ ↦ roughVarianceDriftApprox κ θ δ.1 (x ())))
+        (convCoeff (roughVarianceKernel H) (fun _ x _ _ ↦
+          roughVarianceDiffusionApprox ξ δ.1 (x ()))) T (fun _ _ _ ↦ v₀) (X δ)) ∧
+      (∀ δ, ∀ᵐ ω ∂μ, X δ 0 ω () = v₀) ∧
+      ∀ p : ℝ, 2 ≤ p → ∀ T : ℝ≥0, ∃ M : ℝ≥0∞, M ≠ ∞ ∧
+        ∀ δ t, t ≤ T → ∫⁻ ω, ‖X δ t ω ()‖ₑ ^ p ∂μ ≤ M := by
+  choose X hX hzero hM using fun δ : {δ : ℝ // 0 < δ} ↦
+    exists_roughVarianceApprox hB hBc h0 hH hH₂ δ.2 κ θ ξ v₀
+  refine ⟨X, hX, hzero, fun p hp T ↦ ?_⟩
+  let b (δ : {δ : ℝ // 0 < δ}) (_ : ℝ≥0) (x : Unit → ℝ) (_ : Unit) :=
+    roughVarianceDriftApprox κ θ δ.1 (x ())
+  let σ (δ : {δ : ℝ // 0 < δ}) (_ : ℝ≥0) (x : Unit → ℝ) (_ _ : Unit) :=
+    roughVarianceDiffusionApprox ξ δ.1 (x ())
+  have hm (δ : {δ : ℝ // 0 < δ}) :
+      Measurable (Function.uncurry (b δ)) ∧ Measurable (Function.uncurry (σ δ)) := by
+    obtain ⟨_, h⟩ := isLipschitzCoeff_roughVarianceApprox κ θ ξ δ.2 T
+    exact ⟨h.measurable_drift, h.measurable_diffusion⟩
+  let L : ℝ := |κ| * max |θ| 1 + |ξ|
+  have hL : 0 ≤ L := by dsimp [L]; positivity
+  have hG δ s x : ‖b δ s x‖ₑ + ‖σ δ s x‖ₑ ≤ ENNReal.ofReal L * (‖x‖ₑ + 1) := by
+    let v := x ()
+    obtain ⟨hd, hs⟩ := roughVarianceApprox_growth κ θ ξ v δ.2.le
+    have hmul := mul_le_mul_of_nonneg_right (le_max_right |θ| (1 : ℝ)) (abs_nonneg v)
+    rw [one_mul] at hmul
+    have hθ : |θ| + |v| ≤ max |θ| 1 * (|v| + 1) :=
+      (add_le_add (le_max_left |θ| 1) hmul).trans_eq (by ring)
+    have h : |roughVarianceDriftApprox κ θ δ.1 v| + |roughVarianceDiffusionApprox ξ δ.1 v|
+        ≤ L * (|v| + 1) :=
+      (add_le_add (hd.trans (mul_le_mul_of_nonneg_left hθ (abs_nonneg κ))) hs).trans_eq (by
+        dsimp [L]
+        ring)
+    have he := ENNReal.ofReal_le_ofReal h
+    rw [ENNReal.ofReal_add (abs_nonneg _) (abs_nonneg _), ENNReal.ofReal_mul hL,
+      ENNReal.ofReal_add (abs_nonneg _) zero_le_one, ENNReal.ofReal_one] at he
+    have hσ : ‖σ δ s x‖ₑ = ‖roughVarianceDiffusionApprox ξ δ.1 v‖ₑ := by
+      simp only [σ, v, ← ofReal_norm, pi_norm_const]
+    rw [enorm_unit (b δ s x), enorm_unit x, hσ]
+    simpa only [b, v, eNorm_eq_ofReal_abs] using he
+  have hK := isVolterraKernel_roughVarianceKernel hH hH₂
+  obtain ⟨M, hMfin, hbound⟩ := IsVolterraSolution.exists_uniform_moment_bound hBc hp
+    hK.measurable (hK.lintegral_sq_ne_top T) (fun δ ↦ (hm δ).1) (fun δ ↦ (hm δ).2)
+    ENNReal.ofReal_ne_top hG (fun δ ↦ hX δ T) (fun δ ↦ by
+      simpa only [enorm_unit] using hM δ p (zero_le_two.trans hp) T)
+  exact ⟨M, hMfin, fun δ t ht ↦ by simpa only [enorm_unit] using hbound δ t ht⟩
 
 end MathFinLib.Heston

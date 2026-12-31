@@ -5827,7 +5827,11 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   requires native adaptedness separately and maps the reference law as well as the pricing law.
   The example uses the same payoff calculation under the stopping rule and its graph law.
   Selection of near-optimal one-step pricing laws is not selection of predictable holdings
-  over product kernels.
+  over product kernels. At a single step with Borel cash and continuation, the holding
+  selector uses the shared measurable section test, then a dense list of holdings with
+  positive slack. The forward client starts from calibrated values of zero and rules out
+  every constant holding if the cash slack is below one. Its two histories have the same
+  priors; it tests dependence of the holding on the order, not pasting of distinct fibres.
 - **Collateral and fractional memory.** The traded-account ratio cancels the common
   collateral factor. The client checks the sign of the basis spread against an independent
   domestic cash sum. The transport identity alone does not certify accrual for a nonintegrable
@@ -5835,7 +5839,10 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   existing cumulative intensity without adding the absolute-continuity machinery to ordinary
   users of constant-rate factors. Mathlib's scaled Beta integral
   gives the deterministic fractional resolvent, now used for signed impulse recovery.
-  The forward client still needs a supplied nonnegative state and a Novikov moment.
+  The locally finite resolvent measure reuses that integrability proof and the shared time
+  translation. Atomlessness makes the closed-window condition valid at the singular
+  endpoint. The boundary client checks these inputs and the actual coefficients at zero;
+  the forward client still needs a supplied nonnegative state and a Novikov moment.
 - **Information carried by the tree.** Remove prerequisites the CDS and deductible proofs
   do not use. Name the actual shared survival theorem; distinguish extended-real bounds from
   prices and disclose the zero-denominator convention for upside capture. The cubic-moment

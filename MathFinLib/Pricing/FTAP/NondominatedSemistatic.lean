@@ -383,9 +383,11 @@ theorem superhedges_section_iff_upperExpectation_le {𝒟 : Set (X × Probabilit
     have hi := Integrable.const_inner (𝕜 := ℝ) θ hYQ
     have hI : Integrable (fun ω ↦ x + inner ℝ θ (Y (a, ω))) (Q : Measure Ω) :=
       (integrable_const x).add hi
+    have hh : ∀ᵐ ω ∂(Q : Measure Ω), f (a, ω) ≤ x + inner ℝ θ (Y (a, ω)) :=
+      hQR.ae_le (hθ R hR)
     have he : (fun ω ↦ (f (a, ω) : EReal)) ≤ᵐ[(Q : Measure Ω)]
         (fun ω ↦ ((x + inner ℝ θ (Y (a, ω)) : ℝ) : EReal)) :=
-      (hQR.ae_le (hθ R hR)).mono fun _ hω ↦ EReal.coe_le_coe_iff.mpr hω
+      hh.mono fun _ hω ↦ EReal.coe_le_coe_iff.mpr hω
     refine (erealIntegral_mono he).trans ?_
     rw [erealIntegral_coe hI, integral_add (integrable_const _) hi, integral_inner (𝕜 := ℝ) hYQ,
       hfair, inner_zero_right, add_zero, integral_const, probReal_univ, one_smul]

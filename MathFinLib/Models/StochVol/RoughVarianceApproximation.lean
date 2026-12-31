@@ -311,7 +311,7 @@ theorem roughVarianceApprox_family_tight (hB : IsBrownianFamily B ℱ μ)
       continuous_subtype_val⟩
   refine ⟨U, fun _ _ _ ↦ rfl, ?_⟩
   refine MathFinLib.isTightMeasureSet_map_continuousPath_of_increment_moment
-    (X := U) (zero_lt_two.trans_le hp) (by norm_num : 1 < (2 : ℝ))
+    (X := U) (M := C) (zero_lt_two.trans_le hp) (by norm_num : 1 < (2 : ℝ))
     (fun δ t ↦ (measurable_pi_apply ()).comp (((hX δ).adapted t.1).mono (ℱ.le _)).measurable)
     hMfin (fun δ ↦ hM δ 0 zero_le) (fun δ s t ↦ ?_)
   have hordered (s t : Icc (0 : ℝ≥0) T) (hst : s.1 ≤ t.1) :

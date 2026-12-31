@@ -95,7 +95,9 @@ theorem _root_.ContinuousMap.dist_le_rpow_of_dense_increment_bound {S : Type*} [
     (h : ∀ u v : D, edist (f u) (f v) ^ p / edist (u : S) (v : S) ^ (β * p) ≤ R)
     (s t : S) : dist (f s) (f t) ≤ (R ^ p⁻¹).toReal * dist s t ^ β := by
   have hc (s t : S) : edist (f s) (f t) ^ p ≤ R * edist s t ^ (β * p) := by
-    refine isClosed_property2 hD.denseRange_val ?_ (fun u v ↦ ?_) s t
+    refine isClosed_property2
+      (p := fun a b ↦ edist (f a) (f b) ^ p ≤ R * edist a b ^ (β * p))
+      hD.denseRange_val ?_ (fun u v ↦ ?_) s t
     · exact isClosed_le (ENNReal.continuous_rpow_const.comp
         ((f.continuous.comp continuous_fst).edist (f.continuous.comp continuous_snd)))
         (continuous_const.mul (ENNReal.continuous_rpow_const.comp continuous_edist))
@@ -142,7 +144,7 @@ theorem exists_isCompact_path_compl_le_of_kolmogorov {S Ω ι : Type*}
   let r := (R ^ p⁻¹).toReal
   have hr : R ^ p⁻¹ ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.mpr hp.le) hR
   let K : Set C(S, ℝ) := {f | dist (f t₀) 0 ≤ r ∧
-    ∀ s t, dist (f s) (f t) ≤ r * dist s t ^ β}
+    ∀ s t, dist (f s) (f t) ≤ r * dist s t ^ (β : ℝ)}
   have hK : IsCompact K := isCompact_continuousMap_dist_le_rpow t₀ (NNReal.coe_pos.2 hβ) r
   refine ⟨K, hK, fun i ↦ ?_⟩
   let V (ω : Ω) := edist (X i ω t₀) 0 ^ p + H i ω
@@ -241,6 +243,6 @@ theorem isTightMeasureSet_map_continuousPath_of_increment_moment {Ω ι : Type*}
   refine (hK_compl i).trans (ENNReal.div_le_of_le_mul ?_)
   calc
     D = D / ε * ε := (ENNReal.div_mul_cancel hε.ne' hε_top).symm
-    _ ≤ ε * R := by rw [mul_comm ε]; exact mul_le_mul_right le_self_add ε
+    _ ≤ ε * R := by rw [mul_comm ε]; exact mul_le_mul_left le_self_add ε
 
 end MathFinLib

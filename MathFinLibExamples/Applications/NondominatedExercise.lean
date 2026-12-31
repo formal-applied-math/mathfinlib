@@ -37,6 +37,12 @@ is the least capital to hedge all exercise dates with one initial static portfol
 * `orderedForward_capital_iff`, `orderedForward_pricing_bound_iff`: zero is the least capital and
   the least bound on calibrated product values. Pooling the prior fibres instead forces at
   least one unit of capital.
+* `orderedAmerican_quoted_capital_iff`: a quoted digital and observed notice give capital `3/4`
+  for early cash versus the late digital, with a calibrated law attaining the amount.
+* `orderedNotice_stock_capital_iff`, `orderedNative_stock_capital_iff`,
+  `orderedNotice_no_dominating_probability`: in the same ordered market, early cash versus the
+  late stock payoff needs `1/2` with notice and `5/8` without it, despite the same digital quote.
+  No probability law dominates the augmented product priors.
 * `native_exercise_value`, `signal_market_calibrated`, `signal_exercise_value`:
   the exercise information gap.
 * `greatest_calibrated_augmented_exercise_value`, `least_augmented_exercise_capital`:
@@ -801,6 +807,138 @@ theorem orderedAmerican_quoted_capital_iff {x : ℝ} :
       1 / 2 * (digital p.2 - 1 / 2) ≤ 3 / 4
     unfold digital
     split_ifs <;> norm_num
+
+private theorem exists_ordered_point_product {X : Type*} [MeasurableSpace X]
+    [MeasurableSingletonClass X] {D : Set (X × ProbabilityMeasure State)}
+    {a : X} {ω : State} (ha : (a, pointLaw ω) ∈ D) :
+    ∃ (κ : Kernel X State) (_ : IsMarkovKernel κ),
+      (∀ᵐ b ∂Measure.dirac a, (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈ D) ∧
+      (Measure.dirac a) ⊗ₘ κ = Measure.dirac (a, ω) := by
+  let κ := Kernel.const X (Measure.dirac ω)
+  letI : IsMarkovKernel κ := by dsimp [κ]; infer_instance
+  refine ⟨κ, inferInstance, ?_, ?_⟩
+  · simp only [ae_dirac_eq, Filter.eventually_pure]
+    have he : (⟨κ a, inferInstance⟩ : ProbabilityMeasure State) = pointLaw ω :=
+      ProbabilityMeasure.toMeasure_injective (Kernel.const_apply _ _)
+    rwa [he]
+  · dsimp only [κ]
+    rw [Measure.compProd_const, Measure.dirac_prod_dirac]
+
+private theorem ordered_at_atom {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X]
+    {P : Set (ProbabilityMeasure X)} {D : Set (X × ProbabilityMeasure State)}
+    {f : X × State → Prop}
+    (hf : ∀ Q ∈ P, ∀ (κ : Kernel X State) [IsMarkovKernel κ],
+      (∀ᵐ b ∂(Q : Measure X), (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈ D) →
+      ∀ᵐ p ∂((Q : Measure X) ⊗ₘ κ), f p)
+    {a : X} (hP : (⟨Measure.dirac a, inferInstance⟩ : ProbabilityMeasure X) ∈ P)
+    {ω : State} (ha : (a, pointLaw ω) ∈ D) : f (a, ω) := by
+  obtain ⟨κ, hmarkov, hκ, hμ⟩ := exists_ordered_point_product ha
+  letI : IsMarkovKernel κ := hmarkov
+  have he := hf ⟨Measure.dirac a, inferInstance⟩ hP κ hκ
+  change ∀ᵐ p ∂((Measure.dirac a) ⊗ₘ κ), f p at he
+  simpa only [hμ, ae_dirac_eq, Filter.eventually_pure] using he
+
+/-- With exercise notice, hold one stock for late settlement and none for early settlement.
+The shared digital position is allowed, but cannot reduce capital below `1/2`: combine
+the early-notice inequalities with weights that cancel the stock gains and quote deviation. -/
+theorem orderedNotice_stock_capital_iff {x : ℝ} :
+    let P := Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool))
+    let D := Exercise.twoStepPriorGraph 2 orderedPriors
+    let f := Exercise.twoStepExercisePayoff (fun _ : Bool ↦ 1 / 2) (fun p ↦ move p.2)
+    (∃ h : ℝ, Nondominated.TwoStepSuperhedges P D (Exercise.lift forwardSize) (fun p ↦ move p.2)
+      (fun p ↦ f p - h * (digital p.2 - 1 / 2)) x) ↔ 1 / 2 ≤ x := by
+  intro P D f
+  constructor
+  · rintro ⟨h, a, H, -, hh⟩
+    have hm (b : Bool) (i : Fin 3) :
+        (1 / 2 : ℝ) - h * (digital (orderAtom b i) - 1 / 2) ≤
+          x + a * forwardSize b + H (b, 0) * move (orderAtom b i) := by
+      have hP : (⟨Measure.dirac (b, 0), inferInstance⟩ : ProbabilityMeasure (Bool × Fin 2)) ∈ P :=
+        mem_univ _
+      have hD : ((b, 0), pointLaw (orderAtom b i)) ∈ D :=
+        atom_mem_orderedPriors b i
+      exact ordered_at_atom hh hP hD
+    have hb (b : Bool) : (1 / 2 : ℝ) ≤ x + a * forwardSize b := by
+      have hd := hm b 0
+      have hf := hm b 1
+      have hu := hm b 2
+      norm_num [digital, move, orderAtom] at hd hf hu
+      linarith only [hd, hf, hu]
+    have htrue := hb true
+    have hfalse := hb false
+    norm_num [forwardSize] at htrue hfalse
+    linarith only [htrue, hfalse]
+  · intro hx
+    let H (b : Bool × Fin 2) : ℝ := if b.2 = 0 then 0 else 1
+    refine ⟨0, 0, H, (measurable_of_finite H).mono le_universalCompletion le_rfl,
+      fun Q _ κ _ _ ↦ ae_of_all _ fun p ↦ ?_⟩
+    rcases p with ⟨⟨b, d⟩, ω⟩
+    change (if d.val + 1 = 1 then (1 / 2 : ℝ) else move ω) -
+      0 * (digital ω - 1 / 2) ≤ x + 0 * forwardSize b + H (b, d) * move ω
+    fin_cases d <;> norm_num [H] <;> linarith only [hx]
+
+/-- In the same ordered market, a second stock holding that ignores the notice must cover the
+larger of the two rewards on each path. Its least capital is `5/8` with the same digital quote. -/
+theorem orderedNative_stock_capital_iff {x : ℝ} :
+    (∃ h : ℝ, Nondominated.TwoStepSuperhedges univ orderedPriors forwardSize (fun p ↦ move p.2)
+      (fun p ↦ max (1 / 2) (move p.2) - h * (digital p.2 - 1 / 2)) x) ↔ 5 / 8 ≤ x := by
+  constructor
+  · rintro ⟨h, a, H, -, hh⟩
+    have hm (b : Bool) (i : Fin 3) :
+        max (1 / 2) (move (orderAtom b i)) - h * (digital (orderAtom b i) - 1 / 2) ≤
+          x + a * forwardSize b + H b * move (orderAtom b i) :=
+      ordered_at_atom hh (mem_univ _) (atom_mem_orderedPriors b i)
+    have hb (b : Bool) : (5 / 8 : ℝ) ≤ x + a * forwardSize b := by
+      have hd := hm b 0
+      have hf := hm b 1
+      have hu := hm b 2
+      norm_num [digital, move, orderAtom, max_def] at hd hf hu
+      linarith only [hd, hf, hu]
+    have htrue := hb true
+    have hfalse := hb false
+    norm_num [forwardSize] at htrue hfalse
+    linarith only [htrue, hfalse]
+  · intro hx
+    refine ⟨-(1 / 4), 0, fun _ ↦ 1 / 4, measurable_const,
+      fun Q _ κ _ _ ↦ ae_of_all _ fun p ↦ ?_⟩
+    rcases p with ⟨b, i, u⟩
+    change max (1 / 2) (move (i, u)) - (-(1 / 4)) * (digital (i, u) - 1 / 2) ≤
+      x + 0 * forwardSize b + (1 / 4) * move (i, u)
+    fin_cases i <;> norm_num [move, digital, max_def] <;> linarith only [hx]
+
+/-- The very product priors used to price both notices are nondominated. Even the early notice
+on the long order allows a distinct atom at every noise point in `[0,1/4]`. -/
+theorem orderedNotice_no_dominating_probability (R : ProbabilityMeasure NoticedState) :
+    ¬ ∀ Q ∈ Exercise.liftedPriors 2 (univ : Set (ProbabilityMeasure Bool)),
+      ∀ (κ : Kernel (Bool × Fin 2) State) [IsMarkovKernel κ],
+      (∀ᵐ b ∂(Q : Measure (Bool × Fin 2)), (b, (⟨κ b, inferInstance⟩ : ProbabilityMeasure State)) ∈
+        Exercise.twoStepPriorGraph 2 orderedPriors) →
+      (Q : Measure (Bool × Fin 2)) ⊗ₘ κ ≪ (R : Measure NoticedState) := by
+  intro h
+  let A := {p : NoticedState | (R : Measure NoticedState) {p} ≠ 0}
+  have hA : A.Countable := countable_setOf_measure_singleton_ne_zero (R : Measure NoticedState)
+  have hcount : (Icc (0 : ℝ) (1 / 4)).Countable := by
+    refine (hA.image (fun p : NoticedState ↦ (p.2.2 : ℝ))).mono ?_
+    intro u hu
+    have hu' : u ∈ Icc (0 : ℝ) 1 := ⟨hu.1, hu.2.trans (by norm_num)⟩
+    let ω : State := (1, ⟨u, hu'⟩)
+    let a : Bool × Fin 2 := (true, 0)
+    have hz : noiseOrder ω = forwardSize true := by
+      have hu₀ : u < (1 / 2 : ℝ) := hu.2.trans_lt (by norm_num)
+      simp [noiseOrder, forwardSize, ω, hu₀]
+    have ha : (a, pointLaw ω) ∈ Exercise.twoStepPriorGraph 2 orderedPriors := by
+      change ∀ᵐ v ∂Measure.dirac ω, noiseOrder v = forwardSize true
+      simpa only [ae_dirac_eq, Filter.eventually_pure] using hz
+    obtain ⟨κ, hmarkov, hκ, hμ⟩ := exists_ordered_point_product ha
+    letI : IsMarkovKernel κ := hmarkov
+    refine ⟨(a, ω), ?_, rfl⟩
+    intro hnull
+    have hd := h ⟨Measure.dirac a, inferInstance⟩ (mem_univ _) κ hκ hnull
+    change ((Measure.dirac a) ⊗ₘ κ) {(a, ω)} = 0 at hd
+    rw [hμ, Measure.dirac_apply_of_mem (mem_singleton _)] at hd
+    exact one_ne_zero hd
+  rw [← Cardinal.le_aleph0_iff_set_countable, Cardinal.mk_Icc_real (by norm_num)] at hcount
+  exact Cardinal.aleph0_lt_continuum.not_ge hcount
 
 section Exercise
 

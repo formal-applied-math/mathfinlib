@@ -184,9 +184,9 @@ theorem exists_universallyMeasurable_exact_holding
     continuous_id.inner continuous_const
   have hval : Tendsto (fun k ↦ c a + g (ψ k) (j (ψ k) a) (a, ω)) atTop
       (𝓝 (c a + inner ℝ (H a) (Y (a, ω)))) := by
-    simpa only [g, zero_mul, zero_add] using tendsto_const_nhds.add
+    simpa only [g, zero_mul, zero_add, Function.comp_apply] using tendsto_const_nhds.add
       ((hsmall.mul_const (1 + ‖Y (a, ω)‖)).add (hgain.continuousAt.tendsto.comp hlim))
-  exact le_of_tendsto' hval fun k ↦ hω (ψ k)
+  exact ge_of_tendsto' hval fun k ↦ hω (ψ k)
 
 /-- If each history admits an exact hedge of a real upper semianalytic continuation at its
 universally measurable cash level, positive cash slack permits a universally measurable holding.

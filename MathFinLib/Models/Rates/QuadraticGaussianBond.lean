@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Models.Rates.CIRRiccati
 public import MathFinLib.Models.Rates.GaussianShortRateSDE
+public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKac
 
 /-!
@@ -81,7 +82,8 @@ namespace MathFinLib.Rates
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal
 open MathFinLib.FilteredIto
-open MathFinLib.AdaptedDrift (driftPath driftPath_const driftPath_add_of_integrableOn driftPath_nonneg)
+open MathFinLib.AdaptedDrift (driftPath driftPath_zero driftPath_const
+  driftPath_add_of_integrableOn driftPath_nonneg)
 open MathFinLib.ItoIntegralL2 (timeMeasure integrableOn_Ioc_of_continuousOn)
 
 /-- The **quadratic loading** of the one-factor quadratic Gaussian short rate with OU state
@@ -422,5 +424,49 @@ theorem qgBondPrice_condExp {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measur
     hVG ht
   simpa only [qgPriceFun, qgExponent, sub_self, qgBondA_zero, qgBondC_zero, zero_add, zero_mul,
     Real.exp_zero, mul_one, NNReal.coe_sub ht] using hFK
+
+/-- **The bond price at time zero**: `𝔼[exp(−∫₀ᵀ (qX² + δ₀))] = exp(A(T) + C(T) x₀²)`, where `X`
+starts from `x₀`. -/
+theorem qgBondPrice_eq {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {κ σ q δ₀ x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+    (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
+    (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
+    (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) :
+    ∫ ω, Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T ω) ∂μ
+      = Real.exp (qgBondA κ σ q δ₀ ↑T + qgBondC κ σ q ↑T * x₀ ^ 2) := by
+  have h : μ[fun ω ↦ Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T ω) | ℱ 0]
+      =ᵐ[μ] fun _ ↦ Real.exp (qgBondA κ σ q δ₀ ↑T + qgBondC κ σ q ↑T * x₀ ^ 2) := by
+    filter_upwards [qgBondPrice_condExp hBc hX hq hγq (zero_le : (0 : ℝ≥0) ≤ T),
+      hX.zero_ae hBc] with ω h1 h2
+    rw [h1, driftPath_zero, neg_zero, Real.exp_zero, one_mul, h2, tsub_zero]
+  exact integral_eq_of_condExp_ae_eq_const (ℱ.le 0) h
+
+/-- **The bond price is at most one** when the rate is nonnegative: `δ₀ ≥ 0` makes both loadings
+nonpositive, so the price exponent is nonpositive and the price at most one. -/
+theorem qgBondPrice_le_one {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {κ σ q δ₀ x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+    (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
+    (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
+    (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) (hδ₀ : 0 ≤ δ₀) :
+    ∫ ω, Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T ω) ∂μ ≤ 1 := by
+  rw [qgBondPrice_eq hBc hX hq hγq, ← Real.exp_zero]
+  exact Real.exp_le_exp.2
+    (add_nonpos (qgBondA_nonpos hq hγq hδ₀ T.coe_nonneg)
+      (mul_nonpos_of_nonpos_of_nonneg (qgBondC_nonpos hq T.coe_nonneg) (sq_nonneg x₀)))
+
+/-- The hypotheses of the price formula are satisfiable: the OU path `dX = −κX dt + σ dB` from
+`x₀` solves the state equation of the `δ = 0` quadratic Gaussian model, since the constant forcing
+vanishes against the mean reversion. -/
+theorem isScalarSDESolution_gaussRatePath_zero_forcing {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
+    {κ σ x₀ : ℝ} (T : ℝ≥0) :
+    IsScalarSDESolution (.singleton hB) (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀)
+      (gaussRatePath (fun _ ↦ 0) κ σ x₀ B) := by
+  rw [show (fun _ r ↦ -κ * r) = (fun t r ↦ (fun _ ↦ 0) t - κ * r) from by
+    funext t r; simp [zero_sub]]
+  exact isScalarSDESolution_gaussRatePath hB hBc continuous_const κ σ x₀ T
 
 end MathFinLib.Rates

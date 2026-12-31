@@ -152,7 +152,7 @@ theorem recover_first_year_variance_drift :
     norm_num [b, hestonDrift, params]
     <;> ring
   have hbc : Continuous b := by
-    simp_rw [hb]
+    rw [show b = (fun s : ℝ≥0 ↦ -0.10 - 0.02 * (s : ℝ)) from funext hb]
     exact continuous_const.sub (continuous_const.mul continuous_subtype_val)
   have hi : IntegrableOn b (Set.Ioc (0 : ℝ≥0) 1) timeMeasure :=
     (hbc.continuousOn.integrableOn_compact isCompact_Icc).mono_set Set.Ioc_subset_Icc_self
@@ -198,7 +198,7 @@ theorem rough_memory_first_year_bounds :
   have hconst (r : ℝ) : ∫ _ in Set.Ioc 0 1, r ∂w.measure = w 1 * r := by
     rw [setIntegral_const, measureReal_def, hm, ENNReal.toReal_ofReal hq.1, smul_eq_mul]
   have hci (r : ℝ) : IntegrableOn (fun _ ↦ r) (Set.Ioc 0 1) w.measure := by
-    apply integrableOn_const
+    refine integrableOn_const ?_ eNorm_ne_top
     rw [hm]
     exact ENNReal.ofReal_ne_top
   have hx : Continuous x := by

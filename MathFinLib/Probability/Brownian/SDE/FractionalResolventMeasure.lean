@@ -58,9 +58,10 @@ theorem fractionalResolventMeasure_Icc_lt_top {α : ℝ} (hα₁ : α < 1) (T : 
   have hβ : 0 < 1 - α := sub_pos.mpr hα₁
   rw [fractionalResolventMeasure, withDensity_apply _ measurableSet_Icc,
     Measure.restrict_congr_set (Ioc_ae_eq_Icc (μ := timeMeasure)).symm]
-  have hint := integrableOn_fractionalKernel hβ T
-  refine lt_of_le_of_lt (lintegral_mono fun r ↦ ?_) hint.lintegral_lt_top
-  rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (fractionalKernel_nonneg hβ r)]
+  have he (r : ℝ≥0) :
+      ‖fractionalKernel (1 - α) r‖ₑ = ENNReal.ofReal (fractionalKernel (1 - α) r) := by
+    rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (fractionalKernel_nonneg hβ r)]
+  simpa only [he] using (integrableOn_fractionalKernel hβ T).lintegral_lt_top
 
 /-- The mass of `(s, s + h]` decreases with `s`, because the complementary density decreases
 away from zero and the time measure translates the whole window. -/
@@ -73,6 +74,8 @@ theorem fractionalResolventMeasure_antitone_window {α : ℝ} (hα : 0 < α) (h�
     rw [fractionalResolventMeasure, withDensity_apply _ measurableSet_Ioc]
     exact ((measurePreserving_add_left_timeMeasure s h).lintegral_comp hfm).symm
   intro s t hst
+  change fractionalResolventMeasure α (Ioc t (t + h)) ≤
+    fractionalResolventMeasure α (Ioc s (s + h))
   rw [hmove t, hmove s]
   refine setLIntegral_mono' measurableSet_Ioc fun r hr ↦ ENNReal.ofReal_le_ofReal ?_
   have hs : 0 < s + r := hr.1.trans_le le_add_self

@@ -21,6 +21,8 @@ set of pricing laws nor an optimizer on the dual side.
 
 * `Nondominated.exists_inception_position_of_calibrated_bound`: the supporting slope at zero
   for a convex set of deviations and values.
+* `Nondominated.exists_inception_book_position_of_calibrated_bound`: if each next quote is
+  viable on the previous zero-deviation slice, a finite list of positions supports its bound.
 * `Nondominated.twoStep_inception_superhedges_iff`: exact pricing of a bounded terminal claim
   with one bounded static quote given two-sided quote viability (or an already calibrated quote).
 
@@ -84,6 +86,84 @@ theorem exists_inception_position_of_calibrated_bound {A : Set (ℝ × ℝ)} (hc
   · simpa only [he, mul_zero, sub_zero] using hx p hp he
   · have h := (div_le_iff₀ hpos).1 (le_csSup hbb ⟨p, ⟨hp, hpos⟩, rfl⟩)
     linarith only [h]
+
+open scoped BigOperators in
+/-- For a finite book, require two-sided viability (or exact calibration) for each quote
+on the slice calibrating the preceding quotes. Any upper bound on the fully calibrated
+values then has a supporting portfolio. Positions are chosen backwards: choose the tail
+while the first deviation is zero, then support the residual with the first position. -/
+theorem exists_inception_book_position_of_calibrated_bound {n : ℕ}
+    {A : Set ((Fin n → ℝ) × ℝ)} (hc : Convex ℝ A)
+    (hquote : ∀ i : Fin n,
+      let B := {p ∈ A | ∀ j : Fin n, j < i → p.1 j = 0}
+      (∀ p ∈ B, p.1 i = 0) ∨ ((∃ p ∈ B, 0 < p.1 i) ∧ ∃ p ∈ B, p.1 i < 0))
+    {x : ℝ} (hx : ∀ p ∈ A, (∀ i, p.1 i = 0) → p.2 ≤ x) :
+    ∃ h : Fin n → ℝ, ∀ p ∈ A, p.2 - ∑ i, h i * p.1 i ≤ x := by
+  classical
+  induction n with
+  | zero =>
+    refine ⟨Fin.elim0, fun p hp ↦ ?_⟩
+    simpa using hx p hp (fun i ↦ Fin.elim0 i)
+  | succ n ih =>
+    let tail (p : (Fin (n + 1) → ℝ) × ℝ) : (Fin n → ℝ) × ℝ :=
+      (fun i ↦ p.1 i.succ, p.2)
+    let B := tail '' {p ∈ A | p.1 0 = 0}
+    have hB : Convex ℝ B := by
+      rintro _ ⟨p, ⟨hp, hp₀⟩, rfl⟩ _ ⟨q, ⟨hq, hq₀⟩, rfl⟩ a b ha hb hab
+      refine ⟨a • p + b • q, ⟨hc hp hq ha hb hab, ?_⟩, rfl⟩
+      change a * p.1 0 + b * q.1 0 = 0
+      simp only [hp₀, hq₀, mul_zero, add_zero]
+    have hBquote (i : Fin n) :
+        let C := {p ∈ B | ∀ j : Fin n, j < i → p.1 j = 0}
+        (∀ p ∈ C, p.1 i = 0) ∨ ((∃ p ∈ C, 0 < p.1 i) ∧ ∃ p ∈ C, p.1 i < 0) := by
+      intro C
+      have hpull (p : (Fin (n + 1) → ℝ) × ℝ)
+          (h₀ : p.1 0 = 0) (ht : ∀ j : Fin n, j < i → (tail p).1 j = 0) :
+          ∀ j : Fin (n + 1), j < i.succ → p.1 j = 0 := by
+        intro j
+        exact Fin.cases (fun _ ↦ h₀) (fun k hk ↦ ht k (Nat.lt_of_succ_lt_succ hk)) j
+      have hpush (p : (Fin (n + 1) → ℝ) × ℝ) (hp : p ∈ A)
+          (h : ∀ j : Fin (n + 1), j < i.succ → p.1 j = 0) : tail p ∈ C := by
+        refine ⟨⟨p, ⟨hp, h 0 (Nat.zero_lt_succ i.val)⟩, rfl⟩, fun j hj ↦ ?_⟩
+        exact h j.succ (Nat.succ_lt_succ hj)
+      rcases hquote i.succ with hz | ⟨⟨p, ⟨hp, hpz⟩, hh₊⟩, ⟨q, ⟨hq, hqz⟩, hh₋⟩⟩
+      · left
+        rintro _ ⟨_, ⟨p, ⟨hp, hp₀⟩, rfl⟩, hpt⟩
+        exact hz p ⟨hp, hpull p hp₀ hpt⟩
+      · exact Or.inr ⟨⟨tail p, hpush p hp hpz, hh₊⟩, ⟨tail q, hpush q hq hqz, hh₋⟩⟩
+    have hBx : ∀ p ∈ B, (∀ i, p.1 i = 0) → p.2 ≤ x := by
+      rintro _ ⟨p, ⟨hp, h₀⟩, rfl⟩ ht
+      exact hx p hp (Fin.cases h₀ ht)
+    obtain ⟨h, hh⟩ := ih hB hBquote hBx
+    let head (p : (Fin (n + 1) → ℝ) × ℝ) : ℝ × ℝ :=
+      (p.1 0, p.2 - ∑ i, h i * p.1 i.succ)
+    have hhead : Convex ℝ (head '' A) := by
+      rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ a b ha hb hab
+      refine ⟨a • p + b • q, hc hp hq ha hb hab, Prod.ext rfl ?_⟩
+      change (a * p.2 + b * q.2) - (∑ i, h i * (a * p.1 i.succ + b * q.1 i.succ)) =
+        a * (p.2 - ∑ i, h i * p.1 i.succ) + b * (q.2 - ∑ i, h i * q.1 i.succ)
+      have hsum (r : ℝ) (z : Fin (n + 1) → ℝ) :
+          ∑ i, h i * (r * z i.succ) = r * ∑ i, h i * z i.succ := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun i _ ↦ by ring
+      simp only [mul_add, Finset.sum_add_distrib]
+      rw [hsum, hsum]
+      ring
+    have hheadquote : (∀ p ∈ head '' A, p.1 = 0) ∨
+        ((∃ p ∈ head '' A, 0 < p.1) ∧ ∃ p ∈ head '' A, p.1 < 0) := by
+      rcases hquote (0 : Fin (n + 1)) with hz | ⟨⟨p, hp, hh₊⟩, ⟨q, hq, hh₋⟩⟩
+      · left
+        rintro _ ⟨p, hp, rfl⟩
+        exact hz p ⟨hp, fun j hj ↦ (Nat.not_lt_zero j.val hj).elim⟩
+      · exact Or.inr ⟨⟨head p, ⟨p, hp.1, rfl⟩, hh₊⟩, ⟨head q, ⟨q, hq.1, rfl⟩, hh₋⟩⟩
+    obtain ⟨k, hk⟩ := exists_inception_position_of_calibrated_bound hhead hheadquote
+      (by rintro _ ⟨p, hp, rfl⟩ h₀; exact hh (tail p) ⟨p, ⟨hp, h₀⟩, rfl⟩)
+    refine ⟨Fin.cases k h, fun p hp ↦ ?_⟩
+    have hv := hk (head p) ⟨p, hp, rfl⟩
+    change p.2 - (∑ i, h i * p.1 i.succ) - k * p.1 0 ≤ x at hv
+    rw [Fin.sum_univ_succ]
+    change p.2 - (k * p.1 0 + ∑ i, h i * p.1 i.succ) ≤ x
+    linarith only [hv]
 
 variable {X Ω F G : Type*} [MeasurableSpace X] [MeasurableSpace Ω] [StandardBorelSpace Ω]
   [Nonempty Ω] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]

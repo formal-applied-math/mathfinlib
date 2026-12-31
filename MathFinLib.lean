@@ -313,6 +313,7 @@ public import MathFinLib.Probability.Laws.ConvexOrder
 public import MathFinLib.Probability.Laws.ConvexOrderCalls
 public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.CylinderApproximation
+public import MathFinLib.Probability.Analysis.ContinuousPathTightness
 public import MathFinLib.Probability.Analysis.CylinderEvents
 public import MathFinLib.Probability.Laws.Strassen
 public import MathFinLib.Probability.Laws.WeakConvergenceBorel

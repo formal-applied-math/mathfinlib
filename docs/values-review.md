@@ -5881,7 +5881,7 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   For continuous-path tightness the increment exponent must exceed one; a fourth-moment bound
   at `H = 1/4` by itself cannot establish that condition.
 
-## 2026-12-31 — corpus 1691, modules 2094 — path increments and deterministic rough deconvolution
+## 2026-12-31 — corpus 1691, modules 2095 — cutoff path control and deterministic rough deconvolution
 
 - **First principles and coherence.** Subtract the actual Volterra equations at two times.
   The same kernel difference treats the old history and the new interval. The estimate uses
@@ -5894,6 +5894,8 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   by Fubini: the integral of the absolute triangular column is exactly the absolute drift.
   For the specified increasing variance history, the actual Heston drift integrates to a
   value in `[-0.12, -0.10]`, and the shifted past is in `[0.09, 0.10]`.
+  The uniform Chentsov estimate and Arzelà–Ascoli give common compact containment for the
+  same cutoff paths, not just continuity for each cutoff separately.
 - **Architecture and clarity.** These weights act on a prescribed deterministic history;
   neither their sign nor the cutoff's inward drift proves path positivity. Interchanging
   the resolvent with the local Itô convolution and evaluating a common version at a

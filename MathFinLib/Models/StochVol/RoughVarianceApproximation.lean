@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Models.StochVol.RoughHeston
+public import MathFinLib.Probability.Analysis.ContinuousPathTightness
 public import MathFinLib.Probability.Brownian.SDE.ScalarSolution
 public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
 
@@ -16,7 +17,8 @@ Below the cutoff `δ` the approximating drift is `κ * θ` and the approximating
 vanishes. In particular the drift is inward there when `κ * θ ≥ 0`. These are coefficient
 boundary conditions, not a proof that the approximating paths are nonnegative. The bounds
 on deterministic-time moments and increments use common growth, not the cutoff-dependent
-Lipschitz constants. No limiting weak solution is asserted.
+Lipschitz constants. They give tightness on the space of continuous paths, not identification
+of a limiting weak solution.
 
 ## Main definitions
 
@@ -37,6 +39,8 @@ Lipschitz constants. No limiting weak solution is asserted.
   moments of order at least two have one bound per horizon, uniform in the cutoff.
 * `roughVarianceApprox_family_increment_bound`: moments of increments for the same families,
   with a cutoff-independent bound proportional to `(t - s) ^ ((2 * H) * (p / 2))`.
+* `roughVarianceApprox_family_tight`: the continuous path laws of the cutoff family are tight
+  on every compact horizon.
 
 ## References
 
@@ -55,7 +59,7 @@ noncomputable section
 
 namespace MathFinLib.Heston
 
-open MeasureTheory ProbabilityTheory FilteredIto
+open MeasureTheory ProbabilityTheory FilteredIto Set
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal
 
@@ -283,5 +287,42 @@ theorem roughVarianceApprox_family_increment_bound (hB : IsBrownianFamily B ℱ 
     ENNReal.ofReal_ne_top (fun δ _ _ x ↦ roughVarianceApprox_enorm_growth κ θ ξ δ x)
     hX hMfin (fun δ t ht ↦ by simpa only [enorm_unit] using hM δ t ht)
   exact ⟨C, fun δ s t hst ht ↦ by simpa only [enorm_unit, Pi.sub_apply] using hC δ s t hst ht⟩
+
+/-- The laws of a family of cutoff variance solutions are tight on `C([0,T], ℝ)` if the
+family has uniform deterministic-time moments of order `2/H`. This order makes the common
+increment exponent exactly `2`. The tightness applies to the original continuous paths. -/
+theorem roughVarianceApprox_family_tight (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    {H : ℝ} (hH : 0 < H) (hH₂ : H ≤ 1 / 2) (κ θ ξ v₀ : ℝ)
+    {X : {δ : ℝ // 0 < δ} → ℝ≥0 → Ω → Unit → ℝ} {T : ℝ≥0}
+    (hX : ∀ δ, IsVolterraSolution hB
+      (convCoeff (roughVarianceKernel H) (fun _ x _ ↦ roughVarianceDriftApprox κ θ δ.1 (x ())))
+      (convCoeff (roughVarianceKernel H) (fun _ x _ _ ↦ roughVarianceDiffusionApprox ξ δ.1 (x ())))
+      T (fun _ _ _ ↦ v₀) (X δ))
+    {M : ℝ≥0∞} (hMfin : M ≠ ∞) (hM : ∀ δ t, t ≤ T → ∫⁻ ω, ‖X δ t ω ()‖ₑ ^ (2 / H) ∂μ ≤ M) :
+    ∃ U : {δ : ℝ // 0 < δ} → Ω → C(Icc (0 : ℝ≥0) T, ℝ),
+      (∀ δ ω t, U δ ω t = X δ t.1 ω ()) ∧ IsTightMeasureSet (range fun δ ↦ μ.map (U δ)) := by
+  have hp : 2 ≤ 2 / H := (le_div_iff₀ hH).2 (by linarith only [hH₂])
+  have he : 2 * H * ((2 / H) / 2) = 2 := by field_simp [hH.ne']
+  obtain ⟨C, hC⟩ := roughVarianceApprox_family_increment_bound hB hBc hH hH₂ κ θ ξ v₀
+    hp hX hMfin hM
+  let U (δ : {δ : ℝ // 0 < δ}) (ω : Ω) : C(Icc (0 : ℝ≥0) T, ℝ) :=
+    ⟨fun t ↦ X δ t.1 ω (), ((continuous_apply ()).comp ((hX δ).continuous ω)).comp
+      continuous_subtype_val⟩
+  refine ⟨U, fun _ _ _ ↦ rfl, ?_⟩
+  refine MathFinLib.isTightMeasureSet_map_continuousPath_of_increment_moment
+    (X := U) (zero_lt_two.trans_le hp) (by norm_num : 1 < (2 : ℝ))
+    (fun δ t ↦ (measurable_pi_apply ()).comp (((hX δ).adapted t.1).mono (ℱ.le _)).measurable)
+    hMfin (fun δ ↦ hM δ 0 zero_le) (fun δ s t ↦ ?_)
+  have hordered (s t : Icc (0 : ℝ≥0) T) (hst : s.1 ≤ t.1) :
+      ∫⁻ ω, ‖U δ ω t - U δ ω s‖ₑ ^ (2 / H) ∂μ ≤ C * edist s t ^ (2 : ℝ) := by
+    change _ ≤ C * edist s.1 t.1 ^ (2 : ℝ)
+    rw [edist_nndist, NNReal.nndist_eq, tsub_eq_zero_of_le hst, max_eq_right zero_le]
+    simpa only [he] using hC δ s.1 t.1 hst t.2.2
+  rcases le_total s.1 t.1 with hst | hts
+  · have hs (ω : Ω) : ‖U δ ω s - U δ ω t‖ₑ = ‖U δ ω t - U δ ω s‖ₑ := by
+      rw [← eDist_eq_eNorm_sub, edist_comm, eDist_eq_eNorm_sub]
+    simpa only [hs] using hordered s t hst
+  · simpa only [edist_comm t s] using hordered t s hts
 
 end MathFinLib.Heston

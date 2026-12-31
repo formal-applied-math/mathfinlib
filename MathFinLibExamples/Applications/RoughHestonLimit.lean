@@ -34,6 +34,7 @@ second unit window than the first, and the example's variance drift at zero is `
 A null-augmented Brownian filtration carries the cutoff approximations with one fourth-moment
 bound over all cutoffs and deterministic times in the first year. The same paths' sixth moments
 of increments are bounded uniformly in the cutoff by a constant times `(t - s) ^ (3 / 2)`.
+In the first year the family of continuous variance path laws is tight in uniform topology.
 At cutoff `1/16`, both errors against the actual Heston variance row on nonnegative states are
 at most `1/8`.
 
@@ -185,6 +186,31 @@ theorem uniform_cutoff_variance_desk :
   obtain ⟨Ω, _, Q, _, 𝓕, B, hB, V, hV, hstart, hmoment, -⟩ :=
     uniform_cutoff_variance_desk_with_increments
   exact ⟨Ω, _, Q, inferInstance, 𝓕, B, hB, V, hV, hstart, hmoment⟩
+
+/-- The first-year cutoff laws are tight in the space of continuous variance paths with the
+uniform topology. The random paths in the laws are exactly the restrictions of the cutoff
+solutions, not separate modifications. No limiting law is identified. -/
+theorem tight_cutoff_variance_desk :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Q : Measure Ω) (_ : IsProbabilityMeasure Q)
+      (𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : Unit → ℝ≥0 → Ω → ℝ)
+      (hB : IsBrownianFamily B 𝓕 Q) (V : {δ : ℝ // 0 < δ} → ℝ≥0 → Ω → Unit → ℝ)
+      (U : {δ : ℝ // 0 < δ} → Ω → C(Set.Icc (0 : ℝ≥0) 1, ℝ)),
+        (∀ δ T, IsVolterraSolution hB
+          (convCoeff (roughVarianceKernel (1 / 4))
+            (fun _ v _ ↦ roughVarianceDriftApprox params.kappa params.theta δ.1 (v ())))
+          (convCoeff (roughVarianceKernel (1 / 4))
+            (fun _ v _ _ ↦ roughVarianceDiffusionApprox params.xi δ.1 (v ())))
+          T (fun _ _ _ ↦ 0.09) (V δ)) ∧
+        (∀ δ ω t, U δ ω t = V δ t.1 ω ()) ∧ IsTightMeasureSet (Set.range fun δ ↦ Q.map (U δ)) := by
+  obtain ⟨Ω, _, Q, _, 𝓕, B, hB, hBc, -⟩ := exists_isBrownianFamily Unit
+  obtain ⟨V, hV, -, hmoment⟩ :=
+    exists_roughVarianceApprox_family hB.nullAugmentation hBc le_sup_right
+      (H := 1 / 4) (by norm_num) (by norm_num) params.kappa params.theta params.xi 0.09
+  obtain ⟨M, hMfin, hM⟩ := hmoment (2 / (1 / 4)) (by norm_num) 1
+  obtain ⟨U, hU, htight⟩ := roughVarianceApprox_family_tight hB.nullAugmentation hBc
+    (H := 1 / 4) (by norm_num) (by norm_num) params.kappa params.theta params.xi 0.09
+    (fun δ ↦ hV δ 1) hMfin hM
+  exact ⟨Ω, _, Q, inferInstance, nullAugmentation 𝓕 Q, B, hB.nullAugmentation, V, U, hV, hU, htight⟩
 
 /-- The example has a stochastic rough variance approximation at `H = 1/4` and cutoff `1/16`,
 starting at `0.09`. On nonnegative variance states both errors against the actual Heston

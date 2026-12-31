@@ -126,11 +126,11 @@ theorem exists_inception_book_position_of_calibrated_bound {n : ℕ}
           (h : ∀ j : Fin (n + 1), j < i.succ → p.1 j = 0) : tail p ∈ C := by
         refine ⟨⟨p, ⟨hp, h 0 (Nat.zero_lt_succ i.val)⟩, rfl⟩, fun j hj ↦ ?_⟩
         exact h j.succ (Nat.succ_lt_succ hj)
-      rcases hquote i.succ with hz | ⟨⟨p, ⟨hp, hpz⟩, hh₊⟩, ⟨q, ⟨hq, hqz⟩, hh₋⟩⟩
+      rcases hquote i.succ with hz | ⟨⟨p, ⟨hp, hpz⟩, hpos⟩, ⟨q, ⟨hq, hqz⟩, hneg⟩⟩
       · left
         rintro _ ⟨_, ⟨p, ⟨hp, hp₀⟩, rfl⟩, hpt⟩
         exact hz p ⟨hp, hpull p hp₀ hpt⟩
-      · exact Or.inr ⟨⟨tail p, hpush p hp hpz, hh₊⟩, ⟨tail q, hpush q hq hqz, hh₋⟩⟩
+      · exact Or.inr ⟨⟨tail p, hpush p hp hpz, hpos⟩, ⟨tail q, hpush q hq hqz, hneg⟩⟩
     have hBx : ∀ p ∈ B, (∀ i, p.1 i = 0) → p.2 ≤ x := by
       rintro _ ⟨p, ⟨hp, h₀⟩, rfl⟩ ht
       exact hx p hp (Fin.cases h₀ ht)
@@ -151,11 +151,11 @@ theorem exists_inception_book_position_of_calibrated_bound {n : ℕ}
       ring
     have hheadquote : (∀ p ∈ head '' A, p.1 = 0) ∨
         ((∃ p ∈ head '' A, 0 < p.1) ∧ ∃ p ∈ head '' A, p.1 < 0) := by
-      rcases hquote (0 : Fin (n + 1)) with hz | ⟨⟨p, hp, hh₊⟩, ⟨q, hq, hh₋⟩⟩
+      rcases hquote (0 : Fin (n + 1)) with hz | ⟨⟨p, hp, hpos⟩, ⟨q, hq, hneg⟩⟩
       · left
         rintro _ ⟨p, hp, rfl⟩
         exact hz p ⟨hp, fun j hj ↦ (Nat.not_lt_zero j.val hj).elim⟩
-      · exact Or.inr ⟨⟨head p, ⟨p, hp.1, rfl⟩, hh₊⟩, ⟨head q, ⟨q, hq.1, rfl⟩, hh₋⟩⟩
+      · exact Or.inr ⟨⟨head p, ⟨p, hp.1, rfl⟩, hpos⟩, ⟨head q, ⟨q, hq.1, rfl⟩, hneg⟩⟩
     obtain ⟨k, hk⟩ := exists_inception_position_of_calibrated_bound hhead hheadquote
       (by rintro _ ⟨p, hp, rfl⟩ h₀; exact hh (tail p) ⟨p, ⟨hp, h₀⟩, rfl⟩)
     refine ⟨Fin.cases k h, fun p hp ↦ ?_⟩

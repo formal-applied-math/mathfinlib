@@ -1219,6 +1219,7 @@ public import MathFinLib.Models.LocalVol.DupireDiscounted
 -- The Heston 2D affine transform at the generator/PDE level: the rho-shifted Riccati
 -- closed forms, the pricing PDE, and the gated real-moment profile
 public import MathFinLib.Models.StochVol.Heston
+public import MathFinLib.Probability.Brownian.SDE.FractionalDriftResolvent
 public import MathFinLib.Models.StochVol.RoughHeston
 public import MathFinLib.Models.StochVol.RoughVarianceApproximation
 -- The Heston transform at vanishing vol-of-vol: the Black-Scholes moment with the integrated

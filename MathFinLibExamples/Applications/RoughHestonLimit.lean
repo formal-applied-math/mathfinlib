@@ -70,7 +70,7 @@ namespace MathFinLib.Examples.RoughHestonLimit
 
 open MeasureTheory ProbabilityTheory MathFinLib.Contracts MathFinLib.Heston
 open MathFinLib.FilteredIto
-open MathFinLib.ItoIntegralL2 (timeMeasure)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
 open scoped NNReal ENNReal
 
@@ -137,6 +137,45 @@ theorem rough_variance_boundary_and_impulse (x v : ℝ) :
   · letI := hpoints
     rw [Measure.restrict_congr_set (Ioc_ae_eq_Icc (μ := L)).symm, integral_const_mul,
       (hconvolution 1 zero_lt_one).2, mul_one]
+
+/-- For a first-year path increasing from `0.09` to `0.10`, the Heston variance drift is
+negative. Applying the resolvent to the rough convolution recovers the unweighted signed
+drift, whose first-year value lies between `-0.12` and `-0.10`. -/
+theorem recover_first_year_variance_drift :
+    let b (s : ℝ≥0) := hestonDrift params (fun _ ↦ 0.09 + 0.01 * (s : ℝ)) 1
+    let L := fractionalResolventMeasure (3 / 4)
+    let recovered := ∫ u in Set.Ioc (0 : ℝ≥0) 1,
+      (∫ s in Set.Ioc 0 (1 - u), roughVarianceKernel (1 / 4) (1 - u - s) * b s ∂timeMeasure) ∂L
+    (-0.12 : ℝ) ≤ recovered ∧ recovered ≤ -0.10 := by
+  intro b L recovered
+  have hb (s : ℝ≥0) : b s = -0.10 - 0.02 * (s : ℝ) := by
+    norm_num [b, hestonDrift, params]
+    <;> ring
+  have hbc : Continuous b := by
+    simp_rw [hb]
+    exact continuous_const.sub (continuous_const.mul continuous_subtype_val)
+  have hi : IntegrableOn b (Set.Ioc (0 : ℝ≥0) 1) timeMeasure :=
+    (hbc.continuousOn.integrableOn_compact isCompact_Icc).mono_set Set.Ioc_subset_Icc_self
+  have he : recovered = ∫ s in Set.Ioc (0 : ℝ≥0) 1, b s ∂timeMeasure := by
+    dsimp only [recovered, L, roughVarianceKernel]
+    rw [show (1 / 4 : ℝ) + 1 / 2 = 3 / 4 by norm_num]
+    exact integral_fractionalResolvent_drift_convolution (α := 3 / 4)
+      (by norm_num) (by norm_num) hbc.measurable hi
+  have hm : timeMeasure (Set.Ioc (0 : ℝ≥0) 1) = 1 := by rw [timeMeasure_Ioc]; norm_num
+  have hconst (r : ℝ) : ∫ _ in Set.Ioc (0 : ℝ≥0) 1, r ∂timeMeasure = r := by
+    rw [setIntegral_const, measureReal_def, hm, ENNReal.toReal_one, one_smul]
+  have hci (r : ℝ) : IntegrableOn (fun _ ↦ r) (Set.Ioc (0 : ℝ≥0) 1) timeMeasure :=
+    integrableOn_const (by rw [hm]; exact ENNReal.one_ne_top) eNorm_ne_top
+  rw [he, ← hconst (-0.12), ← hconst (-0.10)]
+  constructor
+  · refine setIntegral_mono_on (hci _) hi measurableSet_Ioc fun s hs ↦ ?_
+    rw [hb]
+    have hu : (s : ℝ) ≤ 1 := by exact_mod_cast hs.2
+    linarith only [hu]
+  · refine setIntegral_mono_on hi (hci _) measurableSet_Ioc fun s _ ↦ ?_
+    rw [hb]
+    have hl : 0 ≤ (s : ℝ) := s.2
+    linarith only [hl]
 
 /-- A first-year variance history increasing from `0.09` to `0.10` gives a shifted-memory past
 term within that range. This includes the initial value with weight `1 - q(1)` and the history

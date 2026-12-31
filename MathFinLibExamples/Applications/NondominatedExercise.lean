@@ -501,15 +501,17 @@ theorem orderedDigital_quote_lowers_capital {x : ℝ} :
   have har : a.toReal = 1 / 2 := by norm_num [a, ENNReal.toReal_div]
   let Q₀ : ProbabilityMeasure Bool := ⟨a • Measure.dirac false + a • Measure.dirac true,
     Measure.isProbabilityMeasure_smul_add ha⟩
-  have hID {A : Type*} [MeasurableSpace A] [MeasurableSingletonClass A]
-      (b : A) (k : A → ℝ) : Integrable k (a • Measure.dirac b) :=
+  have hd0 : Integrable forwardSize (a • Measure.dirac false) :=
+    (integrable_dirac (lt_top_iff_ne_top.2 eNorm_ne_top)).smul_measure haf
+  have hd1 : Integrable forwardSize (a • Measure.dirac true) :=
     (integrable_dirac (lt_top_iff_ne_top.2 eNorm_ne_top)).smul_measure haf
   have hQ₀ : Q₀ ∈ Nondominated.pricingMeasures univ forwardSize := by
-    refine ⟨(hID false forwardSize).add_measure (hID true forwardSize), ?_,
-      Q₀, mem_univ _, Measure.AbsolutelyContinuous.rfl⟩
+    refine ⟨?_, ?_, Q₀, mem_univ _, Measure.AbsolutelyContinuous.rfl⟩
+    · change Integrable forwardSize (a • Measure.dirac false + a • Measure.dirac true)
+      exact hd0.add_measure hd1
     change (∫ b, forwardSize b ∂(a • Measure.dirac false + a • Measure.dirac true)) = 0
-    rw [integral_add_measure (hID false _) (hID true _), integral_smul_measure,
-      integral_smul_measure, integral_dirac, integral_dirac, har]
+    rw [integral_add_measure hd0 hd1, integral_smul_measure, integral_smul_measure,
+      integral_dirac, integral_dirac, har]
     norm_num [forwardSize]
   let U (flat b : Bool) : ProbabilityMeasure State := if flat then pointLaw (orderAtom b 1)
     else ⟨a • Measure.dirac (orderAtom b 0) + a • Measure.dirac (orderAtom b 2),
@@ -526,7 +528,11 @@ theorem orderedDigital_quote_lowers_capital {x : ℝ} :
       (∫ ω, k ω ∂(U false b : Measure State)) =
         a.toReal • k (orderAtom b 0) + a.toReal • k (orderAtom b 2) := by
     change (∫ ω, k ω ∂(a • Measure.dirac (orderAtom b 0) + a • Measure.dirac (orderAtom b 2))) = _
-    rw [integral_add_measure (hID _ _) (hID _ _), integral_smul_measure, integral_smul_measure,
+    have h₀ : Integrable k (a • Measure.dirac (orderAtom b 0)) :=
+      (integrable_dirac (lt_top_iff_ne_top.2 eNorm_ne_top)).smul_measure haf
+    have h₂ : Integrable k (a • Measure.dirac (orderAtom b 2)) :=
+      (integrable_dirac (lt_top_iff_ne_top.2 eNorm_ne_top)).smul_measure haf
+    rw [integral_add_measure h₀ h₂, integral_smul_measure, integral_smul_measure,
       integral_dirac, integral_dirac]
   have hcenter (flat b : Bool) : (∫ ω, move ω ∂(U flat b : Measure State)) = 0 := by
     cases flat

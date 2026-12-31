@@ -153,7 +153,11 @@ private theorem integral_fractionalResolventMeasure_translated_tail {α : ℝ}
     simp only [f, add_tsub_add_eq_tsub_left]
   have hmove := measurePreserving_add_left_timeMeasure t h
   refine ⟨?_, ?_⟩
-  · simpa only [Function.comp_apply, hcomp] using hmove.integrable_comp_of_integrable hi
+  · have he : f ∘ (t + ·) =
+        (fun u ↦ fractionalKernel α (h - u) * fractionalKernel (1 - α) (t + u)) :=
+      funext hcomp
+    rw [← he]
+    exact hmove.integrable_comp_of_integrable hi
   · rw [fractionalResolventMeasure, setIntegral_withDensity_eq_setIntegral_toReal_smul
       (measurable_fractionalKernel _).ennreal_ofReal
       (.of_forall fun _ ↦ ENNReal.ofReal_lt_top) _ measurableSet_Ioc]
@@ -266,8 +270,9 @@ theorem continuous_fractionalShiftedMemoryWeight {α : ℝ} (hα : 0 < α) (hα�
       continuous_subtype_val.comp (continuous_id.add continuous_const)
     have htu : 0 < t + u := hu.1.trans_le le_add_self
     unfold fractionalKernel
-    exact ((Real.continuousAt_rpow_const _ _ (Or.inl (NNReal.coe_pos.2 htu).ne')).comp
-      hc.continuousAt).div_const _
+    have hp := Real.continuousAt_rpow_const (↑(t + u) : ℝ) (1 - α - 1)
+      (Or.inl (NNReal.coe_pos.2 htu).ne')
+    exact (hp.comp (hc.continuousAt (x := t))).div_const _
 
 /-- The increasing, continuous shifted weight as a Stieltjes function on nonnegative time. -/
 def fractionalShiftedMemoryStieltjes {α : ℝ} (hα : 0 < α) (hα₁ : α < 1)

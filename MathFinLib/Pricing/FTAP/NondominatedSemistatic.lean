@@ -360,6 +360,15 @@ def localPricingGraph (𝒟 : Set (X × ProbabilityMeasure Ω)) (Y : X × Ω →
     Set (X × ProbabilityMeasure Ω) :=
   {p | p.2 ∈ pricingMeasures {R | (p.1, R) ∈ 𝒟} (fun ω ↦ Y (p.1, ω))}
 
+/-- The pointwise domination relation between two measurable families of probability laws
+on a standard Borel space is a measurable event. -/
+theorem _root_.MeasureTheory.ProbabilityMeasure.measurableSet_family_absolutelyContinuous
+    {Q R : X → ProbabilityMeasure Ω} (hQ : Measurable Q) (hR : Measurable R) :
+    MeasurableSet {a | (Q a : Measure Ω) ≪ (R a : Measure Ω)} := by
+  let κ : Kernel (ProbabilityMeasure Ω) Ω := ⟨Subtype.val, measurable_subtype_coe⟩
+  let : IsMarkovKernel κ := ⟨fun P ↦ P.2⟩
+  exact Kernel.measurableSet_absolutelyContinuous (κ.comap Q hQ) (κ.comap R hR)
+
 /-- The local martingale/calibration and domination constraints preserve analyticity of the graph.
 This is the projection over the witnessing prior, rather than an assumption of an analytic dual. -/
 theorem isMeasurableAnalytic_localPricingGraph {𝒟 : Set (X × ProbabilityMeasure Ω)}
@@ -368,12 +377,9 @@ theorem isMeasurableAnalytic_localPricingGraph {𝒟 : Set (X × ProbabilityMeas
   let A := (X × ProbabilityMeasure Ω) × ProbabilityMeasure Ω
   have hprior : IsMeasurableAnalytic {p : A | (p.1.1, p.2) ∈ 𝒟} :=
     h𝒟.preimage (f := fun p : A ↦ (p.1.1, p.2)) (by fun_prop)
-  have hac : MeasurableSet {p : A | (p.1.2 : Measure Ω) ≪ (p.2 : Measure Ω)} := by
-    let κ : Kernel (ProbabilityMeasure Ω) Ω := ⟨Subtype.val, measurable_subtype_coe⟩
-    let : IsMarkovKernel κ := ⟨fun P ↦ P.2⟩
-    exact Kernel.measurableSet_absolutelyContinuous
-      (κ.comap (fun p : A ↦ p.1.2) (measurable_snd.comp measurable_fst))
-      (κ.comap Prod.snd measurable_snd)
+  have hac : MeasurableSet {p : A | (p.1.2 : Measure Ω) ≪ (p.2 : Measure Ω)} :=
+    ProbabilityMeasure.measurableSet_family_absolutelyContinuous
+      (measurable_snd.comp measurable_fst) measurable_snd
   have hint : MeasurableSet {p : X × ProbabilityMeasure Ω |
       ∫⁻ ω, ‖Y (p.1, ω)‖ₑ ∂(p.2 : Measure Ω) < ∞} :=
     measurableSet_lt hY.eNorm.lintegral_probabilityMeasure measurable_const

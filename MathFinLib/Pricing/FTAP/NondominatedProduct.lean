@@ -86,13 +86,10 @@ theorem exists_dominated_markov_versions
   let Q' := hQa.mk Q
   let G : Set (X × ProbabilityMeasure Ω) :=
     {p | p ∈ 𝒟 ∧ (Q' p.1 : Measure Ω) ≪ (p.2 : Measure Ω)}
-  let identity : Kernel (ProbabilityMeasure Ω) Ω := ⟨Subtype.val, measurable_subtype_coe⟩
-  let : IsMarkovKernel identity := ⟨fun p ↦ p.2⟩
   have hAC : MeasurableSet
       {p : X × ProbabilityMeasure Ω | (Q' p.1 : Measure Ω) ≪ (p.2 : Measure Ω)} :=
-    Kernel.measurableSet_absolutelyContinuous
-      (identity.comap (fun p ↦ Q' p.1) (hQa.measurable_mk.comp measurable_fst))
-      (identity.comap Prod.snd measurable_snd)
+    ProbabilityMeasure.measurableSet_family_absolutelyContinuous
+      (hQa.measurable_mk.comp measurable_fst) measurable_snd
   have hG : IsMeasurableAnalytic G := hD.inter hAC.isMeasurableAnalytic
   let : Nonempty (ProbabilityMeasure Ω) :=
     ⟨⟨Measure.dirac (Classical.arbitrary Ω), inferInstance⟩⟩
@@ -131,7 +128,8 @@ increments. The second holding needs no integrability assumption on the whole pr
 the history is fixed it is constant and the conditional stock gain has mean zero. -/
 theorem integral_le_of_twoStep_superhedge
     {X Ω F G : Type*} [MeasurableSpace X] [MeasurableSpace Ω]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [NormedAddCommGroup G] [InnerProductSpace ℝ G]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]
+    [NormedAddCommGroup G] [InnerProductSpace ℝ G] [CompleteSpace G]
     (Q : ProbabilityMeasure X) (κ : Kernel X Ω) [IsMarkovKernel κ]
     {Y₀ : X → F} {Y₁ : X × Ω → G} {f : X × Ω → ℝ} {x : ℝ} {H₀ : F} {H₁ : X → G}
     (hY₀ : Integrable Y₀ (Q : Measure X)) (h₀ : ∫ a, Y₀ a ∂(Q : Measure X) = 0)
@@ -156,7 +154,7 @@ theorem integral_le_of_twoStep_superhedge
           hcent.2, inner_zero_right, add_zero, integral_const, probReal_univ, one_smul]
   have hfouter : Integrable (fun a ↦ ∫ ω, f (a, ω) ∂(κ a)) (Q : Measure X) := by
     rw [Measure.compProd] at hf
-    simpa only [Kernel.const_apply, Kernel.prodMkLeft_apply'] using hf.integral_compProd
+    simpa only [Kernel.const_apply, Kernel.prodMkLeft_apply] using hf.integral_compProd
   rw [Measure.integral_compProd hf]
   refine (integral_mono_ae hfouter hgi hsec).trans_eq ?_
   dsimp only [g]

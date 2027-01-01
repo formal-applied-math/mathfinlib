@@ -1410,6 +1410,8 @@ public import MathFinLib.Models.Credit.ContinuousPremium
 public import MathFinLib.Models.Credit.Cox
 -- The default time with a random intensity, and the pricing of claims subject to default
 public import MathFinLib.Models.Credit.CoxConstruction
+-- The option on a credit default swap that knocks out at default
+public import MathFinLib.Models.Credit.CDSOption
 -- Li's Gaussian-copula model of default times
 public import MathFinLib.Models.Credit.LiModel
 -- Survival with a Cox–Ingersoll–Ross intensity

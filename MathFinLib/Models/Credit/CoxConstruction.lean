@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -76,6 +76,8 @@ conditional formulas are stated for any measurable `τ` that is almost surely `d
 * `IsHazardProcess.condExp_survival_sup_defaultHistory`: the value of a claim paid on survival,
   given the market and the default history; with the hazard inside the conditional expectation it is
   `IsHazardProcess.condExp_survival_sup_defaultHistory_eq_condExp_sub`.
+* `IsHazardProcess.condExp_survival_sup_defaultHistory_of_le`: the same for a claim that depends on
+  survival to a date before its payment is known.
 * `IsHazardProcess.condExp_lt_sup_defaultHistory`:
   `P(τ > t | 𝓕_t ∨ ℋ_s) = 1{τ > s} e^{−(Λ_t − Λ_s)}`.
 * `IsHazardProcess.value_defaultable`, `IsIntensity.value_defaultable`: the pricing lemma.
@@ -473,51 +475,52 @@ variable [IsFiniteMeasure μ] (hΛ : IsHazardProcess μ 𝓕 Λ) (hξ : HasLaw �
 
 include hΛ hξ hτξ
 
-/-- **The value of a claim paid on survival, given the market and the default history**: for
-`s ≤ u ≤ T` and `Y` known at `T` with `e^{−Λ_T} Y` integrable, that is, with the payoff on survival
-integrable, `𝔼[Y 1{τ > T} | 𝓕_u ∨ ℋ_s] = 1{τ > s} e^{Λ_s} 𝔼[e^{−Λ_T} Y | 𝓕_u]` almost surely, where
-`ℋ` is the default history. `τ` is any measurable version of the default time, and the clock is
-independent of `𝓕_T`. For `s = u` and `Y` a payoff discounted from `T` to `s`, this is the value at
-`s` of the payoff on survival. -/
-theorem IsHazardProcess.condExp_survival_sup_defaultHistory {s u T : ℝ≥0} (hsu : s ≤ u)
-    (huT : u ≤ T) (hi : Indep (MeasurableSpace.comap ξ inferInstance) (𝓕 T) μ) {Y : Ω → ℝ}
-    (hY : Measurable[𝓕 T] Y) (hYi : Integrable (fun ω ↦ rexp (-Λ T ω) * Y ω) μ) :
-    μ[{ω | (T : WithTop ℝ≥0) < τ ω}.indicator Y | 𝓕 u ⊔ defaultHistory τ hτ s]
+/-- **The value of a claim paid on survival to an earlier date**: the claim `Y`, known at `T`, is
+paid if the name is alive at `v ≤ T`. For `s ≤ v` and `s ≤ u ≤ T` with `e^{−Λ_v} Y` integrable,
+`𝔼[Y 1{τ > v} | 𝓕_u ∨ ℋ_s] = 1{τ > s} e^{Λ_s} 𝔼[e^{−Λ_v} Y | 𝓕_u]` almost surely. The protection leg
+of a credit default swap needs `v < T`: its payment at the end of a period is made if the name was
+alive at the start. -/
+theorem IsHazardProcess.condExp_survival_sup_defaultHistory_of_le {s u v T : ℝ≥0} (hsu : s ≤ u)
+    (hsv : s ≤ v) (huT : u ≤ T) (hvT : v ≤ T)
+    (hi : Indep (MeasurableSpace.comap ξ inferInstance) (𝓕 T) μ) {Y : Ω → ℝ}
+    (hY : Measurable[𝓕 T] Y) (hYi : Integrable (fun ω ↦ rexp (-Λ v ω) * Y ω) μ) :
+    μ[{ω | (v : WithTop ℝ≥0) < τ ω}.indicator Y | 𝓕 u ⊔ defaultHistory τ hτ s]
       =ᵐ[μ] {ω | (s : WithTop ℝ≥0) < τ ω}.indicator fun ω ↦
-        rexp (Λ s ω) * (μ[fun ω ↦ rexp (-Λ T ω) * Y ω | 𝓕 u]) ω := by
+        rexp (Λ s ω) * (μ[fun ω ↦ rexp (-Λ v ω) * Y ω | 𝓕 u]) ω := by
   have hev (t : ℝ≥0) : {ω | (t : WithTop ℝ≥0) < τ ω} =ᵐ[μ] {ω | Λ t ω < ξ ω} := by
     filter_upwards [hτξ, hΛ.ae_lt_defaultTime_iff ξ] with ω h1 h2
     exact (iff_of_eq (congrArg (_ < ·) h1)).trans (h2 t)
   have hLs : Measurable[𝓕 u] (Λ s) := ((hΛ.adapted s).mono (𝓕.mono hsu)).measurable
+  have hLv : Measurable[𝓕 T] (Λ v) := ((hΛ.adapted v).mono (𝓕.mono hvT)).measurable
   have hs0 : ∀ᵐ ω ∂μ, 0 ≤ Λ s ω := hΛ.nonneg.mono fun _ h ↦ h s
-  have hT0 : ∀ᵐ ω ∂μ, 0 ≤ Λ T ω := hΛ.nonneg.mono fun _ h ↦ h T
+  have hv0 : ∀ᵐ ω ∂μ, 0 ≤ Λ v ω := hΛ.nonneg.mono fun _ h ↦ h v
   have hiu : Indep (MeasurableSpace.comap ξ inferInstance) (𝓕 u) μ :=
     indep_of_indep_of_le_right hi (𝓕.mono huT)
   have hcancel (g : Ω → ℝ) : (fun ω ↦ rexp (-Λ s ω) * (rexp (Λ s ω) * g ω)) = g :=
     funext fun ω ↦ by rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
   have hW : Measurable[𝓕 u] fun ω ↦
-      rexp (Λ s ω) * (μ[fun ω ↦ rexp (-Λ T ω) * Y ω | 𝓕 u]) ω :=
+      rexp (Λ s ω) * (μ[fun ω ↦ rexp (-Λ v ω) * Y ω | 𝓕 u]) ω :=
     hLs.exp.mul stronglyMeasurable_condExp.measurable
   -- the claim is paid only if the name is alive at `s`
-  have hZ : {ω | (T : WithTop ℝ≥0) < τ ω}.indicator Y = {ω | (s : WithTop ℝ≥0) < τ ω}.indicator
-      ({ω | (T : WithTop ℝ≥0) < τ ω}.indicator Y) := by
+  have hZ : {ω | (v : WithTop ℝ≥0) < τ ω}.indicator Y = {ω | (s : WithTop ℝ≥0) < τ ω}.indicator
+      ({ω | (v : WithTop ℝ≥0) < τ ω}.indicator Y) := by
     rw [indicator_indicator, inter_eq_right.2]
-    exact fun ω h ↦ (WithTop.coe_le_coe.2 (hsu.trans huT)).trans_lt h
-  have hZi : Integrable ({ω | (T : WithTop ℝ≥0) < τ ω}.indicator Y) μ :=
-    (integrable_congr (indicator_ae_eq_of_ae_eq_set (hev T))).2
-      ((integrable_indicator_lt_clock_iff (𝓕.le T) (hΛ.adapted T).measurable hT0 hξ hi hY).2 hYi)
+    exact fun ω h ↦ (WithTop.coe_le_coe.2 hsv).trans_lt h
+  have hZi : Integrable ({ω | (v : WithTop ℝ≥0) < τ ω}.indicator Y) μ :=
+    (integrable_congr (indicator_ae_eq_of_ae_eq_set (hev v))).2
+      ((integrable_indicator_lt_clock_iff (𝓕.le T) hLv hv0 hξ hi hY).2 hYi)
   have hWi : Integrable ({ω | (s : WithTop ℝ≥0) < τ ω}.indicator fun ω ↦
-      rexp (Λ s ω) * (μ[fun ω ↦ rexp (-Λ T ω) * Y ω | 𝓕 u]) ω) μ := by
+      rexp (Λ s ω) * (μ[fun ω ↦ rexp (-Λ v ω) * Y ω | 𝓕 u]) ω) μ := by
     refine (integrable_congr (indicator_ae_eq_of_ae_eq_set (hev s))).2
       ((integrable_indicator_lt_clock_iff (𝓕.le u) hLs hs0 hξ hiu hW).2 ?_)
     rw [hcancel]
     exact integrable_condExp
   -- the numerator and the denominator of the key lemma
-  have hnum : μ[{ω | (T : WithTop ℝ≥0) < τ ω}.indicator Y | 𝓕 u]
-      =ᵐ[μ] μ[fun ω ↦ rexp (-Λ T ω) * Y ω | 𝓕 u] :=
+  have hnum : μ[{ω | (v : WithTop ℝ≥0) < τ ω}.indicator Y | 𝓕 u]
+      =ᵐ[μ] μ[fun ω ↦ rexp (-Λ v ω) * Y ω | 𝓕 u] :=
     (condExp_condExp_of_le (𝓕.mono huT) (𝓕.le T)).symm.trans <| condExp_congr_ae <|
-      (condExp_congr_ae (indicator_ae_eq_of_ae_eq_set (hev T))).trans
-        (condExp_indicator_lt_clock (𝓕.le T) (hΛ.adapted T).measurable hT0 hξ hi hY hYi)
+      (condExp_congr_ae (indicator_ae_eq_of_ae_eq_set (hev v))).trans
+        (condExp_indicator_lt_clock (𝓕.le T) hLv hv0 hξ hi hY hYi)
   have hden : μ⟦{ω | (s : WithTop ℝ≥0) < τ ω} | 𝓕 u⟧ =ᵐ[μ] fun ω ↦ rexp (-Λ s ω) := by
     have hone : Integrable (fun ω ↦ rexp (-Λ s ω) * 1) μ := by
       refine (integrable_const (1 : ℝ)).bdd_mul (c := 1)
@@ -536,6 +539,20 @@ theorem IsHazardProcess.condExp_survival_sup_defaultHistory {s u T : ℝ≥0} (h
   filter_upwards [hnum, hden] with ω h1 h2
   rw [h1, h2, mul_comm]
   exact congrFun (hcancel _) ω
+
+/-- **The value of a claim paid on survival, given the market and the default history**: for
+`s ≤ u ≤ T` and `Y` known at `T` with `e^{−Λ_T} Y` integrable, that is, with the payoff on survival
+integrable, `𝔼[Y 1{τ > T} | 𝓕_u ∨ ℋ_s] = 1{τ > s} e^{Λ_s} 𝔼[e^{−Λ_T} Y | 𝓕_u]` almost surely, where
+`ℋ` is the default history. `τ` is any measurable version of the default time, and the clock is
+independent of `𝓕_T`. For `s = u` and `Y` a payoff discounted from `T` to `s`, this is the value at
+`s` of the payoff on survival. -/
+theorem IsHazardProcess.condExp_survival_sup_defaultHistory {s u T : ℝ≥0} (hsu : s ≤ u)
+    (huT : u ≤ T) (hi : Indep (MeasurableSpace.comap ξ inferInstance) (𝓕 T) μ) {Y : Ω → ℝ}
+    (hY : Measurable[𝓕 T] Y) (hYi : Integrable (fun ω ↦ rexp (-Λ T ω) * Y ω) μ) :
+    μ[{ω | (T : WithTop ℝ≥0) < τ ω}.indicator Y | 𝓕 u ⊔ defaultHistory τ hτ s]
+      =ᵐ[μ] {ω | (s : WithTop ℝ≥0) < τ ω}.indicator fun ω ↦
+        rexp (Λ s ω) * (μ[fun ω ↦ rexp (-Λ T ω) * Y ω | 𝓕 u]) ω :=
+  hΛ.condExp_survival_sup_defaultHistory_of_le hξ hτ hτξ hsu (hsu.trans huT) huT le_rfl hi hY hYi
 
 /-- The same with the factor `e^{Λ_s}` inside the conditional expectation:
 `𝔼[Y 1{τ > T} | 𝓕_u ∨ ℋ_s] = 1{τ > s} 𝔼[e^{−(Λ_T − Λ_s)} Y | 𝓕_u]` almost surely, for

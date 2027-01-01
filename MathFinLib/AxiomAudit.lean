@@ -9357,6 +9357,53 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SpxVix.exists_potentials_not_integrable
 
+/-! ### The option on a credit default swap that knocks out at default (2027-01-02) -/
+
+/-- info: 'MathFinLib.Cox.condExp_discountedCDS' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.condExp_discountedCDS
+
+/-- info: 'MathFinLib.Cox.value_cdsBuyer_forward' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.value_cdsBuyer_forward
+
+/-- info: 'MathFinLib.Cox.isEquivProbMeasure_riskyAnnuityMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.isEquivProbMeasure_riskyAnnuityMeasure
+
+/-- info: 'MathFinLib.Cox.martingale_forwardCDSSpread' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.martingale_forwardCDSSpread
+
+/-- info: 'MathFinLib.Cox.value_knockOutPayer' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.value_knockOutPayer
+
+/-- info: 'MathFinLib.Cox.value_knockOutPayer_eq_integral_max' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.value_knockOutPayer_eq_integral_max
+
+/-- info: 'MathFinLib.Cox.value_knockOutPayer_sub_value_knockOutReceiver' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.value_knockOutPayer_sub_value_knockOutReceiver
+
+/-- info: 'MathFinLib.Cox.value_knockOutPayer_black' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.value_knockOutPayer_black
+
+/-- info: 'MathFinLib.Cox.value_knockOutReceiver_black' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.value_knockOutReceiver_black
+
 /-! ### Default with a random intensity, and the CIR bond price (2026-12-23) -/
 
 /-- info: 'MathFinLib.Cox.defaultTime' depends on axioms:
@@ -9378,6 +9425,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.IsHazardProcess.condExp_survival_sup_defaultHistory
+
+/-- info: 'MathFinLib.Cox.IsHazardProcess.condExp_survival_sup_defaultHistory_of_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.IsHazardProcess.condExp_survival_sup_defaultHistory_of_le
 
 /-- info: 'MathFinLib.Cox.IsHazardProcess.condExp_survival_sup_defaultHistory_eq_condExp_sub'
 depends on axioms:

@@ -23,6 +23,7 @@ names = [
   "MathFinLib.Contracts.BlackScholes.dividendCallExercise",
   "MathFinLib.Contracts.spotStruckPutPayoff", "MathFinLib.Contracts.BlackScholes.shoutFloorExercise",
   "MathFinLib.Contracts.TerminalClaim.onAsset", "MathFinLib.Cox.defaultable",
+  "MathFinLib.Cox.annuitySettled",
   "MathFinLib.Contracts.OvernightCoupon.growthPayoff",
   "MathFinLib.Contracts.OvernightCoupon.simplePayoff",
   "MathFinLib.Contracts.overnightPayoff", "MathFinLib.Contracts.currencyConvertedLeg",
@@ -1780,3 +1781,16 @@ library = ["MathFinLib.shoutFloorAtmPut_eq_marketPut", "MathFinLib.Contracts.Bla
 have = "Written for a fixed reset date. In Black–Scholes the put struck at the spot of the date t is worth S_t P(T − t) at t. For r ≤ q the American claim with that reward, S_θ P(T − θ) at a date θ the holder chooses, is worth the at-the-money put S P(T)."
 targets = "the put struck at the spot of a random date, as a market price; the floor for r > q; the reset right at a date the holder chooses"
 nodes = ["thm:shout-floor-value", "def:american-price"]
+
+[[contract]]
+n = 135
+id = "credit-default-swaption"
+name = "Credit default swaption that knocks out at default"
+class = "credit"
+pays = "1{τ > T} × risky annuity × (s_T − K)⁺"
+status = ["W"]
+lean = ["MathFinLib.Cox.knockOutPayer", "MathFinLib.Cox.knockOutReceiver"]
+library = ["MathFinLib.Cox.value_knockOutPayer", "MathFinLib.Cox.value_knockOutPayer_black", "MathFinLib.Cox.value_knockOutPayer_sub_value_knockOutReceiver"]
+have = "For a random short rate and a random hazard, the payer is worth the risky annuity times a call on the forward spread under the annuity measure, and Black's formula if the spread is lognormal there. The payer less the receiver is the forward CDS."
+targets = "the option that survives default, with front-end protection; an upfront strike"
+nodes = ["thm:defaultable-claim-value", "thm:black-swaption"]

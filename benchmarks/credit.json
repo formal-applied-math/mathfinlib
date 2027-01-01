@@ -1838,6 +1838,40 @@
           "note": "Statements and proofs written by Claude Opus 5.6 under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-cds-option-knock-out",
+      "name": "The Option on a Credit Default Swap That Knocks Out at Default",
+      "description": "The integrated short rate R and the cumulative hazard Λ are adapted to the market information 𝓕; Λ is almost surely nonnegative, nondecreasing and right-continuous. Default is at τ, the first time Λ reaches a unit exponential clock. The dates t_0 < t_1 < ... < t_n (n >= 1) are the option date T = t_0 and the payment dates, and each discount factor exp(-R(t_i)), i >= 1, is integrable. Let L = Σ (t_i - t_{i-1}) exp(-(R + Λ)(t_i)) and A_0 = E[L]. The pre-default annuity is A_u = exp((R + Λ)(u)) E[L | 𝓕_u], and s_u is the spread, for recovery ρ, at which the two legs of the CDS have equal value given 𝓕_u before default. Q^A is the measure of density E[L | 𝓕_T]/A_0. If the clock is independent of 𝓕_T, the payer option paying 1{τ > T} A_T (s_T - K)^+ at T is worth A_0 E^A[(s_T - K)^+], and the payer less the receiver is worth A_0 (s_0 - K). If the clock is independent of 𝓕_{t_n}, the payer is worth the mean of the positive part of the conditional value, given the market and the default history at T, of the discounted cash flows of the CDS bought at spread K. If s_T is lognormal under Q^A with volatility σ > 0, T > 0 and K > 0, the payer is worth A_0 [s_0 Φ(d_1) - K Φ(d_2)].",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Credit.CDSOption\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts MathFinLib.Cox\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {𝓕 : Filtration ℝ≥0 mΩ} {R Λ : ℝ≥0 → Ω → ℝ} {t : ℕ → ℝ≥0} {n : ℕ} {ξ : Ω → ℝ}\n\n/-- **The payer option is worth the annuity times an annuity-measure call on the spread.** -/\ntheorem knock_out_payer_value (hΛ : IsHazardProcess μ 𝓕 Λ) (hR : StronglyAdapted 𝓕 R)\n    (hD : ∀ i < n, Integrable (shortRateDiscount R (t (i + 1))) μ) (ht : StrictMono t)\n    (hn : 0 < n) (hξ : HasLaw ξ (expMeasure 1) μ)\n    (hi : Indep (MeasurableSpace.comap ξ inferInstance) (𝓕 (t 0)) μ) (ρ K : ℝ) :\n    HasCashflows.value μ (shortRateDiscount R)\n        (withDefault (defaultTime Λ ξ) (cdsUnderlyings μ 𝓕 R Λ t ρ n)) (knockOutPayer (t 0) K)\n      = (∫ ω, pathAnnuity R Λ t n ω ∂μ) * ∫ ω, max (forwardCDSSpread μ 𝓕 R Λ t ρ n (t 0) ω - K) 0\n          ∂(riskyAnnuityMeasure μ 𝓕 R Λ t n) :=\n  value_knockOutPayer hΛ hR hD ht hn hξ hi ρ K\n\n/-- **The option is the right to buy protection**: the mean of the positive part of the value of the\n    CDS at the option date, given the market and the default history. -/\ntheorem knock_out_payer_exercise {τ : Ω → WithTop ℝ≥0} (hΛ : IsHazardProcess μ 𝓕 Λ)\n    (hR : StronglyAdapted 𝓕 R) (hD : ∀ i < n, Integrable (shortRateDiscount R (t (i + 1))) μ)\n    (ht : StrictMono t) (hn : 0 < n) (hξ : HasLaw ξ (expMeasure 1) μ)\n    (hi : Indep (MeasurableSpace.comap ξ inferInstance) (𝓕 (t n)) μ) (hτ : Measurable τ)\n    (hτξ : τ =ᵐ[μ] defaultTime Λ ξ) (K ρ : ℝ) :\n    HasCashflows.value μ (shortRateDiscount R)\n        (withDefault (defaultTime Λ ξ) (cdsUnderlyings μ 𝓕 R Λ t ρ n)) (knockOutPayer (t 0) K)\n      = ∫ ω, max ((μ[discountedCDS R τ t K ρ n | 𝓕 (t 0) ⊔ defaultHistory τ hτ (t 0)]) ω) 0 ∂μ :=\n  value_knockOutPayer_eq_integral_max hΛ hR hD ht hn hξ hi hτ hτξ K ρ\n\n/-- **Payer–receiver parity.** -/\ntheorem knock_out_parity (hΛ : IsHazardProcess μ 𝓕 Λ) (hR : StronglyAdapted 𝓕 R)\n    (hD : ∀ i < n, Integrable (shortRateDiscount R (t (i + 1))) μ) (ht : StrictMono t)\n    (hn : 0 < n) (hξ : HasLaw ξ (expMeasure 1) μ)\n    (hi : Indep (MeasurableSpace.comap ξ inferInstance) (𝓕 (t 0)) μ) (ρ K : ℝ) :\n    HasCashflows.value μ (shortRateDiscount R)\n        (withDefault (defaultTime Λ ξ) (cdsUnderlyings μ 𝓕 R Λ t ρ n)) (knockOutPayer (t 0) K)\n      - HasCashflows.value μ (shortRateDiscount R)\n        (withDefault (defaultTime Λ ξ) (cdsUnderlyings μ 𝓕 R Λ t ρ n)) (knockOutReceiver (t 0) K)\n      = (∫ ω, pathAnnuity R Λ t n ω ∂μ) * (initialCDSSpread μ R Λ t ρ n - K) :=\n  value_knockOutPayer_sub_value_knockOutReceiver hΛ hR hD ht hn hξ hi ρ K\n\n/-- **Black's formula**, for a spread that is lognormal under the annuity measure. -/\ntheorem knock_out_payer_black (hΛ : IsHazardProcess μ 𝓕 Λ) (hR : StronglyAdapted 𝓕 R)\n    (hD : ∀ i < n, Integrable (shortRateDiscount R (t (i + 1))) μ) (ht : StrictMono t)\n    (hn : 0 < n) (hξ : HasLaw ξ (expMeasure 1) μ)\n    (hi : Indep (MeasurableSpace.comap ξ inferInstance) (𝓕 (t 0)) μ) (ρ : ℝ) {Q : Measure Ω}\n    [IsProbabilityMeasure Q] (hQ : Q = riskyAnnuityMeasure μ 𝓕 R Λ t n) {F K σ : ℝ} {Z : Ω → ℝ}\n    (hZ : BSCallHyp Q F K 0 σ (t 0) Z)\n    (hs : forwardCDSSpread μ 𝓕 R Λ t ρ n (t 0) =ᵐ[Q] fun ω ↦ bsTerminal F 0 σ (t 0) (Z ω)) :\n    HasCashflows.value μ (shortRateDiscount R)\n        (withDefault (defaultTime Λ ξ) (cdsUnderlyings μ 𝓕 R Λ t ρ n)) (knockOutPayer (t 0) K)\n      = blackPayerSwaption (∫ ω, pathAnnuity R Λ t n ω ∂μ) (initialCDSSpread μ R Λ t ρ n) K σ\n          (t 0) :=\n  value_knockOutPayer_black hΛ hR hD ht hn hξ hi ρ hQ hZ hs\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "R. J. Martin, A CDS Option Miscellany, arXiv:1201.0111v4, section 2.1, the knock-out option with running spread and equation (6); S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes, 2026), equation (16.6) and section 16.8; D. Lando, On Cox processes and credit risky bonds, Preprint 1994 No. 9, University of Copenhagen, Lemma 3.1",
+        "citations": [
+          {
+            "key": "Martin2011",
+            "locator": "section 2.1, (6)"
+          },
+          {
+            "key": "BagariaFIDP",
+            "locator": "(16.6), section 16.8"
+          },
+          {
+            "key": "Lando1994",
+            "locator": "Lemma 3.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the four statements (MathFinLib/Models/Credit/CDSOption.lean). The annuity that trades is zero after default and is not a numéraire; the numéraire is the pre-default annuity, and the default time leaves the problem through the pricing lemma for claims paid on survival. Martin's survival measure has the density of the traded annuity and gives default before T probability zero; Q^A has the density of the pre-default annuity, is equivalent to the pricing measure, and agrees with the survival measure on 𝓕_T. In the library and not in the snippet: the value 1{τ > u} A_u (s_u - K) of the CDS at every date u <= T (condExp_discountedCDS), the value A_0 (s_0 - K) of the forward CDS (value_cdsBuyer_forward), s as a Q^A-martingale up to T (martingale_forwardCDSSpread), and the receiver's formula. CONVENTIONS: protection is paid at the end of the period of default and no accrued premium is paid at default. The lognormal law under Q^A is a hypothesis and is not derived from a model of the intensity. The values are prices when the measure is a pricing measure. NOT COVERED: an option that survives default, such as an index option with front-end protection, and an upfront strike. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Statements and proofs written by Claude Opus 5.6 under the contributor's direction."
+        }
+      }
     }
   ]
 }

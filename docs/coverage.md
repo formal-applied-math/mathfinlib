@@ -746,9 +746,10 @@ right derivative (`ruinTransform_equation`). Its analysis is a statement about f
 `MathFinLib/Probability/Laws/FirstJumpEquation.lean`. If `c > λμ` and the claims have a mean `μ > 0`
 and a finite second moment, then `c E₀[T; T < ∞] = ∫₀^∞ ψ(u) du = λ E[Y²] / (2(c − λμ))`
 (`premium_mul_integral_ruinTime`, `integral_ruin`). The mean of the equilibrium law is
-`E[Y²] / (2μ)` (`integral_id_equilibriumLaw`). With exponential claims the mean time of ruin
-without reserve, given ruin, is `1/(cβ − λ)` (`MathFinLibExamples/Applications/ExponentialClaimsRuin.lean`). The
-corpus grows from 1724 to 1725 entries.
+`E[Y²] / (2μ)` (`integral_id_equilibriumLaw`). With exponential claims of rate `β`
+and `λ < cβ` the mean time of ruin without reserve, given ruin, is `1/(cβ − λ)`
+(`MathFinLibExamples/Applications/ExponentialClaimsRuin.lean`).
+The corpus grows from 1724 to 1725 entries.
 
 Not proved: uniqueness of the solution of the equation, the mean time of ruin from a positive
 reserve, and higher moments.

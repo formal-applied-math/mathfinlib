@@ -18,11 +18,12 @@ public import Mathlib.Analysis.ODE.ExistUnique
 # Moments of a diffusion with affine drift and quadratic squared volatility
 
 Let `X` solve `dX = b(t, X) dt + ∑ⱼ σⱼ(t, X) dBʲ` on `[0, T]` and suppose that along its path
-`b = b₀ + b₁ X` and `∑ⱼ σⱼ² = c₀ + c₁ X + c₂ X²`. Then every moment of the start passes to the whole
-path, the generator `L p = (b₀ + b₁ x) p' + ½ (c₀ + c₁ x + c₂ x²) p''` does not raise the degree
-of a polynomial, and the moments up to order `n` solve the linear system `m' = M m`, where `M` is
-the matrix of `L` on the monomials. Hence `m t = exp (t M) (m 0)`: no density is needed.
-Ornstein–Uhlenbeck, square-root, geometric Brownian and Jacobi-type equations are all of this form.
+`b = b₀ + b₁ X` and `∑ⱼ σⱼ² = c₀ + c₁ X + c₂ X²`. Then every integer moment of order `p ≥ 2` of
+the start passes to the whole path. The generator
+`L p = (b₀ + b₁ x) p' + ½ (c₀ + c₁ x + c₂ x²) p''` does not raise the degree of a polynomial, and
+the moments up to order `n` solve the linear system `m' = M m`, where `M` is the matrix of `L` on
+the monomials. Hence `m t = exp (t M) (m 0)`: no density is needed. Ornstein–Uhlenbeck,
+square-root, geometric Brownian and Jacobi-type equations are all of this form.
 
 ## Main definitions
 
@@ -33,7 +34,8 @@ Ornstein–Uhlenbeck, square-root, geometric Brownian and Jacobi-type equations 
 
 * `forall_exists_natDegree_le_iff_affine_quadratic`: `μ f' + ½ s f''` maps each polynomial to one
   of no larger degree exactly when `μ` is affine and `s` is at most quadratic.
-* `IsScalarSDESolution.lintegral_runningSup_pow_ne_top`: the path has the moments of the start.
+* `IsScalarSDESolution.lintegral_runningSup_pow_ne_top`: the path has the start's moments of
+  order `p ≥ 2`.
 * `IsScalarSDESolution.integral_eval_eq`: `E p(X t) = E p(X 0) + ∫₀ᵗ E (L p)(X s) ds`.
 * `IsScalarSDESolution.integral_pow_eq_exp`: the moment vector is `exp (t M)` applied to its start.
 * `IsSquareRootDiffusion.integral_eq`, `IsSquareRootDiffusion.variance_eq`: the mean and the
@@ -42,7 +44,10 @@ Ornstein–Uhlenbeck, square-root, geometric Brownian and Jacobi-type equations 
 ## References
 
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 14, Calculation 14.4
-  and eq. (14.1), (14.2): the Ornstein–Uhlenbeck case of `momentMatrix`
+  and eq. (14.1), (14.2): the Ornstein–Uhlenbeck case; the matrix printed there is the transpose of
+  `momentMatrix`
+* [J. C. Cox, J. E. Ingersoll and S. A. Ross, *A Theory of the Term Structure of Interest
+  Rates*][CoxIngersollRoss1985]: the variance of the square-root rate from a constant start
 
 ## Tags
 
@@ -131,7 +136,8 @@ variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabil
 
 namespace FilteredIto.IsScalarSDESolution
 
-/-- **The path has the moments of the start.** Only the growth of the coefficients along the path is
+/-- **The path has the moments of the start**, of every integer order
+`p ≥ 2`. Only the growth of the coefficients along the path is
 used: affine drift and `∑ⱼ σⱼ² = c₀ + c₁ X + c₂ X²`. -/
 theorem lintegral_runningSup_pow_ne_top (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hbm : Measurable (Function.uncurry b)) (h : IsScalarSDESolution hB b σ T y Y)
@@ -214,6 +220,34 @@ theorem lintegral_runningSup_pow_ne_top (hBc : ∀ j ω, Continuous fun t ↦ B 
       timeMeasure_Ioc]
     exact ENNReal.mul_ne_top (ENNReal.pow_ne_top ENNReal.coe_ne_top) ENNReal.ofReal_ne_top
 
+/-- One integrable variable dominates the powers `k ≤ n` of the path. -/
+private theorem exists_forall_abs_pow_le (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hbm : Measurable (Function.uncurry b)) (h : IsScalarSDESolution hB b σ T y Y)
+    (hb : ∀ᵐ ω ∂μ, ∀ s ≤ T, b s (Y s ω) = b₀ + b₁ * Y s ω)
+    (hσ : ∀ᵐ ω ∂μ, ∀ s ≤ T, ∑ j, σ s (Y s ω) j ^ 2 = c₀ + c₁ * Y s ω + c₂ * Y s ω ^ 2)
+    {n : ℕ} (hy : MemLp y (max n 2 : ℕ) μ) :
+    ∃ R : Ω → ℝ, (∀ᵐ ω ∂μ, ∀ s ≤ T, ∀ k ≤ n, |Y s ω| ^ k ≤ R ω) ∧ Integrable R μ := by
+  set m : ℕ := max n 2
+  set S : Ω → ℝ≥0∞ := fun ω ↦ runningSup (fun s ↦ Y s ω) T
+  have hS : Measurable S := measurable_runningSup (fun s ↦ (h.adapted s).mono (ℱ.le s))
+    h.continuous measurable_const measurable_id
+  have hfin := h.lintegral_runningSup_pow_ne_top hBc hbm hb hσ (le_max_right n 2) hy
+  have hae : ∀ᵐ ω ∂μ, S ω ≠ ∞ := (ae_lt_top (hS.pow_const m) hfin).mono fun ω hω h' ↦ by
+    rw [h', ENNReal.top_pow (by omega)] at hω
+    exact lt_irrefl _ hω
+  refine ⟨fun ω ↦ 1 + (S ω ^ m).toReal, hae.mono fun ω hω s hs k hk ↦ ?_,
+    (integrable_const 1).add (integrable_toReal_of_lintegral_ne_top
+      (hS.pow_const m).aemeasurable hfin)⟩
+  have h1 : |Y s ω| ≤ (S ω).toReal := by
+    rw [← Real.norm_eq_abs, ← toReal_eNorm]
+    exact ENNReal.toReal_mono hω (enorm_le_runningSup (fun s ↦ Y s ω) hs)
+  change |Y s ω| ^ k ≤ 1 + (S ω ^ m).toReal
+  rw [ENNReal.toReal_pow]
+  rcases le_total |Y s ω| 1 with h2 | h2
+  · exact (pow_le_one₀ (abs_nonneg _) h2).trans (le_add_of_nonneg_right (by positivity))
+  · exact ((pow_le_pow_right₀ h2 (hk.trans (le_max_left n 2))).trans
+      (pow_le_pow_left₀ (abs_nonneg _) h1 _)).trans (le_add_of_nonneg_left zero_le_one)
+
 /-- **Dynkin's formula for polynomials.** With affine drift and quadratic squared volatility along
 the path, `E p(X t) = E p(X 0) + ∫₀ᵗ E (L p)(X s) ds` for every polynomial `p` of degree at most
 `n`, when the start has a moment of order `max n 2`. -/
@@ -225,29 +259,7 @@ theorem integral_eval_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (ht : t ≤ T) :
     ∫ ω, p.eval (Y t ω) ∂μ = ∫ ω, p.eval (Y 0 ω) ∂μ + ∫ s in Ioc 0 t,
       ∫ ω, (diffusionGenerator b₀ b₁ c₀ c₁ c₂ p).eval (Y s ω) ∂μ ∂timeMeasure := by
-  set m : ℕ := max n 2
-  -- one random variable that dominates every polynomial of degree at most `n` along the path
-  obtain ⟨R, hR, hRi⟩ : ∃ R : Ω → ℝ, (∀ᵐ ω ∂μ, ∀ s ≤ T, ∀ k ≤ n, |Y s ω| ^ k ≤ R ω) ∧
-      Integrable R μ := by
-    set S : Ω → ℝ≥0∞ := fun ω ↦ runningSup (fun s ↦ Y s ω) T
-    have hS : Measurable S := measurable_runningSup (fun s ↦ (h.adapted s).mono (ℱ.le s))
-      h.continuous measurable_const measurable_id
-    have hfin := h.lintegral_runningSup_pow_ne_top hBc hbm hb hσ (le_max_right n 2) hy
-    have hae : ∀ᵐ ω ∂μ, S ω ≠ ∞ := (ae_lt_top (hS.pow_const m) hfin).mono fun ω hω h' ↦ by
-      rw [h', ENNReal.top_pow (by omega)] at hω
-      exact lt_irrefl _ hω
-    refine ⟨fun ω ↦ 1 + (S ω ^ m).toReal, hae.mono fun ω hω s hs k hk ↦ ?_,
-      (integrable_const 1).add (integrable_toReal_of_lintegral_ne_top
-        (hS.pow_const m).aemeasurable hfin)⟩
-    have h1 : |Y s ω| ≤ (S ω).toReal := by
-      rw [← Real.norm_eq_abs, ← toReal_eNorm]
-      exact ENNReal.toReal_mono hω (enorm_le_runningSup (fun s ↦ Y s ω) hs)
-    change |Y s ω| ^ k ≤ 1 + (S ω ^ m).toReal
-    rw [ENNReal.toReal_pow]
-    rcases le_total |Y s ω| 1 with h2 | h2
-    · exact (pow_le_one₀ (abs_nonneg _) h2).trans (le_add_of_nonneg_right (by positivity))
-    · exact ((pow_le_pow_right₀ h2 (hk.trans (le_max_left n 2))).trans
-        (pow_le_pow_left₀ (abs_nonneg _) h1 _)).trans (le_add_of_nonneg_left zero_le_one)
+  obtain ⟨R, hR, hRi⟩ := h.exists_forall_abs_pow_le hBc hbm hb hσ hy
   have hbound (q : ℝ[X]) (hq : q.natDegree ≤ n) : ∀ᵐ ω ∂μ, ∀ s ≤ T,
       |q.eval (Y s ω)| ≤ (∑ k ∈ Finset.range (n + 1), |q.coeff k|) * R ω := by
     filter_upwards [hR] with ω hω s hs
@@ -370,29 +382,13 @@ private theorem hasDerivWithinAt_integral_pow (hBc : ∀ j ω, Continuous fun t 
   -- continuity by dominated convergence
   have hc : ContinuousOn m (Icc 0 (T : ℝ)) := by
     refine continuousOn_pi.2 fun k ↦ ?_
-    have hS := h.lintegral_runningSup_pow_ne_top hBc hbm hb hσ (le_max_right n 2) hy
-    have hSm : Measurable fun ω ↦ runningSup (fun s ↦ Y s ω) T :=
-      measurable_runningSup (fun s ↦ (h.adapted s).mono (ℱ.le s)) h.continuous measurable_const
-        measurable_id
-    refine continuousOn_of_dominated
-      (bound := fun ω ↦ 1 + (runningSup (fun s ↦ Y s ω) T ^ max n 2).toReal)
+    obtain ⟨R, hR, hRi⟩ := h.exists_forall_abs_pow_le hBc hbm hb hσ hy
+    refine continuousOn_of_dominated (bound := R)
       (fun s _ ↦ (((h.adapted _).mono (ℱ.le _)).aestronglyMeasurable.pow _))
-      (fun s hs ↦ ?_) ((integrable_const 1).add (integrable_toReal_of_lintegral_ne_top
-        (hSm.pow_const _).aemeasurable hS))
+      (fun s hs ↦ hR.mono fun ω hω ↦ ?_) hRi
       (ae_of_all _ fun ω ↦ (((h.continuous ω).comp continuous_real_toNNReal).pow _).continuousOn)
-    filter_upwards [ae_lt_top (hSm.pow_const _) hS] with ω hω
-    have hfin : runningSup (fun s ↦ Y s ω) T ≠ ∞ := fun h' ↦ by
-      rw [h', ENNReal.top_pow (by omega)] at hω
-      exact lt_irrefl _ hω
-    have h1 : ‖Y s.toNNReal ω‖ ≤ (runningSup (fun s ↦ Y s ω) T).toReal := by
-      rw [← toReal_eNorm]
-      exact ENNReal.toReal_mono hfin
-        (enorm_le_runningSup (fun s ↦ Y s ω) (Real.toNNReal_le_iff_le_coe.2 hs.2))
-    rw [norm_pow, ENNReal.toReal_pow]
-    rcases le_total ‖Y s.toNNReal ω‖ 1 with h2 | h2
-    · exact (pow_le_one₀ (norm_nonneg _) h2).trans (le_add_of_nonneg_right (by positivity))
-    · exact ((pow_le_pow_right₀ h2 ((Nat.lt_succ_iff.1 k.2).trans (le_max_left n 2))).trans
-        (pow_le_pow_left₀ (norm_nonneg _) h1 _)).trans (le_add_of_nonneg_left zero_le_one)
+    rw [norm_pow, Real.norm_eq_abs]
+    exact hω _ (Real.toNNReal_le_iff_le_coe.2 hs.2) _ (Nat.lt_succ_iff.1 k.2)
   refine ⟨hc, fun s hs ↦ hasDerivWithinAt_pi.2 fun k ↦ ?_⟩
   have hg : ContinuousOn (fun x ↦ (momentMatrix b₀ b₁ c₀ c₁ c₂ n *ᵥ m x) k) (Icc 0 (T : ℝ)) :=
     ((continuous_apply k).comp (Continuous.matrix_mulVec (A := fun _ ↦

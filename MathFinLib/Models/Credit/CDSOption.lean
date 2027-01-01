@@ -27,14 +27,14 @@ a unit exponential clock independent of the market (`defaultTime`).
   `A` is the pre-default risky annuity and `s` the forward spread.
 * **The annuity measure.** `A` discounted at the short rate plus the intensity is a martingale, and
   positive, so it defines a probability measure equivalent to the pricing measure, and `s` is a
-  martingale under it.
+  martingale under it up to `T`.
 * **The option.** It pays `1{τ > T} A_T (s_T − K)⁺` and is worth `A₀ 𝔼^A[(s_T − K)⁺]`
   (`value_knockOutPayer`). If `s_T` is lognormal under the annuity measure this is Black's formula
   (`value_knockOutPayer_black`).
 * **Parity.** The payer less the receiver is `A₀ (s₀ − K)`, the value of the CDS that starts at `T`.
 
-`A₀` and `s₀` are numbers: `A₀` is the mean of the annuity leg and `s₀` the ratio of the means of
-the two legs (`initialCDSSpread`), with no conditioning on `𝓕_0`.
+`A₀` and `s₀` are numbers: `A₀` is the mean of `pathAnnuity`, and `s₀` is `1 − ρ` times the ratio
+of the means of `pathLosses` and `pathAnnuity` (`initialCDSSpread`), with no conditioning on `𝓕_0`.
 
 ## The numéraire that can vanish
 
@@ -57,16 +57,22 @@ with front-end protection, is not treated here.
 
 ## Main definitions
 
-* `pathAnnuity`, `pathLosses`: the legs of `cdsAnnuityGrid` and `cdsLossesGrid` along an outcome of
-  the market.
+* `pathSurvival`, `pathAnnuity`, `pathLosses`: the survival curve, and the legs of `cdsAnnuityGrid`
+  and `cdsLossesGrid`, along an outcome of the market.
 * `riskyAnnuityAt`, `forwardCDSSpread`, `initialCDSSpread`, `riskyAnnuityMeasure`.
-* `knockOutPayer`, `knockOutReceiver`: the options, as claims subject to default.
+* `discountedCDS`: the discounted cash flows of the CDS.
+* `annuitySettled`, `knockOutPayer`, `knockOutReceiver`, `cdsUnderlyings`: a claim settled in the
+  annuity, the two options as claims subject to default, and their underlyings.
 
 ## Main results
 
 * `condExp_discountedCDS`, `value_cdsBuyer_forward`: the value of the forward CDS.
 * `martingale_discounted_riskyAnnuityAt`, `isEquivProbMeasure_riskyAnnuityMeasure`,
-  `martingale_forwardCDSSpread`: the annuity measure.
+  `integral_pathAnnuity_mul_integral`, `martingale_forwardCDSSpread`, `integral_forwardCDSSpread`:
+  the annuity measure, the change of numéraire and the mean of the spread.
+* `initialCDSSpread_eq_cdsParSpreadGrid`: for a deterministic rate and hazard `s₀` is the par spread
+  `cdsParSpreadGrid`.
+* `value_defaultable_annuitySettled`: the value of a knock-out claim settled in the annuity.
 * `value_knockOutPayer`, `value_knockOutReceiver`, `value_knockOutPayer_eq_integral_max`: the value
   of the options, and the payer as the right to enter the CDS.
 * `value_knockOutPayer_sub_value_knockOutReceiver`: parity.
@@ -136,6 +142,16 @@ noncomputable def initialCDSSpread (μ : Measure Ω) (R Λ : ℝ≥0 → Ω → 
     (n : ℕ) : ℝ :=
   (1 - ρ) * (∫ ω, pathLosses R Λ t n ω ∂μ) / ∫ ω, pathAnnuity R Λ t n ω ∂μ
 
+/-- For a deterministic rate and hazard, the forward spread seen from time `0` is the par spread
+`cdsParSpreadGrid` of the discount curve `e^{−r}` and the survival curve `e^{−h}`. -/
+theorem initialCDSSpread_eq_cdsParSpreadGrid (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (r h : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0) (ρ : ℝ) (n : ℕ) :
+    initialCDSSpread μ (fun s _ ↦ r s) (fun s _ ↦ h s) t ρ n
+      = cdsParSpreadGrid (fun s ↦ rexp (-r s)) (fun s ↦ rexp (-h s.toNNReal)) t ρ n := by
+  have e (ω : Ω) : pathSurvival (fun s _ ↦ h s) ω = fun s ↦ rexp (-h s.toNNReal) := rfl
+  simp only [initialCDSSpread, pathLosses, pathAnnuity, e, shortRateDiscount, integral_const,
+    probReal_univ, one_smul, cdsParSpreadGrid]
+
 /-- The **risky annuity measure** for the option date `t 0`: the numéraire measure of the
 pre-default annuity against the account `e^{R + Λ}`, which earns the short rate plus the intensity.
 Its density is `e^{−(R + Λ)(t₀)} A_{t₀} / A₀` with `A₀ = 𝔼[pathAnnuity]`. -/
@@ -168,7 +184,7 @@ variable (hΛ : IsHazardProcess μ 𝓕 Λ)
 include hΛ hD
 
 /-- A discount factor of the grid stays integrable when multiplied by a survival probability. -/
-theorem integrable_survival_mul_discount {i : ℕ} (hi : i < n) (v : ℝ≥0) :
+private theorem integrable_survival_mul_discount {i : ℕ} (hi : i < n) (v : ℝ≥0) :
     Integrable (fun ω ↦ rexp (-Λ v ω) * shortRateDiscount R (t (i + 1)) ω) μ := by
   refine (hD i hi).bdd_mul (c := 1) (hΛ.measurable v).neg.exp.aestronglyMeasurable
     (hΛ.nonneg.mono fun ω h ↦ ?_)
@@ -257,7 +273,6 @@ theorem condExp_discountedCDS (K ρ : ℝ) {u : ℝ≥0} (hu : u ≤ t 0) :
   have hind {i j : ℕ} (hin : i < n) : Integrable
       ({ω | (t j : WithTop ℝ≥0) < τ ω}.indicator (shortRateDiscount R (t (i + 1)))) μ :=
     (hD i hin).indicator (hτ measurableSet_Ioi)
-  -- the conditional expectation of the legs, period by period
   have hL : μ[pathLosses R Λ t n | 𝓕 u] =ᵐ[μ] fun ω ↦ ∑ i ∈ Finset.range n,
       ((μ[fun ω ↦ rexp (-Λ (t i) ω) * shortRateDiscount R (t (i + 1)) ω | 𝓕 u]) ω
         - (μ[fun ω ↦ rexp (-Λ (t (i + 1)) ω) * shortRateDiscount R (t (i + 1)) ω | 𝓕 u]) ω) := by
@@ -372,7 +387,7 @@ theorem integral_pathAnnuity_pos : 0 < ∫ ω, pathAnnuity R Λ t n ω ∂μ := 
 
 /-- **The risky annuity measure is a probability measure equivalent to the pricing measure.** The
 pre-default annuity is positive almost surely on all of `Ω`, so the event of default before the
-option date keeps its positive probability. -/
+option date is null under one measure only if it is null under the other. -/
 theorem isEquivProbMeasure_riskyAnnuityMeasure :
     IsEquivProbMeasure μ (riskyAnnuityMeasure μ 𝓕 R Λ t n) := by
   have hA := integral_pathAnnuity_pos hΛ hD ht hn
@@ -501,7 +516,8 @@ include hΛ hR hD ht hn hξ hi
 /-- **A knock-out claim settled in the annuity is an expectation under the annuity measure**: the
 claim paying `1{τ > T} A_T g(s_T)` at the option date `T = t 0` is worth `A₀ 𝔼^A[g(s_T)]`. The
 default time leaves through `IsHazardProcess.value_defaultable`, which adds the hazard to the
-rate; what remains is a change of numéraire in the market. -/
+rate; what remains is a change of numéraire in the market. The value is a price when `g(s_T)` is
+integrable under the annuity measure; otherwise both sides are `0` by convention. -/
 theorem value_defaultable_annuitySettled (ρ : ℝ) {g : ℝ → ℝ} (hg : Measurable g) :
     HasCashflows.value μ (shortRateDiscount R)
         (withDefault (defaultTime Λ ξ) (cdsUnderlyings μ 𝓕 R Λ t ρ n))
@@ -635,8 +651,8 @@ theorem value_knockOutPayer_eq_integral_max (K ρ : ℝ) :
 include hτ in
 /-- **The CDS that starts at `t 0`, bought today at spread `K`, is worth `A₀ (s₀ − K)`.** The
 periods begin at the option date, so a default by that date leaves no cash flow: the contract
-knocks out. With `value_knockOutPayer_sub_value_knockOutReceiver`, a payer less a receiver is this
-CDS. -/
+knocks out. By `value_knockOutPayer_sub_value_knockOutReceiver`, a payer less a receiver has the
+same value. -/
 theorem value_cdsBuyer_forward (K ρ : ℝ) :
     (cdsBuyer t K ρ n).value μ (shortRateDiscount R) (fun _ ↦ defaultProcess τ)
       = (∫ ω, pathAnnuity R Λ t n ω ∂μ) * (initialCDSSpread μ R Λ t ρ n - K) := by

@@ -739,11 +739,11 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 `mf-polynomial-diffusion-moments` (`benchmarks/stochastic_calculus.json`, `full`) and
 `mf-cir-variance` (`benchmarks/interest_rates.json`, `full`), both in
-`MathFinLib/Probability/Brownian/SDE/PolynomialMoments.lean`. For a solution of
-`dY = b(t, Y) dt + Σⱼ σⱼ(t, Y) dBʲ` with `b = b₀ + b₁Y` and `Σⱼ σⱼ² = c₀ + c₁Y + c₂Y²` along the
-path and a start with a moment of order `max(n, 2)`, `integral_pow_eq_exp` gives the moments up to
-order `n` as `exp(tM)` applied to the initial ones, `M` the matrix of the generator on the monomials; `integral_eq` and `variance_eq` give the
-mean and variance of the square-root diffusion, and
+`MathFinLib/Probability/Brownian/SDE/PolynomialMoments.lean`. For a solution of `dY = b(t, Y) dt +
+Σⱼ σⱼ(t, Y) dBʲ` with `b = b₀ + b₁Y` and `Σⱼ σⱼ² = c₀ + c₁Y + c₂Y²` along the path and a start with
+a moment of order `max(n, 2)`, `integral_pow_eq_exp` gives the moments up to order `n` as `exp(tM)`
+applied to the initial ones, `M` the matrix of the generator on the monomials; `integral_eq` and
+`variance_eq` give the mean and variance of the square-root diffusion, and
 `forall_exists_natDegree_le_iff_affine_quadratic` shows that affine drift and quadratic squared
 volatility are exactly what keeps every polynomial degree. The corpus goes from 1724 to 1726
 results. Not proved: existence of a solution for general coefficients of this form (it is a

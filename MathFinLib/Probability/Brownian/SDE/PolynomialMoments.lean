@@ -134,6 +134,18 @@ variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabil
   {b : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 → ℝ → J → ℝ} {T : ℝ≥0} {y : Ω → ℝ} {Y : ℝ≥0 → Ω → ℝ}
   {b₀ b₁ c₀ c₁ c₂ : ℝ}
 
+omit [IsProbabilityMeasure μ] in
+/-- A path whose maximum up to `T` has a finite `p`-th moment is in `Lᵖ` at each earlier time. -/
+private theorem memLp_of_lintegral_runningSup_pow_ne_top
+    (hm : ∀ s, AEStronglyMeasurable (Y s) μ) {p : ℕ} (hp : p ≠ 0)
+    (h : ∫⁻ ω, runningSup (fun s ↦ Y s ω) T ^ p ∂μ ≠ ∞) {s : ℝ≥0} (hs : s ≤ T) :
+    MemLp (Y s) p μ := by
+  refine (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by exact_mod_cast hp)
+    (ENNReal.natCast_ne_top _) (hm s)).2 ?_
+  simp only [ENNReal.toReal_natCast, ENNReal.rpow_natCast]
+  exact (lintegral_mono fun ω ↦ pow_le_pow_left₀ (zero_le ..)
+    (enorm_le_runningSup (fun s ↦ Y s ω) hs) _).trans_lt h.lt_top
+
 namespace FilteredIto.IsScalarSDESolution
 
 /-- **The path has the moments of the start**, of every integer order
@@ -355,13 +367,8 @@ private theorem hasDerivWithinAt_integral_pow (hBc : ∀ j ω, Continuous fun t 
       intro s hs
       have hint (j : ℕ) (hj : j ≤ n) : Integrable (fun ω ↦ Y s ω ^ j) μ := by
         have hS := h.lintegral_runningSup_pow_ne_top hBc hbm hb hσ (le_max_right n 2) hy
-        have hmem : MemLp (Y s) (max n 2 : ℕ) μ := by
-          refine (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by
-              exact_mod_cast (by omega : max n 2 ≠ 0)) (ENNReal.natCast_ne_top _)
-            ((h.adapted s).mono (ℱ.le s)).aestronglyMeasurable).2 ?_
-          simp only [ENNReal.toReal_natCast, ENNReal.rpow_natCast]
-          exact (lintegral_mono fun ω ↦ pow_le_pow_left₀ (zero_le ..)
-            (enorm_le_runningSup (fun s ↦ Y s ω) hs) _).trans_lt hS.lt_top
+        have hmem : MemLp (Y s) (max n 2 : ℕ) μ := memLp_of_lintegral_runningSup_pow_ne_top
+          (fun s ↦ ((h.adapted s).mono (ℱ.le s)).aestronglyMeasurable) (by omega) hS hs
         have := (hmem.mono_exponent (p := (j : ℝ≥0∞))
           (by exact_mod_cast hj.trans (le_max_left n 2))).integrable_norm_pow'
         refine (integrable_norm_iff (hmem.aestronglyMeasurable.pow j)).1 ?_
@@ -535,13 +542,9 @@ theorem variance_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
   set ξ := ∑ j, β j ^ 2
   set a := ∫ ω, y ω ∂μ - θ with ha
   have hV0 : V 0 =ᵐ[μ] y := IsScalarSDESolution.zero_ae hBc h
-  have hmem : MemLp (V t) 2 μ := by
-    have hS := (holderCoeff_squareRoot κ θ β T).lintegral_runningSup_sq_ne_top hBc h hy
-    refine (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
-      ((h.adapted t).mono (ℱ.le t)).aestronglyMeasurable).2 ?_
-    simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
-    exact (lintegral_mono fun ω ↦ pow_le_pow_left₀ (zero_le ..)
-      (enorm_le_runningSup (fun s ↦ V s ω) ht) _).trans_lt hS.lt_top
+  have hmem : MemLp (V t) 2 μ := mod_cast memLp_of_lintegral_runningSup_pow_ne_top (p := 2)
+    (fun s ↦ ((h.adapted s).mono (ℱ.le s)).aestronglyMeasurable) two_ne_zero
+    ((holderCoeff_squareRoot κ θ β T).lintegral_runningSup_sq_ne_top hBc h hy) ht
   have h01 : m 1 0 = ∫ ω, y ω ∂μ := by
     simp only [hm, pow_one, Real.toNNReal_zero]
     exact integral_congr_ae hV0

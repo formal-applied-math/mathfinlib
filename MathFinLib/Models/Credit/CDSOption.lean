@@ -29,8 +29,8 @@ a unit exponential clock independent of the market (`defaultTime`).
   positive, so it defines a probability measure equivalent to the pricing measure, and `s` is a
   martingale under it up to `T`.
 * **The option.** It pays `1{τ > T} A_T (s_T − K)⁺` and is worth `A₀ 𝔼^A[(s_T − K)⁺]`
-  (`value_knockOutPayer`). If `s_T` is lognormal under the annuity measure this is Black's formula
-  (`value_knockOutPayer_black`).
+  (`value_knockOutPayer`). If `s_T` is lognormal under the annuity measure, and the strike,
+  the volatility and `T` are positive, this is Black's formula (`value_knockOutPayer_black`).
 * **Parity.** The payer less the receiver is `A₀ (s₀ − K)`, the value of the CDS that starts at `T`.
 
 `A₀` and `s₀` are numbers: `A₀` is the mean of `pathAnnuity`, and `s₀` is `1 − ρ` times the ratio
@@ -122,17 +122,18 @@ noncomputable def pathAnnuity (R Λ : ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ�
 noncomputable def pathLosses (R Λ : ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (n : ℕ) (ω : Ω) : ℝ :=
   cdsLossesGrid (fun s ↦ shortRateDiscount R s ω) (pathSurvival Λ ω) t n
 
-/-- The **pre-default risky annuity** at `u`, `A_u = e^{R_u + Λ_u} 𝔼[pathAnnuity | 𝓕_u]`: what the
-premium leg of unit spread is worth at `u` while the name is alive. It is known in the market
-information `𝓕_u` and positive almost surely. The traded annuity is `1{τ > u} A_u`, which is zero
-after default. -/
+/-- The **pre-default risky annuity** at `u`, `A_u = e^{R_u + Λ_u} 𝔼[pathAnnuity | 𝓕_u]`: for
+`u ≤ t 0`, what the premium leg of unit spread is worth at `u` while the name is alive. At a later
+date it still counts the premiums already paid. It is known in the market information `𝓕_u`, and
+`condExp_pathAnnuity_pos` gives conditions for it to be positive almost surely. The traded annuity
+is `1{τ > u} A_u`, which is zero after default. -/
 noncomputable def riskyAnnuityAt (μ : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ) (R Λ : ℝ≥0 → Ω → ℝ)
     (t : ℕ → ℝ≥0) (n : ℕ) (u : ℝ≥0) (ω : Ω) : ℝ :=
   rexp (R u ω + Λ u ω) * (μ[pathAnnuity R Λ t n | 𝓕 u]) ω
 
 /-- The **forward CDS spread** at `u` with recovery `ρ`, `(1 − ρ) 𝔼[pathLosses | 𝓕_u] /
-𝔼[pathAnnuity | 𝓕_u]`: the spread at which the two legs are worth the same at `u` while the name is
-alive. -/
+𝔼[pathAnnuity | 𝓕_u]`: for `u ≤ t 0`, the spread at which the two legs are worth the same at `u`
+while the name is alive. -/
 noncomputable def forwardCDSSpread (μ : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ) (R Λ : ℝ≥0 → Ω → ℝ)
     (t : ℕ → ℝ≥0) (ρ : ℝ) (n : ℕ) (u : ℝ≥0) (ω : Ω) : ℝ :=
   (1 - ρ) * (μ[pathLosses R Λ t n | 𝓕 u]) ω / (μ[pathAnnuity R Λ t n | 𝓕 u]) ω
@@ -400,7 +401,9 @@ theorem isEquivProbMeasure_riskyAnnuityMeasure :
       (hpos.mono fun ω h ↦ (div_pos h hA).le),
     integral_div, integral_condExp (𝓕.le _), div_self hA.ne', ENNReal.ofReal_one]
 
-/-- **The change of numéraire**: `A₀ 𝔼^A[X] = 𝔼[𝔼[pathAnnuity | 𝓕_{t₀}] X]`, integrable or not. -/
+/-- **The change of numéraire**: `A₀ 𝔼^A[X] = 𝔼[𝔼[pathAnnuity | 𝓕_{t₀}] X]`, integrable or not.
+`changeOfNumeraire` does not apply: it asks for a numéraire positive at every outcome, and the
+conditional annuity is positive almost surely. -/
 theorem integral_pathAnnuity_mul_integral (X : Ω → ℝ) :
     (∫ ω, pathAnnuity R Λ t n ω ∂μ) * ∫ ω, X ω ∂(riskyAnnuityMeasure μ 𝓕 R Λ t n)
       = ∫ ω, (μ[pathAnnuity R Λ t n | 𝓕 (t 0)]) ω * X ω ∂μ := by
@@ -500,7 +503,6 @@ def knockOutReceiver (T : ℝ≥0) (K : ℝ) : TerminalClaim (Option (Fin 2)) :=
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {𝓕 : Filtration ℝ≥0 mΩ} {R Λ : ℝ≥0 → Ω → ℝ} {t : ℕ → ℝ≥0} {n : ℕ} {ξ : Ω → ℝ}
-  {τ : Ω → WithTop ℝ≥0}
 
 /-- The pre-default annuity and the forward spread of a CDS, as the underlyings of its options. -/
 noncomputable def cdsUnderlyings (μ : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ) (R Λ : ℝ≥0 → Ω → ℝ)
@@ -578,9 +580,10 @@ theorem value_knockOutPayer_sub_value_knockOutReceiver (ρ K : ℝ) :
 
 /-- **Black's formula for the payer option that knocks out.** If the forward spread at the option
 date is lognormal under the risky annuity measure, `s_T = bsTerminal F 0 σ T Z` with `Z` standard
-normal there, the option is worth `A₀ [s₀ Φ(d₁) − K Φ(d₂)]` (`blackPayerSwaption`). The centre `F`
-is then the forward spread `s₀`, the mean under that measure. The lognormal law is a hypothesis; it
-is not derived from a model of the intensity. -/
+normal there, and `K`, `σ` and `T` are positive (`BSCallHyp`), the option is worth
+`A₀ [s₀ Φ(d₁) − K Φ(d₂)]` (`blackPayerSwaption`). The centre `F` is then the forward spread `s₀`,
+the mean under that measure. The lognormal law is a hypothesis; it is not derived from a model of
+the intensity. -/
 theorem value_knockOutPayer_black (ρ : ℝ) {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = riskyAnnuityMeasure μ 𝓕 R Λ t n) {F K σ : ℝ} {Z : Ω → ℝ}
     (hZ : BSCallHyp Q F K 0 σ (t 0) Z)
@@ -598,7 +601,8 @@ theorem value_knockOutPayer_black (ρ : ℝ) {Q : Measure Ω} [IsProbabilityMeas
         =ᵐ[Q] fun ω ↦ max (bsTerminal F 0 σ (t 0) (Z ω) - K) 0)]
   simpa using congrArg ((∫ ω, pathAnnuity R Λ t n ω ∂μ) * ·) (black_futures_formula hZ 0)
 
-/-- **Black's formula for the receiver option that knocks out**, by parity. -/
+/-- **Black's formula for the receiver option that knocks out**, by parity and under the hypotheses
+of `value_knockOutPayer_black`. -/
 theorem value_knockOutReceiver_black (ρ : ℝ) {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = riskyAnnuityMeasure μ 𝓕 R Λ t n) {F K σ : ℝ} {Z : Ω → ℝ}
     (hZ : BSCallHyp Q F K 0 σ (t 0) Z)

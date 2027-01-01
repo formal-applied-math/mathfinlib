@@ -66,8 +66,9 @@ about the CDS.
   the positive part of the CDS value at `T` (`value_knockOutPayer_eq_integral_max`).
 - The payer less the receiver is `A₀ (s₀ − K)` (`value_knockOutPayer_sub_value_knockOutReceiver`),
   the value of the forward CDS (`value_cdsBuyer_forward`).
-- If `s_T` is lognormal under the annuity measure, the payer and the receiver are worth Black's
-  formulas (`value_knockOutPayer_black`, `value_knockOutReceiver_black`).
+- If `s_T` is lognormal under the annuity measure, and the strike, the volatility and `T` are
+  positive, the payer and the receiver are worth Black's formulas
+  (`value_knockOutPayer_black`, `value_knockOutReceiver_black`).
 
 `IsHazardProcess.condExp_survival_sup_defaultHistory_of_le` extends the value of a claim paid on
 survival to a claim that is paid after the date of survival it depends on.

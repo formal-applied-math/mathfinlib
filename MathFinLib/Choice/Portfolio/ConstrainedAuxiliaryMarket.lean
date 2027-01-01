@@ -15,20 +15,25 @@ public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 
 **The theorem of Cvitanić and Karatzas.** An investor in a Brownian market with the rate `r`,
 stock drifts `b` and volatility `S` holds the fractions `π` of wealth in the stocks, and the
-fractions are constrained to a closed convex set `K` containing `0`. For a predictable process
+fractions are constrained to a closed convex set `K` containing `0`. For a process
 `v` with a finite value of the constraint premium
 
 `δ(v) = sup_{π ∈ K} (−⟪π, v⟫)`,
 
-the *auxiliary market* has the rate `r + δ(v)` and the drifts `b + v + δ(v) • 1`. The wealth of
-the same fractions there is the wealth of the constrained problem multiplied by the exponential
-of `∫ (δ(v) + ⟪π, v⟫) ds`, which is at least `1`: so the auxiliary wealth dominates, and a
-fraction that maximises an expected utility of terminal wealth in the auxiliary market, lies in
-`K` and satisfies `δ(v) + ⟪π, v⟫ = 0` maximises it in the constrained problem. For the logarithm,
-a predictable `v` that minimises `2 δ(v) + ⟪(SSᵀ)⁻¹ (b − r + v), b − r + v⟫` pointwise makes the
-fractions `(SSᵀ)⁻¹ (b − r + v)` optimal in the constrained problem: the minimisation gives
+the *auxiliary market* has the rate `r + δ(v)` and the drifts `b + v + δ(v) • 1`. This module
+carries the wealth-level core of the construction: the wealth of the same fractions there is the
+wealth of the constrained problem multiplied by the exponential of `∫ (δ(v) + ⟪π, v⟫) ds`, which
+is at least `1` for fractions in `K`, so the auxiliary wealth dominates; a fraction that
+maximises expected logarithmic wealth in the auxiliary market and satisfies
+`δ(v) + ⟪π, v⟫ = 0` therefore maximises it in the constrained problem. The rate of the fractions
+is explicit: the market rate plus the excess return less half the squared exposure to the noise
+(`fractionRate`), which is what makes the wealth comparison pointwise.
+
+Not carried here: the logarithmic dual itself — a predictable `v` that minimises
+`2 δ(v) + ⟪(SSᵀ)⁻¹ (b − r + v), b − r + v⟫` pointwise yields the certificate
 `δ(v) + ⟪(SSᵀ)⁻¹ (b − r + v), v⟫ = 0` along the ray `{λ v}` and
-`(SSᵀ)⁻¹ (b − r + v) ∈ K` by separation, so the transfer applies.
+`(SSᵀ)⁻¹ (b − r + v) ∈ K` by separation. The premium lemmas below (`supportGap_const_smul`,
+`supportGap_const_smul_add_le`) are the two perturbation facts those arguments consume.
 
 **The premium.** `supportGap` is `δ` as a function into `ℝ≥0∞`; it is the support function of
 `−K`. Its homogeneity `δ(λ v) = λ δ(v)` for `λ ≥ 0` and subadditivity `δ(v + t w) ≤ δ(v) + t δ(w)`
@@ -37,24 +42,28 @@ for `t ≥ 0` carry the two perturbation arguments of the logarithmic case.
 ## Main definitions
 
 * `ConstrainedAuxiliaryMarket.supportGap`: the constraint premium `δ(v) = sup_{π ∈ K} (−⟪π, v⟫)`.
+* `ConstrainedAuxiliaryMarket.fractionRate`: the return rate of fractions of wealth: the rate
+  plus the excess return less half the squared exposure to the noise.
 * `ConstrainedAuxiliaryMarket.fractionWealth`: the wealth of fractions of wealth in a market
   with a rate, drifts and a volatility matrix.
-* `ConstrainedAuxiliaryMarket.IsFractionProcess`: a predictable fraction process whose noise
-  channel processes are square integrable along the paths and in `L²` of time and probability.
+* `ConstrainedAuxiliaryMarket.IsFractionProcess`: a predictable fraction process whose fractions
+  are square integrable in time along every path.
 
 ## Main results
 
-* `ConstrainedAuxiliaryMarket.hasItoDifferential_fractionWealth`: the fraction wealth solves its
-  wealth equation.
+* `ConstrainedAuxiliaryMarket.pathwiseSquareIntegrable_exposure`: the noise channel processes of
+  a fraction process in an elliptic market are square integrable along the paths.
+* `ConstrainedAuxiliaryMarket.fractionRate_auxiliary_eq`: the auxiliary market's rate of the
+  same fractions exceeds the constrained one by the slack `δ + ⟪π, v⟫`.
+* `ConstrainedAuxiliaryMarket.slack_nonneg`: the slack of fractions inside `K` is nonnegative.
 * `ConstrainedAuxiliaryMarket.fractionWealth_auxiliary_eq`: the auxiliary wealth equals the
-  constrained wealth times the exponential of the premium-plus-slack integral.
-* `ConstrainedAuxiliaryMarket.fractionWealth_auxiliary_ge`: the auxiliary wealth dominates.
-* `ConstrainedAuxiliaryMarket.isGreatest_integral_utility_of_auxiliary`: optimality transfers
-  from the auxiliary market to the constrained problem.
-* `ConstrainedAuxiliaryMarket.isGreatest_integral_log_constrained`: the logarithmic optimum under
-  a constraint, from a pointwise minimiser of the dual objective.
-* `ConstrainedAuxiliaryMarket.isGreatest_integral_log_of_isUniv`: the unconstrained market, where
-  the minimiser is `v = 0`.
+  constrained wealth times the exponential of the integrated slack.
+* `ConstrainedAuxiliaryMarket.fractionWealth_congr_of_slack_eq_zero`: on the certificate the two
+  wealths agree.
+* `ConstrainedAuxiliaryMarket.fractionWealth_le_auxiliary_of_admissible`: the constrained wealth
+  is dominated by the auxiliary wealth.
+* `ConstrainedAuxiliaryMarket.integral_log_constrained_le_of_auxiliary_optimal`: optimality
+  transfers from the auxiliary market to the constrained problem.
 
 ## References
 

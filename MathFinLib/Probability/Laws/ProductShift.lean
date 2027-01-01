@@ -34,26 +34,27 @@ open MeasureTheory ProbabilityTheory Set
 
 /-- Under a product law the first coordinate and the shifted sequence are independent, with the
 law of one coordinate and of the whole sequence. -/
-lemma infinitePi_map_head_tail (η : Measure ℝ) [IsProbabilityMeasure η] :
+lemma infinitePi_map_head_tail {E : Type*} [MeasurableSpace E] (η : Measure E)
+    [IsProbabilityMeasure η] :
     (Measure.infinitePi fun _ : ℕ ↦ η).map (fun y ↦ (y 0, fun n ↦ y (n + 1)))
       = η.prod (Measure.infinitePi fun _ : ℕ ↦ η) := by
   set Q := Measure.infinitePi fun _ : ℕ ↦ η
-  have hi : iIndepFun (fun n (y : ℕ → ℝ) ↦ y n) Q :=
+  have hi : iIndepFun (fun n (y : ℕ → E) ↦ y n) Q :=
     iIndepFun_infinitePi (X := fun _ x ↦ x) fun _ ↦ measurable_id
   have hev (n : ℕ) : Q.map (fun y ↦ y n) = η := Measure.infinitePi_map_eval _ n
   have htail : Q.map (fun y n ↦ y (n + 1)) = Q := by
     rw [(iIndepFun_iff_map_fun_eq_infinitePi_map fun n ↦ measurable_pi_apply (n + 1)).1
       (hi.precomp Nat.succ_injective)]
     simp only [hev, Q]
-  have hind : IndepFun (fun y : ℕ → ℝ ↦ y 0) (fun y n ↦ y (n + 1)) Q := by
+  have hind : IndepFun (fun y : ℕ → E ↦ y 0) (fun y n ↦ y (n + 1)) Q := by
     have h := indep_iSup_of_disjoint (μ := Q)
-      (m := fun n : ℕ ↦ MeasurableSpace.comap (fun y : ℕ → ℝ ↦ y n) inferInstance)
+      (m := fun n : ℕ ↦ MeasurableSpace.comap (fun y : ℕ → E ↦ y n) inferInstance)
       (fun n ↦ (measurable_pi_apply n).comap_le) hi (S := {0}) (T := range Nat.succ)
       (disjoint_singleton_left.2 fun ⟨n, hn⟩ ↦ n.succ_ne_zero hn)
     rw [iSup_singleton, iSup_range] at h
     rw [IndepFun_iff_Indep]
     refine indep_of_indep_of_le_right h ?_
-    change MeasurableSpace.comap (fun (y : ℕ → ℝ) (n : ℕ) ↦ y (n + 1)) MeasurableSpace.pi ≤ _
+    change MeasurableSpace.comap (fun (y : ℕ → E) (n : ℕ) ↦ y (n + 1)) MeasurableSpace.pi ≤ _
     simp only [MeasurableSpace.pi, MeasurableSpace.comap_iSup, MeasurableSpace.comap_comp]
     exact le_rfl
   rw [(indepFun_iff_map_prod_eq_prod_map_map (measurable_pi_apply 0).aemeasurable

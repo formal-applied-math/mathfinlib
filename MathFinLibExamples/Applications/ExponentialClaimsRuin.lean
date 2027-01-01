@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -16,7 +16,7 @@ exactly `ψ(u) = ρ e^{−(β − λ/c) u}` with `ρ = λ/(cβ)`. The rate `R = 
 coefficient, so Lundberg's bound has the right exponent and overstates ruin by the factor `1/ρ`.
 
 The formula is checked against the renewal equation of the ruin probability, whose only bounded
-solution is `ψ`. Two further questions then have exact answers.
+solution is `ψ`. Three further questions then have exact answers.
 
 * **What is the law of the largest loss?** An exponential law is its own equilibrium law, so the
   Pollaczek–Khinchine series is a geometric sum of the claims' own law. It is `0` with
@@ -24,6 +24,9 @@ solution is `ψ`. Two further questions then have exact answers.
 * **How good is Cramér's approximation?** It is exact at every reserve: `ψ(u) = C e^{−Ru}` with
   `C = (c − λ E X)/(λ E[X e^{RX}] − c)`. Cramér's limit and the exact formula give two limits of
   `e^{Ru} ψ(u)`, which must agree.
+* **How soon is ruin, if it comes?** An insurer without initial reserve that is ruined is ruined
+  after `1/(cβ − λ)` on average. The mean time of ruin is the integral of `ψ` divided by `c`. The
+  closer the premium is to the mean claims, the more likely ruin is and the later it comes.
 
 ## Main results
 
@@ -31,6 +34,8 @@ solution is `ψ`. Two further questions then have exact answers.
 * `MathFinLib.Examples.hasSum_geometric_exponential_of_exponential_claims`: the geometric sum of
   exponential variables.
 * `MathFinLib.Examples.ruin_eq_cramer_of_exponential_claims`: Cramér's approximation is exact.
+* `MathFinLib.Examples.mean_ruinTime_of_exponential_claims`: the mean time of ruin without initial
+  reserve, given ruin.
 
 ## References
 
@@ -194,5 +199,39 @@ theorem ruin_eq_cramer_of_exponential_claims {N : ℝ≥0 → Ω → ℕ} {rate 
       ← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero, mul_one]
   rw [ruin_eq_of_exponential_claims hN hr hβ hc hnet hm hlaw hi hind hu,
     tendsto_nhds_unique h1 h2]
+
+/-- **The mean time of ruin with exponential claims.** Without initial reserve, and given that ruin
+happens, the mean time of ruin is `1/(cβ − λ)`. -/
+theorem mean_ruinTime_of_exponential_claims {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0}
+    (hN : IsPoissonProcess N rate P) (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c β : ℝ} (hβ : 0 < β)
+    (hc : 0 < c) (hnet : rate < c * β) (hm : ∀ k, Measurable (X k))
+    (hlaw : ∀ k, HasLaw (X k) (expMeasure β) P) (hi : iIndepFun X P)
+    (hind : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ X k ω) P) :
+    (∫ ω in {ω | cramerLundbergRuinTime 0 c N X ω < ⊤},
+        (cramerLundbergRuinTime 0 c N X ω).toReal ∂P)
+      / P.real {ω | cramerLundbergRuinTime 0 c N X ω < ⊤} = 1 / (c * β - rate) := by
+  have hlam : (0 : ℝ) < rate := NNReal.coe_pos.2 hr
+  obtain ⟨-, -, hmean⟩ := exponential_claim_facts hβ (hlaw 0)
+  have hX2 : Integrable (fun ω ↦ X 0 ω ^ 2) P := by
+    have h := (memLp_id_expMeasure hβ 2).integrable_sq
+    rw [← (hlaw 0).map_eq] at h
+    exact h.comp_measurable (hm 0)
+  have h := (hN.premium_mul_integral_ruinTime hr
+    (fun k ↦ (exponential_claim_facts hβ (hlaw k)).1) hm hi
+    (fun k ↦ (hlaw k).identDistrib (hlaw 0)) hind hX2 (hmean ▸ one_div_pos.2 hβ)
+    (by rw [hmean, mul_one_div, div_lt_iff₀ hβ]; exact hnet)).2
+  have hR : 0 < β - rate / c := by rw [sub_pos, div_lt_iff₀ hc, mul_comm]; exact hnet
+  rw [setIntegral_congr_fun measurableSet_Ioi fun u (hu : 0 < u) ↦
+      ruin_eq_of_exponential_claims hN hr hβ hc hnet hm hlaw hi hind hu.le,
+    integral_const_mul, integral_exp_mul_Ioi (neg_lt_zero.2 hR), mul_zero, Real.exp_zero,
+    neg_div_neg_eq] at h
+  have h0 : P.real {ω | cramerLundbergRuinTime 0 c N X ω < ⊤} = rate / (c * β) := by
+    simp only [cramerLundbergRuinTime_lt_top_iff]
+    rw [ruin_eq_of_exponential_claims hN hr hβ hc hnet hm hlaw hi hind le_rfl, mul_zero,
+      Real.exp_zero, mul_one]
+  have hd : c * β - rate ≠ 0 := (sub_pos.2 hnet).ne'
+  have hR' : β - rate / c = (c * β - rate) / c := by field_simp
+  rw [h0, ← mul_right_inj' hc.ne', ← mul_div_assoc, h, hR']
+  field_simp
 
 end MathFinLib.Examples

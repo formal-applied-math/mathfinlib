@@ -139,6 +139,31 @@ lemma setIntegral_Icc_equilibriumLaw (hpos : 0 ≤ ∫ y, y ∂ν) (f : ℝ → 
   rw [ENNReal.toReal_ofReal (div_nonneg measureReal_nonneg hpos), smul_eq_mul]
   ring
 
+/-- **The mean of the equilibrium law.** For a law on `[0, ∞)` with a finite second moment and
+mean `μ > 0` the equilibrium law has the finite mean `∫ y² ν(dy) / (2μ)`. -/
+lemma integral_id_equilibriumLaw [IsFiniteMeasure ν] (hν : 0 ≤ᵐ[ν] id)
+    (hsq : Integrable (fun y ↦ y ^ 2) ν) (hpos : 0 < ∫ y, y ∂ν) :
+    Integrable id (equilibriumLaw ν) ∧
+      ∫ y, y ∂(equilibriumLaw ν) = (∫ y, y ^ 2 ∂ν) / (2 * ∫ y, y ∂ν) := by
+  have hm : Measurable fun x ↦ ENNReal.ofReal (ν.real (Ioi x) / ∫ y, y ∂ν) :=
+    ((measurable_measureReal_Ioi ν).div_const _).ennreal_ofReal
+  have hw (x : ℝ) : ∫ t in (0)..x, t = x ^ 2 / 2 := by simp [integral_id]
+  obtain ⟨hi, he⟩ := integral_mul_measureReal_Ioi hν (w := id) continuous_id (fun _ h ↦ h)
+    (by simpa only [id, hw] using hsq.div_const 2)
+  have hd (x : ℝ) : (ENNReal.ofReal (ν.real (Ioi x) / ∫ y, y ∂ν)).toReal • x
+      = id x * ν.real (Ioi x) / ∫ y, y ∂ν := by
+    rw [ENNReal.toReal_ofReal (div_nonneg measureReal_nonneg hpos.le), smul_eq_mul, id]; ring
+  constructor
+  · rw [equilibriumLaw, integrable_withDensity_iff_integrable_smul' hm
+      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+    simpa only [id, hd] using hi.div_const _
+  · rw [equilibriumLaw, integral_withDensity_eq_integral_toReal_smul hm
+      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+    simp only [hd]
+    rw [integral_div, he]
+    simp only [id, hw]
+    rw [integral_div, div_div]
+
 /-- **The exponential law is its own equilibrium law**: its tail `e^{−β x}` over its mean `1/β`
 is its density. -/
 lemma equilibriumLaw_expMeasure {β : ℝ} (hβ : 0 < β) :

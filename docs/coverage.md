@@ -51,7 +51,8 @@ One `full` entry, `mf-cds-option-knock-out` in benchmarks/credit.json, and one m
 
 The short rate and the hazard are random and adapted to the market; default is the first time the
 hazard reaches an independent exponential clock. Protection is paid at the end of the period of
-default. `A` is the pre-default risky annuity and `s` the forward spread.
+default. `A` is the pre-default risky annuity and `s` the forward spread. `A₀` is the mean of the
+annuity leg and `s₀` the ratio of the means of the two legs.
 
 - At a date `u` up to the option date `T`, given the market and the default history, the CDS bought
   at spread `K` is worth `1{τ > u} A_u (s_u − K)` (`condExp_discountedCDS`, discounted to time `0`).

@@ -476,10 +476,11 @@ variable [IsFiniteMeasure μ] (hΛ : IsHazardProcess μ 𝓕 Λ) (hξ : HasLaw �
 include hΛ hξ hτξ
 
 /-- **The value of a claim paid on survival to an earlier date**: the claim `Y`, known at `T`, is
-paid if the name is alive at `v ≤ T`. For `s ≤ v` and `s ≤ u ≤ T` with `e^{−Λ_v} Y` integrable,
+paid if the name is alive at `v ≤ T`. For a clock independent of `𝓕_T`, a measurable version `τ` of
+the default time, `s ≤ v` and `s ≤ u ≤ T` with `e^{−Λ_v} Y` integrable,
 `𝔼[Y 1{τ > v} | 𝓕_u ∨ ℋ_s] = 1{τ > s} e^{Λ_s} 𝔼[e^{−Λ_v} Y | 𝓕_u]` almost surely. The protection leg
-of a credit default swap needs `v < T`: its payment at the end of a period is made if the name was
-alive at the start. -/
+of a credit default swap needs `v < T`: its payment at the end of a period is the difference of a
+claim on survival to the start of the period and a claim on survival to its end. -/
 theorem IsHazardProcess.condExp_survival_sup_defaultHistory_of_le {s u v T : ℝ≥0} (hsu : s ≤ u)
     (hsv : s ≤ v) (huT : u ≤ T) (hvT : v ≤ T)
     (hi : Indep (MeasurableSpace.comap ξ inferInstance) (𝓕 T) μ) {Y : Ω → ℝ}

@@ -17,7 +17,7 @@ public import MathFinLib.Probability.Martingales.DensityConditionalExpectation
 # The option on a credit default swap that knocks out at default
 
 A payer option gives the right, at the option date `T = t 0`, to buy protection on the periods
-`t 0 < t 1 < ⋯ < t n` at a spread `K` fixed today. If the name defaults before `T` the option is
+`t 0 < t 1 < ⋯ < t n` at a spread `K` fixed today. If the name defaults by `T` the option is
 void. The short rate and the default intensity are random: `R` is the integrated short rate, `Λ` the
 cumulative hazard, both known in the market information `𝓕`, and `τ` is the first time `Λ` reaches
 a unit exponential clock independent of the market (`defaultTime`).
@@ -33,14 +33,17 @@ a unit exponential clock independent of the market (`defaultTime`).
   (`value_knockOutPayer_black`).
 * **Parity.** The payer less the receiver is `A₀ (s₀ − K)`, the value of the CDS that starts at `T`.
 
+`A₀` and `s₀` are numbers: `A₀` is the mean of the annuity leg and `s₀` the ratio of the means of
+the two legs (`initialCDSSpread`), with no conditioning on `𝓕_0`.
+
 ## The numéraire that can vanish
 
 The annuity that trades is `1{τ > u} A_u`. It is zero after default, so it is not a numéraire. The
-pre-default annuity `A` is positive on every path of the market, and it is the numéraire here. The
+pre-default annuity `A` is positive almost surely, and it is the numéraire here. The
 default time leaves the problem first: `IsHazardProcess.value_defaultable` turns a claim paid on
 survival into the same claim discounted at `R + Λ`, and the change of numéraire is made in the
 market. This uses the knock-out clause. An option that survives a default, such as an index option
-with front-end protection, is worth more, and it is not treated here.
+with front-end protection, is not treated here.
 
 ## What the hypotheses say
 
@@ -73,7 +76,8 @@ with front-end protection, is worth more, and it is not treated here.
 
 * [R. J. Martin, *A CDS Option Miscellany*][Martin2011], §2.1. The survival measure there has the
   density of the traded annuity and gives default before `T` probability zero. The measure here has
-  the density of the pre-default annuity. The two agree on the market information `𝓕_T`.
+  the density of the pre-default annuity. The two agree on the market information `𝓕_T`, a remark
+  that is not formalized.
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], §16.5 and §16.8
 * [D. Lando, *On Cox processes and credit risky bonds*][Lando1994], Lemma 3.1
 
@@ -630,7 +634,7 @@ theorem value_knockOutPayer_eq_integral_max (K ρ : ℝ) :
 
 include hτ in
 /-- **The CDS that starts at `t 0`, bought today at spread `K`, is worth `A₀ (s₀ − K)`.** The
-periods begin at the option date, so a default before that date leaves no cash flow: the contract
+periods begin at the option date, so a default by that date leaves no cash flow: the contract
 knocks out. With `value_knockOutPayer_sub_value_knockOutReceiver`, a payer less a receiver is this
 CDS. -/
 theorem value_cdsBuyer_forward (K ρ : ℝ) :

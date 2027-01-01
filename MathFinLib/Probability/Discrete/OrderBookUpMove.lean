@@ -532,4 +532,182 @@ theorem orderBookUpProb_harmonic {n p : ℤ} (hn : 1 ≤ n) (hp : 1 ≤ p) :
 
   rw [key, integral_orderBookStepLaw hmeas, e1p, e1m, e2p, e2m]
 
+/-! ### The price that the next move is up -/
+
+/-- The rho base is continuous. -/
+private lemma continuous_upMoveRho : Continuous upMoveRho := by
+  unfold upMoveRho
+  fun_prop
+
+/-- The rho base raised to a fixed exponent is continuous. -/
+private lemma continuous_upMoveRho_rpow {p : ℝ} : Continuous fun t => (upMoveRho t) ^ p := by
+  have h : (fun t => (upMoveRho t) ^ p)
+      = fun t => Real.exp (Real.log (upMoveRho t) * p) := by
+    funext t
+    rw [Real.rpow_def_of_pos (upMoveRho_pos t)]
+  have hlogrho : ContinuousOn (fun t => Real.log (upMoveRho t)) Set.univ := by
+    refine Real.continuousOn_log.comp continuous_upMoveRho.continuousOn ?_
+    intro t _
+    exact (Set.mem_compl_singleton_iff).2 (ne_of_gt (upMoveRho_pos t))
+  have hprod : ContinuousOn (fun t => Real.log (upMoveRho t) * p) Set.univ :=
+    hlogrho.mul continuous_const.continuousOn
+  have hexp : ContinuousOn (fun t => Real.exp (Real.log (upMoveRho t) * p)) Set.univ :=
+    Real.continuous_exp.continuousOn.comp hprod (fun t _ => Set.mem_univ _)
+  rw [h]
+  exact continuousOn_univ.1 hexp
+
+/-- The Dirichlet-type kernel is measurable. -/
+private lemma measurable_upMoveG (n : ℕ) : Measurable (upMoveG n) := by
+  have hsin1 : Measurable (fun t : ℝ => Real.sin ((n:ℝ) * t)) := by fun_prop
+  have hcos : Measurable (fun t : ℝ => Real.cos (t / 2)) := by fun_prop
+  have hdiv : Measurable (fun t : ℝ => (Real.sin (t / 2))⁻¹) := by fun_prop
+  have hprod : Measurable fun t : ℝ =>
+      Real.sin ((n:ℝ) * t) * (Real.cos (t / 2) * (Real.sin (t / 2))⁻¹) :=
+    hsin1.mul (hcos.mul hdiv)
+  unfold upMoveG
+  have h : (fun t : ℝ => Real.sin ((n:ℝ) * t) * Real.cos (t / 2) / Real.sin (t / 2))
+      = fun t : ℝ => Real.sin ((n:ℝ) * t) * (Real.cos (t / 2) * (Real.sin (t / 2))⁻¹) := by
+    funext t
+    rw [div_eq_mul_inv]; ring
+  rw [h]
+  exact hprod
+
+/-- The Dirichlet-type kernel is bounded by `π * n` in absolute value on the
+interval. -/
+private lemma abs_upMoveG_le (n : ℕ) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) π) :
+    |upMoveG n t| ≤ π * (n : ℝ) := by
+  rcases ht with ⟨ht0, htπ⟩
+  rcases eq_or_lt_of_le ht0 with rfl | ht0
+  · simp [upMoveG]
+    exact mul_nonneg Real.pi_nonneg (Nat.cast_nonneg _)
+  · have hsinpos : 0 < sin (t / 2) :=
+      Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+    have hcos : 0 ≤ cos (t / 2) := Real.cos_nonneg_of_mem_Icc (by constructor <;> linarith)
+    have hj : (t:ℝ) / π ≤ sin (t / 2) := by
+      have h := Real.mul_le_sin (by linarith) (by linarith : t / 2 ≤ π / 2)
+      rw [show (2:ℝ) / π * (t / 2) = t / π by ring] at h
+      exact h
+    have htsin : t ≤ π * sin (t / 2) := by
+      have h := (div_le_iff₀ (by positivity : (0:ℝ) < π)).1 hj
+      rw [mul_comm] at h
+      exact h
+    rw [upMoveG, abs_div, abs_mul, abs_of_nonneg hcos,
+      abs_of_pos hsinpos]
+    have hs1 : |sin ((n:ℝ) * t)| ≤ (n:ℝ) * t := by
+      have h := Real.abs_sin_le_abs (x := (n:ℝ) * t)
+      rwa [abs_of_nonneg (by positivity : (0:ℝ) ≤ (n:ℝ) * t)] at h
+    have hsinle : cos (t / 2) * t ≤ π * sin (t / 2) := by
+      calc cos (t / 2) * t ≤ 1 * t :=
+        mul_le_mul_of_nonneg_right (Real.cos_le_one (t / 2)) (by linarith)
+        _ = t := one_mul t
+        _ ≤ π * sin (t / 2) := htsin
+    have habs : 0 ≤ |sin ((n:ℝ) * t)| := abs_nonneg _
+    have hstep2 : |sin ((n:ℝ) * t)| * cos (t / 2) / sin (t / 2)
+        ≤ |sin ((n:ℝ) * t)| * (π / t) := by
+      rw [← mul_div_assoc']
+      refine mul_le_mul_of_nonneg_left ?_ habs
+      rw [div_le_iff₀ hsinpos, div_mul_eq_mul_div, le_div_iff₀ (by linarith : 0 < t)]
+      exact hsinle
+    have hstep3 : |sin ((n:ℝ) * t)| * (π / t) ≤ π * (n : ℝ) := by
+      refine le_trans (mul_le_mul_of_nonneg_right hs1 (by positivity)) ?_
+      rw [show ((n:ℝ) * t) * (π / t) = π * (n:ℝ) by field_simp]
+    calc |sin ((n:ℝ) * t)| * cos (t / 2) / sin (t / 2)
+        ≤ |sin ((n:ℝ) * t)| * (π / t) := hstep2
+      _ ≤ π * (n:ℝ) := hstep3
+
+/-- A function on the interval whose absolute value is bounded is integrable
+there. -/
+private lemma intervalIntegrable_of_le_abs {f : ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C)
+    (hf : Measurable f) (hb : ∀ t ∈ Set.Icc (0 : ℝ) π, |f t| ≤ C) :
+    IntervalIntegrable f volume (0 : ℝ) π := by
+  rw [intervalIntegrable_iff, Set.uIoc_of_le (le_of_lt Real.pi_pos)]
+  have hconst : IntegrableOn (fun _ : ℝ => C) (Set.Ioc (0:ℝ) π) volume := by
+    rw [← Set.uIoc_of_le (le_of_lt Real.pi_pos), ← intervalIntegrable_iff]
+    exact continuous_const.intervalIntegrable _ _
+  have hmem : ∀ᵐ t ∂(volume.restrict (Set.Ioc (0:ℝ) π)),
+      t ∈ Set.Icc (0 : ℝ) π := by
+    filter_upwards
+      [self_mem_ae_restrict (measurableSet_Ioc : MeasurableSet (Set.Ioc (0:ℝ) π))] with t ht
+    exact ⟨le_of_lt ht.1, ht.2⟩
+  exact Integrable.mono hconst hf.aestronglyMeasurable
+    (hmem.mono fun t ht => by
+      show ‖f t‖ ≤ ‖C‖
+      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hC]
+      exact hb t ht)
+
+/-- The absolute value of a bounded function on the interval is integrable. -/
+private lemma intervalIntegrable_abs_of_le {f : ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C)
+    (hf : Measurable f) (hb : ∀ t ∈ Set.Icc (0 : ℝ) π, |f t| ≤ C) :
+    IntervalIntegrable (fun t => |f t|) volume (0 : ℝ) π :=
+  intervalIntegrable_of_le_abs (hC := hC) (continuous_abs.measurable.comp hf)
+    (fun t ht => by rw [abs_abs]; exact hb t ht)
+
+/-- The kernel is integrable on the interval. -/
+private lemma intervalIntegrable_upMoveG (n : ℕ) :
+    IntervalIntegrable (upMoveG n) volume (0 : ℝ) π :=
+  intervalIntegrable_of_le_abs (C := π * (n:ℝ)) (by positivity) (measurable_upMoveG n)
+    (fun _t ht => abs_upMoveG_le n ht)
+
+/-- The absolute value of the kernel is integrable on the interval. -/
+private lemma intervalIntegrable_abs_upMoveG (n : ℕ) :
+    IntervalIntegrable (fun t => |upMoveG n t|) volume (0 : ℝ) π :=
+  intervalIntegrable_abs_of_le (C := π * (n:ℝ)) (by positivity) (measurable_upMoveG n)
+    (fun _t ht => abs_upMoveG_le n ht)
+
+/-- One factor of the base times the Dirichlet-type kernel: the integrand of the
+price-to-move-up formula. -/
+noncomputable def upMoveK (n : ℕ) (p : ℝ) (t : ℝ) : ℝ :=
+  (upMoveRho t) ^ p * upMoveG n t
+
+/-- Cont and de Larrard's value of the probability that the next move of the
+zero-intelligence order book is up: `(1/π) ∫₀^π ρ(t)^p g_n(t) dt`. -/
+noncomputable def orderBookUpH (n : ℕ) (p : ℕ) : ℝ :=
+  (1 / π) * ∫ t in (0 : ℝ)..π, upMoveK n (p : ℝ) t
+
+/-- The kernel integrand is measurable. -/
+private lemma measurable_upMoveK {n : ℕ} (p : ℝ) : Measurable (upMoveK n p) := by
+  unfold upMoveK
+  exact continuous_upMoveRho_rpow.measurable.mul (measurable_upMoveG n)
+
+/-- The kernel integrand is bounded by `π * n` in absolute value on the
+interval. -/
+private lemma abs_upMoveK_le {n : ℕ} {p : ℝ} (hp : 0 ≤ p) {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) π) : |upMoveK n p t| ≤ π * (n : ℝ) := by
+  rw [upMoveK, abs_mul, abs_of_nonneg (Real.rpow_nonneg (upMoveRho_pos t).le p)]
+  refine le_trans (mul_le_mul_of_nonneg_right
+    (Real.rpow_le_one (upMoveRho_pos t).le (upMoveRho_le_one t) hp) (abs_nonneg _)) ?_
+  rw [one_mul]
+  exact abs_upMoveG_le n ht
+
+/-- The kernel integrand is integrable on the interval. -/
+private lemma intervalIntegrable_upMoveK {n : ℕ} (p : ℝ) (hp : 0 ≤ p) :
+    IntervalIntegrable (upMoveK n p) volume (0 : ℝ) π :=
+  intervalIntegrable_of_le_abs (C := π * (n:ℝ)) (by positivity) (measurable_upMoveK p)
+    (fun _t ht => abs_upMoveK_le hp ht)
+
+/-- The absolute value of the kernel integrand is integrable on the interval. -/
+private lemma intervalIntegrable_abs_upMoveK {n : ℕ} (p : ℝ) (hp : 0 ≤ p) :
+    IntervalIntegrable (fun t => |upMoveK n p t|) volume (0 : ℝ) π :=
+  intervalIntegrable_abs_of_le (C := π * (n:ℝ)) (by positivity) (measurable_upMoveK p)
+    (fun _t ht => abs_upMoveK_le hp ht)
+
+/-- The kernel satisfies the three-term recurrence of the embedded walk. -/
+private lemma upMoveG_recurrence {n : ℕ} (hn : 0 < n) {t : ℝ} (ht : sin (t / 2) ≠ 0) :
+    upMoveG (n + 1) t + upMoveG (n - 1) t = 2 * cos t * upMoveG n t := by
+  have hsum : sin (((n:ℝ) + 1) * t) + sin (↑(n - 1) * t)
+      = 2 * sin ((n:ℝ) * t) * cos t := by
+    rw [show ((n:ℝ) + 1) * t = (n:ℝ) * t + t from by ring,
+        show ↑(n - 1) * t = (n:ℝ) * t - t from by
+          rw [Nat.cast_sub (by omega : (1:ℕ) ≤ n)]; ring,
+        Real.sin_add, Real.sin_sub]
+    ring
+  refine mul_right_cancel₀ ht ?_
+  unfold upMoveG
+  push_cast
+  rw [add_mul, div_mul_cancel₀ _ ht, div_mul_cancel₀ _ ht,
+    show sin ((↑n + 1) * t) * cos (t / 2) + sin (↑(n - 1) * t) * cos (t / 2)
+      = (sin ((↑n + 1) * t) + sin (↑(n - 1) * t)) * cos (t / 2) from by ring, hsum,
+    mul_div_assoc', div_mul_cancel₀ _ ht]
+  ring
+
 end MathFinLib

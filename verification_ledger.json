@@ -11175,6 +11175,34 @@
       "verified_at_commit": "37ef937cfbd0856bc707081d92d31516a27e1b08",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-cir-variance": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "f6f6195361d5bbdd7907af453048199c14b5c69083ca67b2fa40d3722bc31d23",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "149fec79870246e76722e730e317922bcbeeaaf44631f3976b36e849dc325fac",
+      "date": "2027-01-01",
+      "dependencies": "edb0f3bb6a14de2b6696a1a9d535e0697da7226bde6d26527502e9d5a6258303",
+      "elapsed_s": 7.978753207000068,
+      "id": "mf-cir-variance",
+      "input_hash": "76626bb6e633110e86e4eff9ad9d0b8bec3dc356237ddeb136c3add1f2d336c4",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "5ea130fac8739bc6cf20818689f1f5cb19e18803ef319e006a4d2cea72df82aa",
+      "schema": 2,
+      "snippet": "f89afa00375fbb0d2c2a204a26eb77eaaca7d7ed0444d29c0c19387417e7bbed",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "31840205faec914031a6ad2e6c2df6011df62819",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-clean-price-continuous-at-coupon-date": {
       "audit": {
         "anonymous": 0,
@@ -33020,6 +33048,34 @@
       "status": "passed",
       "toolchain": "4.36.0",
       "verified_at_commit": "37ef937cfbd0856bc707081d92d31516a27e1b08",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
+    "mf-polynomial-diffusion-moments": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "stochastic_calculus.json",
+      "build_hash": "ae367d1cca8856e15f78134772d43b8e19721ce8634c57a194f2e46bfa3ab4c5",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "149fec79870246e76722e730e317922bcbeeaaf44631f3976b36e849dc325fac",
+      "date": "2027-01-01",
+      "dependencies": "edb0f3bb6a14de2b6696a1a9d535e0697da7226bde6d26527502e9d5a6258303",
+      "elapsed_s": 3.270913518000043,
+      "id": "mf-polynomial-diffusion-moments",
+      "input_hash": "692d99aa876c4997befa0d118620333ffb21fb18b2b6158c985006b296f7f78f",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "e8b39556105b58a34b2ef9f5640a2012d08c39da3a098978e7e63ed3a1464e0e",
+      "schema": 2,
+      "snippet": "86397f43ee441843f7b451dc2facd9e5860ede01b1b19398071c167fd6fca80b",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "31840205faec914031a6ad2e6c2df6011df62819",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-pool-protocol-share-mint": {

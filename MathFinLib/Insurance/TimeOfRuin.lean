@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Insurance.PollaczekKhinchine
 public import MathFinLib.Probability.Dependence.IndependentPairs
+public import MathFinLib.Probability.Laws.FirstJumpEquation
 public import Mathlib.Probability.Process.HittingTime
 
 /-!
@@ -46,10 +47,9 @@ Yurieva's Theorem 3 does.
 
 * `cramerLundbergRuinTime_lt_top_iff`: the time of ruin is finite exactly on ruin.
 * `ruinTransform_zero`: at `δ = 0` the transform is the ruin probability.
-* `ruinTransform_nonneg`, `ruinTransform_le_ruin`: it lies between `0` and the ruin probability.
+* `ruinTransform_mem_Icc`: it lies between `0` and the ruin probability.
 * `IsPoissonProcess.continuousOn_ruinTransform`: it is continuous in the initial capital.
-* `IsPoissonProcess.hasDerivWithinAt_ruinTransform`, `IsPoissonProcess.ruinTransform_equation`: the
-  integro-differential equation.
+* `IsPoissonProcess.ruinTransform_equation`: the integro-differential equation.
 * `IsPoissonProcess.integral_ruin`: the integral of the ruin probability.
 * `IsPoissonProcess.premium_mul_integral_ruinTime`: the mean time of ruin without initial reserve.
 
@@ -102,15 +102,12 @@ lemma ruinTransform_zero (u c : ℝ) (N : ℝ≥0 → Ω → ℕ) (X : ℕ → �
       = P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} := by
   simp [ruinTransform, cramerLundbergRuinTime_lt_top_iff]
 
-/-- The transform of the time of ruin is nonnegative. -/
-lemma ruinTransform_nonneg (δ u c : ℝ) (N : ℝ≥0 → Ω → ℕ) (X : ℕ → Ω → ℝ) :
-    0 ≤ ruinTransform P δ u c N X := integral_nonneg fun _ ↦ (Real.exp_pos _).le
-
-/-- The transform is at most the probability of ruin. -/
-lemma ruinTransform_le_ruin [IsFiniteMeasure P] {δ : ℝ} (hδ : 0 ≤ δ) (u c : ℝ)
+/-- The transform lies between `0` and the probability of ruin. -/
+lemma ruinTransform_mem_Icc [IsFiniteMeasure P] {δ : ℝ} (hδ : 0 ≤ δ) (u c : ℝ)
     (N : ℝ≥0 → Ω → ℕ) (X : ℕ → Ω → ℝ) :
     ruinTransform P δ u c N X
-      ≤ P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} := by
+      ∈ Icc 0 (P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}) := by
+  refine ⟨integral_nonneg fun _ ↦ (Real.exp_pos _).le, ?_⟩
   have h := norm_setIntegral_le_of_norm_le_const (μ := P) (C := 1)
     (s := {ω | cramerLundbergRuinTime u c N X ω < ∞})
     (f := fun ω ↦ Real.exp (-(δ * (cramerLundbergRuinTime u c N X ω).toReal)))
@@ -228,180 +225,6 @@ private lemma walkWeight_eq {T X : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → �
     · exact zero_le
   · rw [indicator_of_notMem fun h' ↦ h (hiff.1 (cramerLundbergRuinTime_lt_top_iff.1 h'))]
     exact ENNReal.iSup_eq_zero.2 fun n ↦ ite_eq_right fun hn ↦ h ⟨n, hn⟩
-
-/-! ### The equation from the first claim -/
-
-section Equation
-
-variable {ν : Measure ℝ} [IsProbabilityMeasure ν] {φ : ℝ → ℝ} {lam δ c : ℝ}
-
-/-- A function that is `1` below `0` and solves the first-claim equation is continuous on
-`[0, ∞)` and has there the right derivative of the integro-differential equation. -/
-private lemma hasDerivWithinAt_of_firstClaim (hlam : 0 < lam) (hδ : 0 ≤ δ) (hc : 0 < c)
-    (hφm : Measurable φ) (hφ1 : ∀ v, ‖φ v‖ ≤ 1) (hneg : ∀ v < 0, φ v = 1)
-    (hstep : ∀ v, 0 ≤ v → φ v
-      = ∫ t in Ioi 0, lam * Real.exp (-((lam + δ) * t)) * ∫ x, φ (v + c * t - x) ∂ν) :
-    ContinuousOn φ (Ici 0) ∧ ∀ v, 0 ≤ v →
-      HasDerivWithinAt φ (((lam + δ) * φ v - lam * ∫ x, φ (v - x) ∂ν) / c) (Ici v) v := by
-  set g : ℝ → ℝ := fun v ↦ ∫ x, φ (v - x) ∂ν with hg
-  have hgm : Measurable g :=
-    ((hφm.comp (measurable_fst.sub measurable_snd)).stronglyMeasurable.integral_prod_right'
-      (ν := ν)).measurable
-  have hg1 (v : ℝ) : ‖g v‖ ≤ 1 :=
-    (norm_integral_le_of_norm_le_const (C := 1) (ae_of_all _ fun _ ↦ hφ1 _)).trans_eq
-      (by rw [probReal_univ, mul_one])
-  set a := (lam + δ) / c with ha
-  have ha0 : 0 < a := div_pos (by linarith) hc
-  set k : ℝ → ℝ := fun v ↦ Real.exp (-a * v) * g v with hk
-  have hki : IntegrableOn k (Ioi 0) :=
-    (exp_neg_integrableOn_Ioi 0 ha0).mul_bdd (c := 1) hgm.aestronglyMeasurable (ae_of_all _ hg1)
-  have hgint (x y : ℝ) : IntervalIntegrable g volume x y :=
-    intervalIntegrable_const.mono_fun' (g := fun _ ↦ (1 : ℝ)) hgm.aestronglyMeasurable
-      (ae_of_all _ hg1)
-  have hkint (x y : ℝ) : IntervalIntegrable k volume x y :=
-    (hgint x y).continuousOn_mul (by fun_prop)
-  set Φ : ℝ → ℝ := fun v ↦ lam / c * Real.exp (a * v) * ((∫ w in Ioi 0, k w) - ∫ w in (0)..v, k w)
-    with hΦ
-  have hΦφ (v : ℝ) (hv : 0 ≤ v) : φ v = Φ v := by
-    have htail : (∫ w in Ioi 0, k w) - ∫ w in (0)..v, k w = ∫ w in Ioi v, k w := by
-      rw [← intervalIntegral.integral_interval_add_Ioi hki (hki.mono_set (Ioi_subset_Ioi hv)),
-        add_sub_cancel_left]
-    set F : ℝ → ℝ := fun s ↦ lam * Real.exp (-(a * s)) * g (v + s) with hF
-    have h1 : ∫ t in Ioi 0, lam * Real.exp (-((lam + δ) * t)) * g (v + c * t)
-        = ∫ t in Ioi 0, F (c * t) := by
-      refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
-      simp only [hF, ha]
-      rw [← mul_assoc ((lam + δ) / c), div_mul_cancel₀ _ hc.ne']
-    have h2 : ∫ s in Ioi 0, F s = ∫ w in Ioi v, F (w - v) := by
-      have := (measurePreserving_add_right volume v).setIntegral_preimage_emb
-        (measurableEmbedding_addRight v) (fun w ↦ F (w - v)) (Ioi v)
-      simpa only [preimage_add_const_Ioi, sub_self, add_sub_cancel_right] using this
-    have h3 : ∫ w in Ioi v, F (w - v) = lam * Real.exp (a * v) * ∫ w in Ioi v, k w := by
-      rw [← integral_const_mul]
-      refine setIntegral_congr_fun measurableSet_Ioi fun w _ ↦ ?_
-      simp only [hF, hk, add_sub_cancel]
-      rw [show -(a * (w - v)) = a * v + -a * w by ring, Real.exp_add]
-      ring
-    rw [hstep v hv, h1, integral_comp_mul_left_Ioi F 0 hc, mul_zero, h2, h3, hΦ]
-    simp only [htail, smul_eq_mul]
-    ring
-  have hΦc : Continuous Φ := by
-    have := intervalIntegral.continuous_primitive hkint 0
-    fun_prop
-  have hφc : ContinuousOn φ (Ici 0) := hΦc.continuousOn.congr hΦφ
-  have hφr (y : ℝ) : ContinuousWithinAt φ (Ici y) y := by
-    rcases lt_or_ge y 0 with hy | hy
-    · refine (continuousAt_const.congr (f := fun _ ↦ (1 : ℝ)) ?_).continuousWithinAt
-      filter_upwards [Iio_mem_nhds hy] with w hw using (hneg w hw).symm
-    · exact (hφc y hy).mono (Ici_subset_Ici.2 hy)
-  have hgr (v : ℝ) : ContinuousWithinAt g (Ici v) v := by
-    refine tendsto_integral_filter_of_dominated_convergence (fun _ ↦ 1)
-      (Eventually.of_forall fun w ↦ (hφm.comp (measurable_const_sub w)).aestronglyMeasurable)
-      (Eventually.of_forall fun w ↦ ae_of_all _ fun x ↦ hφ1 _) (integrable_const _)
-      (ae_of_all _ fun x ↦ ?_)
-    exact (hφr (v - x)).tendsto.comp (((continuous_sub_right
-      x).continuousWithinAt).tendsto_nhdsWithin fun w (hw : v ≤ w) ↦ sub_le_sub_right hw x)
-  refine ⟨hφc, fun v hv ↦ ?_⟩
-  have hI : HasDerivWithinAt (fun x ↦ ∫ w in (0)..x, k w) (k v) (Ici v) v :=
-    intervalIntegral.integral_hasDerivWithinAt_right (t := Ioi v) (hkint _ _)
-      (((measurable_const_mul (-a)).exp.mul hgm).stronglyMeasurable.stronglyMeasurableAtFilter)
-      (((by fun_prop : ContinuousWithinAt (fun w ↦ Real.exp (-a * w)) (Ici v) v).mul
-        (hgr v)).mono Ioi_subset_Ici_self)
-  have he : HasDerivAt (fun x ↦ lam / c * Real.exp (a * x))
-      (lam / c * (Real.exp (a * v) * a)) v := by
-    simpa using (((hasDerivAt_id v).const_mul a).exp).const_mul (lam / c)
-  refine ((he.hasDerivWithinAt.mul (hI.const_sub _)).congr_deriv ?_).congr
-    (fun x hx ↦ hΦφ x (hv.trans hx)) (hΦφ v hv)
-  have h1 : Real.exp (a * v) * Real.exp (-a * v) = 1 := by
-    rw [← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero]
-  have h2 : ((lam + δ) * φ v - lam * g v) / c = a * φ v - lam / c * g v := by rw [ha]; ring
-  rw [h2, hΦφ v hv]
-  simp only [hΦ, hk]
-  linear_combination (-(lam / c * g v)) * h1
-
-/-- The integro-differential equation, integrated over `[0, v]`. -/
-private lemma integrated_of_firstClaim (hlam : 0 < lam) (hδ : 0 ≤ δ) (hc : 0 < c)
-    (hν : ν (Iio 0) = 0)
-    (hφm : Measurable φ) (hφ1 : ∀ v, ‖φ v‖ ≤ 1) (hneg : ∀ v < 0, φ v = 1)
-    (hstep : ∀ v, 0 ≤ v → φ v
-      = ∫ t in Ioi 0, lam * Real.exp (-((lam + δ) * t)) * ∫ x, φ (v + c * t - x) ∂ν)
-    {v : ℝ} (hv : 0 ≤ v) :
-    c * (φ v - φ 0) = δ * (∫ s in (0)..v, φ s)
-      - lam * ∫ y in (0)..v, (1 - φ (v - y)) * ν.real (Ioi y) := by
-  obtain ⟨hcont, hder⟩ := hasDerivWithinAt_of_firstClaim hlam hδ hc hφm hφ1 hneg hstep
-  have hφi (s : ℝ) : Integrable (fun y ↦ φ (s - y)) ν :=
-    .of_bound (hφm.comp (measurable_const_sub s)).aestronglyMeasurable 1 (ae_of_all _ fun _ ↦ hφ1 _)
-  have hgm : Measurable fun s ↦ ∫ x, φ (s - x) ∂ν :=
-    ((hφm.comp (measurable_fst.sub measurable_snd)).stronglyMeasurable.integral_prod_right'
-      (ν := ν)).measurable
-  have hφint : IntervalIntegrable φ volume 0 v :=
-    intervalIntegrable_const.mono_fun' (g := fun _ ↦ (1 : ℝ)) hφm.aestronglyMeasurable
-      (ae_of_all _ hφ1)
-  have hgint : IntervalIntegrable (fun s ↦ ∫ x, φ (s - x) ∂ν) volume 0 v :=
-    intervalIntegrable_const.mono_fun' (g := fun _ ↦ (1 : ℝ)) hgm.aestronglyMeasurable
-      (ae_of_all _ fun s ↦ (norm_integral_le_of_norm_le_const (C := 1)
-        (ae_of_all _ fun _ ↦ hφ1 _)).trans_eq (by rw [probReal_univ, mul_one]))
-  have h1 := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hv
-    (hcont.mono Icc_subset_Ici_self)
-    (fun s hs ↦ (hder s hs.1.le).mono Ioi_subset_Ici_self)
-    (((hφint.const_mul (lam + δ)).sub (hgint.const_mul lam)).div_const c)
-  have h2 := integral_sub_integral_comp_sub (W := fun s ↦ 1 - φ s) hν (hφm.const_sub 1)
-    (fun s hs ↦ by rw [hneg s hs, sub_self])
-    (fun _ ↦ ⟨2, fun s _ ↦ (abs_sub _ _).trans (by
-      have := hφ1 s
-      rw [Real.norm_eq_abs] at this
-      rw [abs_one]; linarith)⟩) hv
-  have h3 (s : ℝ) : 1 - φ s - ∫ y, (1 - φ (s - y)) ∂ν = (∫ y, φ (s - y) ∂ν) - φ s := by
-    rw [integral_sub (integrable_const _) (hφi s), integral_const, probReal_univ, one_smul]; ring
-  simp only [h3] at h2
-  rw [← h2, intervalIntegral.integral_sub hgint hφint, ← h1, intervalIntegral.integral_div,
-    intervalIntegral.integral_sub (hφint.const_mul _) (hgint.const_mul _),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-  field_simp
-  ring
-
-end Equation
-
-/-- If `h` is bounded by `1` and tends to `1`, then `∫₀ᵛ h(v − y) G(y) dy` tends to `∫₀^∞ G`. -/
-private lemma tendsto_integral_comp_sub_mul {h G : ℝ → ℝ} (hh : Measurable h)
-    (h1 : ∀ v, ‖h v‖ ≤ 1) (hlim : Tendsto h atTop (𝓝 1)) (hG : IntegrableOn G (Ioi 0)) :
-    Tendsto (fun v ↦ ∫ y in (0)..v, h (v - y) * G y) atTop (𝓝 (∫ y in Ioi 0, G y)) := by
-  have h' : Tendsto (fun v ↦ ∫ y in Ioi 0, (Iic v).indicator (fun y ↦ h (v - y) * G y) y) atTop
-      (𝓝 (∫ y in Ioi 0, G y)) := by
-    refine tendsto_integral_filter_of_dominated_convergence (fun y ↦ ‖G y‖)
-      (Eventually.of_forall fun v ↦ ((hh.comp (measurable_const_sub v)).aestronglyMeasurable.mul
-        hG.aestronglyMeasurable).indicator measurableSet_Iic)
-      (Eventually.of_forall fun v ↦ ae_of_all _ fun y ↦ ?_) hG.norm (ae_of_all _ fun y ↦ ?_)
-    · refine (norm_indicator_le_norm_self _ _).trans ?_
-      rw [norm_mul]
-      exact mul_le_of_le_one_left (norm_nonneg _) (h1 _)
-    · have hy : Tendsto (fun v ↦ h (v - y) * G y) atTop (𝓝 (1 * G y)) :=
-        (hlim.comp (tendsto_atTop_add_const_right _ (-y) tendsto_id)).mul_const _
-      rw [one_mul] at hy
-      exact hy.congr' ((eventually_ge_atTop y).mono fun v hv ↦
-        (indicator_of_mem (mem_Iic.2 hv) _).symm)
-  refine h'.congr' ((eventually_ge_atTop 0).mono fun v hv ↦ ?_)
-  dsimp only
-  rw [integral_indicator measurableSet_Iic, Measure.restrict_restrict measurableSet_Iic,
-    intervalIntegral.integral_of_le hv, inter_comm, Ioi_inter_Iic]
-
-/-- A nonnegative antitone function that is integrable on `(0, ∞)` tends to `0`. -/
-private lemma tendsto_zero_of_antitone_of_integrableOn {f : ℝ → ℝ} (hf : Antitone f)
-    (h0 : ∀ v, 0 ≤ f v) (hi : IntegrableOn f (Ioi 0)) : Tendsto f atTop (𝓝 0) := by
-  refine squeeze_zero' (g := fun v ↦ (∫ u in Ioi 0, f u) / v) (Eventually.of_forall h0)
-    ((eventually_gt_atTop 0).mono fun v hv ↦ ?_) (tendsto_const_nhds.div_atTop tendsto_id)
-  rw [le_div_iff₀ hv]
-  have h1 := intervalIntegral.integral_mono_on (μ := volume) hv.le
-    (intervalIntegrable_const (c := f v)) hf.intervalIntegrable fun s hs ↦ hf hs.2
-  rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm,
-    intervalIntegral.integral_of_le hv.le] at h1
-  exact h1.trans (setIntegral_mono_set hi (ae_of_all _ h0) (ae_of_all _ Ioc_subset_Ioi_self))
-
-/-- The law of a nonnegative claim charges no negative number. -/
-private lemma map_Iio_zero {Y : Ω → ℝ} (hm : Measurable Y) (hY : 0 ≤ᵐ[P] Y) :
-    (P.map Y) (Iio 0) = 0 := by
-  rw [Measure.map_apply hm measurableSet_Iio]
-  exact measure_mono_null (fun ω (h : Y ω < 0) ↦ not_le.2 h) (ae_iff.1 hY)
 
 namespace IsPoissonProcess
 
@@ -563,18 +386,13 @@ theorem continuousOn_ruinTransform (hδ : 0 ≤ δ) (hc : 0 < c) :
     ContinuousOn (fun u ↦ ruinTransform P δ u c N X) (Ici 0) := by
   have : IsProbabilityMeasure (P.map (X 0)) :=
     (Measure.isProbabilityMeasure_map_iff (hm 0).aemeasurable).2 inferInstance
-  exact (hasDerivWithinAt_of_firstClaim (ν := P.map (X 0)) (NNReal.coe_pos.2 hr) hδ hc
+  exact (hasDerivWithinAt_of_firstJump (ν := P.map (X 0)) (NNReal.coe_pos.2 hr) hδ hc
     (hN.antitone_ruinTransform hr hX hm hδ hc.le).measurable
     (hN.ruinTransform_norm_le_one hr hX hm hδ hc.le)
     (fun v hv ↦ hN.ruinTransform_of_neg hr hX hm hδ hc.le hv)
     (fun v hv ↦ hN.ruinTransform_firstClaim hr hX hm hi hd hind hδ hc.le hv)).1
 
-/-- **The equation of the transform of the time of ruin.** Let claims `Xₖ ≥ 0` arrive at the times
-of a Poisson process of rate `λ` against a premium rate `c > 0`, and let `δ ≥ 0`. At every `u ≥ 0`
-the function `φ(u) = E_u[e^{−δT}; T < ∞]` has the right derivative `φ'(u)` with
-`c φ'(u) = (λ + δ) φ(u) − λ ∫_{[0,u]} φ(u − y) F(dy) − λ P(X₀ > u)`, where `F` is the law of a
-claim. No moment of the claims is assumed. -/
-theorem hasDerivWithinAt_ruinTransform (hδ : 0 ≤ δ) (hc : 0 < c) {u : ℝ} (hu : 0 ≤ u) :
+private lemma hasDerivWithinAt_ruinTransform (hδ : 0 ≤ δ) (hc : 0 < c) {u : ℝ} (hu : 0 ≤ u) :
     HasDerivWithinAt (fun v ↦ ruinTransform P δ v c N X)
       (((rate + δ) * ruinTransform P δ u c N X
         - rate * (∫ y in Icc 0 u, ruinTransform P δ (u - y) c N X ∂(P.map (X 0)))
@@ -583,14 +401,14 @@ theorem hasDerivWithinAt_ruinTransform (hδ : 0 ≤ δ) (hc : 0 < c) {u : ℝ} (
     (Measure.isProbabilityMeasure_map_iff (hm 0).aemeasurable).2 inferInstance
   have hφm := (hN.antitone_ruinTransform (δ := δ) hr hX hm hδ hc.le).measurable
   have hφ1 := hN.ruinTransform_norm_le_one (δ := δ) hr hX hm hδ hc.le
-  refine ((hasDerivWithinAt_of_firstClaim (ν := P.map (X 0)) (NNReal.coe_pos.2 hr) hδ hc hφm hφ1
+  refine ((hasDerivWithinAt_of_firstJump (ν := P.map (X 0)) (NNReal.coe_pos.2 hr) hδ hc hφm hφ1
     (fun v hv ↦ hN.ruinTransform_of_neg hr hX hm hδ hc.le hv)
     (fun v hv ↦ hN.ruinTransform_firstClaim hr hX hm hi hd hind hδ hc.le hv)).2 u hu).congr_deriv ?_
   have hi' : Integrable (fun y ↦ ruinTransform P δ (u - y) c N X) (P.map (X 0)) :=
     .of_bound (hφm.comp (measurable_const_sub u)).aestronglyMeasurable 1 (ae_of_all _ fun _ ↦ hφ1 _)
   have hIcc : (Iic u : Set ℝ) =ᵐ[P.map (X 0)] Icc 0 u := by
     have h0 : ∀ᵐ y ∂(P.map (X 0)), 0 ≤ y := by
-      rw [ae_iff]; simpa only [not_le, Iio_def] using map_Iio_zero (hm 0) (hX 0)
+      exact (ae_map_iff (hm 0).aemeasurable measurableSet_Ici).2 (hX 0)
     filter_upwards [h0] with y hy
     exact ⟨fun h ↦ ⟨hy, h⟩, fun h ↦ h.2⟩
   have htail : ∫ y in Ioi u, ruinTransform P δ (u - y) c N X ∂(P.map (X 0))
@@ -602,16 +420,20 @@ theorem hasDerivWithinAt_ruinTransform (hδ : 0 ≤ δ) (hc : 0 < c) {u : ℝ} (
   rw [← integral_add_compl measurableSet_Iic hi', compl_Iic, htail, setIntegral_congr_set hIcc]
   ring
 
-/-- **The integro-differential equation of the transform of the time of ruin**, in the form
-`c φ'(u) − (λ + δ) φ(u) + λ ∫_{[0,u]} φ(u − y) F(dy) + λ P(X₀ > u) = 0` with the right derivative
-`φ'`. -/
+/-- **The integro-differential equation of the transform of the time of ruin.** Let claims `Xₖ ≥ 0`
+of law `F` arrive at the times of a Poisson process of rate `λ` against a premium rate `c > 0`, and
+let `δ ≥ 0`. At every `u ≥ 0` the function `φ(u) = E_u[e^{−δT}; T < ∞]` has a right derivative
+`φ'(u)`, and `c φ'(u) − (λ + δ) φ(u) + λ ∫_{[0,u]} φ(u − y) F(dy) + λ P(X₀ > u) = 0`. No moment of
+the claims is assumed. -/
 theorem ruinTransform_equation (hδ : 0 ≤ δ) (hc : 0 < c) {u : ℝ} (hu : 0 ≤ u) :
-    c * derivWithin (fun v ↦ ruinTransform P δ v c N X) (Ici u) u
-      - (rate + δ) * ruinTransform P δ u c N X
-      + rate * (∫ y in Icc 0 u, ruinTransform P δ (u - y) c N X ∂(P.map (X 0)))
-      + rate * P.real {ω | u < X 0 ω} = 0 := by
-  rw [(hN.hasDerivWithinAt_ruinTransform hr hX hm hi hd hind hδ hc hu).derivWithin
-    (uniqueDiffOn_Ici u u self_mem_Ici)]
+    DifferentiableWithinAt ℝ (fun v ↦ ruinTransform P δ v c N X) (Ici u) u ∧
+      c * derivWithin (fun v ↦ ruinTransform P δ v c N X) (Ici u) u
+        - (rate + δ) * ruinTransform P δ u c N X
+        + rate * (∫ y in Icc 0 u, ruinTransform P δ (u - y) c N X ∂(P.map (X 0)))
+        + rate * P.real {ω | u < X 0 ω} = 0 := by
+  have h := hN.hasDerivWithinAt_ruinTransform hr hX hm hi hd hind hδ hc hu
+  refine ⟨h.differentiableWithinAt, ?_⟩
+  rw [h.derivWithin (uniqueDiffOn_Ici u u self_mem_Ici)]
   field_simp
   ring
 
@@ -791,10 +613,10 @@ private lemma premium_mul_ruinTransform_zero (hδ : 0 ≤ δ) :
     (integrable_map_measure aestronglyMeasurable_id (hm 0).aemeasurable).2 hXi
   have hanti := hN.antitone_ruinTransform (δ := δ) hr hX hm hδ hc.le
   have hφ1 := hN.ruinTransform_norm_le_one (δ := δ) hr hX hm hδ hc.le
-  have hφ0 (u : ℝ) : 0 ≤ ruinTransform P δ u c N X := ruinTransform_nonneg _ _ _ _ _
+  have hφ0 (u : ℝ) : 0 ≤ ruinTransform P δ u c N X := (ruinTransform_mem_Icc hδ u c N X).1
   have hφi : IntegrableOn (fun u ↦ ruinTransform P δ u c N X) (Ioi 0) :=
     hψi.mono' hanti.measurable.aestronglyMeasurable (ae_of_all _ fun u ↦ by
-      rw [Real.norm_of_nonneg (hφ0 u)]; exact ruinTransform_le_ruin hδ u c N X)
+      rw [Real.norm_of_nonneg (hφ0 u)]; exact (ruinTransform_mem_Icc hδ u c N X).2)
   have hlim := tendsto_zero_of_antitone_of_integrableOn hanti hφ0 hφi
   have h1 := (hlim.sub_const (ruinTransform P δ 0 c N X)).const_mul c
   have h2 := ((intervalIntegral_tendsto_integral_Ioi 0 hφi tendsto_id).const_mul δ).sub
@@ -805,7 +627,7 @@ private lemma premium_mul_ruinTransform_zero (hδ : 0 ≤ δ) :
       (by simpa using hlim.const_sub 1)
       (integrableOn_measureReal_Ioi hνid hνi)).const_mul (rate : ℝ))
   have h := tendsto_nhds_unique h1 (h2.congr' ((eventually_ge_atTop 0).mono fun v hv ↦
-    (integrated_of_firstClaim hr' hδ hc (map_Iio_zero (hm 0) (hX 0)) hanti.measurable hφ1
+    (mul_sub_eq_of_firstJump hr' hδ hc hνid hanti.measurable hφ1
       (fun v hv ↦ hN.ruinTransform_of_neg hr hX hm hδ hc.le hv)
       (fun v hv ↦ hN.ruinTransform_firstClaim hr hX hm hi hd hind hδ hc.le hv) hv).symm))
   rw [setIntegral_Ioi_measureReal_Ioi hνid hνi,
@@ -875,8 +697,9 @@ theorem premium_mul_integral_ruinTime :
     refine tendsto_integral_of_dominated_convergence ψ (fun n ↦
       (hN.antitone_ruinTransform hr hX hm (hd0 n).le hc.le).measurable.aestronglyMeasurable)
       hψi (fun n ↦ ae_of_all _ fun u ↦ ?_) (ae_of_all _ fun u ↦ ?_)
-    · rw [Real.norm_of_nonneg (ruinTransform_nonneg _ _ _ _ _)]
-      exact ruinTransform_le_ruin (hd0 n).le u c N X
+    · have h := ruinTransform_mem_Icc (P := P) (hd0 n).le u c N X
+      rw [Real.norm_of_nonneg h.1]
+      exact h.2
     · rw [hψ]
       dsimp only
       rw [← ruinTransform_zero]
@@ -898,8 +721,8 @@ theorem premium_mul_integral_ruinTime :
       refine ENNReal.ofReal_le_ofReal ?_
       rw [le_div_iff₀ hc, mul_comm, hfJ n]
       exact integral_mono_of_nonneg
-        (ae_of_all _ fun u ↦ ruinTransform_nonneg _ _ _ _ _) hψi
-        (ae_of_all _ fun u ↦ ruinTransform_le_ruin (hd0 n).le u c N X)
+        (ae_of_all _ fun u ↦ (ruinTransform_mem_Icc (hd0 n).le u c N X).1) hψi
+        (ae_of_all _ fun u ↦ (ruinTransform_mem_Icc (hd0 n).le u c N X).2)
     calc ∫⁻ ω in S 0, ENNReal.ofReal (τ ω) ∂P
         = ∫⁻ ω in S 0, liminf (fun n ↦ ENNReal.ofReal (f n ω)) atTop ∂P :=
           lintegral_congr fun ω ↦ (ENNReal.tendsto_ofReal (hflim ω)).liminf_eq.symm

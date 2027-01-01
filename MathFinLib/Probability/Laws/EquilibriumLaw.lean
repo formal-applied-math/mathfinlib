@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -27,6 +27,7 @@ and, in insurance, of the first amount by which the surplus falls below its init
 ## Main results
 
 * `MathFinLib.isProbabilityMeasure_equilibriumLaw`: it is a probability law.
+* `MathFinLib.integral_id_equilibriumLaw`: its mean is half the second moment of `ν` over `μ`.
 * `MathFinLib.equilibriumLaw_expMeasure`: the exponential law is its own equilibrium law.
 * `MathFinLib.setIntegral_Ioi_measureReal_Ioi`: the tail integrates to the mean.
 * `MathFinLib.integral_mul_measureReal_Ioi`: `∫₀^∞ w x · ν(x, ∞) dx = ∫ (∫₀ˣ w) ν(dx)`.
@@ -141,7 +142,7 @@ lemma setIntegral_Icc_equilibriumLaw (hpos : 0 ≤ ∫ y, y ∂ν) (f : ℝ → 
 
 /-- **The mean of the equilibrium law.** For a law on `[0, ∞)` with a finite second moment and
 mean `μ > 0` the equilibrium law has the finite mean `∫ y² ν(dy) / (2μ)`. -/
-lemma integral_id_equilibriumLaw [IsFiniteMeasure ν] (hν : 0 ≤ᵐ[ν] id)
+lemma integral_id_equilibriumLaw (hν : 0 ≤ᵐ[ν] id)
     (hsq : Integrable (fun y ↦ y ^ 2) ν) (hpos : 0 < ∫ y, y ∂ν) :
     Integrable id (equilibriumLaw ν) ∧
       ∫ y, y ∂(equilibriumLaw ν) = (∫ y, y ^ 2 ∂ν) / (2 * ∫ y, y ∂ν) := by

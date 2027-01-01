@@ -82,6 +82,7 @@ public import MathFinLib.Probability.Laws.AdaptedWasserstein
 public import MathFinLib.Probability.Laws.ClampedKernel
 public import MathFinLib.Probability.Laws.ConvolutionPower
 public import MathFinLib.Probability.Laws.EquilibriumLaw
+public import MathFinLib.Probability.Laws.FirstJumpEquation
 public import MathFinLib.Probability.Laws.KeyRenewal
 public import MathFinLib.Probability.Laws.LindebergCLT
 public import MathFinLib.Probability.Laws.LinearGrowth

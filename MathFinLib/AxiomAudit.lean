@@ -13113,10 +13113,6 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 
 /-! ### The time of ruin (2027-01-01) -/
 
-/-- info: 'MathFinLib.IsPoissonProcess.hasDerivWithinAt_ruinTransform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.IsPoissonProcess.hasDerivWithinAt_ruinTransform
-
 /-- info: 'MathFinLib.IsPoissonProcess.ruinTransform_equation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonProcess.ruinTransform_equation

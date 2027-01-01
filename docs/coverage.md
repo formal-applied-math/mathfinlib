@@ -741,7 +741,8 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 `MathFinLib/Insurance/TimeOfRuin.lean`. `cramerLundbergRuinTime` is the first time the
 Cramér–Lundberg surplus is negative, with Poisson arrivals and i.i.d. claims of any law on `[0, ∞)`.
 For `δ ≥ 0` the transform `φ(u) = E_u[e^{−δT}; T < ∞]` solves its integro-differential equation at
-every `u ≥ 0` with the right derivative (`hasDerivWithinAt_ruinTransform`, `ruinTransform_equation`).
+every `u ≥ 0` with the right derivative (`ruinTransform_equation`). Its analysis is a statement
+about functions, in `MathFinLib/Probability/Laws/FirstJumpEquation.lean`.
 If `c > λμ` and the claims have a finite second moment, then
 `c E₀[T; T < ∞] = ∫₀^∞ ψ(u) du = λ E[Y²] / (2(c − λμ))` (`premium_mul_integral_ruinTime`,
 `integral_ruin`). The mean of the equilibrium law is `E[Y²] / (2μ)` (`integral_id_equilibriumLaw`).

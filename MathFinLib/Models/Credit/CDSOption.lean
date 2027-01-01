@@ -469,7 +469,8 @@ theorem integrable_forwardCDSSpread (ρ : ℝ) :
     Integrable (forwardCDSSpread μ 𝓕 R Λ t ρ n (t 0)) (riskyAnnuityMeasure μ 𝓕 R Λ t n) := by
   simpa only [min_self] using (martingale_forwardCDSSpread hΛ hD ht hn ρ).integrable (t 0)
 
-/-- **The mean of the forward CDS spread under the risky annuity measure is its value at `0`.** -/
+/-- **The mean of the forward CDS spread under the risky annuity measure is `s₀`**, the spread seen
+from time `0` (`initialCDSSpread`). -/
 theorem integral_forwardCDSSpread (ρ : ℝ) :
     ∫ ω, forwardCDSSpread μ 𝓕 R Λ t ρ n (t 0) ω ∂(riskyAnnuityMeasure μ 𝓕 R Λ t n)
       = initialCDSSpread μ R Λ t ρ n := by

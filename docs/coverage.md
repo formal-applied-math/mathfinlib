@@ -63,7 +63,8 @@ about the CDS.
   measure (`isEquivProbMeasure_riskyAnnuityMeasure`), and `s` is a martingale under it up to `T`
   (`martingale_forwardCDSSpread`).
 - The payer option is worth `A₀ 𝔼^A[(s_T − K)⁺]` (`value_knockOutPayer`), which is also the mean of
-  the positive part of the CDS value at `T` (`value_knockOutPayer_eq_integral_max`).
+  the positive part of the CDS value at `T`, discounted to time `0`
+  (`value_knockOutPayer_eq_integral_max`).
 - The payer less the receiver is `A₀ (s₀ − K)` (`value_knockOutPayer_sub_value_knockOutReceiver`),
   the value of the forward CDS (`value_cdsBuyer_forward`).
 - If `s_T` is lognormal under the annuity measure, and the strike, the volatility and `T` are

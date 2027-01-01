@@ -743,7 +743,8 @@ Cramér–Lundberg surplus is negative, with i.i.d. claims of any law on `[0, �
 Poisson arrivals of rate `λ > 0`, and a premium rate `c > 0`. For `δ ≥ 0` the transform
 `φ(u) = E_u[e^{−δT}; T < ∞]` solves its integro-differential equation at every `u ≥ 0` with the
 right derivative (`ruinTransform_equation`). Its analysis is a statement about functions, in
-`MathFinLib/Probability/Laws/FirstJumpEquation.lean`. If `c > λμ` and a claim `Y` has a mean `μ > 0`
+`MathFinLib/Probability/Laws/FirstJumpEquation.lean`, which the proof of the Pollaczek–Khinchine
+renewal equation now uses as well. If `c > λμ` and a claim `Y` has a mean `μ > 0`
 and a finite second moment, then `c E₀[T; T < ∞] = ∫₀^∞ ψ(u) du = λ E[Y²] / (2(c − λμ))`
 (`premium_mul_integral_ruinTime`, `integral_ruin`). The mean of the equilibrium law is
 `E[Y²] / (2μ)` (`integral_id_equilibriumLaw`). With exponential claims of rate `β`

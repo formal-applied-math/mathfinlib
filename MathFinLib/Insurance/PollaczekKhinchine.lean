@@ -9,10 +9,10 @@ public import MathFinLib.Insurance.PoissonRuin
 import MathFinLib.Probability.Analysis.IndepFreezing
 public import MathFinLib.Probability.Laws.EquilibriumLaw
 public import MathFinLib.Probability.Laws.ExponentialClock
+public import MathFinLib.Probability.Laws.FirstJumpEquation
 public import MathFinLib.Probability.Laws.ProductShift
 public import MathFinLib.Probability.Laws.RenewalEquation
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 public import Mathlib.Probability.StrongLaw
 
 /-!
@@ -29,9 +29,9 @@ Claims of mean `μ > 0` arrive at the times of a Poisson process of rate `λ` ag
 
 The proof conditions on the first claim. For the walk of the surplus at claim times,
 `Uₙ = u + ∑_{k<n} (c Tₖ − Xₖ)`, the survival probability `φ` satisfies
-`φ(u) = E[φ(u + c T₀ − X₀)]`. Integrating over the exponential waiting time shows that `φ` is
-continuous with `φ' = (λ/c)(φ − φ ∗ F)` off a countable set, `F` the claim law, and the tail
-identity of the renewal equation turns this into
+`φ(u) = E[φ(u + c T₀ − X₀)]`. So `1 − φ` solves the first-jump equation without discounting. The
+right derivative of `φ` is then `(λ/c)(φ − φ ∗ F)`, with `F` the claim law, and the tail identity of
+the renewal equation turns this into
 `φ(u) = φ(0) + (λ/c) ∫₀ᵘ φ(u − y) P(X > y) dy`. The strong law gives `φ(u) → 1` as `u → ∞`,
 whence `φ(0) = 1 − ρ`. The series is the iteration of the renewal equation.
 
@@ -141,78 +141,28 @@ theorem cramerLundberg_embedded_survival_renewal {T X : ℕ → Ω → ℝ} {lam
     refine (integral_comp_prodMk_of_indepFun (g := fun p ↦ φ (v + (c * p.1 - p.2))) hpair hT
       ⟨(hXm 0).aemeasurable, hν.symm⟩ hgi).trans ?_
     simp only [hg, add_sub_assoc]
-  set a := lam / c with ha
-  have ha0 : 0 < a := div_pos hlam hc
-  set k : ℝ → ℝ := fun v ↦ Real.exp (-a * v) * g v with hk
-  have hki : IntegrableOn k (Ioi 0) :=
-    (exp_neg_integrableOn_Ioi 0 ha0).mul_bdd (c := 1) hgmono.measurable.aestronglyMeasurable
-      (ae_of_all _ hg1)
-  have hkint (x y : ℝ) : IntervalIntegrable k volume x y :=
-    hgmono.intervalIntegrable.continuousOn_mul (by fun_prop)
-  set Φ : ℝ → ℝ := fun v ↦ a * Real.exp (a * v) * ((∫ w in Ioi 0, k w) - ∫ w in (0)..v, k w)
-    with hΦ
-  have hΦφ (v : ℝ) (hv : 0 ≤ v) : φ v = Φ v := by
-    have htail : (∫ w in Ioi 0, k w) - ∫ w in (0)..v, k w = ∫ w in Ioi v, k w := by
-      rw [← intervalIntegral.integral_interval_add_Ioi hki (hki.mono_set (Ioi_subset_Ioi hv)),
-        add_sub_cancel_left]
-    set F : ℝ → ℝ := fun s ↦ lam * Real.exp (-(a * s)) * g (v + s) with hF
-    have h1 : ∫ t in Ioi 0, lam * Real.exp (-(lam * t)) * g (v + c * t)
-        = ∫ t in Ioi 0, F (c * t) := by
-      refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
-      simp only [hF, ha]
-      rw [← mul_assoc (lam / c), div_mul_cancel₀ lam hc.ne']
-    have h2 : ∫ s in Ioi 0, F s = ∫ w in Ioi v, F (w - v) := by
-      have := (measurePreserving_add_right volume v).setIntegral_preimage_emb
-        (measurableEmbedding_addRight v) (fun w ↦ F (w - v)) (Ioi v)
-      simpa only [preimage_add_const_Ioi, sub_self, add_sub_cancel_right] using this
-    have h3 : ∫ w in Ioi v, F (w - v) = lam * Real.exp (a * v) * ∫ w in Ioi v, k w := by
-      rw [← integral_const_mul]
-      refine setIntegral_congr_fun measurableSet_Ioi fun w _ ↦ ?_
-      simp only [hF, hk, add_sub_cancel]
-      rw [show -(a * (w - v)) = a * v + -a * w by ring, Real.exp_add]
-      ring
-    rw [hstep v hv, integral_expMeasure hlam.le, h1, integral_comp_mul_left_Ioi F 0 hc, mul_zero,
-      h2, h3, hΦ]
-    simp only [htail, smul_eq_mul, ha]
-    ring
-  -- the survival probability is differentiable where `g` is continuous
-  have hΦc : Continuous Φ := by
-    have := intervalIntegral.continuous_primitive hkint 0
-    fun_prop
-  have hΦd (v : ℝ) (hv : 0 < v) (hgc : ContinuousAt g v) :
-      HasDerivAt Φ (a * (φ v - g v)) v := by
-    have hkc : ContinuousAt k v :=
-      (by fun_prop : ContinuousAt (fun w ↦ Real.exp (-a * w)) v).mul hgc
-    have hI : HasDerivAt (fun x ↦ ∫ w in (0)..x, k w) (k v) v :=
-      intervalIntegral.integral_hasDerivAt_right (hkint _ _)
-        (((measurable_const_mul (-a)).exp.mul
-          hgmono.measurable).stronglyMeasurable.stronglyMeasurableAtFilter) hkc
-    have he : HasDerivAt (fun x ↦ a * Real.exp (a * x)) (a * (Real.exp (a * v) * a)) v := by
-      simpa using (((hasDerivAt_id v).const_mul a).exp).const_mul a
-    refine (he.mul (hI.const_sub _)).congr_deriv ?_
-    have h1 : Real.exp (a * v) * Real.exp (-a * v) = 1 := by
-      rw [← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero]
-    rw [hΦφ v hv.le]
-    simp only [hΦ, hk]
-    linear_combination (-(a * g v)) * h1
-  have hderiv : ∫ s in (0)..u, a * (φ s - g s) = Φ u - Φ 0 := by
-    refine integral_eq_of_hasDerivAt_off_countable_of_le Φ _ hu
-      hgmono.countable_not_continuousAt hΦc.continuousOn (fun v hv ↦ ?_) ?_
-    · exact hΦd v hv.1.1 (not_not.1 hv.2)
-    · exact (hφmono.intervalIntegrable.sub hgmono.intervalIntegrable).const_mul a
-  have hν0 : ν (Iio 0) = 0 := by
-    rw [hν, Measure.map_apply (hXm 0) measurableSet_Iio]
-    refine measure_mono_null (fun ω (h : X 0 ω < 0) ↦ ?_) (ae_iff.1 hX0)
-    exact not_le.2 h
-  have hren (v : ℝ) (hv : 0 ≤ v) : φ v - φ 0 = a * ∫ y in (0)..v, φ (v - y) * ν.real (Ioi y) := by
-    have h : ∫ s in (0)..v, a * (φ s - g s) = Φ v - Φ 0 := by
-      refine integral_eq_of_hasDerivAt_off_countable_of_le Φ _ hv
-        hgmono.countable_not_continuousAt hΦc.continuousOn (fun w hw ↦ ?_) ?_
-      · exact hΦd w hw.1.1 (not_not.1 hw.2)
-      · exact (hφmono.intervalIntegrable.sub hgmono.intervalIntegrable).const_mul a
-    rw [hΦφ v hv, hΦφ 0 le_rfl, ← h, intervalIntegral.integral_const_mul,
-      integral_sub_integral_comp_sub hν0 hφm hφ0 (fun _ ↦ ⟨1, fun w _ ↦ ?_⟩) hv]
-    exact hφ1 w
+  have hνid : 0 ≤ᵐ[ν] id :=
+    (ae_map_iff (hXm 0).aemeasurable (measurableSet_le measurable_const measurable_id)).2 hX0
+  -- `1 − φ` solves the first-jump equation without discounting
+  have hren (v : ℝ) (hv : 0 ≤ v) :
+      φ v - φ 0 = lam / c * ∫ y in (0)..v, φ (v - y) * ν.real (Ioi y) := by
+    have h := mul_sub_eq_of_firstJump (ν := ν) (φ := fun v ↦ 1 - φ v) hlam le_rfl hc hνid
+      (hφm.const_sub 1)
+      (fun v ↦ by
+        rw [Real.norm_of_nonneg (sub_nonneg.2 measureReal_le_one)]
+        exact sub_le_self _ measureReal_nonneg)
+      (fun v hv ↦ by rw [hφ0 v hv, sub_zero]) (fun w hw ↦ ?_) hv
+    · simp only [sub_sub_cancel, zero_mul, zero_sub] at h
+      field_simp
+      linear_combination -h
+    · have h1 (z : ℝ) : ∫ x, (1 - φ (z - x)) ∂ν = 1 - g z := by
+        rw [integral_sub (integrable_const _) (hφi z), integral_const, probReal_univ, one_smul]
+      have h2 : Integrable (fun t ↦ g (w + c * t)) (expMeasure lam) :=
+        .of_bound (hgmono.measurable.comp (by fun_prop :
+          Measurable fun t ↦ w + c * t)).aestronglyMeasurable 1 (ae_of_all _ fun _ ↦ hg1 _)
+      simp only [h1, add_zero]
+      rw [← integral_expMeasure hlam.le fun t ↦ 1 - g (w + c * t),
+        integral_sub (integrable_const _) h2, integral_const, probReal_univ, one_smul, hstep w hw]
   -- from far above, ruin is unlikely: the walk drifts to infinity
   have hTi : Integrable (T 0) P := by
     have h := (memLp_id_expMeasure hlam 1).integrable le_rfl
@@ -254,8 +204,6 @@ theorem cramerLundberg_embedded_survival_renewal {T X : ℕ → Ω → ℝ} {lam
       tendsto_const_nhds ?_ (Eventually.of_forall fun v ↦ measureReal_le_one)
     filter_upwards [eventually_ge_atTop 0] with v hv using hφmono (Nat.floor_le hv)
   -- so the survival probability from no reserve is `1 − ρ`
-  have hνid : 0 ≤ᵐ[ν] id := by
-    rw [EventuallyLE, ae_iff]; simpa only [Pi.zero_apply, id, not_le, Iio_def] using hν0
   have hνi : Integrable id ν := by
     rw [hν, integrable_map_measure aestronglyMeasurable_id (hXm 0).aemeasurable]
     exact hXi
@@ -263,30 +211,13 @@ theorem cramerLundberg_embedded_survival_renewal {T X : ℕ → Ω → ℝ} {lam
     rw [hν, integral_map (hXm 0).aemeasurable (by fun_prop)]
   have hGi := integrableOn_measureReal_Ioi hνid hνi
   have hconv : Tendsto (fun v ↦ ∫ y in (0)..v, φ (v - y) * ν.real (Ioi y)) atTop
-      (𝓝 (∫ y in Ioi 0, ν.real (Ioi y))) := by
-    have h : Tendsto (fun v ↦ ∫ y in Ioi 0, φ (v - y) * ν.real (Ioi y)) atTop
-        (𝓝 (∫ y in Ioi 0, ν.real (Ioi y))) := by
-      refine tendsto_integral_filter_of_dominated_convergence _
-        (Eventually.of_forall fun v ↦ ((hφm.comp (measurable_const_sub v)).mul
-          (measurable_measureReal_Ioi ν)).aestronglyMeasurable)
-        (Eventually.of_forall fun v ↦ ae_of_all _ fun y ↦ ?_) hGi (ae_of_all _ fun y ↦ ?_)
-      · rw [norm_mul, Real.norm_of_nonneg (measureReal_nonneg (s := Ioi y))]
-        exact mul_le_of_le_one_left measureReal_nonneg (hφ1 _)
-      · simpa only [one_mul, Function.comp_def, ← sub_eq_add_neg, id] using
-          (hlim.comp (tendsto_atTop_add_const_right _ (-y) tendsto_id)).mul_const
-            (ν.real (Ioi y))
-    refine h.congr' ?_
-    filter_upwards [eventually_ge_atTop 0] with v hv
-    rw [intervalIntegral.integral_of_le hv]
-    refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioi
-      Ioc_subset_Ioi_self fun y hy ↦ ?_
-    have : v < y := not_le.1 fun h ↦ hy.2 ⟨hy.1, h⟩
-    rw [hφ0 _ (by linarith), zero_mul]
+      (𝓝 (∫ y in Ioi 0, ν.real (Ioi y))) :=
+    tendsto_integral_comp_sub_mul hφm hφ1 hlim hGi
   have hzero : φ 0 = 1 - lam * (∫ ω, X 0 ω ∂P) / c := by
     have h1 : Tendsto (fun v ↦ φ v - φ 0) atTop (𝓝 (1 - φ 0)) := hlim.sub_const _
-    have h2 := tendsto_nhds_unique h1 ((hconv.const_mul a).congr' <|
+    have h2 := tendsto_nhds_unique h1 ((hconv.const_mul (lam / c)).congr' <|
       (eventually_ge_atTop 0).mono fun v hv ↦ (hren v hv).symm)
-    rw [setIntegral_Ioi_measureReal_Ioi hνid hνi, hνmean, ha, div_mul_eq_mul_div] at h2
+    rw [setIntegral_Ioi_measureReal_Ioi hνid hνi, hνmean, div_mul_eq_mul_div] at h2
     linarith
   have hνX (y : ℝ) : ν.real (Ioi y) = P.real {ω | y < X 0 ω} := by
     rw [hν, map_measureReal_apply (hXm 0) measurableSet_Ioi]; rfl

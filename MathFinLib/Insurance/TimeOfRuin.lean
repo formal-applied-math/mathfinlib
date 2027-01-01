@@ -451,7 +451,7 @@ include hX2 hmu hnet
 /-- **The integral of the ruin probability.** Let i.i.d. claims `Xₖ ≥ 0` of mean `μ > 0` and finite
 second moment arrive at the times of an independent Poisson process of rate `λ > 0` against a
 premium rate `c > λμ`. The ruin probability `ψ` is integrable over the initial capital and
-`∫₀^∞ ψ(u) du = λ E[X₀²] / (2(c − λμ))`. -/
+`∫₀^∞ ψ(u) du = λ E[X₀²] / (2(c − λμ))`. If `μ = 0`, every claim is `0` and there is no ruin. -/
 theorem integral_ruin :
     IntegrableOn (fun u ↦ P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}) (Ioi 0) ∧
       ∫ u in Ioi 0, P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}

@@ -745,7 +745,8 @@ integral of the compensated integrals is the compensated integral of any `g` in 
 represents `p ↦ ∫ a, ψ a p ∂μ` (`stochFubini_levy`), and the Bochner integral of the family is such
 a `g` (`coeFn_integral_levyClosure_ae_eq`). `coeFn_integral_ae_eq` and `stochFubini_ofCLM` now hold
 for a σ-finite measure, because `dP ⊗ dν̂` is only σ-finite, and ask for joint measurability instead
-of joint integrability. Not proved: the interchange for the integral as a process in time.
+of joint integrability; `sc-stochastic-fubini-clm` states that form. Not proved: the interchange for
+the integral as a process in time.
 
 ### The price of a jump diffusion has a density (2026-12-31)
 

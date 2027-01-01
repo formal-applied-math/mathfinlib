@@ -46,8 +46,8 @@ once for any continuous linear map, and each integral is an instance.
 
 * `StochasticFubini.coeFn_integral_ae_eq` and `StochasticFubini.stochFubini_ofCLM`
   (`Probability/Brownian/Ito/StochasticFubini.lean`): for a continuous linear
-  `I : Lp ℝ 2 m →L[ℝ] F` and a Bochner-integrable family `φ : A → Lp ℝ 2 m` with jointly
-  integrable representatives `ψ`, `∫ u, I (φ u) ∂ν = I g` for any `g` representing
+  `I : Lp ℝ 2 m →L[ℝ] F`, `m` σ-finite, and a Bochner-integrable family `φ : A → Lp ℝ 2 m` with
+  jointly measurable representatives `ψ`, `∫ u, I (φ u) ∂ν = I g` for any `g` representing
   `x ↦ ∫ u, ψ u x ∂ν`. Corpus entry `sc-stochastic-fubini-clm`.
 * `StochasticFubini.stochFubini_ito` and `StochasticFubini.stochFubini_wiener`
   (`Probability/Brownian/Ito/StochasticFubiniIto.lean`): the instances at the Itô isometry on

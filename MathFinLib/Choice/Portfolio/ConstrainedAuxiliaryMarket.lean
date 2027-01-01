@@ -327,6 +327,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {ℱ : Filtration ℝ≥0 mΩ} {ι J : Type*} [Fintype ι] [Fintype J]
   {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ) {T : ℝ≥0}
   {b : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {S : ℝ≥0 → Ω → Matrix ι J ℝ}
+  {ε L : ℝ}
   {π : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {ρ : ℝ≥0 → Ω → ℝ}
 
 /-- A fraction process: the fractions of wealth are predictable and square integrable along the
@@ -335,23 +336,28 @@ def IsFractionProcess (ℱ : Filtration ℝ≥0 mΩ) (T : ℝ≥0)
     (π : ℝ≥0 → Ω → EuclideanSpace ℝ ι) : Prop :=
   IsStronglyPredictable ℱ π ∧ ∀ ω, Integrable (fun s ↦ ‖π s ω‖ ^ 2) (timeMeasureT T)
 
-private lemma measurable_exposure' {α : Type*} {mα : MeasurableSpace α}
+omit [Fintype J] in
+private lemma measurable_exposure' [Finite J] {α : Type*} {mα : MeasurableSpace α}
     {S : α → Matrix ι J ℝ} {π : α → EuclideanSpace ℝ ι}
     (hπm : Measurable π) (hSm : ∀ i j, Measurable fun z : α ↦ S z i j) :
     Measurable fun z : α ↦ noiseExposure (S z) (π z) := by
+  have : Fintype J := Fintype.ofFinite J
   refine (PiLp.continuous_toLp 2 _).measurable.comp (measurable_pi_iff.2 fun j ↦ ?_)
   refine Finset.measurable_fun_sum _ fun i _ ↦ ?_
   exact ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.measurable.comp hπm).mul (hSm i j)
 
-theorem stronglyPredictable_exposure (hπ : IsFractionProcess ℱ T π)
+omit [Fintype J] in
+theorem stronglyPredictable_exposure [Finite J] (hπ : IsFractionProcess ℱ T π)
     (hS : ∀ i j, IsStronglyPredictable ℱ fun t ω ↦ S t ω i j) :
     IsStronglyPredictable ℱ fun t ω ↦ noiseExposure (S t ω) (π t ω) := by
+  have : Fintype J := Fintype.ofFinite J
   obtain ⟨hp, -⟩ := hπ
   exact (measurable_exposure' (mα := ℱ.predictable)
     (S := fun z : ℝ≥0 × Ω ↦ S z.1 z.2) (π := fun z : ℝ≥0 × Ω ↦ π z.1 z.2)
     hp.measurable (fun i j ↦ (hS i j).measurable)).stronglyMeasurable
 
-private lemma measurable_exposure_coord {α : Type*} {mα : MeasurableSpace α}
+omit [Fintype J] in
+private lemma measurable_exposure_coord [Finite J] {α : Type*} {mα : MeasurableSpace α}
     {S : α → Matrix ι J ℝ} {p : α → EuclideanSpace ℝ ι} (j : J)
     (hpm : Measurable p) (hSm : ∀ i j, Measurable fun z : α ↦ S z i j) :
     Measurable fun z : α ↦ noiseExposure (S z) (p z) j :=

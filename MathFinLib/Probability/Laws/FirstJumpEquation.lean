@@ -28,8 +28,8 @@ derivative of `φ`. If `ν` has an atom at `a > 0`, `φ` need not be differentia
 * `MathFinLib.hasDerivWithinAt_of_firstJump`: `φ` is continuous on `[0, ∞)` and solves the
   integro-differential equation there, with the right derivative.
 * `MathFinLib.mul_sub_eq_of_firstJump`: the equation integrated over `[0, v]`.
-* `MathFinLib.tendsto_integral_comp_sub_mul`: `∫₀ᵛ h(v − y) G(y) dy → ∫₀^∞ G` if `|h| ≤ 1` and
-  `h → 1`.
+* `MathFinLib.tendsto_integral_comp_sub_mul`: `∫₀ᵛ h(v − y) G(y) dy → ∫₀^∞ G` if `G` is
+  integrable on `(0, ∞)`, `|h| ≤ 1` is measurable and `h → 1`.
 * `MathFinLib.tendsto_zero_of_antitone_of_integrableOn`: a nonnegative antitone function that is
   integrable on `(0, ∞)` tends to `0`.
 
@@ -181,7 +181,8 @@ theorem mul_sub_eq_of_firstJump (hlam : 0 < lam) (hδ : 0 ≤ δ) (hc : 0 < c)
   field_simp
   ring
 
-/-- If `h` is bounded by `1` and tends to `1`, then `∫₀ᵛ h(v − y) G(y) dy` tends to `∫₀^∞ G`. -/
+/-- If `G` is integrable on `(0, ∞)` and the measurable `h` is bounded by `1` and tends to `1`, then
+`∫₀ᵛ h(v − y) G(y) dy` tends to `∫₀^∞ G`. -/
 lemma tendsto_integral_comp_sub_mul {h G : ℝ → ℝ} (hh : Measurable h)
     (h1 : ∀ v, ‖h v‖ ≤ 1) (hlim : Tendsto h atTop (𝓝 1)) (hG : IntegrableOn G (Ioi 0)) :
     Tendsto (fun v ↦ ∫ y in (0)..v, h (v - y) * G y) atTop (𝓝 (∫ y in Ioi 0, G y)) := by

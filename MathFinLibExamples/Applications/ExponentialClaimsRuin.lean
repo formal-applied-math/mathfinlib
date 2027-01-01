@@ -25,8 +25,9 @@ solution is `ψ`. Three further questions then have exact answers.
   `C = (c − λ E X)/(λ E[X e^{RX}] − c)`. Cramér's limit and the exact formula give two limits of
   `e^{Ru} ψ(u)`, which must agree.
 * **How soon is ruin, if it comes?** An insurer without initial reserve that is ruined is ruined
-  after `1/(cβ − λ)` on average. The mean time of ruin is the integral of `ψ` divided by `c`. The
-  closer the premium is to the mean claims, the more likely ruin is and the later it comes.
+  after `1/(cβ − λ)` on average. The mean of the time over the event of ruin is the integral of `ψ`
+  divided by `c`; dividing by `ψ(0)` gives the mean given ruin. The closer the premium is to the
+  mean claims, the more likely ruin is and the later it comes.
 
 ## Main results
 

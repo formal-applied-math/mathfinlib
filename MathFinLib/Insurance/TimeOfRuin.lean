@@ -13,9 +13,9 @@ public import Mathlib.Probability.Process.HittingTime
 /-!
 # The time of ruin: its transform and its mean
 
-Claims `Xₖ ≥ 0` arrive at the times of a Poisson process of rate `λ` against a premium rate `c`, and
-`T` is the first time the surplus is negative, `∞` if it never is. The ruin probability `ψ` says
-whether the insurer fails; this module is about when.
+I.i.d. claims `Xₖ ≥ 0` arrive at the times of an independent Poisson process of rate `λ > 0` against
+a premium rate `c > 0`, and `T` is the first time the surplus is negative, `∞` if it never is. The
+ruin probability `ψ` says whether the insurer fails; this module is about when.
 
 * For `δ ≥ 0` the transform `φ(u) = E_u[e^{−δT}; T < ∞]` solves
   `c φ'(u) − (λ + δ) φ(u) + λ ∫_{[0,u]} φ(u − y) F(dy) + λ P(Y > u) = 0` at every `u ≥ 0`, with the
@@ -381,7 +381,9 @@ private lemma ruinTransform_firstClaim (hδ : 0 ≤ δ) (hc : 0 ≤ c) {v : ℝ}
   congr 3
   ring
 
-/-- The transform of the time of ruin is continuous in the initial capital on `[0, ∞)`. -/
+/-- For i.i.d. claims `Xₖ ≥ 0` at the times of an independent Poisson process of rate `λ > 0`, a
+premium rate `c > 0` and `δ ≥ 0`, the transform of the time of ruin is continuous in the initial
+capital on `[0, ∞)`. -/
 theorem continuousOn_ruinTransform (hδ : 0 ≤ δ) (hc : 0 < c) :
     ContinuousOn (fun u ↦ ruinTransform P δ u c N X) (Ici 0) := by
   have : IsProbabilityMeasure (P.map (X 0)) :=
@@ -420,11 +422,12 @@ private lemma hasDerivWithinAt_ruinTransform (hδ : 0 ≤ δ) (hc : 0 < c) {u : 
   rw [← integral_add_compl measurableSet_Iic hi', compl_Iic, htail, setIntegral_congr_set hIcc]
   ring
 
-/-- **The integro-differential equation of the transform of the time of ruin.** Let claims `Xₖ ≥ 0`
-of law `F` arrive at the times of a Poisson process of rate `λ` against a premium rate `c > 0`, and
-let `δ ≥ 0`. At every `u ≥ 0` the function `φ(u) = E_u[e^{−δT}; T < ∞]` has a right derivative
-`φ'(u)`, and `c φ'(u) − (λ + δ) φ(u) + λ ∫_{[0,u]} φ(u − y) F(dy) + λ P(X₀ > u) = 0`. No moment of
-the claims is assumed. -/
+/-- **The integro-differential equation of the transform of the time of ruin.** Let i.i.d. claims
+`Xₖ ≥ 0` of law `F` arrive at the times of an independent Poisson process of rate `λ > 0` against a
+premium rate `c > 0`, and let `δ ≥ 0`. At every `u ≥ 0` the function `φ(u) = E_u[e^{−δT}; T < ∞]`
+has a right derivative `φ'(u)`, and
+`c φ'(u) − (λ + δ) φ(u) + λ ∫_{[0,u]} φ(u − y) F(dy) + λ P(X₀ > u) = 0`. No moment of the claims is
+assumed. -/
 theorem ruinTransform_equation (hδ : 0 ≤ δ) (hc : 0 < c) {u : ℝ} (hu : 0 ≤ u) :
     DifferentiableWithinAt ℝ (fun v ↦ ruinTransform P δ v c N X) (Ici u) u ∧
       c * derivWithin (fun v ↦ ruinTransform P δ v c N X) (Ici u) u
@@ -444,9 +447,9 @@ variable (hX2 : Integrable (fun ω ↦ X 0 ω ^ 2) P) (hmu : 0 < ∫ ω, X 0 ω 
 
 include hX2 hmu hnet
 
-/-- **The integral of the ruin probability.** Let claims `Xₖ ≥ 0` of mean `μ > 0` and finite
-second moment arrive at the times of a Poisson process of rate `λ` against a premium rate
-`c > λμ`. The ruin probability `ψ` is integrable over the initial capital and
+/-- **The integral of the ruin probability.** Let i.i.d. claims `Xₖ ≥ 0` of mean `μ > 0` and finite
+second moment arrive at the times of an independent Poisson process of rate `λ > 0` against a
+premium rate `c > λμ`. The ruin probability `ψ` is integrable over the initial capital and
 `∫₀^∞ ψ(u) du = λ E[X₀²] / (2(c − λμ))`. -/
 theorem integral_ruin :
     IntegrableOn (fun u ↦ P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}) (Ioi 0) ∧
@@ -634,11 +637,11 @@ private lemma premium_mul_ruinTransform_zero (hδ : 0 ≤ δ) :
     integral_map (hm 0).aemeasurable (by fun_prop)] at h
   linarith
 
-/-- **The mean time of ruin without initial reserve.** Let claims `Xₖ ≥ 0` of mean `μ > 0` and
-finite second moment arrive at the times of a Poisson process of rate `λ` against a premium rate
-`c > λμ`, and let `T` be the time of ruin from the initial capital `0`. Then `T` is integrable on
-the event `T < ∞` of ruin, and `c E₀[T; T < ∞] = ∫₀^∞ ψ(u) du`, where `ψ` is the ruin probability.
-With `integral_ruin` the common value is `λ E[X₀²] / (2(c − λμ))`. -/
+/-- **The mean time of ruin without initial reserve.** Let i.i.d. claims `Xₖ ≥ 0` of mean `μ > 0`
+and finite second moment arrive at the times of an independent Poisson process of rate `λ > 0`
+against a premium rate `c > λμ`, and let `T` be the time of ruin from the initial capital `0`. Then
+`T` is integrable on the event `T < ∞` of ruin, and `c E₀[T; T < ∞] = ∫₀^∞ ψ(u) du`, where `ψ` is
+the ruin probability. With `integral_ruin` the common value is `λ E[X₀²] / (2(c − λμ))`. -/
 theorem premium_mul_integral_ruinTime :
     IntegrableOn (fun ω ↦ (cramerLundbergRuinTime 0 c N X ω).toReal)
         {ω | cramerLundbergRuinTime 0 c N X ω < ∞} P ∧

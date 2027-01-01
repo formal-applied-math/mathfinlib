@@ -201,8 +201,10 @@ theorem ruin_eq_cramer_of_exponential_claims {N : ℝ≥0 → Ω → ℕ} {rate 
   rw [ruin_eq_of_exponential_claims hN hr hβ hc hnet hm hlaw hi hind hu,
     tendsto_nhds_unique h1 h2]
 
-/-- **The mean time of ruin with exponential claims.** Without initial reserve, and given that ruin
-happens, the mean time of ruin is `1/(cβ − λ)`. -/
+/-- **The mean time of ruin with exponential claims.** Let i.i.d. exponential claims of rate `β > 0`
+arrive at the times of an independent Poisson process of rate `λ > 0` against a premium rate `c > 0`
+with `λ < cβ`. Without initial reserve, and given that ruin happens, the mean time of ruin is
+`1/(cβ − λ)`. -/
 theorem mean_ruinTime_of_exponential_claims {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0}
     (hN : IsPoissonProcess N rate P) (hr : 0 < rate) {X : ℕ → Ω → ℝ} {c β : ℝ} (hβ : 0 < β)
     (hc : 0 < c) (hnet : rate < c * β) (hm : ∀ k, Measurable (X k))

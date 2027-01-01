@@ -375,14 +375,15 @@ theorem pathwiseSquareIntegrable_exposure (hm : IsEllipticMarket ℱ b S ε L)
       _ ≤ (L * ‖π s ω‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h2 2
       _ = L ^ 2 * ‖π s ω‖ ^ 2 := by rw [mul_pow])
 
-/-- The vector of ones, as an element of `EuclideanSpace ℝ ι`. -/
-private def onesVec : EuclideanSpace ℝ ι := WithLp.toLp 2 (1 : ι → ℝ)
+/-- The vector of ones, as an element of `EuclideanSpace ℝ ι`: the market portfolio of one
+unit of wealth spread evenly across the stocks. -/
+def oneVec : EuclideanSpace ℝ ι := WithLp.toLp 2 (1 : ι → ℝ)
 
 /-- The total return rate of the fraction wealth: the market rate plus the fractions' excess
 return, less half the squared exposure to the noise. -/
 noncomputable def fractionRate (r : ℝ) (m : EuclideanSpace ℝ ι) (S : Matrix ι J ℝ)
     (p : EuclideanSpace ℝ ι) : ℝ :=
-  r + ⟪p, m - r • (onesVec : EuclideanSpace ℝ ι)⟫ - ‖noiseExposure S p‖ ^ 2 / 2
+  r + ⟪p, m - r • (oneVec : EuclideanSpace ℝ ι)⟫ - ‖noiseExposure S p‖ ^ 2 / 2
 
 private lemma measurable_fractionRate {α : Type*} {mα : MeasurableSpace α}
     {r : α → ℝ} {m : α → EuclideanSpace ℝ ι} {S : α → Matrix ι J ℝ}
@@ -390,7 +391,7 @@ private lemma measurable_fractionRate {α : Type*} {mα : MeasurableSpace α}
     (hrm : Measurable r) (hmm : Measurable m) (hpm : Measurable p)
     (hSm : ∀ i j, Measurable fun z : α ↦ S z i j) :
     Measurable fun z : α ↦ fractionRate (r z) (m z) (S z) (p z) := by
-  have hbv : Measurable fun z : α ↦ m z - r z • (onesVec : EuclideanSpace ℝ ι) :=
+  have hbv : Measurable fun z : α ↦ m z - r z • (oneVec : EuclideanSpace ℝ ι) :=
     hmm.sub (Measurable.smul hrm measurable_const)
   have hex : Measurable fun z : α ↦ noiseExposure (S z) (p z) := measurable_exposure' hpm hSm
   have hnorm : Measurable fun z : α ↦ ‖noiseExposure (S z) (p z)‖ ^ 2 :=
@@ -407,5 +408,187 @@ theorem stronglyPredictable_fractionRate (hρ : IsStronglyPredictable ℱ ρ)
     hρ.measurable hb.measurable hπ.1.measurable (fun i j ↦ (hS i j).measurable)).stronglyMeasurable
 
 end FractionWealth
+
+/-! ### The wealth identity and optimality transfer -/
+
+section WealthIdentity
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {ℱ : Filtration ℝ≥0 mΩ} {ι J : Type*} [Fintype ι] [Fintype J]
+  {B : J → ℝ≥0 → Ω → ℝ}
+  {b : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {S : ℝ≥0 → Ω → Matrix ι J ℝ}
+  {π : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {ρ : ℝ≥0 → Ω → ℝ}
+  {K : Set (EuclideanSpace ℝ ι)} {v : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {d : ℝ≥0 → Ω → ℝ}
+variable (hB : IsBrownianFamily B ℱ μ) {t : ℝ≥0} {w : ℝ}
+  {g : ∀ j, PathwiseSquareIntegrable ℱ t fun s ω ↦ noiseExposure (S s ω) (π s ω) j}
+
+/-- The fraction wealth: initial wealth `w` grown at the exponential of the integrated rate plus
+the Brownian channels of the exposures `X`, the channels certified square integrable by `g`. -/
+noncomputable def fractionWealth (hB : IsBrownianFamily B ℱ μ) (t : ℝ≥0) (w : ℝ)
+    (rate : ℝ≥0 → Ω → ℝ) (X : ℝ≥0 → Ω → EuclideanSpace ℝ J)
+    (g : ∀ j, PathwiseSquareIntegrable ℱ t fun s ω ↦ X s ω j) : Ω → ℝ :=
+  fun ω ↦ w * Real.exp (driftPath rate t ω + ∑ j, localItoMod (hB.filtered j) (g j) t ω)
+
+/-- The auxiliary market's rate of the same fractions exceeds the constrained one by the slack
+`δ + ⟪p, v⟫`. -/
+theorem fractionRate_auxiliary_eq (r : ℝ) (m : EuclideanSpace ℝ ι) (S : Matrix ι J ℝ)
+    (p : EuclideanSpace ℝ ι) (v : EuclideanSpace ℝ ι) (δ : ℝ) :
+    fractionRate (r + δ) (m + v + δ • oneVec) S p
+      = fractionRate r m S p + (δ + ⟪p, v⟫) := by
+  simp only [fractionRate, inner_sub_right, inner_add_right, real_inner_smul_right]
+  ring
+
+omit mΩ in
+/-- The slack of fractions inside `K` is nonnegative: this is why the auxiliary wealth
+dominates. -/
+theorem slack_nonneg (hπK : ∀ s ω, π s ω ∈ K) (hδ : ∀ s ω, supportGap K (v s ω) ≠ ∞)
+    (hd : ∀ s ω, d s ω = (supportGap K (v s ω)).toReal) (s : ℝ≥0) (ω : Ω) :
+    0 ≤ d s ω + ⟪π s ω, v s ω⟫ := by
+  have h1 := ofReal_inner_le (hδ s ω) (hπK s ω)
+  rw [hd s ω]
+  linarith
+
+/-- **The wealth identity** of Cvitanić–Karatzas: in the auxiliary market with rate `ρ + d` and
+drifts `b + v + d • 1`, the wealth of the same fractions is the constrained wealth multiplied by
+the exponential of the integrated slack `∫ (d + ⟪π, v⟫) ds`. -/
+theorem fractionWealth_auxiliary_eq
+    (hint₁ : ∀ ω, IntegrableOn (fun s ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω))
+      (Set.Ioc 0 ↑t) timeMeasure)
+    (hint₂ : ∀ ω, IntegrableOn (fun s ↦ d s ω + ⟪π s ω, v s ω⟫) (Set.Ioc 0 ↑t) timeMeasure) :
+    fractionWealth hB t w
+      (fun s ω ↦ fractionRate (ρ s ω + d s ω)
+        (b s ω + v s ω + d s ω • oneVec) (S s ω) (π s ω))
+      (fun s ω ↦ noiseExposure (S s ω) (π s ω)) g
+      = fun ω ↦ fractionWealth hB t w
+        (fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω))
+        (fun s ω ↦ noiseExposure (S s ω) (π s ω)) g ω *
+          Real.exp (driftPath (fun s ω ↦ d s ω + ⟪π s ω, v s ω⟫) t ω) := by
+  funext ω
+  rw [fractionWealth, fractionWealth]
+  have hsplit : driftPath
+      (fun s ω ↦ fractionRate (ρ s ω + d s ω)
+        (b s ω + v s ω + d s ω • oneVec) (S s ω) (π s ω)) t ω
+      = driftPath (fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω)) t ω
+        + driftPath (fun s ω ↦ d s ω + ⟪π s ω, v s ω⟫) t ω := by
+    have hfun : (fun s ω ↦ fractionRate (ρ s ω + d s ω)
+          (b s ω + v s ω + d s ω • oneVec) (S s ω) (π s ω))
+        = fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω)
+            + (d s ω + ⟪π s ω, v s ω⟫) := by
+      funext s ω
+      exact fractionRate_auxiliary_eq (ρ s ω) (b s ω) (S s ω) (π s ω) (v s ω) (d s ω)
+    rw [hfun, AdaptedDrift.driftPath_add_of_integrableOn (hint₁ ω) (hint₂ ω)]
+  rw [hsplit, add_right_comm, Real.exp_add, mul_assoc]
+
+/-- When the slack vanishes — a fraction meeting the certificate `d + ⟪π, v⟫ = 0` — the
+auxiliary and constrained wealths agree. -/
+theorem fractionWealth_congr_of_slack_eq_zero
+    (hslack : ∀ s ω, d s ω + ⟪π s ω, v s ω⟫ = 0) :
+    fractionWealth hB t w
+      (fun s ω ↦ fractionRate (ρ s ω + d s ω)
+        (b s ω + v s ω + d s ω • oneVec) (S s ω) (π s ω))
+      (fun s ω ↦ noiseExposure (S s ω) (π s ω)) g
+      = fractionWealth hB t w
+        (fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω))
+        (fun s ω ↦ noiseExposure (S s ω) (π s ω)) g := by
+  funext ω
+  have hfun : (fun s ω ↦ fractionRate (ρ s ω + d s ω)
+        (b s ω + v s ω + d s ω • oneVec) (S s ω) (π s ω))
+      = fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω) := by
+    funext s ω
+    rw [fractionRate_auxiliary_eq, hslack s ω, add_zero]
+  rw [fractionWealth, fractionWealth, hfun]
+
+/-- The constrained wealth of fractions inside `K` is dominated by the auxiliary wealth of the
+same fractions. -/
+theorem fractionWealth_le_auxiliary_of_admissible {w : ℝ} (hw : 0 ≤ w)
+    (hπK : ∀ s ω, π s ω ∈ K) (hδ : ∀ s ω, supportGap K (v s ω) ≠ ∞)
+    (hd : ∀ s ω, d s ω = (supportGap K (v s ω)).toReal)
+    (hint₁ : ∀ ω, IntegrableOn (fun s ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω))
+      (Set.Ioc 0 ↑t) timeMeasure)
+    (hint₂ : ∀ ω, IntegrableOn (fun s ↦ d s ω + ⟪π s ω, v s ω⟫) (Set.Ioc 0 ↑t) timeMeasure)
+    (ω : Ω) :
+    fractionWealth hB t w
+      (fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω))
+      (fun s ω ↦ noiseExposure (S s ω) (π s ω)) g ω
+      ≤ fractionWealth hB t w
+        (fun s ω ↦ fractionRate (ρ s ω + d s ω)
+          (b s ω + v s ω + d s ω • oneVec) (S s ω) (π s ω))
+        (fun s ω ↦ noiseExposure (S s ω) (π s ω)) g ω := by
+  rw [fractionWealth_auxiliary_eq hB hint₁ hint₂, fractionWealth]
+  have hD : 0 ≤ driftPath (fun s ω ↦ d s ω + ⟪π s ω, v s ω⟫) t ω :=
+    AdaptedDrift.driftPath_nonneg (fun s ↦ slack_nonneg hπK hδ hd s ω) t
+  have h1 : (1 : ℝ) ≤ Real.exp (driftPath (fun s ω ↦ d s ω + ⟪π s ω, v s ω⟫) t ω) :=
+    Real.one_le_exp hD
+  exact le_mul_of_one_le_right (mul_nonneg hw (le_of_lt (Real.exp_pos _))) h1
+
+/-- **Optimality transfer** (Cvitanić–Karatzas): if a fraction `π` in `K` maximises the expected
+logarithmic wealth among admissible fractions in the auxiliary market, and the fraction `π₀`
+meets the certificate `d + ⟪π₀, v⟫ = 0`, then `π₀` maximises it in the constrained market. -/
+theorem integral_log_constrained_le_of_auxiliary_optimal {w : ℝ} (hw : 0 < w)
+    {π₀ : ℝ≥0 → Ω → EuclideanSpace ℝ ι}
+    {g₀ : ∀ j, PathwiseSquareIntegrable ℱ t fun s ω ↦ noiseExposure (S s ω) (π₀ s ω) j}
+    (hπK : ∀ s ω, π s ω ∈ K) (hδ : ∀ s ω, supportGap K (v s ω) ≠ ∞)
+    (hd : ∀ s ω, d s ω = (supportGap K (v s ω)).toReal)
+    (hcert : ∀ s ω, d s ω + ⟪π₀ s ω, v s ω⟫ = 0)
+    (hint₁ : ∀ ω, IntegrableOn (fun s ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω))
+      (Set.Ioc 0 ↑t) timeMeasure)
+    (hint₂ : ∀ ω, IntegrableOn (fun s ↦ d s ω + ⟪π s ω, v s ω⟫) (Set.Ioc 0 ↑t) timeMeasure)
+    (hintD : Integrable (fun ω ↦ driftPath (fun s ω' ↦ d s ω' + ⟪π s ω', v s ω'⟫) t ω) μ)
+    (hint : Integrable (fun ω ↦ Real.log (fractionWealth hB t w
+      (fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω))
+      (fun s ω ↦ noiseExposure (S s ω) (π s ω)) g ω)) μ)
+    (hopt : ∫ ω, Real.log (fractionWealth hB t w
+        (fun s ω ↦ fractionRate (ρ s ω + d s ω)
+          (b s ω + v s ω + d s ω • oneVec) (S s ω) (π s ω))
+        (fun s ω ↦ noiseExposure (S s ω) (π s ω)) g ω) ∂μ
+      ≤ ∫ ω, Real.log (fractionWealth hB t w
+        (fun s ω ↦ fractionRate (ρ s ω + d s ω)
+          (b s ω + v s ω + d s ω • oneVec) (S s ω) (π₀ s ω))
+        (fun s ω ↦ noiseExposure (S s ω) (π₀ s ω)) g₀ ω) ∂μ) :
+    ∫ ω, Real.log (fractionWealth hB t w
+        (fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω))
+        (fun s ω ↦ noiseExposure (S s ω) (π s ω)) g ω) ∂μ
+      ≤ ∫ ω, Real.log (fractionWealth hB t w
+        (fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π₀ s ω))
+        (fun s ω ↦ noiseExposure (S s ω) (π₀ s ω)) g₀ ω) ∂μ := by
+  set A : ℝ≥0 → Ω → ℝ :=
+    fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω) with hA
+  set A' : ℝ≥0 → Ω → ℝ :=
+    fun s ω ↦ fractionRate (ρ s ω + d s ω)
+      (b s ω + v s ω + d s ω • oneVec) (S s ω) (π s ω) with hA'
+  set X : ℝ≥0 → Ω → EuclideanSpace ℝ J :=
+    fun s ω ↦ noiseExposure (S s ω) (π s ω) with hX
+  set D : ℝ≥0 → Ω → ℝ := fun s ω ↦ d s ω + ⟪π s ω, v s ω⟫ with hD
+  set A₀ : ℝ≥0 → Ω → ℝ :=
+    fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π₀ s ω) with hA₀
+  set A'₀ : ℝ≥0 → Ω → ℝ :=
+    fun s ω ↦ fractionRate (ρ s ω + d s ω)
+      (b s ω + v s ω + d s ω • oneVec) (S s ω) (π₀ s ω) with hA'₀
+  set X₀ : ℝ≥0 → Ω → EuclideanSpace ℝ J :=
+    fun s ω ↦ noiseExposure (S s ω) (π₀ s ω) with hX₀
+  have hWaux : ∀ ω, fractionWealth hB t w A' X g ω
+      = fractionWealth hB t w A X g ω * Real.exp (driftPath D t ω) :=
+    fun ω ↦ congrFun (fractionWealth_auxiliary_eq hB hint₁ hint₂) ω
+  have hwpos : ∀ ω, 0 < fractionWealth hB t w A X g ω := fun ω ↦ mul_pos hw (Real.exp_pos _)
+  have hlog : ∀ ω, Real.log (fractionWealth hB t w A' X g ω)
+      = Real.log (fractionWealth hB t w A X g ω) + driftPath D t ω := by
+    intro ω
+    rw [hWaux ω, Real.log_mul (ne_of_gt (hwpos ω)) (ne_of_gt (Real.exp_pos _)),
+      Real.log_exp]
+  have hsum : ∫ ω, Real.log (fractionWealth hB t w A' X g ω) ∂μ
+      = ∫ ω, Real.log (fractionWealth hB t w A X g ω) ∂μ + ∫ ω, driftPath D t ω ∂μ := by
+    rw [integral_congr_ae (Eventually.of_forall hlog), integral_add hint hintD]
+  have hDnn : 0 ≤ ∫ ω, driftPath D t ω ∂μ :=
+    integral_nonneg fun ω ↦ AdaptedDrift.driftPath_nonneg
+      (fun s ↦ slack_nonneg hπK hδ hd s ω) t
+  have hEq₀ : fractionWealth hB t w A'₀ X₀ g₀ = fractionWealth hB t w A₀ X₀ g₀ :=
+    fractionWealth_congr_of_slack_eq_zero hB (g := g₀) hcert
+  calc ∫ ω, Real.log (fractionWealth hB t w A X g ω) ∂μ
+      ≤ ∫ ω, Real.log (fractionWealth hB t w A' X g ω) ∂μ := by
+        rw [hsum]; exact le_add_of_nonneg_right hDnn
+    _ ≤ ∫ ω, Real.log (fractionWealth hB t w A'₀ X₀ g₀ ω) ∂μ := hopt
+    _ = ∫ ω, Real.log (fractionWealth hB t w A₀ X₀ g₀ ω) ∂μ := by rw [hEq₀]
+
+end WealthIdentity
 
 end MathFinLib.ConstrainedAuxiliaryMarket

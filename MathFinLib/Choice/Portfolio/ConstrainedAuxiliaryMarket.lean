@@ -54,8 +54,8 @@ for `t ≥ 0` carry the two perturbation arguments of the logarithmic case.
 * `ConstrainedAuxiliaryMarket.pathwiseSquareIntegrable_exposure`: the noise channel processes of
   a fraction process in an elliptic market are square integrable along the paths.
 * `ConstrainedAuxiliaryMarket.fractionRate_auxiliary_eq`: the auxiliary market's rate of the
-  same fractions exceeds the constrained one by the slack `δ + ⟪π, v⟫`.
-* `ConstrainedAuxiliaryMarket.slack_nonneg`: the slack of fractions inside `K` is nonnegative.
+  same fractions exceeds the constrained one by the slack `δ + ⟪π, v⟫`, which is nonnegative
+  for fractions in `K`.
 * `ConstrainedAuxiliaryMarket.fractionWealth_auxiliary_eq`: the auxiliary wealth equals the
   constrained wealth times the exponential of the integrated slack.
 * `ConstrainedAuxiliaryMarket.fractionWealth_congr_of_slack_eq_zero`: on the certificate the two
@@ -108,87 +108,97 @@ section SupportGap
 variable {K : Set (EuclideanSpace ℝ ι)} {v w : EuclideanSpace ℝ ι} {π : EuclideanSpace ℝ ι}
   {c : ℝ≥0∞}
 
-theorem ofReal_le_supportGap (hπ : π ∈ K) :
+private theorem ofReal_le_supportGap (hπ : π ∈ K) :
     ENNReal.ofReal (-(⟪π, v⟫)) ≤ supportGap K v :=
   le_iSup₂_of_le π hπ le_rfl
 
-theorem supportGap_le (hc : ∀ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫)) ≤ c) :
+private theorem supportGap_le (hc : ∀ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫)) ≤ c) :
     supportGap K v ≤ c :=
   iSup₂_le hc
-
-omit [Fintype ι] in
-private lemma supGap_eq_zero_iff (g : EuclideanSpace ℝ ι → ℝ≥0∞) :
-    (⨆ π ∈ K, g π) = 0 ↔ ∀ π ∈ K, g π = 0 := by
-  constructor
-  · intro h π hπ
-    exact le_antisymm ((le_iSup₂_of_le π hπ le_rfl).trans h.le) bot_le
-  · intro h
-    exact le_antisymm (iSup₂_le fun π hπ ↦ (h π hπ).le) bot_le
-
-omit [Fintype ι] in
-private lemma ciSup_mul_eq {g : EuclideanSpace ℝ ι → ℝ≥0∞} (a : ℝ≥0∞) :
-    (⨆ π ∈ K, a * g π) = a * ⨆ π ∈ K, g π := by
-  by_cases hK : K = ∅
-  · subst hK
-    have hR : (a * ⨆ π ∈ (∅ : Set (EuclideanSpace ℝ ι)), g π) = 0 := by
-      have h0 : (⨆ π ∈ (∅ : Set (EuclideanSpace ℝ ι)), g π) ≤ 0 :=
-        iSup₂_le fun π hπ ↦ absurd hπ (notMem_empty π)
-      rw [le_antisymm h0 bot_le, mul_zero]
-    rw [hR]
-    exact le_antisymm (iSup₂_le fun π hπ ↦ absurd hπ (notMem_empty π)) bot_le
-  by_cases ha0 : a = 0
-  · subst ha0
-    refine le_antisymm (iSup₂_le fun π _ ↦ (zero_mul _).le.trans bot_le) ?_
-    rw [zero_mul]
-    exact bot_le
-  rcases eq_top_or_lt_top a with hat | hat
-  · subst hat
-    by_cases hs : ⨆ π ∈ K, g π = 0
-    · rw [hs, mul_zero]
-      exact le_antisymm (iSup₂_le fun π hπ ↦ by
-        have hg : g π = 0 := (supGap_eq_zero_iff g).1 hs π hπ
-        rw [hg, mul_zero]) bot_le
-    · obtain ⟨π₀, hπ₀, hg₀⟩ : ∃ π₀ ∈ K, g π₀ ≠ 0 := by
-        by_contra hc
-        refine hs (le_antisymm (iSup₂_le fun π hπ ↦ ?_) bot_le)
-        have hg0 : g π = 0 := by
-          by_contra hg'
-          exact hc ⟨π, hπ, hg'⟩
-        exact hg0.le
-      rw [ENNReal.top_mul hs]
-      refine le_antisymm le_top ?_
-      have h1 : ((⊤ : ℝ≥0∞) * g π₀) ≤ ⨆ π ∈ K, ((⊤ : ℝ≥0∞) * g π) := le_iSup₂_of_le π₀ hπ₀ le_rfl
-      rw [ENNReal.top_mul hg₀] at h1
-      exact h1
-  · have hbound1 : ∀ π ∈ K, g π ≤ ⨆ π ∈ K, g π := fun π hπ ↦ le_iSup₂_of_le π hπ le_rfl
-    have hbound2 : ∀ π ∈ K, a * g π ≤ ⨆ π ∈ K, a * g π := fun π hπ ↦ le_iSup₂_of_le π hπ le_rfl
-    refine le_antisymm (iSup₂_le fun π hπ ↦ mul_le_mul_right (hbound1 π hπ) a) ?_
-    have hbound : ∀ π ∈ K, g π ≤ a⁻¹ * ⨆ π ∈ K, a * g π := fun π hπ ↦
-      calc g π = 1 * g π := (one_mul _).symm
-        _ = (a⁻¹ * a) * g π := by rw [← ENNReal.mul_inv_cancel ha0 hat.ne, mul_comm a⁻¹ a]
-        _ = a⁻¹ * (a * g π) := mul_assoc _ _ _
-        _ ≤ a⁻¹ * ⨆ π ∈ K, a * g π := mul_le_mul_right (hbound2 π hπ) _
-    have hs_le : ⨆ π ∈ K, g π ≤ a⁻¹ * ⨆ π ∈ K, a * g π := iSup₂_le hbound
-    calc a * ⨆ π ∈ K, g π
-        ≤ a * (a⁻¹ * ⨆ π ∈ K, a * g π) := mul_le_mul_right hs_le a
-      _ = (a * a⁻¹) * ⨆ π ∈ K, a * g π := (mul_assoc _ _ _).symm
-      _ = ⨆ π ∈ K, a * g π := by rw [ENNReal.mul_inv_cancel ha0 hat.ne, one_mul]
-
-private lemma ofReal_inner_smul_eq (a : ℝ) (ha : 0 ≤ a) (p : EuclideanSpace ℝ ι) :
-    ENNReal.ofReal (-⟪p, a • v⟫) = ENNReal.ofReal a * ENNReal.ofReal (-⟪p, v⟫) := by
-  rw [real_inner_smul_right, ← mul_neg, ENNReal.ofReal_mul ha]
 
 /-- The premium is positively homogeneous: `δ(λ v) = λ δ(v)` for `λ ≥ 0`. -/
 theorem supportGap_const_smul (a : ℝ) (ha : 0 ≤ a) :
     supportGap K (a • v) = ENNReal.ofReal a * supportGap K v := by
+  have hsmul : ∀ p : EuclideanSpace ℝ ι,
+      ENNReal.ofReal (-⟪p, a • v⟫) = ENNReal.ofReal a * ENNReal.ofReal (-⟪p, v⟫) := fun p ↦ by
+    rw [real_inner_smul_right, ← mul_neg, ENNReal.ofReal_mul ha]
+  have hmul : (⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)))
+      = ENNReal.ofReal a * ⨆ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫)) := by
+    by_cases hK : K = ∅
+    · subst hK
+      have hR : (ENNReal.ofReal a
+          * ⨆ π ∈ (∅ : Set (EuclideanSpace ℝ ι)), ENNReal.ofReal (-(⟪π, v⟫))) = 0 := by
+        have h0 : (⨆ π ∈ (∅ : Set (EuclideanSpace ℝ ι)), ENNReal.ofReal (-(⟪π, v⟫))) ≤ 0 :=
+          iSup₂_le fun π hπ ↦ absurd hπ (notMem_empty π)
+        rw [le_antisymm h0 bot_le, mul_zero]
+      rw [hR]
+      exact le_antisymm (iSup₂_le fun π hπ ↦ absurd hπ (notMem_empty π)) bot_le
+    by_cases ha0 : ENNReal.ofReal a = 0
+    · rw [ha0]
+      refine le_antisymm (iSup₂_le fun π _ ↦ ?_) ?_
+      · rw [zero_mul]
+        exact bot_le
+      · rw [zero_mul]
+        exact bot_le
+    rcases eq_top_or_lt_top (ENNReal.ofReal a) with hat | hat
+    · rw [hat]
+      by_cases hs : ⨆ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫)) = 0
+      · rw [hs, mul_zero]
+        exact le_antisymm (iSup₂_le fun π hπ ↦ by
+          have hg : ENNReal.ofReal (-(⟪π, v⟫)) = 0 :=
+            le_antisymm ((le_iSup₂_of_le π hπ le_rfl).trans hs.le) bot_le
+          rw [hg, mul_zero]) bot_le
+      · obtain ⟨π₀, hπ₀, hg₀⟩ : ∃ π₀ ∈ K, ENNReal.ofReal (-(⟪π₀, v⟫)) ≠ 0 := by
+          by_contra hc
+          refine hs (le_antisymm (iSup₂_le fun π hπ ↦ ?_) bot_le)
+          have hg0 : ENNReal.ofReal (-(⟪π, v⟫)) = 0 := by
+            by_contra hg'
+            exact hc ⟨π, hπ, hg'⟩
+          exact hg0.le
+        rw [ENNReal.top_mul hs]
+        refine le_antisymm le_top ?_
+        have h1 : ((⊤ : ℝ≥0∞) * ENNReal.ofReal (-(⟪π₀, v⟫)))
+            ≤ ⨆ π ∈ K, (⊤ : ℝ≥0∞) * ENNReal.ofReal (-(⟪π, v⟫)) :=
+          le_iSup₂_of_le π₀ hπ₀ le_rfl
+        rw [ENNReal.top_mul hg₀] at h1
+        exact h1
+    · have hbound1 : ∀ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫)) ≤ ⨆ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫)) :=
+        fun π hπ ↦ le_iSup₂_of_le π hπ le_rfl
+      have hbound2 : ∀ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫))
+          ≤ ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) :=
+        fun π hπ ↦ le_iSup₂_of_le π hπ le_rfl
+      refine le_antisymm (iSup₂_le fun π hπ ↦ mul_le_mul_right (hbound1 π hπ) (ENNReal.ofReal a)) ?_
+      have hbound : ∀ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫))
+          ≤ (ENNReal.ofReal a)⁻¹ * ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) :=
+        fun π hπ ↦
+        calc ENNReal.ofReal (-(⟪π, v⟫))
+            = 1 * ENNReal.ofReal (-(⟪π, v⟫)) := (one_mul _).symm
+          _ = ((ENNReal.ofReal a)⁻¹ * ENNReal.ofReal a) * ENNReal.ofReal (-(⟪π, v⟫)) := by
+              rw [← ENNReal.mul_inv_cancel ha0 hat.ne,
+                mul_comm (ENNReal.ofReal a)⁻¹ (ENNReal.ofReal a)]
+          _ = (ENNReal.ofReal a)⁻¹ * (ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫))) :=
+            mul_assoc _ _ _
+          _ ≤ (ENNReal.ofReal a)⁻¹ * ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) :=
+            mul_le_mul_right (hbound2 π hπ) _
+      have hs_le : ⨆ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫))
+          ≤ (ENNReal.ofReal a)⁻¹ * ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) :=
+        iSup₂_le hbound
+      calc ENNReal.ofReal a * ⨆ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫))
+          ≤ ENNReal.ofReal a
+              * ((ENNReal.ofReal a)⁻¹ * ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫))) :=
+            mul_le_mul_right hs_le (ENNReal.ofReal a)
+        _ = (ENNReal.ofReal a * (ENNReal.ofReal a)⁻¹)
+              * ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) := (mul_assoc _ _ _).symm
+        _ = ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) := by
+              rw [ENNReal.mul_inv_cancel ha0 hat.ne, one_mul]
   simp only [supportGap]
   refine le_antisymm (iSup₂_le fun π hπ ↦ ?_) ?_
-  · rw [ofReal_inner_smul_eq a ha]
+  · rw [hsmul π]
     exact mul_le_mul_right (ofReal_le_supportGap hπ) _
-  · refine Eq.trans_le (ciSup_mul_eq _).symm (iSup₂_le fun p hp ↦ ?_)
-    have hb : ENNReal.ofReal (-⟪p, a • v⟫) ≤ ⨆ π ∈ K, ENNReal.ofReal (-⟪π, a • v⟫) :=
+  · refine Eq.trans_le hmul.symm (iSup₂_le fun p hp ↦ ?_)
+    have hb : ENNReal.ofReal (-(⟪p, a • v⟫)) ≤ ⨆ π ∈ K, ENNReal.ofReal (-⟪π, a • v⟫) :=
       le_iSup₂_of_le p hp le_rfl
-    exact (ofReal_inner_smul_eq a ha p).symm.le.trans hb
+    exact (hsmul p).symm.le.trans hb
 
 /-- The premium is subadditive along nonnegative scalings: `δ(v + t w) ≤ δ(v) + t δ(w)` for
 `t ≥ 0`. -/
@@ -206,11 +216,11 @@ theorem supportGap_const_smul_add_le (t : ℝ) (ht : 0 ≤ t) :
     _ ≤ supportGap K v + ENNReal.ofReal t * supportGap K w :=
         add_le_add (ofReal_le_supportGap hπ) (mul_le_mul_right (ofReal_le_supportGap hπ) _)
 
-theorem ofReal_inner_le (hδ : supportGap K v ≠ ∞) (hπ : π ∈ K) :
+private theorem ofReal_inner_le (hδ : supportGap K v ≠ ∞) (hπ : π ∈ K) :
     -⟪π, v⟫ ≤ (supportGap K v).toReal :=
   (ENNReal.ofReal_le_iff_le_toReal hδ).1 (ofReal_le_supportGap hπ)
 
-theorem supportGap_zero (h0 : (0 : EuclideanSpace ℝ ι) ∈ K) : supportGap K 0 = 0 := by
+private theorem supportGap_zero (h0 : (0 : EuclideanSpace ℝ ι) ∈ K) : supportGap K 0 = 0 := by
   refine le_antisymm (iSup₂_le fun π _ ↦ ?_) ?_
   · rw [inner_zero_right, neg_zero, ENNReal.ofReal_zero]
   · have := ofReal_le_supportGap (K := K) (v := 0) h0
@@ -218,8 +228,9 @@ theorem supportGap_zero (h0 : (0 : EuclideanSpace ℝ ι) ∈ K) : supportGap K 
     exact this
 
 /-- The premium, as a function of `v`, is Borel measurable: the supremum over `K` equals the
-supremum over a countable dense sequence in `K`. -/
-theorem measurable_supportGap : Measurable (supportGap K) := by
+supremum over a countable dense sequence in `K`. It stays private until a consumer publishes
+it. -/
+private theorem measurable_supportGap : Measurable (supportGap K) := by
   by_cases hK : K = ∅
   · subst hK
     have hc : ∀ v, supportGap (∅ : Set (EuclideanSpace ℝ ι)) v = ⊥ := fun v ↦
@@ -416,13 +427,13 @@ private lemma measurable_fractionRate {α : Type*} {mα : MeasurableSpace α}
   exact (hrm.add (Measurable.inner hpm hbv)).sub (hnorm.div measurable_const)
 
 theorem stronglyPredictable_fractionRate (hρ : IsStronglyPredictable ℱ ρ)
-    (hπ : IsFractionProcess ℱ T π) (hb : IsStronglyPredictable ℱ b)
-    (hS : ∀ i j, IsStronglyPredictable ℱ fun t ω ↦ S t ω i j) :
+    (hπ : IsFractionProcess ℱ T π) (hm : IsEllipticMarket ℱ b S ε L) :
     IsStronglyPredictable ℱ fun t ω ↦ fractionRate (ρ t ω) (b t ω) (S t ω) (π t ω) :=
   (measurable_fractionRate (mα := ℱ.predictable)
     (r := fun z : ℝ≥0 × Ω ↦ ρ z.1 z.2) (m := fun z : ℝ≥0 × Ω ↦ b z.1 z.2)
     (p := fun z : ℝ≥0 × Ω ↦ π z.1 z.2) (S := fun z : ℝ≥0 × Ω ↦ S z.1 z.2)
-    hρ.measurable hb.measurable hπ.1.measurable (fun i j ↦ (hS i j).measurable)).stronglyMeasurable
+    hρ.measurable hm.drift.measurable hπ.1.measurable
+    (fun i j ↦ (hm.volatility i j).measurable)).stronglyMeasurable
 
 end FractionWealth
 
@@ -457,8 +468,8 @@ theorem fractionRate_auxiliary_eq (r : ℝ) (m : EuclideanSpace ℝ ι) (S : Mat
 
 omit mΩ in
 /-- The slack of fractions inside `K` is nonnegative: this is why the auxiliary wealth
-dominates. -/
-theorem slack_nonneg (hπK : ∀ s ω, π s ω ∈ K) (hδ : ∀ s ω, supportGap K (v s ω) ≠ ∞)
+dominates. The bound stays private: the wealth theorems below are its public interface. -/
+private theorem slack_nonneg (hπK : ∀ s ω, π s ω ∈ K) (hδ : ∀ s ω, supportGap K (v s ω) ≠ ∞)
     (hd : ∀ s ω, d s ω = (supportGap K (v s ω)).toReal) (s : ℝ≥0) (ω : Ω) :
     0 ≤ d s ω + ⟪π s ω, v s ω⟫ := by
   have h1 := ofReal_inner_le (hδ s ω) (hπK s ω)

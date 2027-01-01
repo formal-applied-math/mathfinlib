@@ -689,9 +689,11 @@ Corpus 1661 → 1662 entries. `sc-stochastic-fubini-levy`
 Poisson random measure `N` with σ-finite mark-intensity `ν`, a Bochner-integrable family
 `φ : A → levyClosure N` with jointly integrable representatives `ψ` on
 `μ ⊗ (P.prod (referenceIntensity ν))`, the parameter integral of the compensated integrals is
-the compensated integral of the representative `g` (`stochFubini_levy`), and, with `g` the
-parameter integral of `φ` taken in the closure, the compensated integral of the parameter
-integral (`stochFubini_levy_integral`). Full entry. The route: the abstract
+the compensated integral of the representative `g` (`stochFubini_levy`); the companion
+`stochFubini_levy_integral`, `∫ a, itoLevyIntegralL2 N (φ a) ∂μ = itoLevyIntegralL2 N
+(∫ a, φ a ∂μ)` with the parameter integral taken in the closure, hypothesises no
+representatives — it is `ContinuousLinearMap.integral_comp_comm` at the compensated integral,
+using the closure completeness. Full entry. The route: the abstract
 `stochFubini_ofCLM`, generalised here from a finite to a σ-finite measure — its representative
 lemma tests set integrals over sets of finite measure only — and applied to the composite of
 `itoLevyIntegralL2 N` with the orthogonal projection onto `levyClosure N` — the closure gains

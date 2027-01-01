@@ -33,7 +33,8 @@ from a finite to a σ-finite measure space is part of this delivery, in `Stochas
   `p ↦ ∫ a, ψ a p ∂μ`.
 * `stochFubini_levy_integral`: the parameter-integral form,
   `∫ a, itoLevyIntegralL2 N (φ a) ∂μ = itoLevyIntegralL2 N (∫ a, φ a ∂μ)`, the parameter
-  integral on the right taken in `levyClosure N`.
+  integral on the right taken in `levyClosure N`: a direct corollary of the compensated
+  integral's continuity on the closure, with no representatives hypothesised.
 
 ## References
 
@@ -104,31 +105,16 @@ theorem stochFubini_levy (N : PoissonRandomMeasure P ν)
           hφamb ψ hψ hφψ _ hg
     _ = itoLevyIntegralL2 N g := comp_projection_itoLevyIntegralL2_apply N g
 
+omit [SFinite μ] in
 /-- **The parameter-integral form.** The parameter integral of the compensated integrals is
-the compensated integral of the parameter integral, the latter taken in `levyClosure N`
-(equivalently in the ambient `L²(dP ⊗ dν̂)`, by continuity of the inclusion): the Bochner
-integral of a family staying in a closed subspace stays in the subspace, and the
-σ-finite representative lemma identifies it with the pointwise parameter integral of the
-representatives. -/
+the compensated integral of the parameter integral, the latter taken in `levyClosure N` (the
+Bochner integral of a family staying in a closed subspace stays in the subspace, and the
+compensated integral is continuous linear on the closure). No representatives are
+hypothesised; the representative refinement of this identity is `stochFubini_levy`. -/
 theorem stochFubini_levy_integral (N : PoissonRandomMeasure P ν)
-    (φ : A → levyClosure N) (hφ : Integrable φ μ)
-    (ψ : A → Ω × (ℝ × E) → ℝ)
-    (hψ : JointIntegrable ψ μ (P.prod (referenceIntensity ν)))
-    (hφψ : ∀ᵐ a ∂μ, ⇑(φ a).1 =ᵐ[P.prod (referenceIntensity ν)] ψ a) :
-    ∫ a, itoLevyIntegralL2 N (φ a) ∂μ = itoLevyIntegralL2 N (∫ a, φ a ∂μ) := by
-  have hintamb : (∫ a, ((φ a : levyClosure N) :
-        Lp ℝ 2 (P.prod (referenceIntensity ν))) ∂μ)
-      = ((∫ a, φ a ∂μ : levyClosure N) :
-        Lp ℝ 2 (P.prod (referenceIntensity ν))) :=
-    (levyClosure N).subtypeL.integral_comp_comm hφ
-  have hg : ⇑((∫ a, φ a ∂μ : levyClosure N) :
-        Lp ℝ 2 (P.prod (referenceIntensity ν)))
-      =ᵐ[P.prod (referenceIntensity ν)] fun p ↦ ∫ a, ψ a p ∂μ := by
-    rw [← hintamb]
-    exact coeFn_integral_ae_eq (fun a ↦ ((φ a : levyClosure N) :
-      Lp ℝ 2 (P.prod (referenceIntensity ν))))
-      (integrable_coe_levyClosure N φ hφ) ψ hψ hφψ
-  exact stochFubini_levy N φ hφ ψ hψ hφψ _ hg
+    (φ : A → levyClosure N) (hφ : Integrable φ μ) :
+    ∫ a, itoLevyIntegralL2 N (φ a) ∂μ = itoLevyIntegralL2 N (∫ a, φ a ∂μ) :=
+  (itoLevyIntegralL2 N).integral_comp_comm hφ
 
 end StochasticFubini
 end MathFinLib

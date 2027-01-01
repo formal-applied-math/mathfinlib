@@ -17,8 +17,9 @@ public import Mathlib.MeasureTheory.Measure.SeparableMeasure
 # Stochastic Fubini for an `L²`-continuous linear map
 
 A stochastic integral on a σ-finite measure space `(S, m)` is a continuous linear map
-`I : Lp ℝ 2 m →L[ℝ] F` (the Wiener, Itô and Lévy integrals all are, in `F = Lp ℝ 2 P`; the Wiener
-and Itô cases are instantiated in `StochasticFubiniIto`, the Lévy case in `StochasticFubiniLevy`).
+`I : Lp ℝ 2 m →L[ℝ] F` (the Wiener and Itô integrals are, in `F = Lp ℝ 2 P`; the Lévy case is
+a continuous linear map on a closed subspace of the ambient `L²` and reaches this theorem
+through the orthogonal projection onto it — `StochasticFubiniLevy`).
 A parameter integral `∫ φ u dν(u)` of
 `L²`-valued integrands commutes with `I`, because `I` is
 continuous linear (`ContinuousLinearMap.integral_comp_comm`). What makes this the *stochastic

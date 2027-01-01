@@ -161,6 +161,13 @@ section Expectation
 
 variable {τ a b K : ℝ} {μ θ ν : Measure ℝ} {Q : Measure ((ℝ × ℝ) × ℝ)}
 
+/-- First and log moments suffice to price the terminal tail purchase. -/
+theorem integrable_logChordTail [IsFiniteMeasure ν] (hiY : Integrable id ν)
+    (hlogY : Integrable Real.log ν) : Integrable (logChordTail τ a b) ν := by
+  have hc := (integrable_const (-(2 / τ) * Real.log a)).fun_add
+    ((hiY.sub (integrable_const a)).const_mul (logChordSlope τ a b))
+  exact ((hlogY.const_mul (-(2 / τ))).sub hc).pos_part
+
 private theorem info_le : info ≤ (inferInstance : MeasurableSpace ((ℝ × ℝ) × ℝ)) :=
   measurable_fst.comap_le
 
@@ -300,10 +307,7 @@ theorem two_mul_strike_mul_callTransform_le_logChordTail [IsProbabilityMeasure �
     (hlogX : Integrable Real.log μ) (hlogY : Integrable Real.log ν)
     (hV2 : Integrable (fun v ↦ v ^ 2) θ) :
     (2 * K) * callTransform θ K ≤ ∫ y, logChordTail τ a b y ∂ν := by
-  have hi : Integrable (logChordTail τ a b) ν := by
-    have hc := (integrable_const (-(2 / τ) * Real.log a)).fun_add
-      ((hiY.sub (integrable_const a)).const_mul (logChordSlope τ a b))
-    exact ((hlogY.const_mul (-(2 / τ))).sub hc).pos_part
+  have hi : Integrable (logChordTail τ a b) ν := integrable_logChordTail hiY hlogY
   have ht : Integrable (fun ω ↦ logChordTail τ a b (Y ω)) Q := hQ.1.integrable_Y hi
   have he : ∫ ω, logChordTail τ a b (Y ω) ∂Q = ∫ y, logChordTail τ a b y ∂ν :=
     hQ.1.integral_Y hi.aestronglyMeasurable

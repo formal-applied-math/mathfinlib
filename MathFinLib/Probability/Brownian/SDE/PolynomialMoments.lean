@@ -44,8 +44,8 @@ square-root, geometric Brownian and Jacobi-type equations are all of this form.
 ## References
 
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 14, Calculation 14.4
-  and eq. (14.1), (14.2): the Ornstein–Uhlenbeck case; the matrix printed there is the transpose of
-  `momentMatrix`
+  and eq. (14.1), (14.2): the Ornstein–Uhlenbeck case (the matrix printed there is the transpose of
+  `momentMatrix`); Calculation 14.9: which drifts and volatilities preserve polynomials
 * [J. C. Cox, J. E. Ingersoll and S. A. Ross, *A Theory of the Term Structure of Interest
   Rates*][CoxIngersollRoss1985]: the variance of the square-root rate from a constant start
 
@@ -77,7 +77,7 @@ theorem eval_diffusionGenerator (b₀ b₁ c₀ c₁ c₂ : ℝ) (p : ℝ[X]) (x
       + 1 / 2 * (c₀ + c₁ * x + c₂ * x ^ 2) * (derivative (derivative p)).eval x := by
   simp [diffusionGenerator]
 
-/-- **A diffusion generator preserves the degree of every polynomial exactly when its drift `μ` is
+/-- **A diffusion generator raises the degree of no polynomial exactly when its drift `μ` is
 affine and its squared volatility `s` is at most quadratic.** Neither function is assumed to be a
 polynomial, or even measurable. -/
 theorem forall_exists_natDegree_le_iff_affine_quadratic (μ s : ℝ → ℝ) :
@@ -507,21 +507,111 @@ private theorem hasDerivWithinAt_moments (hBc : ∀ j ω, Continuous fun t ↦ B
     norm_num
     ring
 
-/-- **The mean of the square-root diffusion**: `E V t = θ + (E y - θ) e^{-κ t}`, for a nonnegative
-square-integrable start and `κ θ ≥ 0`. -/
+/-- **The mean of the square-root diffusion**: `E V t = θ + (E y - θ) e^{-κ t}`, for a
+square-integrable start. Neither a sign of the start nor of `κ θ` is needed: the drift is affine on
+the whole line. For the squared Ornstein–Uhlenbeck construction of the process, `cirVariance_mean`
+states the same formula. -/
 theorem integral_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (h : IsSquareRootDiffusion hB κ θ β T y V) (hy : MemLp y 2 μ) (hκθ : 0 ≤ κ * θ)
-    (hy0 : ∀ᵐ ω ∂μ, 0 ≤ y ω) {t : ℝ≥0} (ht : t ≤ T) :
+    (h : IsSquareRootDiffusion hB κ θ β T y V) (hy : MemLp y 2 μ) {t : ℝ≥0} (ht : t ≤ T) :
     ∫ ω, V t ω ∂μ = θ + (∫ ω, y ω ∂μ - θ) * Real.exp (-(κ * t)) := by
-  obtain ⟨⟨hc, -⟩, hd⟩ := h.hasDerivWithinAt_moments hBc hy hκθ hy0
-  set m := fun s : ℝ ↦ ∫ ω, V s.toNNReal ω ^ 1 ∂μ with hm
+  set S : Ω → ℝ≥0∞ := fun ω ↦ runningSup (fun s ↦ V s ω) T
+  have hS : Measurable S := measurable_runningSup (fun s ↦ (h.adapted s).mono (ℱ.le s))
+    h.continuous measurable_const measurable_id
+  have hS2 : ∫⁻ ω, S ω ^ 2 ∂μ ≠ ∞ :=
+    (holderCoeff_squareRoot κ θ β T).lintegral_runningSup_sq_ne_top hBc h hy
+  have hae : ∀ᵐ ω ∂μ, S ω ≠ ∞ := (ae_lt_top (hS.pow_const 2) hS2).mono fun ω hω h' ↦ by
+    simp [h'] at hω
+  -- `1 + S²` is integrable and dominates `1`, `|V|` and hence the coefficients
+  set R : Ω → ℝ := fun ω ↦ 1 + (S ω ^ 2).toReal with hR
+  have hRi : Integrable R μ := (integrable_const 1).add
+    (integrable_toReal_of_lintegral_ne_top (hS.pow_const 2).aemeasurable hS2)
+  have hR1 (ω : Ω) : 1 ≤ R ω := le_add_of_nonneg_right ENNReal.toReal_nonneg
+  have hVR : ∀ᵐ ω ∂μ, ∀ s ≤ T, |V s ω| ≤ R ω := hae.mono fun ω hω s hs ↦ by
+    have h1 : |V s ω| ≤ (S ω).toReal := by
+      rw [← Real.norm_eq_abs, ← toReal_eNorm]
+      exact ENNReal.toReal_mono hω (enorm_le_runningSup (fun s ↦ V s ω) hs)
+    rw [hR]
+    dsimp only
+    rw [ENNReal.toReal_pow]
+    nlinarith [sq_nonneg ((S ω).toReal - 1 / 2)]
+  have hVm : Measurable (Function.uncurry V) :=
+    (stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable (u := V) h.continuous
+      fun s ↦ (h.adapted s).mono (ℱ.le s)).measurable
+  have hbound (a : ℝ≥0 → Ω → ℝ) (c : ℝ)
+      (hc : ∀ᵐ ω ∂μ, ∀ s ≤ T, ‖a s ω‖ₑ ≤ ENNReal.ofReal (c * R ω)) :
+      ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖a s ω‖ₑ ∂timeMeasure ∂μ ≠ ∞ := by
+    refine ne_top_of_le_ne_top (ENNReal.mul_ne_top (hRi.const_mul c).lintegral_lt_top.ne
+      (ENNReal.coe_ne_top (r := T))) ?_
+    rw [← lintegral_mul_const' _ _ ENNReal.coe_ne_top]
+    refine lintegral_mono_ae (hc.mono fun ω hω ↦ ?_)
+    refine (setLIntegral_mono' measurableSet_Ioc fun s hs ↦ hω s hs.2).trans_eq (by
+      rw [setLIntegral_const, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
+        ENNReal.ofReal_coe_nnreal])
+  set m : ℝ → ℝ := fun s ↦ ∫ ω, V s.toNNReal ω ∂μ with hm
   have h0 : m 0 = ∫ ω, y ω ∂μ := by
-    simp only [hm, pow_one, Real.toNNReal_zero]
+    simp only [hm, Real.toNNReal_zero]
     exact integral_congr_ae (IsScalarSDESolution.zero_ae hBc h)
+  have hint (s : ℝ≥0) (hs : s ≤ T) : Integrable (V s) μ :=
+    hRi.mono' ((h.adapted s).mono (ℱ.le s)).aestronglyMeasurable (hVR.mono fun ω hω ↦ hω s hs)
+  have hc : ContinuousOn m (Icc 0 (T : ℝ)) :=
+    continuousOn_of_dominated (bound := R)
+      (fun s _ ↦ ((h.adapted _).mono (ℱ.le _)).aestronglyMeasurable)
+      (fun s hs ↦ hVR.mono fun ω hω ↦ hω _ (Real.toNNReal_le_iff_le_coe.2 hs.2)) hRi
+      (ae_of_all _ fun ω ↦ ((h.continuous ω).comp continuous_real_toNNReal).continuousOn)
+  -- Itô's formula in the mean for the identity
+  have heq {u : ℝ} (hu : u ∈ Icc 0 (T : ℝ)) : m u = m 0 + ∫ x in (0)..u, (κ * θ - κ * m x) := by
+    have hle : u.toNNReal ≤ T := Real.toNNReal_le_iff_le_coe.2 hu.2
+    have key := (HasItoDifferential.integral_comp_eq (hB := hB) hBc (h.hasItoDifferential hBc) hVm
+      (measurable_const.mul (measurable_const.sub hVm))
+      (fun j ↦ measurable_const.mul hVm.sqrt)
+      (hbound _ (|κ| * (|θ| + 1)) (hVR.mono fun ω hω s hs ↦ by
+        rw [← ofReal_norm, Real.norm_eq_abs, abs_mul, mul_assoc]
+        refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ (abs_nonneg _))
+        refine (abs_sub _ _).trans ?_
+        nlinarith [hω s hs, hR1 ω, abs_nonneg θ]))
+      (fun j ↦ by
+        have h2 := hbound (fun s ω ↦ (β j * √(V s ω)) ^ 2) (β j ^ 2) (hVR.mono fun ω hω s hs ↦ by
+          rw [← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _), mul_pow]
+          refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _))
+          rcases le_total 0 (V s ω) with h3 | h3
+          · rw [Real.sq_sqrt h3]
+            exact (le_abs_self _).trans (hω s hs)
+          · rw [Real.sqrt_eq_zero_of_nonpos h3, zero_pow two_ne_zero]
+            exact zero_le_one.trans (hR1 ω))
+        simpa only [eNorm_pow] using h2)
+      (f := id) contDiff_id (C₁ := 1) (C₂ := 0) (by simp) (by simp)
+      (hint 0 zero_le) hle).2
+    have hd : deriv (deriv (id : ℝ → ℝ)) = fun _ ↦ 0 := by
+      rw [deriv_id']
+      exact deriv_const' 1
+    simp only [hd, deriv_id, id, one_mul, zero_mul, mul_zero, add_zero] at key
+    have hae' : ∀ s : ℝ≥0, s ≤ T → ∫ ω, κ * (θ - V s ω) ∂μ = κ * θ - κ * m s := fun s hs ↦ by
+      rw [integral_const_mul, integral_sub (integrable_const _) (hint s hs), integral_const,
+        probReal_univ, one_smul, mul_sub]
+      simp only [hm, Real.toNNReal_coe]
+    rw [setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ hae' s (hs.2.trans hle),
+      ItoIntegralL2.timeMeasure_Ioc_eq_interval (g := fun x ↦ κ * θ - κ * m x),
+      Real.coe_toNNReal u hu.1] at key
+    simp only [hm, Real.toNNReal_coe] at key
+    simpa only [hm, Real.toNNReal_zero] using key
+  have hd : ∀ s ∈ Ico 0 (T : ℝ), HasDerivWithinAt m (κ * θ - κ * m s) (Ici s) s := fun s hs ↦ by
+    have hg : ContinuousOn (fun x ↦ κ * θ - κ * m x) (Icc 0 (T : ℝ)) :=
+      continuousOn_const.sub (continuousOn_const.mul hc)
+    have hsI : s ∈ Icc 0 (T : ℝ) := Ico_subset_Icc_self hs
+    have hmem : Icc 0 (T : ℝ) ∈ 𝓝[>] s := mem_of_superset (Ioo_mem_nhdsGT hs.2) fun x hx ↦
+      ⟨hs.1.trans hx.1.le, hx.2.le⟩
+    have hmemI : Icc 0 (T : ℝ) ∈ 𝓝[Ici s] s := mem_of_superset (Ico_mem_nhdsGE hs.2) fun x hx ↦
+      ⟨hs.1.trans hx.1, hx.2.le⟩
+    have hI : HasDerivWithinAt (fun u ↦ ∫ x in (0)..u, (κ * θ - κ * m x)) (κ * θ - κ * m s)
+        (Ici s) s := intervalIntegral.integral_hasDerivWithinAt_right
+      ((hg.mono (by rw [uIcc_of_le hs.1]; exact Icc_subset_Icc_right hs.2.le)).intervalIntegrable)
+      ⟨_, hmem, hg.aestronglyMeasurable measurableSet_Icc⟩ ((hg s hsI).mono_of_mem_nhdsWithin hmem)
+    exact (hI.const_add (m 0)).congr_of_eventuallyEq
+      (mem_of_superset hmemI fun u hu ↦ heq hu) (heq hsI)
   have key := constant_of_has_deriv_right_zero (a := 0) (b := (T : ℝ))
     (f := fun s ↦ (m s - θ) * Real.exp (κ * s))
     ((hc.sub continuousOn_const).mul (by fun_prop))
-    (fun s hs ↦ (((hd s hs).1.sub_const θ).mul
+    (fun s hs ↦ (((hd s hs).sub_const θ).mul
       (((hasDerivAt_id s).const_mul κ).exp.hasDerivWithinAt)).congr_deriv (by
         simp only [id]; ring)) t ⟨t.2, NNReal.coe_le_coe.2 ht⟩
   simp only [mul_zero, Real.exp_zero, mul_one, h0] at key
@@ -552,7 +642,7 @@ theorem variance_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     simp only [hm, Real.toNNReal_zero]
     exact integral_congr_ae (hV0.mono fun ω hω ↦ by simp only [hω])
   have h1 : ∀ s ∈ Icc 0 (T : ℝ), m 1 s = θ + a * Real.exp (-(κ * s)) := fun s hs ↦ by
-    have := h.integral_eq hBc hy hκθ hy0 (Real.toNNReal_le_iff_le_coe.2 hs.2)
+    have := h.integral_eq hBc hy (Real.toNNReal_le_iff_le_coe.2 hs.2)
     simpa only [hm, pow_one, Real.coe_toNNReal s hs.1] using this
   -- `e^{2κs}` times the variance, minus its primitive, is constant
   set F : ℝ → ℝ := fun s ↦ (m 2 s - m 1 s ^ 2) * Real.exp (2 * κ * s)

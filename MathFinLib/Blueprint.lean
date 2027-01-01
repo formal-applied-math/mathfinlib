@@ -1422,9 +1422,9 @@ attribute [blueprint "thm:compensated-poisson-stochastic-integral"
 attribute [blueprint "thm:stochastic-fubini-levy"
   (title := "Stochastic Fubini for the compensated-Poisson integral")
   (uses := ["thm:stochastic-fubini", "thm:compensated-poisson-integral"])
-  (statement := /-- Let $N$ be a Poisson random measure with $\sigma$-finite mark-intensity $\nu$ and let
-  $\int H\,d\tilde N$ be its compensated-Poisson integral on the $L^2$ closure of the marked
-  simple integrands (`itoLevyIntegralL2`). For a Bochner-integrable family $\varphi$ of
+  (statement := /-- Let $N$ be a Poisson random measure with $\sigma$-finite mark-intensity
+  $\nu$ and let $\int H\,d\tilde N$ be its compensated-Poisson integral on the $L^2$ closure of the
+  marked simple integrands (`itoLevyIntegralL2`). For a Bochner-integrable family $\varphi$ of
   integrands in the closure, with representatives $\psi$ jointly measurable on the product of
   the s-finite parameter measure $\mu$ and $dP \otimes d\hat\nu$, and any $g$ in the closure
   representing the integrated integrand $p \mapsto \int \psi_a(p)\,d\mu(a)$,

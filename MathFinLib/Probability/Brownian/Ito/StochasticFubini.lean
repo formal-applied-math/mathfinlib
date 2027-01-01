@@ -23,7 +23,7 @@ A stochastic integral on a σ-finite measure space `(S, m)` is a continuous line
 `I`, because `I` is continuous linear (`ContinuousLinearMap.integral_comp_comm`). What makes this
 the *stochastic Fubini theorem* is the representative of the left side: the Bochner integral
 `∫ φ u dν(u)` in `Lp ℝ 2 m` is the class of the pointwise parameter integral
-`x ↦ ∫ ψ u x dν(u)` of any jointly integrable representatives `ψ u = φ u` (`m`-a.e.).
+`x ↦ ∫ ψ u x dν(u)` of any jointly measurable representatives `ψ u = φ u` (`m`-a.e.).
 `coeFn_integral_ae_eq` proves that representative fact (by testing against indicators of
 measurable sets of finite measure and the scalar Fubini theorem), and `stochFubini_ofCLM`
 combines it with the commutation.
@@ -49,8 +49,8 @@ measurability of `φ` itself holds for a jointly measurable kernel `k` on a coun
 * `stochFubini_ofCLM`: for every continuous linear `I : Lp ℝ 2 m →L[ℝ] F`,
   `∫ u, I (φ u) ∂ν = I g` for any `g ∈ Lp ℝ 2 m` representing `x ↦ ∫ u, ψ u x ∂ν`.
 * `integral_norm_le_norm_mul`: on a finite measure `∫ ‖g‖ ≤ ‖g‖₂ · m(univ)^{1/2}`.
-* `jointIntegrable_of_integrable_lp`: a Bochner integrable `L²`-family with a jointly measurable
-  representative is jointly integrable.
+* `jointIntegrable_of_integrable_lp`: on a finite measure a Bochner integrable `L²`-family with a
+  jointly measurable representative is jointly integrable.
 * `aestronglyMeasurable_toLp_kernel`: a jointly measurable kernel is an a.e. strongly measurable
   map into `Lp ℝ 2 τ` over a countably generated space.
 

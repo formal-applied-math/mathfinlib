@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Data.Finset.Max
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # The probability that the next order-book price move is up
@@ -709,5 +710,218 @@ private lemma upMoveG_recurrence {n : ℕ} (hn : 0 < n) {t : ℝ} (ht : sin (t /
       = (sin ((↑n + 1) * t) + sin (↑(n - 1) * t)) * cos (t / 2) from by ring, hsum,
     mul_div_assoc', div_mul_cancel₀ _ ht]
   ring
+
+/-- The kernel recurrence lifts to the integrands: the four shifted integrands
+sum to four times the kernel. -/
+private lemma upMoveK_sum {n : ℕ} (hn : 0 < n) {q : ℝ} (_hq : 0 < q) (t : ℝ) :
+    upMoveK (n + 1) q t + upMoveK (n - 1) q t
+      + upMoveK n (q + 1) t + upMoveK n (q - 1) t = 4 * upMoveK n q t := by
+  by_cases hsin0 : sin (t / 2) = 0
+  · -- t = 2πk, so every kernel value vanishes
+    obtain ⟨k, hk⟩ := (Real.sin_eq_zero_iff).1 hsin0
+    have ht2 : t = 2 * ((k:ℝ) * π) := by linarith
+    have hzero : ∀ m : ℕ, upMoveG m t = 0 := by
+      intro m
+      unfold upMoveG
+      rw [(Real.sin_eq_zero_iff).2 ⟨(2:ℤ) * k * (m:ℤ), by rw [ht2]; push_cast; ring⟩,
+        zero_mul, zero_div]
+    have hK : ∀ m : ℕ, ∀ r : ℝ, upMoveK m r t = 0 := by
+      intro m r
+      unfold upMoveK
+      rw [hzero m, mul_zero]
+    rw [hK (n + 1) q, hK (n - 1) q, hK n (q + 1), hK n (q - 1), hK n q]
+    ring
+  · rw [upMoveK, upMoveK, upMoveK, upMoveK, upMoveK,
+    show q - 1 = q + (-1:ℝ) from by ring, Real.rpow_add (upMoveRho_pos t),
+    Real.rpow_add (upMoveRho_pos t), Real.rpow_neg_one, Real.rpow_one, ← mul_add,
+    upMoveG_recurrence hn (by exact hsin0)]
+    have hkey : 2 * cos t + upMoveRho t + (upMoveRho t)⁻¹ = 4 := by
+      rw [add_assoc, upMoveRho_add_inv]; ring
+    rw [show upMoveRho t ^ q * (2 * cos t * upMoveG n t)
+          + upMoveRho t ^ q * upMoveRho t * upMoveG n t
+          + upMoveRho t ^ q * (upMoveRho t)⁻¹ * upMoveG n t
+          = upMoveRho t ^ q * upMoveG n t * (2 * cos t + upMoveRho t + (upMoveRho t)⁻¹) from by ring,
+      hkey]
+    ring
+
+/-- The formula is harmonic: at an interior point it is the average of the
+four neighbors. -/
+theorem orderBookUpH_harmonic {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p) :
+    orderBookUpH (n + 1) p + orderBookUpH (n - 1) p + orderBookUpH n (p + 1)
+      + orderBookUpH n (p - 1) = 4 * orderBookUpH n p := by
+  have hint₁ := intervalIntegrable_upMoveK (n := n + 1) ((p:ℝ)) (by linarith : 0 ≤ (p:ℝ))
+  have hint₂ := intervalIntegrable_upMoveK (n := n - 1) ((p:ℝ)) (by positivity)
+  have hp1 : (1:ℝ) ≤ (p:ℝ) := Nat.one_le_cast.mpr hp
+  have hint₃ := intervalIntegrable_upMoveK (n := n) ((p:ℝ) + 1) (by positivity)
+  have hint₄ := intervalIntegrable_upMoveK (n := n) ((p:ℝ) - 1) (by linarith)
+  have hint12 := hint₁.add hint₂
+  have hint34 := hint₃.add hint₄
+  have hq : (0:ℝ) < (p:ℝ) := Nat.cast_pos.mpr (by omega)
+  unfold orderBookUpH
+  rw [Nat.cast_add, Nat.cast_one, Nat.cast_sub (by omega : (1:ℕ) ≤ p), Nat.cast_one,
+    show ((1:ℝ)/π) * (∫ t in (0:ℝ)..π, upMoveK (n + 1) ((p:ℝ)) t)
+        + ((1:ℝ)/π) * (∫ t in (0:ℝ)..π, upMoveK (n - 1) ((p:ℝ)) t)
+        + ((1:ℝ)/π) * (∫ t in (0:ℝ)..π, upMoveK n ((p:ℝ) + 1) t)
+        + ((1:ℝ)/π) * (∫ t in (0:ℝ)..π, upMoveK n ((p:ℝ) - 1) t)
+      = ((1:ℝ)/π) * ((∫ t in (0:ℝ)..π, upMoveK (n + 1) ((p:ℝ)) t)
+        + (∫ t in (0:ℝ)..π, upMoveK (n - 1) ((p:ℝ)) t)
+        + ((∫ t in (0:ℝ)..π, upMoveK n ((p:ℝ) + 1) t)
+        + (∫ t in (0:ℝ)..π, upMoveK n ((p:ℝ) - 1) t)))
+      from by ring,
+    ← intervalIntegral.integral_add hint₁ hint₂,
+    ← intervalIntegral.integral_add hint₃ hint₄,
+    ← intervalIntegral.integral_add hint12 hint34,
+    intervalIntegral.integral_congr (show EqOn
+      (fun t => upMoveK (n + 1) ((p:ℝ)) t + upMoveK (n - 1) ((p:ℝ)) t
+        + (upMoveK n ((p:ℝ) + 1) t + upMoveK n ((p:ℝ) - 1) t))
+      (fun t => 4 * upMoveK n ((p:ℝ)) t) (Set.uIcc 0 π)
+      from fun t _ => by
+        show upMoveK (n + 1) ((p:ℝ)) t + upMoveK (n - 1) ((p:ℝ)) t
+          + (upMoveK n ((p:ℝ) + 1) t + upMoveK n ((p:ℝ) - 1) t)
+          = 4 * upMoveK n ((p:ℝ)) t
+        rw [(add_assoc (upMoveK (n + 1) ((p:ℝ)) t + upMoveK (n - 1) ((p:ℝ)) t)
+          (upMoveK n ((p:ℝ) + 1) t) (upMoveK n ((p:ℝ) - 1) t)).symm]
+        exact upMoveK_sum (by linarith) hq t),
+    intervalIntegral.integral_const_mul 4]
+  ring
+
+
+/-- Boundary value of the formula at the bid axis. -/
+theorem orderBookUpH_bid {n : ℕ} (hn : 1 ≤ n) : orderBookUpH n 0 = 1 := by
+  unfold orderBookUpH upMoveK
+  simp only [Nat.cast_zero, Real.rpow_zero, one_mul]
+  rw [integral_upMoveG (by linarith)]
+  field_simp
+
+/-- Boundary value of the formula at the ask axis. -/
+theorem orderBookUpH_ask (p : ℕ) : orderBookUpH 0 p = 0 := by
+  unfold orderBookUpH upMoveK
+  have hint : ∫ t in (0:ℝ)..π, (upMoveRho t) ^ (p:ℝ) * upMoveG 0 t = 0 := by
+    have hpoint : ∀ t : ℝ, (upMoveRho t) ^ (p:ℝ) * upMoveG 0 t = 0 := by
+      intro t; simp [upMoveG]
+    rw [intervalIntegral.integral_congr (show EqOn
+      (fun t => (upMoveRho t) ^ (p:ℝ) * upMoveG 0 t) (fun t => 0) (Set.uIcc 0 π)
+      from fun t _ => hpoint t)]
+    exact intervalIntegral.integral_zero
+  rw [hint]
+  simp
+
+/-- The formula is bounded logarithmically in the bid size. -/
+theorem orderBookUpH_abs_le {n : ℕ} (hn : 1 ≤ n) (p : ℕ) :
+    |orderBookUpH n p| ≤ 1 + Real.log (1 + π * (n:ℝ)) := by
+  unfold orderBookUpH
+  rw [abs_mul, abs_of_pos (by positivity : (0:ℝ) < 1 / π)]
+  have h1 : |∫ t in (0:ℝ)..π, upMoveK n ((p:ℝ)) t|
+      ≤ ∫ t in (0:ℝ)..π, |upMoveK n ((p:ℝ)) t| :=
+    intervalIntegral.abs_integral_le_integral_abs (le_of_lt Real.pi_pos)
+  have h2 : ∫ t in (0:ℝ)..π, |upMoveK n ((p:ℝ)) t|
+      ≤ ∫ t in (0:ℝ)..π, |upMoveG n t| :=
+    intervalIntegral.integral_mono_on (le_of_lt Real.pi_pos)
+      (intervalIntegrable_abs_upMoveK _ (by linarith : 0 ≤ (p:ℝ)))
+      (intervalIntegrable_abs_upMoveG n)
+      (fun t ht => by
+        rw [upMoveK, abs_mul,
+          abs_of_nonneg (Real.rpow_nonneg (upMoveRho_pos t).le (p:ℝ)),
+          mul_comm (upMoveRho t ^ (p:ℝ)) (abs (upMoveG n t))]
+        exact mul_le_of_le_one_right (abs_nonneg _)
+          (Real.rpow_le_one (upMoveRho_pos t).le (upMoveRho_le_one t)
+            (by linarith : 0 ≤ (p:ℝ))))
+  have hn1 : (0:ℝ) < (n:ℝ) := Nat.cast_pos.mpr (by omega)
+  have h3 : ∫ t in (0:ℝ)..π, |upMoveG n t| ≤ π * (1 + Real.log (1 + π * (n:ℝ))) := by
+    have hnle : (1:ℝ) ≤ (n:ℝ) := Nat.one_le_cast.mpr hn
+    have hc0 : (0:ℝ) < (n:ℝ)⁻¹ := inv_pos.mpr hn1
+    have hcle : (n:ℝ)⁻¹ ≤ π := by
+      rw [inv_eq_one_div, div_le_iff₀ hn1]
+      nlinarith [Real.pi_gt_three]
+    have hmem : (n:ℝ)⁻¹ ∈ Set.uIcc (0:ℝ) π :=
+      Set.mem_uIcc_of_le (by positivity) hcle
+    have hintc := intervalIntegrable_abs_upMoveG n
+    have hcsub := hintc.mono_set
+      (Set.uIcc_subset_uIcc
+        (Set.mem_uIcc_of_le le_rfl (le_of_lt Real.pi_pos)) hmem)
+    have hcsub2 := hintc.mono_set
+      (Set.uIcc_subset_uIcc hmem (Set.mem_uIcc_of_le (le_of_lt Real.pi_pos) le_rfl))
+    have hbound : ∀ t ∈ Set.Icc (0:ℝ) ((n:ℝ)⁻¹), |upMoveG n t| ≤ π * (n:ℝ) := by
+      intro t ht
+      exact abs_upMoveG_le n ⟨ht.1, le_trans ht.2 hcle⟩
+    have hsplit :=
+      (intervalIntegral.integral_add_adjacent_intervals hcsub hcsub2).symm
+    rw [hsplit]
+    have hfirst : ∫ t in (0:ℝ)..(n:ℝ)⁻¹, |upMoveG n t| ≤ π := by
+      have hnz : (n:ℝ) ≠ 0 := by linarith
+      have hmono := intervalIntegral.integral_mono_on (by positivity : (0:ℝ) ≤ (n:ℝ)⁻¹)
+        hcsub (continuous_const.intervalIntegrable _ _) (fun t ht => hbound t ht)
+      rw [intervalIntegral.integral_const] at hmono
+      rw [sub_zero, smul_eq_mul, ← mul_assoc, mul_comm ((n:ℝ)⁻¹) π, mul_assoc,
+        inv_mul_cancel₀ hnz, mul_one] at hmono
+      exact hmono
+    have hsecond : ∫ t in (n:ℝ)⁻¹..(π:ℝ), |upMoveG n t| ≤ π * Real.log (π * (n:ℝ)) := by
+      have hπc : π / (n:ℝ)⁻¹ = π * (n:ℝ) := by field_simp
+      have hpoint : ∀ t ∈ Set.Icc (n:ℝ)⁻¹ π, |upMoveG n t| ≤ π / t := by
+        intro t ht
+        obtain ⟨htlo, hthi⟩ := Set.mem_Icc.mp ht
+        have hsinpos : 0 < sin (t / 2) :=
+          Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+        have hj : (t:ℝ) / π ≤ sin (t / 2) := by
+          have h := Real.mul_le_sin (x := t / 2) (by linarith) (by linarith)
+          rw [show (2:ℝ) / π * (t / 2) = t / π by ring] at h
+          exact h
+        have htsin : t ≤ π * sin (t / 2) := by
+          have h := (div_le_iff₀ (by positivity : (0:ℝ) < π)).1 hj
+          rw [mul_comm] at h
+          exact h
+        have hcos : 0 ≤ cos (t / 2) := Real.cos_nonneg_of_mem_Icc
+          (Set.mem_Icc.mpr ⟨by linarith, by linarith⟩)
+        have h1a : |sin ((n:ℝ) * t)| ≤ 1 := Real.abs_sin_le_one ((n:ℝ) * t)
+        rw [upMoveG, abs_div, abs_mul, abs_of_nonneg hcos, abs_of_pos hsinpos,
+          div_le_iff₀ hsinpos, div_mul_eq_mul_div, le_div_iff₀ (by linarith)]
+        calc |sin ((n:ℝ) * t)| * cos (t / 2) * t ≤ 1 * cos (t / 2) * t :=
+            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h1a hcos)
+              (by linarith)
+          _ = cos (t / 2) * t := by rw [one_mul]
+          _ ≤ π * sin (t / 2) := by
+              calc cos (t / 2) * t ≤ 1 * t :=
+                mul_le_mul_of_nonneg_right (Real.cos_le_one (t / 2)) (by linarith)
+              _ = t := one_mul t
+              _ ≤ π * sin (t / 2) := htsin
+      have h0not : (0:ℝ) ∉ Set.uIcc ((n:ℝ)⁻¹) π := by
+        rw [Set.uIcc_of_le hcle, Set.mem_Icc]
+        rintro ⟨hlo, _⟩
+        exact not_le.mpr hc0 hlo
+      have hcont : ContinuousOn (fun t : ℝ => π / t) (Set.uIcc ((n:ℝ)⁻¹) π) :=
+        ContinuousOn.div continuousOn_const continuousOn_id
+          (fun x hx => by
+            rw [Set.uIcc_of_le hcle, Set.mem_Icc] at hx
+            obtain ⟨hlo, _⟩ := hx
+            exact ne_of_gt (by linarith))
+      have hintπ : IntervalIntegrable (fun t : ℝ => π / t) volume ((n:ℝ)⁻¹) π :=
+        ContinuousOn.intervalIntegrable hcont
+      have hintt : ∫ t in (n:ℝ)⁻¹..(π:ℝ), π / t = π * Real.log (π * (n:ℝ)) := by
+        have hcongr : ∫ t in (n:ℝ)⁻¹..(π:ℝ), π / t
+            = ∫ t in (n:ℝ)⁻¹..(π:ℝ), π * ((1:ℝ) / t) :=
+          intervalIntegral.integral_congr (show EqOn
+            (fun t : ℝ => π / t) (fun t => π * ((1:ℝ) / t)) (Set.uIcc ((n:ℝ)⁻¹) π)
+            from fun t _ => by ring)
+        rw [hcongr, intervalIntegral.integral_const_mul (π:ℝ),
+          integral_one_div h0not, hπc]
+      calc ∫ t in (n:ℝ)⁻¹..(π:ℝ), |upMoveG n t|
+          ≤ ∫ t in (n:ℝ)⁻¹..(π:ℝ), π / t :=
+            intervalIntegral.integral_mono_on (by linarith) hcsub2 hintπ hpoint
+        _ = π * Real.log (π * (n:ℝ)) := hintt
+    have hlog : Real.log (π * (n:ℝ)) ≤ Real.log (1 + π * (n:ℝ)) :=
+      Real.log_le_log (by positivity) (by linarith)
+    have hlogπ : π * Real.log (π * (n:ℝ)) ≤ π * Real.log (1 + π * (n:ℝ)) :=
+      mul_le_mul_of_nonneg_left hlog (le_of_lt Real.pi_pos)
+    rw [show π * (1 + Real.log (1 + π * (n:ℝ)))
+        = π + π * Real.log (1 + π * (n:ℝ)) from by ring]
+    linarith
+  calc (1:ℝ) / π * |∫ t in (0:ℝ)..π, upMoveK n ((p:ℝ)) t|
+      ≤ (1:ℝ) / π * ∫ t in (0:ℝ)..π, |upMoveK n ((p:ℝ)) t| :=
+        mul_le_mul_of_nonneg_left h1 (by positivity)
+    _ ≤ (1:ℝ) / π * ∫ t in (0:ℝ)..π, |upMoveG n t| :=
+        mul_le_mul_of_nonneg_left h2 (by positivity)
+    _ ≤ (1:ℝ) / π * (π * (1 + Real.log (1 + π * (n:ℝ)))) :=
+        mul_le_mul_of_nonneg_left h3 (by positivity)
+    _ = 1 + Real.log (1 + π * (n:ℝ)) := by field_simp
 
 end MathFinLib

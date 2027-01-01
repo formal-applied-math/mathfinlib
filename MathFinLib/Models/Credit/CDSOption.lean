@@ -49,6 +49,9 @@ with front-end protection, is not treated here.
 
 * Protection is paid at the end of the period in which default falls, and no accrued premium is
   paid at default. This is the convention of `cdsBuyer`.
+* The value of the options needs a clock independent of the market at `T`. That `A` and `s` are the
+  annuity and the fair spread of the CDS needs a clock independent of the market at the last payment
+  date, and so do the statements about the CDS.
 * The rate may be negative; the discount factors of the payment dates are assumed integrable.
 * With an intensity `h` and a short rate `r`, take `Λ = driftPath h`
   (`IsIntensity.isHazardProcess`) and `R = driftPath r`.
@@ -122,20 +125,20 @@ noncomputable def pathAnnuity (R Λ : ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ�
 noncomputable def pathLosses (R Λ : ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (n : ℕ) (ω : Ω) : ℝ :=
   cdsLossesGrid (fun s ↦ shortRateDiscount R s ω) (pathSurvival Λ ω) t n
 
-/-- The **pre-default risky annuity** at `u`, `A_u = e^{R_u + Λ_u} 𝔼[pathAnnuity | 𝓕_u]`: for
-`u ≤ t 0`, what the premium leg of unit spread is worth at `u` while the name is alive. At a later
-date it still counts the premiums already paid. It is known in the market information `𝓕_u`, and
-`condExp_pathAnnuity_pos` gives conditions for it to be positive almost surely. The traded annuity
-is `1{τ > u} A_u`, which is zero after default. If `pathAnnuity` is not integrable the value is `0`
-by convention. -/
+/-- The **pre-default risky annuity** at `u`, `A_u = e^{R_u + Λ_u} 𝔼[pathAnnuity | 𝓕_u]`. For
+`u ≤ t 0` and a clock independent of `𝓕 (t n)` it is what the premium leg of unit spread is worth at
+`u` while the name is alive (`condExp_discountedCDS`). At a later date it still counts the premiums
+already paid. It is known in the market information `𝓕_u`, and `condExp_pathAnnuity_pos` gives
+conditions for it to be positive almost surely. The traded annuity is `1{τ > u} A_u`, which is zero
+after default. If `pathAnnuity` is not integrable the value is `0` by convention. -/
 noncomputable def riskyAnnuityAt (μ : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ) (R Λ : ℝ≥0 → Ω → ℝ)
     (t : ℕ → ℝ≥0) (n : ℕ) (u : ℝ≥0) (ω : Ω) : ℝ :=
   rexp (R u ω + Λ u ω) * (μ[pathAnnuity R Λ t n | 𝓕 u]) ω
 
 /-- The **forward CDS spread** at `u` with recovery `ρ`, `(1 − ρ) 𝔼[pathLosses | 𝓕_u] /
-𝔼[pathAnnuity | 𝓕_u]`: for `u ≤ t 0`, the spread at which the two legs are worth the same at `u`
-while the name is alive. It needs integrable legs and at least one period; otherwise it is `0` by
-convention. -/
+𝔼[pathAnnuity | 𝓕_u]`. For `u ≤ t 0` and a clock independent of `𝓕 (t n)` it is the spread at which
+the two legs are worth the same at `u` while the name is alive (`condExp_discountedCDS`). It
+needs integrable legs and at least one period; otherwise it is `0` by convention. -/
 noncomputable def forwardCDSSpread (μ : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ) (R Λ : ℝ≥0 → Ω → ℝ)
     (t : ℕ → ℝ≥0) (ρ : ℝ) (n : ℕ) (u : ℝ≥0) (ω : Ω) : ℝ :=
   (1 - ρ) * (μ[pathLosses R Λ t n | 𝓕 u]) ω / (μ[pathAnnuity R Λ t n | 𝓕 u]) ω

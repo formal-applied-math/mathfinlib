@@ -55,7 +55,7 @@ default. `A` is the pre-default risky annuity and `s` the forward spread. `A₀`
 annuity leg, and `s₀` is the ratio of the mean protection leg to the mean annuity leg. The discount
 factors of the payment dates are integrable. The clock is independent of the market at `T` for the
 values of the options and for parity, and of the market at the last payment date for the statements
-about the CDS.
+about the CDS, and for `A` and `s` to be its annuity and its fair spread.
 
 - At a date `u` up to the option date `T`, given the market and the default history, the CDS bought
   at spread `K` is worth `1{τ > u} A_u (s_u − K)` (`condExp_discountedCDS`, discounted to time `0`).

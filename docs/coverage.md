@@ -735,6 +735,23 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The time of ruin: its transform and its mean (2027-01-01)
+
+`mf-time-of-ruin-transform-mean` (`benchmarks/actuarial.json`, `full`), in
+`MathFinLib/Insurance/TimeOfRuin.lean`. `cramerLundbergRuinTime` is the first time the
+Cramér–Lundberg surplus is negative, with Poisson arrivals and i.i.d. claims of any law on `[0, ∞)`.
+For `δ ≥ 0` the transform `φ(u) = E_u[e^{−δT}; T < ∞]` solves its integro-differential equation at
+every `u ≥ 0` with the right derivative (`hasDerivWithinAt_ruinTransform`, `ruinTransform_equation`).
+If `c > λμ` and the claims have a finite second moment, then
+`c E₀[T; T < ∞] = ∫₀^∞ ψ(u) du = λ E[Y²] / (2(c − λμ))` (`premium_mul_integral_ruinTime`,
+`integral_ruin`). The mean of the equilibrium law is `E[Y²] / (2μ)` (`integral_id_equilibriumLaw`).
+With exponential claims the mean time of ruin without reserve, given ruin, is `1/(cβ − λ)`
+(`MathFinLibExamples/Applications/ExponentialClaimsRuin.lean`). The corpus grows from 1724 to 1725
+entries.
+
+Not proved: uniqueness of the solution of the equation, the mean time of ruin from a positive
+reserve, and higher moments.
+
 ### The price of a jump diffusion has a density (2026-12-31)
 
 `mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a

@@ -3748,3 +3748,9 @@ module = "MathFinLib.Probability.Jumps.CompoundSum"
 dependency = "MathFinLib.Probability.Analysis.IndepFreezing"
 base = "2174b60af4ebe174dd08460004cc83f9ba14a9dc"
 reason = "The moments of a random sum now come from Wald's identity. Import this module directly."
+
+[[declaration]]
+name = "MathFinLib.infinitePi_map_head_tail"
+before = ["MathFinLib.Probability.Laws.ProductShift", "axiom", "17090481033124177662", "umbrella"]
+after = ["MathFinLib.Probability.Laws.ProductShift", "axiom", "5851496835888944001", "umbrella"]
+reason = "The law on the line is now a law on any measurable space. Calls that leave the space implicit are unchanged."

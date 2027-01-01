@@ -632,6 +632,7 @@ statement = "Let positive claims Y of mean μ and law F arrive at the times of a
 uses = ["thm:ruin-geometric-sum"]
 area = "risk/insurance"
 family = "insurance"
+core = ["mf-time-of-ruin-transform-mean"]
 
 [[node]]
 label = "thm:ruin-diffusion-approximation"

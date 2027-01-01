@@ -299,8 +299,8 @@ private lemma hasDerivWithinAt_of_firstClaim (hlam : 0 < lam) (hδ : 0 ≤ δ) (
       (Eventually.of_forall fun w ↦ (hφm.comp (measurable_const_sub w)).aestronglyMeasurable)
       (Eventually.of_forall fun w ↦ ae_of_all _ fun x ↦ hφ1 _) (integrable_const _)
       (ae_of_all _ fun x ↦ ?_)
-    exact (hφr (v - x)).tendsto.comp (((continuous_sub_right x).continuousWithinAt).tendsto_nhdsWithin
-      fun w (hw : v ≤ w) ↦ sub_le_sub_right hw x)
+    exact (hφr (v - x)).tendsto.comp (((continuous_sub_right
+      x).continuousWithinAt).tendsto_nhdsWithin fun w (hw : v ≤ w) ↦ sub_le_sub_right hw x)
   refine ⟨hφc, fun v hv ↦ ?_⟩
   have hI : HasDerivWithinAt (fun x ↦ ∫ w in (0)..x, k w) (k v) (Ici v) v :=
     intervalIntegral.integral_hasDerivWithinAt_right (t := Ioi v) (hkint _ _)
@@ -686,7 +686,8 @@ theorem integral_ruin :
       have h6 := intervalIntegral.integral_interval_add_Ioi h5
         (h5.mono_set (Ioi_subset_Ioi hs))
       rw [setIntegral_Ioi_measureReal_Ioi hνid hνi, hmean] at h6
-      rw [← compl_Iic (a := s), probReal_compl_eq_one_sub measurableSet_Iic, h4, h3, compl_Iic, ← h6]
+      rw [← compl_Iic (a := s), probReal_compl_eq_one_sub measurableSet_Iic, h4, h3, compl_Iic,
+        ← h6]
       have : (∫ y in (0)..s, ν.real (Ioi y)) + ∫ y in Ioi s, ν.real (Ioi y) ≠ 0 :=
         h6 ▸ hmu.ne'
       field_simp

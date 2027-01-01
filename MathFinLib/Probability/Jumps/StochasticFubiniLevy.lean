@@ -29,7 +29,8 @@ class of the pointwise parameter integral `p ↦ ∫ a, ψ a p ∂μ` of the rep
 
 ## References
 
-* [M. Veraar, *The stochastic Fubini theorem revisited*][Veraar2012], Thm 2.2
+* [M. Veraar, *The stochastic Fubini theorem revisited*][Veraar2012], Thm 2.2, for
+  continuous semimartingales
 * [Applebaum (2009)][Applebaum2009], Thm 4.2.3
 
 ## Tags

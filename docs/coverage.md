@@ -739,8 +739,8 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 Entry `sc-stochastic-fubini-levy` (`benchmarks/stochastic_calculus.json`, status `full`), module
 `MathFinLib/Probability/Jumps/StochasticFubiniLevy.lean`. For a Poisson random measure `N` with
-σ-finite mark intensity and a Bochner-integrable family of integrands in `levyClosure N` with
-jointly integrable representatives `ψ`, the parameter integral of the compensated integrals is the
+σ-finite mark intensity and a family of integrands in `levyClosure N`, Bochner integrable for an
+s-finite parameter measure `μ` and with jointly integrable representatives `ψ`, the parameter integral of the compensated integrals is the
 compensated integral of any `g` in the closure that represents `p ↦ ∫ a, ψ a p ∂μ`
 (`stochFubini_levy`), and the Bochner integral of the family is such a `g`
 (`coeFn_integral_levyClosure_ae_eq`). `coeFn_integral_ae_eq` and `stochFubini_ofCLM` now ask for a

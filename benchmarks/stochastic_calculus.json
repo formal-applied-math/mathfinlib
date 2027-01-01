@@ -2278,7 +2278,7 @@
       },
       "metadata": {
         "chapter": 7,
-        "reference": "Stochastic Fubini theorem for the compensated-Poisson (Ito-Levy) integral, by Veraar's abstract continuous-linear-map argument (Veraar, The stochastic Fubini theorem revisited, Stochastics 84 (2012), Thm 2.2) applied through the orthogonal projection onto the integrand closure; the compensated integral per Applebaum, Levy Processes and Stochastic Calculus, 2nd ed. (2009), Thm 4.2.3",
+        "reference": "Stochastic Fubini theorem for the compensated-Poisson (Ito-Levy) integral, the L2 analogue for a jump integrator of Veraar, The stochastic Fubini theorem revisited, Stochastics 84 (2012), Thm 2.2, which is for continuous semimartingales; the compensated integral per Applebaum, Levy Processes and Stochastic Calculus, 2nd ed. (2009), Thm 4.2.3",
         "citations": [
           {
             "key": "Veraar2012",

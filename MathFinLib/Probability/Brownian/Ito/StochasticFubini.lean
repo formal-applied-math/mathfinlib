@@ -123,7 +123,7 @@ theorem coeFn_integral_ae_eq [SigmaFinite m] [SFinite ν] (φ : A → Lp ℝ 2 m
       _ = ∫ x in s, ∫ u, ψ u x ∂ν ∂m := integral_integral_swap hs'
 
 /-- **Stochastic Fubini for a continuous linear integral** (tower-agnostic). If `I` is a
-continuous linear map out of `Lp ℝ 2 m` (a Wiener, Itô or Lévy integral), `φ : A → Lp ℝ 2 m`
+continuous linear map out of `Lp ℝ 2 m` (a Wiener or Itô integral), `φ : A → Lp ℝ 2 m`
 is Bochner integrable (`∫ ‖φ u‖₂ dν < ∞`, Veraar's sharp condition), `ψ` is jointly integrable and
 represents `φ u` for almost every `u`, and `g ∈ Lp ℝ 2 m` represents the integrated integrand
 `x ↦ ∫ u, ψ u x ∂ν`, then `∫ u, I (φ u) ∂ν = I g`: the parameter integral of the stochastic

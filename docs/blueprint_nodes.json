@@ -10831,10 +10831,10 @@
    "thm:compensated-poisson-integral"],
   "title": "Stochastic Fubini for the compensated-Poisson integral",
   "text":
-  "Let $N$ be a Poisson random measure with mark-intensity $\\nu$ and let\n  $\\int H\\,d\\tilde N$ be its compensated-Poisson integral on the $L^2$ closure of the marked\n  simple integrands (`itoLevyIntegralL2`). For a Bochner-integrable family $\\varphi$ of\n  integrands in the closure, with jointly integrable representatives $\\psi$ on the product of\n  the parameter measure $\\mu$ and $dP \\otimes d\\hat\\nu$, and any $g$ in the closure\n  representing the integrated integrand $p \\mapsto \\int \\psi_a(p)\\,d\\mu(a)$,\n  $\\int_a \\Big(\\int \\varphi_a\\,d\\tilde N\\Big)\\,d\\mu(a) = \\int g\\,d\\tilde N$ in $L^2(P)$. Such a\n  $g$ exists: it is the Bochner integral of $\\varphi$ in the closure\n  (`coeFn_integral_levyClosure_ae_eq`).",
+  "Let $N$ be a Poisson random measure with $\\sigma$-finite mark-intensity $\\nu$ and let\n  $\\int H\\,d\\tilde N$ be its compensated-Poisson integral on the $L^2$ closure of the marked\n  simple integrands (`itoLevyIntegralL2`). For a Bochner-integrable family $\\varphi$ of\n  integrands in the closure, with jointly integrable representatives $\\psi$ on the product of\n  the s-finite parameter measure $\\mu$ and $dP \\otimes d\\hat\\nu$, and any $g$ in the closure\n  representing the integrated integrand $p \\mapsto \\int \\psi_a(p)\\,d\\mu(a)$,\n  $\\int_a \\Big(\\int \\varphi_a\\,d\\tilde N\\Big)\\,d\\mu(a) = \\int g\\,d\\tilde N$ in $L^2(P)$. Such a\n  $g$ exists: it is the Bochner integral of $\\varphi$ in the closure\n  (`coeFn_integral_levyClosure_ae_eq`).",
   "name": "MathFinLib.StochasticFubini.stochFubini_levy",
   "module": "MathFinLib.Probability.Jumps.StochasticFubiniLevy",
-  "line": 67,
+  "line": 68,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:stochastic-fubini-levy",

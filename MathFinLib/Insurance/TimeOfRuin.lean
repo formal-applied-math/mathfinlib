@@ -30,13 +30,13 @@ equation is the right derivative of this integral, as `g` is continuous from the
 
 The integral of `ψ` comes from its renewal equation. With the equilibrium law `B₀` of the claims and
 `ρ = λμ/c`, the equation integrates to `(1 − ρ) ∫₀ᵛ ψ = ρ ∫₀ᵛ (1 − ψ(v − y)) B₀(y, ∞) dy`, and the
-right side tends to `ρ` times the mean of `B₀`. This is the mean of the geometric sum of the
-Pollaczek–Khinchine formula.
+right side tends to `ρ` times the mean of `B₀`. So `∫₀^∞ ψ` is `ρ/(1 − ρ)` times the mean of `B₀`,
+which is the mean of the geometric sum of the Pollaczek–Khinchine formula.
 
 For the mean of `T`, the equation integrated over `[0, ∞)` is `c φ(0) = λμ − δ ∫₀^∞ φ(u) du`. Its
 difference from the case `δ = 0`, divided by `δ`, is `c E₀[(1 − e^{−δT})/δ; T < ∞] = ∫₀^∞ φ(u) du`,
-and `δ → 0` gives the identity. It is not assumed that `E_u[T; T < ∞]` is integrable in `u`, as
-Yurieva's Theorem 3 does.
+and `δ → 0` gives the identity. Yurieva's Theorem 3 assumes that `E_u[T; T < ∞]` is integrable in
+`u`. This proof does not need that.
 
 ## Main definitions
 

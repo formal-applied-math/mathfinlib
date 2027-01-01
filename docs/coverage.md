@@ -11485,9 +11485,9 @@ One `full` entry in `benchmarks/volatility_smile.json`.
 is the wealth-level core of the Cvitanić–Karatzas auxiliary-market construction for fractions of
 wealth constrained to a set `K`: the premium `δ(v) = sup_{π∈K} (−⟪π,v⟫)` as a support function
 (`supportGap`, into `ℝ≥0∞`, with homogeneity `supportGap_const_smul` and the perturbation bound
-`supportGap_const_smul_add_le` and Borel measurability `measurable_supportGap`); the fraction rate
+`supportGap_const_smul_add_le`; the premium's Borel measurability is proved privately); the fraction rate
 `ρ + ⟪π, b − ρ·1⟫ − ‖noiseExposure‖²/2` (`fractionRate`), predictable for fraction processes in an
-elliptic market; and the wealth identity `fractionWealth_auxiliary_eq` — the auxiliary wealth
+elliptic market (`stronglyPredictable_fractionRate`); and the wealth identity `fractionWealth_auxiliary_eq` — the auxiliary wealth
 equals the constrained wealth times the exponential of the integrated slack — with domination
 `fractionWealth_le_auxiliary_of_admissible`, the certificate equality
 `fractionWealth_congr_of_slack_eq_zero`, and the expected-log optimality transfer

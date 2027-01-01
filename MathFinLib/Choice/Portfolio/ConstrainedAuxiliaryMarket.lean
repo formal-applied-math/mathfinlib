@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Yang Ye. All rights reserved.
+Copyright (c) 2027 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yang Ye
 -/
@@ -48,11 +48,20 @@ for `t ≥ 0` carry the two perturbation arguments of the logarithmic case.
   with a rate, drifts and a volatility matrix.
 * `ConstrainedAuxiliaryMarket.IsFractionProcess`: a predictable fraction process whose fractions
   are square integrable in time along every path.
+* `ConstrainedAuxiliaryMarket.oneVec`: the vector of ones in `EuclideanSpace ℝ ι`.
 
 ## Main results
 
 * `ConstrainedAuxiliaryMarket.pathwiseSquareIntegrable_exposure`: the noise channel processes of
   a fraction process in an elliptic market are square integrable along the paths.
+* `ConstrainedAuxiliaryMarket.stronglyPredictable_exposure`: the exposure of a fraction process
+  is predictable.
+* `ConstrainedAuxiliaryMarket.stronglyPredictable_fractionRate`: the rate of the fractions is
+  predictable for fraction processes in an elliptic market.
+* `ConstrainedAuxiliaryMarket.supportGap_const_smul`: the premium is positively homogeneous,
+  `δ(λ v) = λ δ(v)` for `λ ≥ 0`.
+* `ConstrainedAuxiliaryMarket.supportGap_const_smul_add_le`: the premium is subadditive along
+  nonnegative scalings, `δ(v + t w) ≤ δ(v) + t δ(w)`.
 * `ConstrainedAuxiliaryMarket.fractionRate_auxiliary_eq`: the auxiliary market's rate of the
   same fractions exceeds the constrained one by the slack `δ + ⟪π, v⟫`, which is nonnegative
   for fractions in `K`.
@@ -68,9 +77,7 @@ for `t ≥ 0` carry the two perturbation arguments of the logarithmic case.
 ## References
 
 * [J. Cvitanić, I. Karatzas, *Convex duality in constrained portfolio
-  optimization*][CvitanicKaratzas1992], Proposition 8.3
-* [M. Kohlmann, *A review of multi-dimensional utility maximisation in semimartingale
-  models*][Kohlmann2017]
+  optimization*][CvitanicKaratzas1992], Proposition 8.3 and its proof
 
 ## Tags
 
@@ -96,10 +103,10 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 `δ(v) = sup_{π ∈ K} (−⟪π, v⟫)`,
 
-as a value in `ℝ≥0∞`. For `v` with a finite value it is the smallest nonnegative extra rate for
-which the auxiliary market with rate `r + δ(v)` and drifts `b + v + δ(v) • 1` carries the wealth
-of every fraction in `K` at least as far as the constrained market
-(`fractionWealth_auxiliary_ge`). -/
+as a value in `ℝ≥0∞`. For `v` with a finite value, `δ(v)` is a nonnegative extra rate at which
+the auxiliary market with rate `r + δ(v)` and drifts `b + v + δ(v) • 1` carries the wealth of
+every fraction in `K` at least as far as the constrained market
+(`fractionWealth_le_auxiliary_of_admissible`). -/
 noncomputable def supportGap (K : Set (EuclideanSpace ℝ ι)) (v : EuclideanSpace ℝ ι) : ℝ≥0∞ :=
   ⨆ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫))
 
@@ -112,10 +119,6 @@ private theorem ofReal_le_supportGap (hπ : π ∈ K) :
     ENNReal.ofReal (-(⟪π, v⟫)) ≤ supportGap K v :=
   le_iSup₂_of_le π hπ le_rfl
 
-private theorem supportGap_le (hc : ∀ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫)) ≤ c) :
-    supportGap K v ≤ c :=
-  iSup₂_le hc
-
 /-- The premium is positively homogeneous: `δ(λ v) = λ δ(v)` for `λ ≥ 0`. -/
 theorem supportGap_const_smul (a : ℝ) (ha : 0 ≤ a) :
     supportGap K (a • v) = ENNReal.ofReal a * supportGap K v := by
@@ -124,73 +127,7 @@ theorem supportGap_const_smul (a : ℝ) (ha : 0 ≤ a) :
     rw [real_inner_smul_right, ← mul_neg, ENNReal.ofReal_mul ha]
   have hmul : (⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)))
       = ENNReal.ofReal a * ⨆ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫)) := by
-    by_cases hK : K = ∅
-    · subst hK
-      have hR : (ENNReal.ofReal a
-          * ⨆ π ∈ (∅ : Set (EuclideanSpace ℝ ι)), ENNReal.ofReal (-(⟪π, v⟫))) = 0 := by
-        have h0 : (⨆ π ∈ (∅ : Set (EuclideanSpace ℝ ι)), ENNReal.ofReal (-(⟪π, v⟫))) ≤ 0 :=
-          iSup₂_le fun π hπ ↦ absurd hπ (notMem_empty π)
-        rw [le_antisymm h0 bot_le, mul_zero]
-      rw [hR]
-      exact le_antisymm (iSup₂_le fun π hπ ↦ absurd hπ (notMem_empty π)) bot_le
-    by_cases ha0 : ENNReal.ofReal a = 0
-    · rw [ha0]
-      refine le_antisymm (iSup₂_le fun π _ ↦ ?_) ?_
-      · rw [zero_mul]
-        exact bot_le
-      · rw [zero_mul]
-        exact bot_le
-    rcases eq_top_or_lt_top (ENNReal.ofReal a) with hat | hat
-    · rw [hat]
-      by_cases hs : ⨆ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫)) = 0
-      · rw [hs, mul_zero]
-        exact le_antisymm (iSup₂_le fun π hπ ↦ by
-          have hg : ENNReal.ofReal (-(⟪π, v⟫)) = 0 :=
-            le_antisymm ((le_iSup₂_of_le π hπ le_rfl).trans hs.le) bot_le
-          rw [hg, mul_zero]) bot_le
-      · obtain ⟨π₀, hπ₀, hg₀⟩ : ∃ π₀ ∈ K, ENNReal.ofReal (-(⟪π₀, v⟫)) ≠ 0 := by
-          by_contra hc
-          refine hs (le_antisymm (iSup₂_le fun π hπ ↦ ?_) bot_le)
-          have hg0 : ENNReal.ofReal (-(⟪π, v⟫)) = 0 := by
-            by_contra hg'
-            exact hc ⟨π, hπ, hg'⟩
-          exact hg0.le
-        rw [ENNReal.top_mul hs]
-        refine le_antisymm le_top ?_
-        have h1 : ((⊤ : ℝ≥0∞) * ENNReal.ofReal (-(⟪π₀, v⟫)))
-            ≤ ⨆ π ∈ K, (⊤ : ℝ≥0∞) * ENNReal.ofReal (-(⟪π, v⟫)) :=
-          le_iSup₂_of_le π₀ hπ₀ le_rfl
-        rw [ENNReal.top_mul hg₀] at h1
-        exact h1
-    · have hbound1 : ∀ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫)) ≤ ⨆ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫)) :=
-        fun π hπ ↦ le_iSup₂_of_le π hπ le_rfl
-      have hbound2 : ∀ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫))
-          ≤ ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) :=
-        fun π hπ ↦ le_iSup₂_of_le π hπ le_rfl
-      refine le_antisymm (iSup₂_le fun π hπ ↦ mul_le_mul_right (hbound1 π hπ) (ENNReal.ofReal a)) ?_
-      have hbound : ∀ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫))
-          ≤ (ENNReal.ofReal a)⁻¹ * ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) :=
-        fun π hπ ↦
-        calc ENNReal.ofReal (-(⟪π, v⟫))
-            = 1 * ENNReal.ofReal (-(⟪π, v⟫)) := (one_mul _).symm
-          _ = ((ENNReal.ofReal a)⁻¹ * ENNReal.ofReal a) * ENNReal.ofReal (-(⟪π, v⟫)) := by
-              rw [← ENNReal.mul_inv_cancel ha0 hat.ne,
-                mul_comm (ENNReal.ofReal a)⁻¹ (ENNReal.ofReal a)]
-          _ = (ENNReal.ofReal a)⁻¹ * (ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫))) :=
-            mul_assoc _ _ _
-          _ ≤ (ENNReal.ofReal a)⁻¹ * ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) :=
-            mul_le_mul_right (hbound2 π hπ) _
-      have hs_le : ⨆ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫))
-          ≤ (ENNReal.ofReal a)⁻¹ * ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) :=
-        iSup₂_le hbound
-      calc ENNReal.ofReal a * ⨆ π ∈ K, ENNReal.ofReal (-(⟪π, v⟫))
-          ≤ ENNReal.ofReal a
-              * ((ENNReal.ofReal a)⁻¹ * ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫))) :=
-            mul_le_mul_right hs_le (ENNReal.ofReal a)
-        _ = (ENNReal.ofReal a * (ENNReal.ofReal a)⁻¹)
-              * ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) := (mul_assoc _ _ _).symm
-        _ = ⨆ π ∈ K, ENNReal.ofReal a * ENNReal.ofReal (-(⟪π, v⟫)) := by
-              rw [ENNReal.mul_inv_cancel ha0 hat.ne, one_mul]
+    rw [← iSup_subtype'', ← iSup_subtype'', ENNReal.mul_iSup]
   simp only [supportGap]
   refine le_antisymm (iSup₂_le fun π hπ ↦ ?_) ?_
   · rw [hsmul π]
@@ -219,13 +156,6 @@ theorem supportGap_const_smul_add_le (t : ℝ) (ht : 0 ≤ t) :
 private theorem ofReal_inner_le (hδ : supportGap K v ≠ ∞) (hπ : π ∈ K) :
     -⟪π, v⟫ ≤ (supportGap K v).toReal :=
   (ENNReal.ofReal_le_iff_le_toReal hδ).1 (ofReal_le_supportGap hπ)
-
-private theorem supportGap_zero (h0 : (0 : EuclideanSpace ℝ ι) ∈ K) : supportGap K 0 = 0 := by
-  refine le_antisymm (iSup₂_le fun π _ ↦ ?_) ?_
-  · rw [inner_zero_right, neg_zero, ENNReal.ofReal_zero]
-  · have := ofReal_le_supportGap (K := K) (v := 0) h0
-    rw [inner_zero_left, neg_zero, ENNReal.ofReal_zero] at this
-    exact this
 
 /-- The premium, as a function of `v`, is Borel measurable: the supremum over `K` equals the
 supremum over a countable dense sequence in `K`. It stays private until a consumer publishes
@@ -348,31 +278,21 @@ def IsFractionProcess (ℱ : Filtration ℝ≥0 mΩ) (T : ℝ≥0)
   IsStronglyPredictable ℱ π ∧ ∀ ω, Integrable (fun s ↦ ‖π s ω‖ ^ 2) (timeMeasureT T)
 
 omit [Fintype J] in
-private lemma measurable_exposure' [Finite J] {α : Type*} {mα : MeasurableSpace α}
-    {S : α → Matrix ι J ℝ} {π : α → EuclideanSpace ℝ ι}
-    (hπm : Measurable π) (hSm : ∀ i j, Measurable fun z : α ↦ S z i j) :
-    Measurable fun z : α ↦ noiseExposure (S z) (π z) := by
-  have : Fintype J := Fintype.ofFinite J
-  refine (PiLp.continuous_toLp 2 _).measurable.comp (measurable_pi_iff.2 fun j ↦ ?_)
-  refine Finset.measurable_fun_sum _ fun i _ ↦ ?_
-  exact ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.measurable.comp hπm).mul (hSm i j)
-
-omit [Fintype J] in
 theorem stronglyPredictable_exposure [Finite J] (hπ : IsFractionProcess ℱ T π)
     (hS : ∀ i j, IsStronglyPredictable ℱ fun t ω ↦ S t ω i j) :
     IsStronglyPredictable ℱ fun t ω ↦ noiseExposure (S t ω) (π t ω) := by
   have : Fintype J := Fintype.ofFinite J
   obtain ⟨hp, -⟩ := hπ
-  exact (measurable_exposure' (mα := ℱ.predictable)
-    (S := fun z : ℝ≥0 × Ω ↦ S z.1 z.2) (π := fun z : ℝ≥0 × Ω ↦ π z.1 z.2)
-    hp.measurable (fun i j ↦ (hS i j).measurable)).stronglyMeasurable
+  exact (measurable_exposure (m := ℱ.predictable)
+    (S := fun z : ℝ≥0 × Ω ↦ S z.1 z.2) (a := fun z : ℝ≥0 × Ω ↦ π z.1 z.2)
+    (fun i j ↦ (hS i j).measurable) hp.measurable).stronglyMeasurable
 
 omit [Fintype J] in
 private lemma measurable_exposure_coord [Finite J] {α : Type*} {mα : MeasurableSpace α}
     {S : α → Matrix ι J ℝ} {p : α → EuclideanSpace ℝ ι} (j : J)
     (hpm : Measurable p) (hSm : ∀ i j, Measurable fun z : α ↦ S z i j) :
     Measurable fun z : α ↦ noiseExposure (S z) (p z) j :=
-  (EuclideanSpace.proj (𝕜 := ℝ) j).continuous.measurable.comp (measurable_exposure' hpm hSm)
+  (EuclideanSpace.proj (𝕜 := ℝ) j).continuous.measurable.comp (measurable_exposure hSm hpm)
 
 /-- The noise channel processes of a fraction process in an elliptic market are square integrable
 along the paths. -/
@@ -407,7 +327,7 @@ theorem pathwiseSquareIntegrable_exposure (hm : IsEllipticMarket ℱ b S ε L)
 unit of wealth spread evenly across the stocks. -/
 def oneVec : EuclideanSpace ℝ ι := WithLp.toLp 2 (1 : ι → ℝ)
 
-/-- The total return rate of the fraction wealth: the market rate plus the fractions' excess
+/-- The rate of the logarithmic fraction wealth: the market rate plus the fractions' excess
 return, less half the squared exposure to the noise. -/
 noncomputable def fractionRate (r : ℝ) (m : EuclideanSpace ℝ ι) (S : Matrix ι J ℝ)
     (p : EuclideanSpace ℝ ι) : ℝ :=
@@ -421,7 +341,7 @@ private lemma measurable_fractionRate {α : Type*} {mα : MeasurableSpace α}
     Measurable fun z : α ↦ fractionRate (r z) (m z) (S z) (p z) := by
   have hbv : Measurable fun z : α ↦ m z - r z • (oneVec : EuclideanSpace ℝ ι) :=
     hmm.sub (Measurable.smul hrm measurable_const)
-  have hex : Measurable fun z : α ↦ noiseExposure (S z) (p z) := measurable_exposure' hpm hSm
+  have hex : Measurable fun z : α ↦ noiseExposure (S z) (p z) := measurable_exposure hSm hpm
   have hnorm : Measurable fun z : α ↦ ‖noiseExposure (S z) (p z)‖ ^ 2 :=
     hex.norm.pow measurable_const
   exact (hrm.add (Measurable.inner hpm hbv)).sub (hnorm.div measurable_const)

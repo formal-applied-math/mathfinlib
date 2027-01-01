@@ -98,13 +98,10 @@ theorem debtInterest_eq_of_isEMM {P Q : Measure Ω} {F : Filtration ℕ m}
   have := hEMM.isProb
   have hstep := (isEMM_discountedGains_iff hEMM.toIsEquivProbMeasure
     hr hCF hD hCFknown hDknown).mp hEMM t ht
-  have hInt : Integrable (D t + Z (t + 1)) Q := by
-    rw [← hpayoff]
-    exact (hCF (t + 1) ht).add (hD (t + 1) ht)
-  have hce : Q[CF (t + 1) + D (t + 1) | F t] =ᵐ[Q] D t + Z (t + 1) := by
-    rw [hpayoff, condExp_of_stronglyMeasurable (F.le t)
-      ((hDknown t ht.le).add hZknown).stronglyMeasurable hInt]
-  filter_upwards [hstep.trans hce] with ω hω
+  have he := knownPayment_eq_of_par (F := F) (t := t)
+    ((hCF (t + 1) ht).add (hD (t + 1) ht)) ((hDknown t ht.le).add hZknown)
+    hstep (Filter.EventuallyEq.of_eq hpayoff)
+  filter_upwards [he] with ω hω
   change (1 + r t) * D t ω = D t ω + Z (t + 1) ω at hω
   change Z (t + 1) ω = r t * D t ω
   rw [add_mul, one_mul] at hω
@@ -520,18 +517,8 @@ theorem debtPolicyTransversality_iff_valuation {Q : Measure Ω} [IsProbabilityMe
       ∀ t : ℕ, ∀ᵐ ω ∂Q, Tendsto (fun n => ∑ s ∈ Finset.Ioc t (t + n),
         (Q[debtCashFlow D r s | F t]) ω / discountDenom r t s)
         atTop (𝓝 (D t ω)) := by
-  have hC (i : ℕ) : Integrable (debtCashFlow D r (i + 1)) Q := by
-    have h := ((hD i).add ((hD i).const_mul (r i))).sub (hD (i + 1))
-    exact h
-  have hstep (i : ℕ) : (1 + r i) • D i =ᵐ[Q]
-      Q[debtCashFlow D r (i + 1) + D (i + 1) | F i] := by
-    have heq : debtCashFlow D r (i + 1) + D (i + 1) = (1 + r i) • D i :=
-      funext (debtCashFlow_add_value D r i)
-    rw [heq]
-    have hm : Measurable[F i] ((1 + r i) • D i) :=
-      measurable_const.mul (hknown i)
-    have hi : Integrable ((1 + r i) • D i) Q := (hD i).const_mul (1 + r i)
-    exact (condExp_of_stronglyMeasurable (F.le i) hm.stronglyMeasurable hi).symm.eventuallyEq
+  have hC := debtCashFlow_integrable r hD
+  have hstep := debtCashFlow_step r hD hknown
   unfold MathFinLib.RiskNeutralTransversality
   rw [← forall_congr' fun t =>
     conditional_transversality_iff_deflated_deterministic (M := Q) (F := F) (V := D) hr t]

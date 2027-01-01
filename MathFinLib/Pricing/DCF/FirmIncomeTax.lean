@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Pricing.DCF.CostOfCapital
 public import Mathlib.Probability.Process.Adapted
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 
 /-!
 # Firm income tax and default-free debt refinancing
@@ -97,6 +98,19 @@ open ProbabilityTheory
 
 /-! ## One-period debt refinancing -/
 
+/-- If the actual receipt equals a payment known at origination, one-period
+pricing at par identifies that payment with principal plus risk-free interest.
+This statement also applies when the outstanding balance is zero. -/
+theorem knownPayment_eq_of_par {Ω : Type*} [m : MeasurableSpace Ω]
+    {Q : Measure Ω} [IsProbabilityMeasure Q] {F : Filtration ℕ m} {t : ℕ}
+    {balance receipt payment : Ω → ℝ} {r : ℝ}
+    (hi : Integrable receipt Q) (hm : Measurable[F t] payment)
+    (hpar : (1 + r) • balance =ᵐ[Q] Q[receipt | F t])
+    (hfull : receipt =ᵐ[Q] payment) :
+    (1 + r) • balance =ᵐ[Q] payment := by
+  have he := hpar.trans (condExp_congr_ae hfull)
+  rwa [condExp_of_stronglyMeasurable (F.le t) hm.stronglyMeasurable (hi.congr hfull)] at he
+
 /-- The interest due at date `t + 1` on the debt market value `D t`
 raised at date `t`, with the same deterministic risk-free rate `r t` as in DCF
 pricing. The interest payment at date zero is defined to be zero. -/
@@ -146,6 +160,25 @@ theorem debtCashFlow_add_value {Ω : Type*} (D : ℕ → Ω → ℝ) (r : ℕ �
     debtCashFlow D r (t + 1) ω + D (t + 1) ω = (1 + r t) * D t ω := by
   change (D t ω + r t * D t ω - D (t + 1) ω) + D (t + 1) ω = _
   rw [sub_add_cancel, add_mul, one_mul]
+
+/-- Integrable balances give integrable net payments on the risk-free comparison loan. -/
+theorem debtCashFlow_integrable {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}
+    {D : ℕ → Ω → ℝ} (r : ℕ → ℝ) (hD : ∀ i, Integrable (D i) Q) (i : ℕ) :
+    Integrable (debtCashFlow D r (i + 1)) Q :=
+  ((hD i).add ((hD i).const_mul (r i))).sub (hD (i + 1))
+
+/-- The risk-free comparison loan satisfies the pricing recursion because
+the new balance cancels from the total payoff. -/
+theorem debtCashFlow_step {Ω : Type*} [m : MeasurableSpace Ω]
+    {Q : Measure Ω} [IsProbabilityMeasure Q] {F : Filtration ℕ m}
+    {D : ℕ → Ω → ℝ} (r : ℕ → ℝ) (hD : ∀ i, Integrable (D i) Q)
+    (hknown : Adapted F D) (i : ℕ) :
+    (1 + r i) • D i =ᵐ[Q] Q[debtCashFlow D r (i + 1) + D (i + 1) | F i] := by
+  have he : debtCashFlow D r (i + 1) + D (i + 1) = (1 + r i) • D i :=
+    funext (debtCashFlow_add_value D r i)
+  rw [he, condExp_of_stronglyMeasurable (F.le i)
+    ((hknown i).const_smul (1 + r i)).stronglyMeasurable
+    ((hD i).const_mul (1 + r i))]
 
 end DebtFinancing
 

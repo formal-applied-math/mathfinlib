@@ -39,8 +39,10 @@ bounded integrated volatility is enough.
 An Itô, Wiener or compensated-Poisson integral is a continuous linear map out of an `L²` space, and
 a continuous linear map commutes with a Bochner integral
 (`ContinuousLinearMap.integral_comp_comm`). The stochastic Fubini theorem is that commutation plus
-one analytic fact, the pointwise representative of an `L²`-valued Bochner integral. It is proved
-once for any continuous linear map, and each integral is an instance.
+one analytic fact, the pointwise representative of an `L²`-valued Bochner integral. That fact
+is proved once (`coeFn_integral_ae_eq`). The Itô and Wiener integrals are instances of
+`stochFubini_ofCLM`; the compensated-Poisson integral, defined on a closed subspace of `L²`, uses the
+same fact in `stochFubini_levy`.
 
 ## What is proved
 

@@ -2291,7 +2291,11 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full proof of the statement as written. Bochner integrability of phi and joint measurability of the representatives are hypotheses. Joint integrability is not assumed, so integrands that are square integrable but not integrable are covered. The compensated integral is the isometry itoLevyIntegralL2 on the closure, not a pathwise integral. Part (i) uses coeFn_integral_ae_eq for a sigma-finite measure, since dP x referenceIntensity nu is not finite in general; part (ii) follows from (i) and the continuity of the integral."
+        "formalization_scope": "Full proof of the statement as written. Bochner integrability of phi and joint measurability of the representatives are hypotheses. Joint integrability is not assumed, so integrands that are square integrable but not integrable are covered. The compensated integral is the isometry itoLevyIntegralL2 on the closure, not a pathwise integral. Part (i) uses coeFn_integral_ae_eq for a sigma-finite measure, since dP x referenceIntensity nu is not finite in general; part (ii) follows from (i) and the continuity of the integral.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "Drafted by GLM-5.3-flash and revised by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {

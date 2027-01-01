@@ -126,19 +126,22 @@ noncomputable def pathLosses (R Λ : ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥
 `u ≤ t 0`, what the premium leg of unit spread is worth at `u` while the name is alive. At a later
 date it still counts the premiums already paid. It is known in the market information `𝓕_u`, and
 `condExp_pathAnnuity_pos` gives conditions for it to be positive almost surely. The traded annuity
-is `1{τ > u} A_u`, which is zero after default. -/
+is `1{τ > u} A_u`, which is zero after default. If `pathAnnuity` is not integrable the value is `0`
+by convention. -/
 noncomputable def riskyAnnuityAt (μ : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ) (R Λ : ℝ≥0 → Ω → ℝ)
     (t : ℕ → ℝ≥0) (n : ℕ) (u : ℝ≥0) (ω : Ω) : ℝ :=
   rexp (R u ω + Λ u ω) * (μ[pathAnnuity R Λ t n | 𝓕 u]) ω
 
 /-- The **forward CDS spread** at `u` with recovery `ρ`, `(1 − ρ) 𝔼[pathLosses | 𝓕_u] /
 𝔼[pathAnnuity | 𝓕_u]`: for `u ≤ t 0`, the spread at which the two legs are worth the same at `u`
-while the name is alive. -/
+while the name is alive. It needs integrable legs and at least one period; otherwise it is `0` by
+convention. -/
 noncomputable def forwardCDSSpread (μ : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ) (R Λ : ℝ≥0 → Ω → ℝ)
     (t : ℕ → ℝ≥0) (ρ : ℝ) (n : ℕ) (u : ℝ≥0) (ω : Ω) : ℝ :=
   (1 - ρ) * (μ[pathLosses R Λ t n | 𝓕 u]) ω / (μ[pathAnnuity R Λ t n | 𝓕 u]) ω
 
-/-- The forward CDS spread seen from time `0`, `(1 − ρ) 𝔼[pathLosses] / 𝔼[pathAnnuity]`. -/
+/-- The forward CDS spread seen from time `0`, `(1 − ρ) 𝔼[pathLosses] / 𝔼[pathAnnuity]`. It
+needs integrable legs and at least one period; otherwise it is `0` by convention. -/
 noncomputable def initialCDSSpread (μ : Measure Ω) (R Λ : ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (ρ : ℝ)
     (n : ℕ) : ℝ :=
   (1 - ρ) * (∫ ω, pathLosses R Λ t n ω ∂μ) / ∫ ω, pathAnnuity R Λ t n ω ∂μ
@@ -355,7 +358,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {𝓕 : Filtr
   {R Λ : ℝ≥0 → Ω → ℝ} {t : ℕ → ℝ≥0} {n : ℕ}
 
 /-- **The discounted pre-default annuity is a martingale** of the market filtration, when the
-discount factor is `e^{−(R + Λ)}`. -/
+discount factor is `e^{−(R + Λ)}`. If `pathAnnuity` is not integrable it is the zero process. -/
 theorem martingale_discounted_riskyAnnuityAt [IsFiniteMeasure μ] (𝓕 : Filtration ℝ≥0 mΩ)
     (R Λ : ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (n : ℕ) :
     Martingale (fun u ω ↦ shortRateDiscount (fun u ω ↦ R u ω + Λ u ω) u ω *

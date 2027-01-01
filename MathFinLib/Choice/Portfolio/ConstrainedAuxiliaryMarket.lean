@@ -8,6 +8,7 @@ module
 public import MathFinLib.Choice.Utility.ConstrainedExponentialUtility
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 
 /-!
 # Portfolio constraints through auxiliary markets
@@ -72,6 +73,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Set Metric
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open MathFinLib.AdaptedDrift (driftPath)
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal RealInnerProductSpace
 
 namespace MathFinLib.ConstrainedAuxiliaryMarket
@@ -305,5 +307,105 @@ theorem measurable_supportGap : Measurable (supportGap K) := by
   exact Measurable.iSup hterm
 
 end SupportGap
+
+/-! ### The wealth of fractions -/
+
+section FractionWealth
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {ℱ : Filtration ℝ≥0 mΩ} {ι J : Type*} [Fintype ι] [Fintype J]
+  {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ) {T : ℝ≥0}
+  {b : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {S : ℝ≥0 → Ω → Matrix ι J ℝ}
+  {π : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {ρ : ℝ≥0 → Ω → ℝ}
+
+/-- A fraction process: the fractions of wealth are predictable and square integrable along the
+paths. -/
+def IsFractionProcess (ℱ : Filtration ℝ≥0 mΩ) (T : ℝ≥0)
+    (π : ℝ≥0 → Ω → EuclideanSpace ℝ ι) : Prop :=
+  IsStronglyPredictable ℱ π ∧ ∀ ω, Integrable (fun s ↦ ‖π s ω‖ ^ 2) (timeMeasureT T)
+
+private lemma measurable_exposure' {α : Type*} {mα : MeasurableSpace α}
+    {S : α → Matrix ι J ℝ} {π : α → EuclideanSpace ℝ ι}
+    (hπm : Measurable π) (hSm : ∀ i j, Measurable fun z : α ↦ S z i j) :
+    Measurable fun z : α ↦ noiseExposure (S z) (π z) := by
+  refine (PiLp.continuous_toLp 2 _).measurable.comp (measurable_pi_iff.2 fun j ↦ ?_)
+  refine Finset.measurable_fun_sum _ fun i _ ↦ ?_
+  exact ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.measurable.comp hπm).mul (hSm i j)
+
+theorem stronglyPredictable_exposure (hπ : IsFractionProcess ℱ T π)
+    (hS : ∀ i j, IsStronglyPredictable ℱ fun t ω ↦ S t ω i j) :
+    IsStronglyPredictable ℱ fun t ω ↦ noiseExposure (S t ω) (π t ω) := by
+  obtain ⟨hp, -⟩ := hπ
+  exact (measurable_exposure' (mα := ℱ.predictable)
+    (S := fun z : ℝ≥0 × Ω ↦ S z.1 z.2) (π := fun z : ℝ≥0 × Ω ↦ π z.1 z.2)
+    hp.measurable (fun i j ↦ (hS i j).measurable)).stronglyMeasurable
+
+private lemma measurable_exposure_coord {α : Type*} {mα : MeasurableSpace α}
+    {S : α → Matrix ι J ℝ} {p : α → EuclideanSpace ℝ ι} (j : J)
+    (hpm : Measurable p) (hSm : ∀ i j, Measurable fun z : α ↦ S z i j) :
+    Measurable fun z : α ↦ noiseExposure (S z) (p z) j :=
+  (EuclideanSpace.proj (𝕜 := ℝ) j).continuous.measurable.comp (measurable_exposure' hpm hSm)
+
+/-- The noise channel processes of a fraction process in an elliptic market are square integrable
+along the paths. -/
+theorem pathwiseSquareIntegrable_exposure (hm : IsEllipticMarket ℱ b S ε L)
+    (hπ : IsFractionProcess ℱ T π) (j : J) :
+    PathwiseSquareIntegrable ℱ T fun t ω ↦ noiseExposure (S t ω) (π t ω) j := by
+  have hcoord : IsStronglyPredictable ℱ fun t ω ↦ noiseExposure (S t ω) (π t ω) j :=
+    (measurable_exposure_coord (mα := ℱ.predictable) j
+      (p := fun z : ℝ≥0 × Ω ↦ π z.1 z.2) (S := fun z : ℝ≥0 × Ω ↦ S z.1 z.2)
+      hπ.1.measurable (fun i k ↦ (hm.volatility i k).measurable)).stronglyMeasurable
+  refine ⟨hcoord, fun ω ↦ ?_⟩
+  have hg : AEStronglyMeasurable (fun s : ℝ≥0 ↦ (noiseExposure (S s ω) (π s ω) j) ^ 2)
+      (timeMeasureT T) :=
+    ((hcoord.mono ℱ.predictable_le_prod).comp_measurable
+      measurable_prodMk_right).pow 2 |>.aestronglyMeasurable
+  have hconst : Integrable (fun s : ℝ≥0 ↦ L ^ 2 * ‖π s ω‖ ^ 2) (timeMeasureT T) :=
+    Integrable.const_mul (hπ.2 ω) (L ^ 2)
+  exact hconst.mono' hg (ae_of_all _ fun s ↦ by
+    have h1 : ‖noiseExposure (S s ω) (π s ω) j‖ ≤ ‖noiseExposure (S s ω) (π s ω)‖ :=
+      PiLp.norm_apply_le _ _
+    have h2 : ‖noiseExposure (S s ω) (π s ω)‖ ≤ L * ‖π s ω‖ := hm.norm_exposure_le s ω (π s ω)
+    have h3 : ‖(noiseExposure (S s ω) (π s ω) j) ^ 2‖
+        = ‖noiseExposure (S s ω) (π s ω) j‖ ^ 2 := by
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), Real.norm_eq_abs, sq_abs]
+    calc ‖(noiseExposure (S s ω) (π s ω) j) ^ 2‖
+        = ‖noiseExposure (S s ω) (π s ω) j‖ ^ 2 := h3
+      _ ≤ ‖noiseExposure (S s ω) (π s ω)‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
+      _ ≤ (L * ‖π s ω‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h2 2
+      _ = L ^ 2 * ‖π s ω‖ ^ 2 := by rw [mul_pow])
+
+/-- The vector of ones, as an element of `EuclideanSpace ℝ ι`. -/
+private def onesVec : EuclideanSpace ℝ ι := WithLp.toLp 2 (1 : ι → ℝ)
+
+/-- The total return rate of the fraction wealth: the market rate plus the fractions' excess
+return, less half the squared exposure to the noise. -/
+noncomputable def fractionRate (r : ℝ) (m : EuclideanSpace ℝ ι) (S : Matrix ι J ℝ)
+    (p : EuclideanSpace ℝ ι) : ℝ :=
+  r + ⟪p, m - r • (onesVec : EuclideanSpace ℝ ι)⟫ - ‖noiseExposure S p‖ ^ 2 / 2
+
+private lemma measurable_fractionRate {α : Type*} {mα : MeasurableSpace α}
+    {r : α → ℝ} {m : α → EuclideanSpace ℝ ι} {S : α → Matrix ι J ℝ}
+    {p : α → EuclideanSpace ℝ ι}
+    (hrm : Measurable r) (hmm : Measurable m) (hpm : Measurable p)
+    (hSm : ∀ i j, Measurable fun z : α ↦ S z i j) :
+    Measurable fun z : α ↦ fractionRate (r z) (m z) (S z) (p z) := by
+  have hbv : Measurable fun z : α ↦ m z - r z • (onesVec : EuclideanSpace ℝ ι) :=
+    hmm.sub (Measurable.smul hrm measurable_const)
+  have hex : Measurable fun z : α ↦ noiseExposure (S z) (p z) := measurable_exposure' hpm hSm
+  have hnorm : Measurable fun z : α ↦ ‖noiseExposure (S z) (p z)‖ ^ 2 :=
+    hex.norm.pow measurable_const
+  exact (hrm.add (Measurable.inner hpm hbv)).sub (hnorm.div measurable_const)
+
+theorem stronglyPredictable_fractionRate (hρ : IsStronglyPredictable ℱ ρ)
+    (hπ : IsFractionProcess ℱ T π) (hb : IsStronglyPredictable ℱ b)
+    (hS : ∀ i j, IsStronglyPredictable ℱ fun t ω ↦ S t ω i j) :
+    IsStronglyPredictable ℱ fun t ω ↦ fractionRate (ρ t ω) (b t ω) (S t ω) (π t ω) :=
+  (measurable_fractionRate (mα := ℱ.predictable)
+    (r := fun z : ℝ≥0 × Ω ↦ ρ z.1 z.2) (m := fun z : ℝ≥0 × Ω ↦ b z.1 z.2)
+    (p := fun z : ℝ≥0 × Ω ↦ π z.1 z.2) (S := fun z : ℝ≥0 × Ω ↦ S z.1 z.2)
+    hρ.measurable hb.measurable hπ.1.measurable (fun i j ↦ (hS i j).measurable)).stronglyMeasurable
+
+end FractionWealth
 
 end MathFinLib.ConstrainedAuxiliaryMarket

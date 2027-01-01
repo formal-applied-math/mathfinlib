@@ -1761,6 +1761,7 @@ public import MathFinLib.Risk.DiscreteDeltaHedge
 public import MathFinLib.Risk.ExponentialIndifference
 public import MathFinLib.Risk.SemistaticSuperhedging
 public import MathFinLib.Risk.SemistaticExercise
+public import MathFinLib.Risk.NondominatedExerciseProducts
 public import MathFinLib.Risk.SemistaticExponentialHedging
 public import MathFinLib.Risk.LawInvariance
 public import MathFinLib.Risk.Credit.BernoulliMixture

@@ -51,10 +51,11 @@ open MeasureTheory Filter Set Topology
 
 variable {ν : Measure ℝ} [IsProbabilityMeasure ν] {φ : ℝ → ℝ} {lam δ c : ℝ}
 
-/-- **The first-jump equation in differential form.** Let `|φ| ≤ 1` be measurable, equal to `1`
-below `0`, and let `φ v = ∫₀^∞ λ e^{−(λ+δ)t} ∫ φ(v + ct − x) ν(dx) dt` for `v ≥ 0`, with
-`λ, c > 0` and `δ ≥ 0`. Then `φ` is continuous on `[0, ∞)` and has at every `v ≥ 0` the right
-derivative `((λ + δ) φ v − λ ∫ φ(v − x) ν(dx)) / c`. -/
+/-- **The first-jump equation in differential form.** Let `ν` be a probability law, let `|φ| ≤ 1` be
+measurable and equal to `1` below `0`, and for `v ≥ 0` let
+`φ v = ∫₀^∞ λ e^{−(λ+δ)t} ∫ φ(v + ct − x) ν(dx) dt`, with `λ, c > 0` and `δ ≥ 0`. Then `φ` is
+continuous on `[0, ∞)` and has at every `v ≥ 0` the right derivative
+`((λ + δ) φ v − λ ∫ φ(v − x) ν(dx)) / c`. -/
 theorem hasDerivWithinAt_of_firstJump (hlam : 0 < lam) (hδ : 0 ≤ δ) (hc : 0 < c)
     (hφm : Measurable φ) (hφ1 : ∀ v, ‖φ v‖ ≤ 1) (hneg : ∀ v < 0, φ v = 1)
     (hstep : ∀ v, 0 ≤ v → φ v

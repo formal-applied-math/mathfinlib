@@ -121,8 +121,8 @@ lemma ruinTransform_mem_Icc [IsFiniteMeasure P] {δ : ℝ} (hδ : 0 ≤ δ) (u c
 /-! ### The discounted ruin of a walk at claim times -/
 
 /-- The largest `e^{−δ(t₀ + ⋯ + tₙ₋₁)}` over the `n` at which the walk
-`v + ∑_{k<n} (c tₖ − xₖ)` is negative, and `0` if there is none. For waiting times `tₖ ≥ 0` the
-first such `n` gives the largest value. -/
+`v + ∑_{k<n} (c tₖ − xₖ)` is negative, and `0` if there is none. For `δ ≥ 0` and waiting
+times `tₖ ≥ 0` the first such `n` gives the largest value. -/
 private noncomputable def walkWeight (δ c v : ℝ) (z : ℕ → ℝ × ℝ) : ℝ≥0∞ :=
   ⨆ n, if v + ∑ k ∈ Finset.range n, (c * (z k).1 - (z k).2) < 0 then
     ENNReal.ofReal (Real.exp (-(δ * ∑ k ∈ Finset.range n, (z k).1))) else 0
@@ -459,7 +459,8 @@ theorem integral_ruin :
   have hr' : (0 : ℝ) < rate := NNReal.coe_pos.2 hr
   have hc : 0 < c := (mul_pos hr' hmu).trans hnet
   have hXi : Integrable (X 0) P := .of_integral_ne_zero hmu.ne'
-  have hren := fun {s : ℝ} (hs : 0 ≤ s) ↦ hN.ruin_renewal hr hX hm hi hd hind hXi hmu hnet hs
+  have hkern := fun {s : ℝ} (hs : 0 ≤ s) ↦
+    hN.survival_renewal_kernel hr hX hm hi hd hind hXi hmu hnet hs
   have hanti := antitone_measureReal_ruin (P := P) c N X
   set ψ : ℝ → ℝ := fun u ↦ P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} with hψ
   have hψ0 (v : ℝ) : 0 ≤ ψ v := measureReal_nonneg
@@ -484,110 +485,63 @@ theorem integral_ruin :
     rw [EventuallyLE, ae_iff]; simpa only [Pi.zero_apply, id, not_le, Iio_def] using hB0
   have hGi := integrableOn_measureReal_Ioi hBid hBi
   have hGint := setIntegral_Ioi_measureReal_Ioi hBid hBi
-  have hG (y : ℝ) : P.real {ω | y < X 0 ω} = ν.real (Ioi y) := by
-    rw [hν, map_measureReal_apply (hm 0) measurableSet_Ioi]; rfl
-  set W : ℝ → ℝ := (Ici 0).indicator ψ with hW
-  have hWm : Measurable W := hanti.measurable.indicator measurableSet_Ici
-  have hWψ {s : ℝ} (hs : 0 ≤ s) : W s = ψ s := indicator_of_mem hs _
-  have hW1 (s : ℝ) : |W s| ≤ 1 := by
-    rw [hW]
-    by_cases h : s ∈ Ici (0 : ℝ)
-    · rw [indicator_of_mem h, abs_of_nonneg (hψ0 s)]; exact hψ1 s
-    · rw [indicator_of_notMem h]; simp
-  -- the renewal equation with the equilibrium law `B`
-  have hWren {s : ℝ} (hs : 0 ≤ s) :
-      c * W s = rate * μ * (∫ y, W (s - y) ∂B + B.real (Ioi s)) := by
-    have h1 : ∫ y, W (s - y) ∂B = (∫ y in (0)..s, ψ (s - y) * ν.real (Ioi y)) / μ := by
-      rw [hW, ← setIntegral_Icc_comp_const_sub hB0, hBdef,
-        setIntegral_Icc_equilibriumLaw (hmean ▸ hmu.le) _ hs, hmean]
-    have h2 : B.real (Ioi s) = (∫ y in Ioi s, ν.real (Ioi y)) / μ := by
-      have h3 : B.real (Icc 0 s) = (∫ y in (0)..s, ν.real (Ioi y)) / μ := by
-        have := setIntegral_Icc_equilibriumLaw (ν := ν) (hmean ▸ hmu.le) (fun _ ↦ (1 : ℝ)) hs
-        simpa only [setIntegral_const, smul_eq_mul, mul_one, one_mul, hmean] using this
-      have h4 : B.real (Iic s) = B.real (Icc 0 s) := by
-        refine measureReal_congr ?_
-        filter_upwards [hBid] with y hy
-        exact ⟨fun h ↦ ⟨hy, h⟩, fun h ↦ h.2⟩
-      have h5 := integrableOn_measureReal_Ioi hνid hνi
-      have h6 := intervalIntegral.integral_interval_add_Ioi h5
-        (h5.mono_set (Ioi_subset_Ioi hs))
-      rw [setIntegral_Ioi_measureReal_Ioi hνid hνi, hmean] at h6
-      rw [← compl_Iic (a := s), probReal_compl_eq_one_sub measurableSet_Iic, h4, h3, compl_Iic,
-        ← h6]
-      have : (∫ y in (0)..s, ν.real (Ioi y)) + ∫ y in Ioi s, ν.real (Ioi y) ≠ 0 :=
-        h6 ▸ hmu.ne'
-      field_simp
-      ring
-    have h := hren hs
-    simp only [hG] at h
-    rw [hWψ hs, h1, h2]
-    refine h.trans ?_
-    field_simp
-    rfl
-  -- integrated over `[0, v]`
-  have hWint (v : ℝ) : IntervalIntegrable W volume 0 v :=
-    intervalIntegrable_const.mono_fun' (g := fun _ ↦ (1 : ℝ)) hWm.aestronglyMeasurable
-      (ae_of_all _ hW1)
-  have hGv (v : ℝ) (hv : 0 ≤ v) : IntervalIntegrable (fun y ↦ B.real (Ioi y)) volume 0 v :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hv).2 (hGi.mono_set Ioc_subset_Ioi_self)
-  have hWv {v : ℝ} (hv : 0 ≤ v) : (c - rate * μ) * ∫ s in (0)..v, W s
-      = rate * μ * ∫ y in (0)..v, (1 - W (v - y)) * B.real (Ioi y) := by
-    have h1 := integral_sub_integral_comp_sub hB0 hWm
-      (fun s hs ↦ indicator_of_notMem (notMem_Ici.2 hs) _) (fun _ ↦ ⟨1, fun s _ ↦ hW1 s⟩) hv
-    have h2 : ∫ s in (0)..v, rate * μ * (W s - ∫ y, W (s - y) ∂B)
-        = ∫ s in (0)..v, (rate * μ * B.real (Ioi s) - (c - rate * μ) * W s) := by
-      refine intervalIntegral.integral_congr fun s hs ↦ ?_
-      rw [uIcc_of_le hv] at hs
-      linear_combination hWren hs.1
-    have h3 : IntervalIntegrable (fun y ↦ W (v - y) * B.real (Ioi y)) volume 0 v :=
-      (hGv v hv).mono_fun' ((hWm.comp (measurable_const_sub v)).mul
-        (measurable_measureReal_Ioi B)).aestronglyMeasurable (ae_of_all _ fun y ↦ by
-          dsimp only
-          rw [norm_mul, Real.norm_of_nonneg (measureReal_nonneg (s := Ioi y))]
-          exact mul_le_of_le_one_left measureReal_nonneg (hW1 _))
-    rw [intervalIntegral.integral_const_mul, h1, intervalIntegral.integral_sub
-      ((hGv v hv).const_mul _) ((hWint v).const_mul _), intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_const_mul] at h2
-    simp only [sub_mul, one_mul]
-    rw [intervalIntegral.integral_sub (hGv v hv) h3]
-    linear_combination h2
   have hgap : 0 < c - rate * μ := sub_pos.2 hnet
   have hρ : 0 < rate * μ := mul_pos hr' hmu
+  -- the survival probability, `0` below `0`
+  set F : ℝ → ℝ := (Ici 0).indicator fun v ↦ 1 - ψ v with hF
+  have hFm : Measurable F := (hanti.measurable.const_sub 1).indicator measurableSet_Ici
+  have hFψ {s : ℝ} (hs : 0 ≤ s) : F s = 1 - ψ s := indicator_of_mem hs _
+  have hF0 (s : ℝ) : 0 ≤ F s := indicator_nonneg (fun v _ ↦ sub_nonneg.2 (hψ1 v)) s
+  have hF1 (s : ℝ) : F s ≤ 1 :=
+    indicator_le' (fun v _ ↦ sub_le_self _ (hψ0 v)) (fun _ _ ↦ zero_le_one) s
+  have hFn (s : ℝ) : ‖F s‖ ≤ 1 := by rw [Real.norm_of_nonneg (hF0 s)]; exact hF1 s
+  -- the renewal equation, integrated over `[0, v]`
+  have hψv {v : ℝ} (hv : 0 ≤ v) : (c - rate * μ) * ∫ s in (0)..v, ψ s
+      = rate * μ * ∫ y in (0)..v, F (v - y) * B.real (Ioi y) := by
+    rw [← integral_sub_integral_comp_sub hB0 hFm
+      (fun s hs ↦ indicator_of_notMem (notMem_Ici.2 hs) _) (fun _ ↦ ⟨1, fun s _ ↦ hFn s⟩) hv,
+      ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun s hs ↦ ?_
+    rw [uIcc_of_le hv] at hs
+    have h := hkern hs.1
+    rw [Measure.restrict_smul, integral_smul_measure, ENNReal.toReal_ofReal (by positivity),
+      setIntegral_Icc_comp_const_sub hB0 _ (fun v ↦ 1 - ψ v), smul_eq_mul] at h
+    change 1 - ψ s = 1 - rate * μ / c + rate * μ / c * ∫ y, F (s - y) ∂B at h
+    have hcρ : c * (rate * μ / c) = rate * μ := mul_div_cancel₀ _ hc.ne'
+    rw [hFψ hs.1]
+    linear_combination (-c) * h + (1 - ∫ y, F (s - y) ∂B) * hcρ
   -- the integrals over `[0, v]` are bounded, so `ψ` is integrable and tends to `0`
-  set C := rate * μ * (∫ y, y ∂B) / (c - rate * μ) with hC
-  have hbound {v : ℝ} (hv : 0 ≤ v) : ∫ s in (0)..v, W s ≤ C := by
-    rw [hC, le_div_iff₀ hgap, mul_comm, hWv hv, ← hGint]
+  have hbound {v : ℝ} (hv : 0 ≤ v) :
+      ∫ s in (0)..v, ψ s ≤ rate * μ * (∫ y, y ∂B) / (c - rate * μ) := by
+    rw [le_div_iff₀ hgap, mul_comm, hψv hv, ← hGint]
     refine mul_le_mul_of_nonneg_left ?_ hρ.le
     rw [intervalIntegral.integral_of_le hv]
-    refine (integral_mono_of_nonneg (g := fun y ↦ B.real (Ioi y)) (ae_of_all _ fun y ↦ ?_)
-      (hGi.mono_set Ioc_subset_Ioi_self) (ae_of_all _ fun y ↦ ?_)).trans
+    exact (integral_mono_of_nonneg (g := fun y ↦ B.real (Ioi y))
+      (ae_of_all _ fun y ↦ mul_nonneg (hF0 _) measureReal_nonneg)
+      (hGi.mono_set Ioc_subset_Ioi_self)
+      (ae_of_all _ fun y ↦ mul_le_of_le_one_left measureReal_nonneg (hF1 _))).trans
       (setIntegral_mono_set hGi (ae_of_all _ fun _ ↦ measureReal_nonneg)
         (ae_of_all _ Ioc_subset_Ioi_self))
-    · exact mul_nonneg (sub_nonneg.2 ((le_abs_self _).trans (hW1 _))) measureReal_nonneg
-    · refine mul_le_of_le_one_left measureReal_nonneg (sub_le_self _ ?_)
-      exact indicator_nonneg (fun _ _ ↦ hψ0 _) _
-  have hWi : IntegrableOn W (Ioi 0) := by
-    refine integrableOn_Ioi_of_intervalIntegral_norm_bounded (l := atTop) (b := id) C 0
-      (fun v ↦ (hWint v).1) tendsto_id ((eventually_ge_atTop 0).mono fun v hv ↦ ?_)
-    refine (intervalIntegral.integral_congr fun s _ ↦ ?_).trans_le (hbound hv)
-    exact Real.norm_of_nonneg (indicator_nonneg (fun _ _ ↦ hψ0 _) _)
-  have hψW : EqOn W ψ (Ioi 0) := fun s hs ↦ hWψ (le_of_lt hs)
-  have hψi := (integrableOn_congr_fun hψW measurableSet_Ioi).1 hWi
-  have hW0 : Tendsto W atTop (𝓝 0) :=
-    (tendsto_zero_of_antitone_of_integrableOn hanti hψ0 hψi).congr'
-      ((eventually_ge_atTop 0).mono fun _ hv ↦ (hWψ hv).symm)
+  have hψi : IntegrableOn ψ (Ioi 0) := by
+    refine integrableOn_Ioi_of_intervalIntegral_norm_bounded (l := atTop) (b := id)
+      (rate * μ * (∫ y, y ∂B) / (c - rate * μ)) 0
+      (fun v ↦ (hanti.intervalIntegrable (a := 0) (b := v)).1) tendsto_id
+      ((eventually_ge_atTop 0).mono fun v hv ↦ ?_)
+    exact (intervalIntegral.integral_congr fun s _ ↦ Real.norm_of_nonneg (hψ0 s)).trans_le
+      (hbound hv)
+  have hFlim : Tendsto F atTop (𝓝 1) :=
+    (by simpa using (tendsto_zero_of_antitone_of_integrableOn hanti hψ0 hψi).const_sub 1 :
+      Tendsto (fun v ↦ 1 - ψ v) atTop (𝓝 1)).congr'
+      ((eventually_ge_atTop 0).mono fun _ hv ↦ (hFψ hv).symm)
   refine ⟨hψi, ?_⟩
-  have hl := (intervalIntegral_tendsto_integral_Ioi 0 hWi tendsto_id).const_mul (c - rate * μ)
-  have hR := (tendsto_integral_comp_sub_mul (hWm.const_sub 1) (fun v ↦ ?_)
-    (by simpa using hW0.const_sub 1) hGi).const_mul (rate * μ)
-  · have h := tendsto_nhds_unique (hl.congr' ((eventually_ge_atTop 0).mono fun v hv ↦ hWv hv)) hR
-    rw [hGint, hBmean, hmean, hsq, setIntegral_congr_fun measurableSet_Ioi hψW] at h
-    rw [eq_div_iff (by positivity)]
-    field_simp at h
-    linear_combination h
-  · have h0 : 0 ≤ W v := indicator_nonneg (fun _ _ ↦ hψ0 _) _
-    rw [Real.norm_of_nonneg (sub_nonneg.2 ((le_abs_self _).trans (hW1 v)))]
-    linarith
+  have h := tendsto_nhds_unique
+    (((intervalIntegral_tendsto_integral_Ioi 0 hψi tendsto_id).const_mul (c - rate * μ)).congr'
+      ((eventually_ge_atTop 0).mono fun v hv ↦ hψv hv))
+    ((tendsto_integral_comp_sub_mul hFm hFn hFlim hGi).const_mul (rate * μ))
+  rw [hGint, hBmean, hmean, hsq] at h
+  rw [eq_div_iff (by positivity)]
+  field_simp at h
+  linear_combination h
 
 omit [IsProbabilityMeasure P] hi hd hind hX2 hmu hnet in
 /-- On the event of ruin the time of ruin is a random variable up to a null set. -/

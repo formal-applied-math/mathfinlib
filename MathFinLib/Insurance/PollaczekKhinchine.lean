@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -38,6 +38,7 @@ whence `φ(0) = 1 − ρ`. The series is the iteration of the renewal equation.
 ## Main results
 
 * `cramerLundberg_embedded_survival_renewal`: the renewal equation for the walk at claim times.
+* `IsPoissonProcess.survival_renewal_kernel`: the same for the process, with the equilibrium law.
 * `IsPoissonProcess.survival_hasSum_convPow`: the Pollaczek–Khinchine series.
 * `IsPoissonProcess.ruin_renewal`: the equation for the ruin probability.
 * `IsPoissonProcess.eq_ruin_of_renewal`: its bounded solution is the ruin probability.
@@ -321,9 +322,11 @@ private lemma survival_eq_one_sub_ruin (u : ℝ) :
 
 include hi hd hind hXi
 
-/-- The survival probability `φ = 1 − ψ` solves the renewal equation
-`φ u = (1 − ρ) + ∫_{[0,u]} φ (u − y) ρ B₀(dy)`. -/
-private lemma survival_renewal_kernel {u : ℝ} (hu : 0 ≤ u) :
+/-- **The renewal equation of the survival probability.** Let i.i.d. claims `Xₖ ≥ 0` of mean `μ > 0`
+arrive at the times of an independent Poisson process of rate `λ > 0` against a premium rate
+`c > λμ`, put `ρ = λμ/c` and let `B₀` be the equilibrium law of the claims. For `u ≥ 0` the
+probability `φ = 1 − ψ` of no ruin solves `φ u = (1 − ρ) + ∫_{[0,u]} φ (u − y) ρ B₀(dy)`. -/
+theorem survival_renewal_kernel {u : ℝ} (hu : 0 ≤ u) :
     1 - P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}
       = (1 - rate * (∫ ω, X 0 ω ∂P) / c)
         + ∫ y in Icc 0 u,

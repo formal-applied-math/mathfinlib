@@ -137,7 +137,8 @@ theorem hasDerivWithinAt_of_firstJump (hlam : 0 < lam) (hδ : 0 ≤ δ) (hc : 0 
   simp only [hΦ, hk]
   linear_combination (-(lam / c * g v)) * h1
 
-/-- **The first-jump equation integrated over `[0, v]`**, for a law `ν` on `[0, ∞)`:
+/-- **The first-jump equation integrated over `[0, v]`**, under the hypotheses of
+`hasDerivWithinAt_of_firstJump`, for a law `ν` on `[0, ∞)` and `v ≥ 0`:
 `c (φ v − φ 0) = δ ∫₀ᵛ φ − λ ∫₀ᵛ (1 − φ(v − y)) ν(y, ∞) dy`. -/
 theorem mul_sub_eq_of_firstJump (hlam : 0 < lam) (hδ : 0 ≤ δ) (hc : 0 < c)
     (hν : 0 ≤ᵐ[ν] id)

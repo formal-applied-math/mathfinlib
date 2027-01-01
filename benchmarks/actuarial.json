@@ -1332,7 +1332,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "MathFinLib/Insurance/TimeOfRuin.lean. The source states both results for gamma claims of shape two and assumes that E_u[T; T < ∞] is integrable in u; here the claim law is any law on [0, ∞) with the stated moments, and that assumption is not made. The derivative is the right derivative. The transform is also proved continuous on [0, ∞) (continuousOn_ruinTransform). Uniqueness of the solution of the equation, the mean from a positive reserve and higher moments are not proved. The Poisson process is a hypothesis.",
+        "formalization_scope": "MathFinLib/Insurance/TimeOfRuin.lean. The source states the equation and the identity cE₀[T; T < ∞] = ∫ψ for gamma claims of shape two, and assumes for the identity that E_u[T; T < ∞] is integrable in u. The closed form λE[X₀²]/(2(c − λμ)) is not in the source; it follows from the renewal equation of ψ. Here the claim law is any law on [0, ∞) with the stated moments, and that assumption is not made. The derivative is the right derivative. The transform is also proved continuous on [0, ∞) (continuousOn_ruinTransform). Uniqueness of the solution of the equation, the mean from a positive reserve and higher moments are not proved. The Poisson process is a hypothesis.",
         "provenance": {
           "model": "Claude Opus 5.6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction; the limit argument for the mean replaces the source's integrability assumption."

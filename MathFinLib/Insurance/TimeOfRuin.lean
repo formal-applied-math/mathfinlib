@@ -47,7 +47,7 @@ Yurieva's Theorem 3 does.
 
 * `cramerLundbergRuinTime_lt_top_iff`: the time of ruin is finite exactly on ruin.
 * `ruinTransform_zero`: at `δ = 0` the transform is the ruin probability.
-* `ruinTransform_mem_Icc`: it lies between `0` and the ruin probability.
+* `ruinTransform_mem_Icc`: for `δ ≥ 0` it lies between `0` and the ruin probability.
 * `IsPoissonProcess.continuousOn_ruinTransform`: it is continuous in the initial capital.
 * `IsPoissonProcess.ruinTransform_equation`: the integro-differential equation.
 * `IsPoissonProcess.integral_ruin`: the integral of the ruin probability.
@@ -82,7 +82,8 @@ noncomputable def cramerLundbergRuinTime (u c : ℝ) (N : ℝ≥0 → Ω → ℕ
     Ω → ℝ≥0∞ :=
   hittingAfter (cramerLundbergSurplus u c N X) (Iio 0) 0
 
-/-- The **transform of the time of ruin**, `E_u[e^{−δT}; T < ∞]`. -/
+/-- The **transform of the time of ruin**, `E_u[e^{−δT}; T < ∞]`, for `δ ≥ 0`. For `δ < 0` the
+exponential need not be integrable, and the value is then `0` and has no meaning. -/
 noncomputable def ruinTransform (P : Measure Ω) (δ u c : ℝ) (N : ℝ≥0 → Ω → ℕ) (X : ℕ → Ω → ℝ) :
     ℝ :=
   ∫ ω in {ω | cramerLundbergRuinTime u c N X ω < ∞},
@@ -102,7 +103,7 @@ lemma ruinTransform_zero (u c : ℝ) (N : ℝ≥0 → Ω → ℕ) (X : ℕ → �
       = P.real {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} := by
   simp [ruinTransform, cramerLundbergRuinTime_lt_top_iff]
 
-/-- The transform lies between `0` and the probability of ruin. -/
+/-- For `δ ≥ 0` the transform lies between `0` and the probability of ruin. -/
 lemma ruinTransform_mem_Icc [IsFiniteMeasure P] {δ : ℝ} (hδ : 0 ≤ δ) (u c : ℝ)
     (N : ℝ≥0 → Ω → ℕ) (X : ℕ → Ω → ℝ) :
     ruinTransform P δ u c N X

@@ -21,14 +21,14 @@ Let `X` solve `dX = b(t, X) dt + ∑ⱼ σⱼ(t, X) dBʲ` on `[0, T]` and suppos
 `b = b₀ + b₁ X` and `∑ⱼ σⱼ² = c₀ + c₁ X + c₂ X²`. Then every integer moment of order `p ≥ 2` of
 the start passes to the whole path. The generator
 `L p = (b₀ + b₁ x) p' + ½ (c₀ + c₁ x + c₂ x²) p''` does not raise the degree of a polynomial, and
-the moments up to order `n` solve the linear system `m' = M m`, where `M` is the matrix of `L` on
-the monomials. Hence `m t = exp (t M) (m 0)`: no density is needed. Ornstein–Uhlenbeck,
+the moments up to order `n` solve the linear system `m' = M m`, where row `k` of `M` holds the
+coefficients of `L xᵏ`. Hence `m t = exp (t M) (m 0)`: no density is needed. Ornstein–Uhlenbeck,
 square-root, geometric Brownian and Jacobi-type equations are all of this form.
 
 ## Main definitions
 
 * `diffusionGenerator`: `L` on real polynomials.
-* `momentMatrix`: the matrix of `L` on `1, x, …, xⁿ`.
+* `momentMatrix`: its row `k` holds the coefficients of `L xᵏ`, for `k ≤ n`.
 
 ## Main results
 
@@ -420,8 +420,8 @@ private theorem hasDerivWithinAt_integral_pow (hBc : ∀ j ω, Continuous fun t 
 
 /-- **The moments are the matrix exponential.** With affine drift and quadratic squared volatility
 along the path, and a start with a moment of order `max n 2`, the vector `(E X tᵏ)_{k ≤ n}` is
-`exp (t M)` applied to `(E X 0ᵏ)_{k ≤ n}`, where `M = momentMatrix` is the generator on the
-monomials. -/
+`exp (t M)` applied to `(E X 0ᵏ)_{k ≤ n}`, where row `k` of `M = momentMatrix` holds the
+coefficients of `L xᵏ`. -/
 theorem integral_pow_eq_exp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hbm : Measurable (Function.uncurry b)) (h : IsScalarSDESolution hB b σ T y Y)
     (hb : ∀ᵐ ω ∂μ, ∀ s ≤ T, b s (Y s ω) = b₀ + b₁ * Y s ω)

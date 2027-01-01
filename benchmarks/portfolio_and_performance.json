@@ -3130,6 +3130,31 @@
           "note": "Drafted by Claude (Sonnet 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-constrained-portfolio-auxiliary-market",
+      "name": "Portfolio constraints through auxiliary markets (wealth identity)",
+      "description": "Let a Brownian market have rate ρ, stock drifts b and volatility matrix S with ‖aS‖ ≥ ε‖a‖, and let the fractions of wealth p be constrained to a set K. The premium δ(v) = sup_{π∈K} (−⟪π,v⟫) is the support function of −K, homogeneous and subadditive along rays. The rate of the fractions is ρ + ⟪p, b − ρ·1⟫ − ‖Sᵀp‖²/2, and in the auxiliary market with rate ρ + d and drifts b + v + d·1 it exceeds the constrained rate by d + ⟪p,v⟫. For fractions in K with d = δ(v) the slack is nonnegative, so the auxiliary wealth equals the constrained wealth times the exponential of the integrated slack — at least 1, with equality exactly where the slack vanishes — and a fraction that maximises expected logarithmic wealth among admissible fractions in the auxiliary market, against a fraction π₀ meeting the certificate d + ⟪π₀,v⟫ = 0, maximises it in the constrained problem.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.ConstrainedAuxiliaryMarket\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set\nopen MathFinLib.ConstrainedAuxiliaryMarket MathFinLib.AdaptedDrift (driftPath)\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal RealInnerProductSpace\n\n/-- The Cvitanić–Karatzas wealth identity: the auxiliary market, with rate ρ + d and drifts\nb + v + d · 1, grows the wealth of the same fractions by the exponential of the integrated\nslack ∫ (d + ⟪π, v⟫) ds. -/\ntheorem auxiliary_wealth_identity\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {ι J : Type*} [Fintype ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ) {t : ℝ≥0} {w : ℝ}\n    {b : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {S : ℝ≥0 → Ω → Matrix ι J ℝ}\n    {π : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {ρ : ℝ≥0 → Ω → ℝ}\n    {v : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {d : ℝ≥0 → Ω → ℝ}\n    (g : ∀ j, PathwiseSquareIntegrable ℱ t fun s ω ↦ noiseExposure (S s ω) (π s ω) j)\n    (hint₁ : ∀ ω, IntegrableOn (fun s ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω))\n      (Set.Ioc 0 ↑t) timeMeasure)\n    (hint₂ : ∀ ω, IntegrableOn (fun s ↦ d s ω + ⟪π s ω, v s ω⟫) (Set.Ioc 0 ↑t) timeMeasure) :\n    fractionWealth hB t w\n      (fun s ω ↦ fractionRate (ρ s ω + d s ω) (b s ω + v s ω + d s ω • oneVec) (S s ω) (π s ω))\n      (fun s ω ↦ noiseExposure (S s ω) (π s ω)) g\n      = fun ω ↦ fractionWealth hB t w\n        (fun s ω ↦ fractionRate (ρ s ω) (b s ω) (S s ω) (π s ω))\n        (fun s ω ↦ noiseExposure (S s ω) (π s ω)) g ω *\n          Real.exp (driftPath (fun s ω ↦ d s ω + ⟪π s ω, v s ω⟫) t ω) :=\n  fractionWealth_auxiliary_eq hB hint₁ hint₂\n"
+      },
+      "metadata": {
+        "reference": "J. Cvitanić and I. Karatzas, Convex duality in constrained portfolio optimization, Annals of Applied Probability 2 (1992), Proposition 8.3.",
+        "citations": [
+          {
+            "key": "CvitanicKaratzas1992",
+            "locator": "Prop. 8.3"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The wealth-level core. The premium is defined for an arbitrary set K (no closedness or convexity is consumed by these statements) and the perturbation process v need not be predictable for them; the Brownian channels are certified square integrable by an explicit PathwiseSquareIntegrable bundle. Not carried: the logarithmic dual itself — a minimiser v of 2δ(v) + ⟪(SSᵀ)⁻¹(b − ρ·1 + v), b − ρ·1 + v⟫ pointwise yielding the certificate fraction (SSᵀ)⁻¹(b − ρ·1 + v) ∈ K — and the general-utility optimality transfer, which here is stated for expected logarithmic wealth.",
+        "provenance": {
+          "model": "glm-5.3",
+          "note": "Drafted by GLM-5.3 (ZCode) under the contributor's direction."
+        }
+      }
     }
   ]
 }

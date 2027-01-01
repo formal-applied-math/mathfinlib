@@ -78,6 +78,8 @@ portfolio constraint, auxiliary market, convex duality, logarithmic utility, Mer
 MSC 91G10, MSC 60G40
 -/
 
+@[expose] public section
+
 open MeasureTheory ProbabilityTheory Filter Topology Set Metric
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)

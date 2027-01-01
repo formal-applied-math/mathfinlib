@@ -1891,6 +1891,7 @@ public import MathFinLib.Choice.Portfolio.ConstantFractionLongRun
 public import MathFinLib.Choice.Portfolio.ContinuousMeanVariance
 -- Prospect theory: on the boundary of the parameter range the value is infinite, part of MF-OP-051
 public import MathFinLib.Choice.Portfolio.BehaviouralWellPosedness
+public import MathFinLib.Choice.Portfolio.ConstrainedAuxiliaryMarket
 -- The thin risk-sharing market has exactly one Nash equilibrium, MF-OP-087
 public import MathFinLib.Risk.ThinRiskSharing
 public import MathFinLib.Choice.Performance.Ratios

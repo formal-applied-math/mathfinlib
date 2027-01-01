@@ -13111,4 +13111,18 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.isLeast_superhedge_of_bounded
 
+/-! ### Portfolio constraints through auxiliary markets (2027-01-02) -/
+
+/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.fractionWealth_auxiliary_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConstrainedAuxiliaryMarket.fractionWealth_auxiliary_eq
+
+/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.fractionWealth_le_auxiliary_of_admissible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConstrainedAuxiliaryMarket.fractionWealth_le_auxiliary_of_admissible
+
+/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.integral_log_constrained_le_of_auxiliary_optimal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConstrainedAuxiliaryMarket.integral_log_constrained_le_of_auxiliary_optimal
+
 end MathFinLib.AxiomAudit

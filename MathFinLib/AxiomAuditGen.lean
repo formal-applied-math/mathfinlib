@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3072 MathFinLib constants, 30 upstream). Citations
+corpus (3074 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2233,6 +2233,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.IsScalarSDESolution.integral_discounted_eq
 
+/-- info: 'MathFinLib.FilteredIto.IsScalarSDESolution.integral_pow_eq_exp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsScalarSDESolution.integral_pow_eq_exp
+
 /-- info: 'MathFinLib.FilteredIto.IsSecondTangentFlow.ae_forall_apply_comm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.IsSecondTangentFlow.ae_forall_apply_comm
@@ -3824,6 +3828,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.IsSnellEnvelope.ae_le_supermartingale_of_integrable_supUpTo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsSnellEnvelope.ae_le_supermartingale_of_integrable_supUpTo
+
+/-- info: 'MathFinLib.IsSquareRootDiffusion.variance_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSquareRootDiffusion.variance_eq
 
 /-- info: 'MathFinLib.IsStochasticDifferentialUtility.ae_le_of_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

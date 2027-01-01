@@ -13111,4 +13111,31 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.isLeast_superhedge_of_bounded
 
+/-! ## Moments of a diffusion with affine drift and quadratic squared volatility -/
+
+/-- info: 'MathFinLib.forall_exists_natDegree_le_iff_affine_quadratic' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.forall_exists_natDegree_le_iff_affine_quadratic
+
+/-- info: 'MathFinLib.FilteredIto.IsScalarSDESolution.integral_eval_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsScalarSDESolution.integral_eval_eq
+
+/-- info: 'MathFinLib.FilteredIto.IsScalarSDESolution.integral_pow_eq_exp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsScalarSDESolution.integral_pow_eq_exp
+
+/-- info: 'MathFinLib.IsSquareRootDiffusion.integral_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSquareRootDiffusion.integral_eq
+
+/-- info: 'MathFinLib.IsSquareRootDiffusion.variance_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsSquareRootDiffusion.variance_eq
+
 end MathFinLib.AxiomAudit

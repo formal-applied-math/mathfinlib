@@ -3099,6 +3099,32 @@
           "model": "Claude Opus 5.6"
         }
       }
+    },
+    {
+      "id": "mf-cir-variance",
+      "name": "Variance of the Square-Root (Cox–Ingersoll–Ross) Diffusion",
+      "description": "Let V solve dV = κ(θ − V) dt + √V Σⱼ βⱼ dBʲ, V₀ = y, on [0, T], for a finite Brownian family with continuous paths, with y square integrable and nonnegative, κθ ≥ 0 and κ ≠ 0. With ξ² = Σⱼ βⱼ², for t ≤ T: Var V_t = e^{−2κt} Var y + ξ² (θ(1 − e^{−2κt})/(2κ) + (E y − θ)(e^{−κt} − e^{−2κt})/κ). The Feller condition is not assumed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.PolynomialMoments\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\n/-- **The variance of the square-root diffusion.**\nRe-exports `MathFinLib.IsSquareRootDiffusion.variance_eq`. -/\ntheorem square_root_diffusion_variance\n    {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype J]\n    {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    {hB : IsBrownianFamily B ℱ μ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    {κ θ : ℝ} {β : J → ℝ} {T : ℝ≥0} {y : Ω → ℝ} {V : ℝ≥0 → Ω → ℝ}\n    (h : IsSquareRootDiffusion hB κ θ β T y V) (hy : MemLp y 2 μ) (hκθ : 0 ≤ κ * θ)\n    (hy0 : ∀ᵐ ω ∂μ, 0 ≤ y ω) (hκ : κ ≠ 0) {t : ℝ≥0} (ht : t ≤ T) :\n    Var[V t; μ] = Real.exp (-(2 * κ * t)) * Var[y; μ]\n      + (∑ j, β j ^ 2) * (θ * (1 - Real.exp (-(2 * κ * t))) / (2 * κ)\n        + (∫ ω, y ω ∂μ - θ) * (Real.exp (-(κ * t)) - Real.exp (-(2 * κ * t))) / κ) :=\n  h.variance_eq hBc hy hκθ hy0 hκ ht\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "J. C. Cox, J. E. Ingersoll and S. A. Ross, A Theory of the Term Structure of Interest Rates, Econometrica 53(2) (1985), 385–407",
+        "citations": [
+          {
+            "key": "CoxIngersollRoss1985",
+            "locator": "eq. (19), the variance of the rate, for a constant start"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof for a given solution, a random square-integrable nonnegative start and several Brownian motions. Lives in MathFinLib/Probability/Brownian/SDE/PolynomialMoments.lean.",
+        "provenance": {
+          "source": "model-assisted",
+          "model": "Claude Sonnet 5.6"
+        }
+      }
     }
   ]
 }

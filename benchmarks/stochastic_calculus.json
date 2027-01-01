@@ -4659,6 +4659,32 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof for a pre-Brownian motion with measurable values and continuous paths, every real p, m, sigma and delta with delta > kappa, x > 0. Uses the lognormal moment E[X_t^p] = x^p exp(kappa t), Tonelli and Fubini. Lives in MathFinLib/Models/BlackScholes/PerpetualPowerStream.lean."
       }
+    },
+    {
+      "id": "mf-polynomial-diffusion-moments",
+      "name": "Moments of a Diffusion with Affine Drift and Quadratic Squared Volatility",
+      "description": "Let Y solve dY = b(t, Y) dt + Σⱼ σⱼ(t, Y) dBʲ, Y₀ = y, on [0, T], for a finite Brownian family with continuous paths and a measurable drift, and suppose that along the path b = b₀ + b₁Y and Σⱼ σⱼ² = c₀ + c₁Y + c₂Y². If y has a moment of order max(n, 2), then for t ≤ T the vector (E Y_tᵏ), k ≤ n, is exp(tM) applied to (E yᵏ), where M is the matrix of the generator (b₀ + b₁x)∂ + ½(c₀ + c₁x + c₂x²)∂² on 1, x, …, xⁿ. No density is used. Existence of a solution is a hypothesis.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.PolynomialMoments\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto\nopen scoped NNReal Matrix\n\n/-- **The moments of a diffusion with affine drift and quadratic squared volatility** are the\nmatrix exponential of the generator on the monomials applied to the initial moments.\nRe-exports `MathFinLib.FilteredIto.IsScalarSDESolution.integral_pow_eq_exp`. -/\ntheorem polynomial_diffusion_moments\n    {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype J]\n    {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    {hB : IsBrownianFamily B ℱ μ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    {b : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 → ℝ → J → ℝ} (hbm : Measurable (Function.uncurry b))\n    {T : ℝ≥0} {y : Ω → ℝ} {Y : ℝ≥0 → Ω → ℝ} (h : IsScalarSDESolution hB b σ T y Y)\n    {b₀ b₁ c₀ c₁ c₂ : ℝ} (hb : ∀ᵐ ω ∂μ, ∀ s ≤ T, b s (Y s ω) = b₀ + b₁ * Y s ω)\n    (hσ : ∀ᵐ ω ∂μ, ∀ s ≤ T, ∑ j, σ s (Y s ω) j ^ 2 = c₀ + c₁ * Y s ω + c₂ * Y s ω ^ 2)\n    {n : ℕ} (hy : MemLp y (max n 2 : ℕ) μ) {t : ℝ≥0} (ht : t ≤ T) :\n    (fun k : Fin (n + 1) ↦ ∫ ω, Y t ω ^ (k : ℕ) ∂μ)\n      = NormedSpace.exp ((t : ℝ) • momentMatrix b₀ b₁ c₀ c₁ c₂ n)\n        *ᵥ fun k : Fin (n + 1) ↦ ∫ ω, y ω ^ (k : ℕ) ∂μ :=\n  h.integral_pow_eq_exp hBc hbm hb hσ hy ht\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing, ch. 14, Calculation 14.4 and eqs. (14.1), (14.2)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 14, Calculation 14.4 and eqs. (14.1), (14.2), the Ornstein-Uhlenbeck case"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof for a given solution of the scalar equation with the stated form of the coefficients along its path. Lives in MathFinLib/Probability/Brownian/SDE/PolynomialMoments.lean.",
+        "provenance": {
+          "source": "model-assisted",
+          "model": "Claude Sonnet 5.6"
+        }
+      }
     }
   ]
 }

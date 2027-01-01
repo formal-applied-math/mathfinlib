@@ -17,13 +17,11 @@ public import Mathlib.MeasureTheory.Measure.SeparableMeasure
 # Stochastic Fubini for an `L²`-continuous linear map
 
 A stochastic integral on a σ-finite measure space `(S, m)` is a continuous linear map
-`I : Lp ℝ 2 m →L[ℝ] F` (the Wiener and Itô integrals are, in `F = Lp ℝ 2 P`; the Lévy case is
-a continuous linear map on a closed subspace of the ambient `L²` and reaches this theorem
-through the orthogonal projection onto it — `StochasticFubiniLevy`).
-A parameter integral `∫ φ u dν(u)` of
-`L²`-valued integrands commutes with `I`, because `I` is
-continuous linear (`ContinuousLinearMap.integral_comp_comm`). What makes this the *stochastic
-Fubini theorem* is the representative of the left side: the Bochner integral
+`I : Lp ℝ 2 m →L[ℝ] F` (the Wiener and Itô integrals are, in `F = Lp ℝ 2 P`; see
+`StochasticFubiniIto`). The compensated-Poisson integral is one on a closed subspace of `L²`; see
+`StochasticFubiniLevy`. A parameter integral `∫ φ u dν(u)` of `L²`-valued integrands commutes with
+`I`, because `I` is continuous linear (`ContinuousLinearMap.integral_comp_comm`). What makes this
+the *stochastic Fubini theorem* is the representative of the left side: the Bochner integral
 `∫ φ u dν(u)` in `Lp ℝ 2 m` is the class of the pointwise parameter integral
 `x ↦ ∫ ψ u x dν(u)` of any jointly integrable representatives `ψ u = φ u` (`m`-a.e.).
 `coeFn_integral_ae_eq` proves that representative fact (by testing against indicators of

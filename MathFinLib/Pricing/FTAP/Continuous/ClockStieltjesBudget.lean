@@ -51,7 +51,9 @@ private theorem integrable_clock_cadlag (hA : IsCadlagIncreasing 𝓕 A)
   exact Integrable.of_bound (hp.measurable_path (H := uncurry Z) ω).aestronglyMeasurable C
     ((hA.ae_mem_Ioc_pathMeasure t ω).mono fun s hs ↦ hC s hs)
 
-private theorem ae_mul_sub_pathIntegral [IsFiniteMeasure P] [𝓕.IsComplete P]
+/-- The product of a cumulative withdrawal and an integrator, less the withdrawals valued at
+the current integrator, is the stochastic integral of the left limits of the withdrawals. -/
+theorem IsCadlagIncreasing.ae_mul_sub_pathIntegral [IsFiniteMeasure P] [𝓕.IsComplete P]
     (hA : IsCadlagIncreasing 𝓕 A) (hZa : StronglyAdapted 𝓕 Z)
     (hZc : ∀ ω, IsCadlag (Z · ω)) {J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
     (hJ : IsIntegralOperator 𝓕 P Z J) :
@@ -122,7 +124,7 @@ theorem IsClockDeflator.lintegral_le_of_financesConsumption (hZ : IsClockDeflato
     filter_upwards [hY.zero_ae_eq, hZ.one, hJ.zero_ae_eq hBa hBb] with ω h₁ h₂ h₃
     simp [R, U, L, h₁, h₂, h₃]
   have hle : ∀ᵐ ω ∂P, ∀ t, hB.pathIntegral (uncurry L) t ω ≤ R t ω := by
-    filter_upwards [ae_mul_sub_pathIntegral hB hLa hLc hJ, hF, hZ.pos] with ω he hω hp t
+    filter_upwards [hB.ae_mul_sub_pathIntegral hLa hLc hJ, hF, hZ.pos] with ω he hω hp t
     have hU : B t ω * L t ω ≤ U t ω :=
       mul_le_mul_of_nonneg_right (hω _ (min_le_right t T)) (hp _).le
     change hB.pathIntegral (uncurry L) t ω ≤ U t ω - J (leftProcess B) t ω

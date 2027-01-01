@@ -7,34 +7,25 @@ module
 
 public import MathFinLib.Probability.Jumps.PoissonCompensatedIntegralOperator
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
-public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-!
 # Stochastic Fubini for the compensated-Poisson integral
 
 The Itô–Lévy compensated-Poisson integral `itoLevyIntegralL2 N` is an `L²` isometry out of
-`levyClosure N`, the `L²(dP ⊗ dν̂)` closure of the marked simple integrands. The abstract
-interchange `stochFubini_ofCLM` needs a continuous linear map out of the *whole* `L²` of a
-σ-finite measure space, so the compensated integral is passed through it by precomposing with
-the orthogonal projection onto `levyClosure N` (an inner-product subspace of
-`Lp ℝ 2 (P.prod (referenceIntensity ν))`): the projection fixes the closure pointwise, and the
-parameter integral of a family staying in a closed subspace stays in it, being a continuous
-linear image of a Bochner integral, so the projection drops out of the identity.
+`levyClosure N`, the closure in `L²(dP ⊗ dν̂)` of the marked simple integrands. This module
+interchanges it with an integral over a parameter.
 
-The σ-finiteness of the ambient measure is what `referenceIntensity ν` provides (it is
-σ-finite, not finite); the generalisation of `stochFubini_ofCLM` and `coeFn_integral_ae_eq`
-from a finite to a σ-finite measure space is part of this delivery, in `StochasticFubini.lean`.
+The closure is a complete space, so the Bochner integral of a family in it exists there and a
+continuous linear map commutes with it. What has to be proved is that this Bochner integral is the
+class of the pointwise parameter integral `p ↦ ∫ a, ψ a p ∂μ` of the representatives. That is
+`coeFn_integral_ae_eq`, which holds for the σ-finite measure `dP ⊗ dν̂`.
 
 ## Main results
 
-* `stochFubini_levy`: `∫ a, itoLevyIntegralL2 N (φ a) ∂μ = itoLevyIntegralL2 N g` for a
-  Bochner-integrable family `φ : A → levyClosure N` with jointly integrable representatives
-  `ψ` and any `g ∈ levyClosure N` representing the integrated integrand
-  `p ↦ ∫ a, ψ a p ∂μ`.
-* `stochFubini_levy_integral`: the parameter-integral form,
-  `∫ a, itoLevyIntegralL2 N (φ a) ∂μ = itoLevyIntegralL2 N (∫ a, φ a ∂μ)`, the parameter
-  integral on the right taken in `levyClosure N`: a direct corollary of the compensated
-  integral's continuity on the closure, with no representatives hypothesised.
+* `coeFn_integral_levyClosure_ae_eq`: the Bochner integral `∫ a, φ a ∂μ`, taken in
+  `levyClosure N`, is represented by `p ↦ ∫ a, ψ a p ∂μ`.
+* `stochFubini_levy`: `∫ a, itoLevyIntegralL2 N (φ a) ∂μ = itoLevyIntegralL2 N g` for every
+  `g ∈ levyClosure N` representing `p ↦ ∫ a, ψ a p ∂μ`. By the first result such a `g` exists.
 
 ## References
 
@@ -58,30 +49,26 @@ variable {Ω : Type*} [MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]
   {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]
   {A : Type*} [MeasurableSpace A] {μ : Measure A} [SFinite μ]
 
-omit [SFinite μ] in
-/-- The family viewed in the ambient `L²(dP ⊗ dν̂)` is Bochner integrable. -/
-private lemma integrable_coe_levyClosure (N : PoissonRandomMeasure P ν)
-    (φ : A → levyClosure N) (hφ : Integrable φ μ) :
-    Integrable (fun a ↦ ((φ a : levyClosure N) :
-      Lp ℝ 2 (P.prod (referenceIntensity ν)))) μ :=
-  (levyClosure N).subtypeL.integrable_comp hφ
+/-- The Bochner integral of a family in `levyClosure N` is represented by the pointwise parameter
+integral of jointly integrable representatives. In particular the integrated integrand
+`p ↦ ∫ a, ψ a p ∂μ` is represented by an element of the closure, where the compensated integral is
+defined. -/
+theorem coeFn_integral_levyClosure_ae_eq (N : PoissonRandomMeasure P ν)
+    (φ : A → levyClosure N) (hφ : Integrable φ μ)
+    (ψ : A → Ω × (ℝ × E) → ℝ)
+    (hψ : JointIntegrable ψ μ (P.prod (referenceIntensity ν)))
+    (hφψ : ∀ᵐ a ∂μ, ⇑(φ a).1 =ᵐ[P.prod (referenceIntensity ν)] ψ a) :
+    ⇑(∫ a, φ a ∂μ).1 =ᵐ[P.prod (referenceIntensity ν)] fun p ↦ ∫ a, ψ a p ∂μ := by
+  have hcoe : ∫ a, (φ a).1 ∂μ = (∫ a, φ a ∂μ).1 :=
+    (levyClosure N).subtypeL.integral_comp_comm hφ
+  rw [← hcoe]
+  exact coeFn_integral_ae_eq _ ((levyClosure N).subtypeL.integrable_comp hφ) ψ hψ hφψ
 
-/-- The composite of the compensated integral with the orthogonal projection onto
-`levyClosure N` fixes every element of the closure. -/
-private lemma comp_projection_itoLevyIntegralL2_apply (N : PoissonRandomMeasure P ν)
-    (x : levyClosure N) :
-    (itoLevyIntegralL2 N).comp (levyClosure N).orthogonalProjectionOnto
-        ((x : levyClosure N) : Lp ℝ 2 (P.prod (referenceIntensity ν)))
-      = itoLevyIntegralL2 N x := by
-  rw [ContinuousLinearMap.comp_apply, Submodule.orthogonalProjectionOnto_mem_subspace_eq_self]
-
-/-- **Stochastic Fubini for the compensated-Poisson integral.** If `φ : A → levyClosure N` is
-Bochner integrable, `ψ` is a jointly integrable family of representatives of `φ` on the product
-`μ ⊗ (P.prod (referenceIntensity ν))`, and `g ∈ levyClosure N` represents the integrated
-integrand `p ↦ ∫ a, ψ a p ∂μ`, then `∫ a, itoLevyIntegralL2 N (φ a) ∂μ = itoLevyIntegralL2 N g`:
-the parameter integral of the compensated integrals is the compensated integral of the
-parameter integral. The route: `stochFubini_ofCLM` for the composite of `itoLevyIntegralL2 N`
-with the orthogonal projection onto `levyClosure N`, which fixes the closure pointwise. -/
+/-- **Stochastic Fubini for the compensated-Poisson integral.** Let `φ : A → levyClosure N` be
+Bochner integrable, let `ψ` be jointly integrable representatives of `φ` on
+`μ ⊗ (P.prod (referenceIntensity ν))`, and let `g ∈ levyClosure N` represent the integrated
+integrand `p ↦ ∫ a, ψ a p ∂μ`. Then the parameter integral of the compensated integrals is the
+compensated integral of `g`, as an equality in `L²(P)`. -/
 theorem stochFubini_levy (N : PoissonRandomMeasure P ν)
     (φ : A → levyClosure N) (hφ : Integrable φ μ)
     (ψ : A → Ω × (ℝ × E) → ℝ)
@@ -90,31 +77,10 @@ theorem stochFubini_levy (N : PoissonRandomMeasure P ν)
     (g : levyClosure N) (hg : ⇑g.1 =ᵐ[P.prod (referenceIntensity ν)]
       fun p ↦ ∫ a, ψ a p ∂μ) :
     ∫ a, itoLevyIntegralL2 N (φ a) ∂μ = itoLevyIntegralL2 N g := by
-  have hφamb := integrable_coe_levyClosure N φ hφ
-  calc ∫ a, itoLevyIntegralL2 N (φ a) ∂μ
-      = ∫ a, (itoLevyIntegralL2 N).comp (levyClosure N).orthogonalProjectionOnto
-          ((φ a : levyClosure N) : Lp ℝ 2 (P.prod (referenceIntensity ν))) ∂μ :=
-        integral_congr_ae
-          (Filter.Eventually.of_forall fun a ↦ (comp_projection_itoLevyIntegralL2_apply N
-            (φ a)).symm)
-    _ = (itoLevyIntegralL2 N).comp (levyClosure N).orthogonalProjectionOnto
-          ((g : levyClosure N) : Lp ℝ 2 (P.prod (referenceIntensity ν))) :=
-        stochFubini_ofCLM
-          ((itoLevyIntegralL2 N).comp (levyClosure N).orthogonalProjectionOnto)
-          (fun a ↦ ((φ a : levyClosure N) : Lp ℝ 2 (P.prod (referenceIntensity ν))))
-          hφamb ψ hψ hφψ _ hg
-    _ = itoLevyIntegralL2 N g := comp_projection_itoLevyIntegralL2_apply N g
-
-omit [SFinite μ] in
-/-- **The parameter-integral form.** The parameter integral of the compensated integrals is
-the compensated integral of the parameter integral, the latter taken in `levyClosure N` (the
-Bochner integral of a family staying in a closed subspace stays in the subspace, and the
-compensated integral is continuous linear on the closure). No representatives are
-hypothesised; the representative refinement of this identity is `stochFubini_levy`. -/
-theorem stochFubini_levy_integral (N : PoissonRandomMeasure P ν)
-    (φ : A → levyClosure N) (hφ : Integrable φ μ) :
-    ∫ a, itoLevyIntegralL2 N (φ a) ∂μ = itoLevyIntegralL2 N (∫ a, φ a ∂μ) :=
-  (itoLevyIntegralL2 N).integral_comp_comm hφ
+  have hgφ : g = ∫ a, φ a ∂μ :=
+    Subtype.ext (Lp.ext (hg.trans (coeFn_integral_levyClosure_ae_eq N φ hφ ψ hψ hφψ).symm))
+  rw [hgφ]
+  exact (itoLevyIntegralL2 N).integral_comp_comm hφ
 
 end StochasticFubini
 end MathFinLib

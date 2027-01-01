@@ -15,6 +15,7 @@ import MathFinLib.Probability.Martingales.DominatedLimit
 import MathFinLib.Probability.Martingales.RobustSnell.Aggregation
 import MathFinLib.Probability.Martingales.RobustSnell.Restart
 import MathFinLib.Probability.Martingales.SnellLpLimits
+import MathFinLib.Probability.Martingales.Semimartingale.CommonSupermartingale
 import BrownianMotion.StochasticIntegral.OptionalSampling
 
 /-!
@@ -33,6 +34,9 @@ conditional values at bounded stopping times, when both processes have integrabl
   supremum has a càdlàg Snell envelope whose running norm supremum is also in `Lᵖ`.
 * `Supermartingale.integrable_and_setIntegral_le_of_finite_stopping`: optional sampling on a
   finite grid without path regularity.
+* `Supermartingale.integrableOn_and_setIntegral_le_of_bounded_stopping`: an integrable pathwise
+  lower bound suffices to sample from a deterministic date.
+* `Supermartingale.stoppedProcess_of_nonneg`: stopping preserves nonnegative supermartingales.
 
 ## References
 
@@ -656,6 +660,87 @@ theorem Supermartingale.integrable_and_setIntegral_le_of_finite_stopping
         (hAm.diff hDm) (fun ω hw ↦ congrArg (fun t ↦ V t ω) (hDc hw.2))]
     exact add_le_add (hU.setIntegral_le hbr ((𝓕.mono hsb _ hA).inter hD)) le_rfl
 
+/-- Optional sampling from a deterministic date for a right-continuous supermartingale with an
+integrable lower bound on the finite horizon. Uniform integrability of the stopped values is not
+needed. -/
+theorem Supermartingale.integrableOn_and_setIntegral_le_of_bounded_stopping
+    [𝓕.IsRightContinuous] (hV : Supermartingale V 𝓕 P)
+    (hr : ∀ ω, IsRightContinuous (V · ω)) {G : Ω → ℝ} (hGi : Integrable G P)
+    (hG : ∀ᵐ ω ∂P, ∀ t ≤ T, G ω ≤ V t ω)
+    {s : ℝ≥0} {τ : Ω → ℝ≥0} (hτ : τ ∈ stoppingTimes 𝓕 0 T) (hs : ∀ ω, s ≤ τ ω)
+    {A : Set Ω} (hA : MeasurableSet[𝓕 s] A) :
+    IntegrableOn (fun ω ↦ V (τ ω) ω) A P ∧
+      (∫ ω in A, V (τ ω) ω ∂P) ≤ ∫ ω in A, V s ω ∂P := by
+  classical
+  let η (n : ℕ) (ω : Ω) := min (dyadicAfter n (τ ω)) T
+  have hτ' : τ ∈ stoppingTimes 𝓕.rightCont 0 T := by rwa [Filtration.IsRightContinuous.eq]
+  have hη (n : ℕ) : η n ∈ stoppingTimes 𝓕 0 T := by
+    refine ⟨?_, fun _ ↦ ⟨zero_le, min_le_right _ _⟩⟩
+    simpa only [η, WithTop.coe_min] using (isStoppingTime_dyadicAfter hτ' n).min_const T
+  have hle (n : ℕ) (ω : Ω) : τ ω ≤ η n ω :=
+    le_min (lt_dyadicAfter n (τ ω)).le (hτ.2 ω).2
+  have hfin (n : ℕ) : (range (η n)).Finite :=
+    finite_range_capped_dyadicAfter (fun ω ↦ (hτ.2 ω).2) n
+  have hηlim (ω : Ω) : Tendsto (fun n ↦ η n ω) atTop (𝓝[≥] τ ω) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, .of_forall fun n ↦ hle n ω⟩
+    simpa only [η, min_eq_left (hτ.2 ω).2] using
+      ((tendsto_dyadicAfter (τ ω)).mono_right nhdsWithin_le_nhds).min (tendsto_const_nhds (x := T))
+  have htest (n : ℕ) := Supermartingale.integrable_and_setIntegral_le_of_finite_stopping hV hA
+    (hfin n).toFinset (η n) (hη n).1 (fun ω ↦ (hs ω).trans (hle n ω))
+    (fun ω ↦ .inr ((hfin n).mem_toFinset.2 (mem_range_self ω)))
+  exact integrable_and_integral_le_of_tendsto (fun n ↦ (htest n).1.integrableOn)
+    hGi.integrableOn (fun n ↦ ae_restrict_of_ae (hG.mono fun ω hω ↦ hω _ ((hη n).2 ω).2))
+    (.of_forall fun n ↦ (htest n).2) tendsto_const_nhds
+    (.of_forall fun ω ↦ (continuousWithinAt_Ioi_iff_Ici.1 (hr ω (τ ω))).tendsto.comp (hηlim ω))
+
+/-- A nonnegative right-continuous supermartingale remains a supermartingale when stopped.
+At a deterministic starting date, only the paths that have not yet stopped require sampling. -/
+theorem Supermartingale.stoppedProcess_of_nonneg [𝓕.IsRightContinuous]
+    (hV : Supermartingale V 𝓕 P) (hr : ∀ ω, IsRightContinuous (V · ω))
+    (hV₀ : ∀ᵐ ω ∂P, ∀ t, 0 ≤ V t ω) {σ : Ω → WithTop ℝ≥0} (hσ : IsStoppingTime 𝓕 σ) :
+    Supermartingale (stoppedProcess V σ) 𝓕 P := by
+  let θ (t : ℝ≥0) (ω : Ω) := (min (t : WithTop ℝ≥0) (σ ω)).untopA
+  have hθ (t : ℝ≥0) : θ t ∈ stoppingTimes 𝓕 0 t := by
+    refine ⟨?_, fun ω ↦ ⟨zero_le, WithTop.coe_le_coe.1 ((coe_untopA_min _ _).trans_le
+      (min_le_left _ _))⟩⟩
+    have he : (fun ω ↦ (θ t ω : WithTop ℝ≥0)) = fun ω ↦ min (σ ω) (t : WithTop ℝ≥0) :=
+      funext fun ω ↦ (coe_untopA_min t (σ ω)).trans (min_comm _ _)
+    exact he.symm ▸ hσ.min_const t
+  have hi (t : ℝ≥0) : Integrable (stoppedProcess V σ t) P := by
+    have h := (Supermartingale.integrableOn_and_setIntegral_le_of_bounded_stopping hV hr
+      (G := fun _ ↦ 0) (integrable_const _) (hV₀.mono fun _ hω u _ ↦ hω u)
+      (hθ t) (fun _ ↦ zero_le) (A := univ) MeasurableSet.univ).1
+    change Integrable (fun ω ↦ V (θ t ω) ω) P
+    exact integrableOn_univ.mp h
+  refine supermartingale_of_setIntegral_le (stronglyAdapted_stoppedProcess hV.stronglyAdapted
+    hr hσ) hi fun s t hst A hA ↦ ?_
+  let B := {ω | (s : WithTop ℝ≥0) < σ ω}
+  have hB : MeasurableSet[𝓕 s] B := hσ.measurableSet_gt s
+  have hBm := 𝓕.le s _ hB
+  have hAm := 𝓕.le s _ hA
+  let τ (ω : Ω) := max s (θ t ω)
+  have hτ : τ ∈ stoppingTimes 𝓕 0 t := by
+    refine ⟨?_, fun ω ↦ ⟨zero_le, max_le hst ((hθ t).2 ω).2⟩⟩
+    simpa only [τ, WithTop.coe_max] using (isStoppingTime_const 𝓕 s).max (hθ t).1
+  have h := (Supermartingale.integrableOn_and_setIntegral_le_of_bounded_stopping hV hr
+    (G := fun _ ↦ 0) (integrable_const _) (hV₀.mono fun _ hω u _ ↦ hω u)
+    hτ (fun _ ↦ le_max_left _ _) (hA.inter hB)).2
+  rw [← integral_inter_add_sdiff hBm (hi t).integrableOn,
+    ← integral_inter_add_sdiff hBm (hi s).integrableOn]
+  apply add_le_add
+  · rw [setIntegral_congr_fun (hAm.inter hBm) (g := fun ω ↦ V (τ ω) ω) (fun ω hω ↦ by
+        have hst' : s ≤ θ t ω := WithTop.coe_le_coe.1
+          ((le_min (WithTop.coe_le_coe.2 hst) (show _ < σ ω from hω.2).le).trans_eq
+            (coe_untopA_min t (σ ω)).symm)
+        simp only [τ, max_eq_right hst', θ, stoppedProcess]),
+      setIntegral_congr_fun (hAm.inter hBm) (g := V s) (fun ω hω ↦
+        stoppedProcess_eq_of_le (show _ < σ ω from hω.2).le)]
+    exact h
+  · exact (setIntegral_congr_fun (hAm.diff hBm) fun ω hω ↦ by
+      have hσs : σ ω ≤ s := not_lt.1 hω.2
+      rw [stoppedProcess_eq_of_ge (hσs.trans (WithTop.coe_le_coe.2 hst)),
+        stoppedProcess_eq_of_ge hσs]).le
+
 /-- Minimality of the one-law Snell envelope among càdlàg supermartingale majorants. The
 competing majorant need not be of class D: a lower bound for its stopped values is supplied
 by the integrable running norm supremum of the reward. -/
@@ -686,31 +771,12 @@ theorem IsSnellEnvelope.ae_le_supermartingale_of_integrable_supUpTo [𝓕.IsRigh
   have hZr (ω : Ω) := (hZc ω).isRightContinuous
   refine condExp_le_of_setIntegral_le (𝓕.le s) (stoppedExercise_integrable hZa hZr hGi hZb hτ)
     (hU.integrable s) (hU.stronglyAdapted s).aestronglyMeasurable fun A hA ↦ ?_
-  let η (n : ℕ) (ω : Ω) := min (dyadicAfter n (τ ω)) T
-  have hτ' : τ ∈ stoppingTimes 𝓕.rightCont 0 T := by rwa [Filtration.IsRightContinuous.eq]
-  have hη (n : ℕ) : η n ∈ stoppingTimes 𝓕 0 T := by
-    refine ⟨?_, fun ω ↦ ⟨zero_le, min_le_right _ _⟩⟩
-    simpa only [η, WithTop.coe_min] using (isStoppingTime_dyadicAfter hτ' n).min_const T
-  have hle (n : ℕ) (ω : Ω) : τ ω ≤ η n ω :=
-    le_min (lt_dyadicAfter n (τ ω)).le (hτ.2 ω).2
-  have hfin (n : ℕ) : (range (η n)).Finite :=
-    finite_range_capped_dyadicAfter (fun ω ↦ (hτ.2 ω).2) n
-  have hηlim (ω : Ω) : Tendsto (fun n ↦ η n ω) atTop (𝓝[≥] τ ω) := by
-    refine tendsto_nhdsWithin_iff.2 ⟨?_, .of_forall fun n ↦ hle n ω⟩
-    simpa only [η, min_eq_left (hτ.2 ω).2] using
-      ((tendsto_dyadicAfter (τ ω)).mono_right nhdsWithin_le_nhds).min (tendsto_const_nhds (x := T))
-  have htest (n : ℕ) := Supermartingale.integrable_and_setIntegral_le_of_finite_stopping hU hA
-    (hfin n).toFinset
-    (η n) (hη n).1 (fun ω ↦ (hτσ ω).trans (hle n ω))
-    (fun ω ↦ .inr ((hfin n).mem_toFinset.2 (mem_range_self ω)))
-  have hUbd (n : ℕ) : ∀ᵐ ω ∂P.restrict A, -(supUpTo T Z ω).toReal ≤ U (η n ω) ω := by
-    apply ae_restrict_of_ae
-    filter_upwards [hUd, hZb] with ω h₁ h₂
-    exact ((neg_le_neg (h₂ _ ((hη n).2 ω).2)).trans
-      (by simp only [Real.norm_eq_abs]; exact neg_abs_le _)).trans (h₁ _ ((hη n).2 ω).2)
-  have hint := integrable_and_integral_le_of_tendsto (fun n ↦ (htest n).1.integrableOn)
-    hGi.neg.integrableOn hUbd (.of_forall fun n ↦ (htest n).2) tendsto_const_nhds
-    (.of_forall fun ω ↦ (continuousWithinAt_Ioi_iff_Ici.1 (hUr ω (τ ω))).tendsto.comp (hηlim ω))
+  have hUbd : ∀ᵐ ω ∂P, ∀ t ≤ T, -(supUpTo T Z ω).toReal ≤ U t ω := by
+    filter_upwards [hUd, hZb] with ω h₁ h₂ t ht
+    have hneg : -‖Z t ω‖ ≤ Z t ω := by simpa only [Real.norm_eq_abs] using neg_abs_le (Z t ω)
+    exact (neg_le_neg (h₂ t ht)).trans (hneg.trans (h₁ t ht))
+  have hint := Supermartingale.integrableOn_and_setIntegral_le_of_bounded_stopping hU
+    hUr hGi.neg hUbd hτ hτσ hA
   exact (integral_mono_ae (stoppedExercise_integrable hZa hZr hGi hZb hτ).integrableOn hint.1
     (ae_restrict_of_ae (hUd.mono fun ω hω ↦ hω _ (hτ.2 ω).2))).trans hint.2
 

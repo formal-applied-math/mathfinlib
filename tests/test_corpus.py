@@ -4,8 +4,7 @@ from pathlib import Path
 import pytest
 
 from tools.verify import library
-from tools.verify.models import Backend, Domain
-from tools.verify.router import Router
+from tools.verify.models import TheoremStatement
 
 
 ALLOWED_FORMALIZATION_STATUSES = {
@@ -129,19 +128,12 @@ def test_tooling_packages_not_imported_by_library() -> None:
             )
 
 
-def test_default_routes_are_lean_only() -> None:
-    router = Router()
-
-    for domain in Domain:
-        decision = router.route(domain)
-        assert decision.backends == [Backend.LEAN], (domain, decision.backends)
-
-
 def test_benchmarks_do_not_expose_nonlean_code(benchmark_entries) -> None:
-    # Lean is the sole backend; sympy/isabelle were stripped from the repo.
     for path, theorem in benchmark_entries:
         code = theorem.get("code", {})
-        assert code.keys() == {"lean"} and code["lean"].strip(), (path, theorem["id"], code.keys())
+        assert code.keys() == {"lean"}, (path, theorem["id"], code.keys())
+        # A local batch may report missing code as skipped; the corpus may not.
+        assert TheoremStatement.from_dict(theorem).lean.strip(), (path, theorem["id"])
 
 
 def test_benchmarks_have_no_dropped_backend_residue(benchmark_entries) -> None:

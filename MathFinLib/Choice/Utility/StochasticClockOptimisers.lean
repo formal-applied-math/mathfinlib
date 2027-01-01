@@ -43,7 +43,9 @@ variable {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω} {𝓕 : Filtratio
   {S : ι → ℝ≥0 → Ω → ℝ} {κ : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {x : ℝ} {U : ℝ → ℝ}
   (hκ : IsCadlagIncreasing 𝓕 κ)
 
-private theorem financesRate_mul_iff {g : ℝ≥0 × Ω → ℝ}
+/-- Scaling an optional rate by positive capital scales its financing budget by the same amount,
+under the separating-law financing criterion. -/
+theorem financesRate_mul_iff {g : ℝ≥0 × Ω → ℝ}
     (hg : IsOptionalProcess 𝓕 (curry g)) (hx : 0 < x)
     (hS : ∀ i, IsIntegrator 𝓕 P (S i))
     (hne : (Payoff.separatingLaws P (admissibleGains 𝓕 P S T)).Nonempty) :

@@ -185,12 +185,12 @@ theorem logBondNoise_ae_eq (ht : t ≤ T) (hT : T ≤ H)
       fun p ↦ M.starVol p.1 T p.2) :
     M.logBondNoise t T =ᵐ[μ] ⇑(itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t g) := by
   have h1 := stochFubini_ofCLM (itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t) (fun w ↦
-      M.volTrunc w) hφ M.truncVol hψ (ae_of_all _ M.volTrunc_ae) g
+      M.volTrunc w) hφ M.truncVol hψ.aestronglyMeasurable (ae_of_all _ M.volTrunc_ae) g
     (hg.trans (Filter.Eventually.of_forall fun p ↦ (M.integral_truncVol T p).symm))
   have h2 := coeFn_integral_ae_eq (m := μ)
     (fun w ↦ itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t (M.volTrunc w))
     ((itoProcessCLM (hB.isFilteredPreBrownian hB.measurable) H t).integrable_comp hφ)
-    (fun w ω ↦ M.stochTerm (min w t) w ω) hX (ae_of_all _ fun w ↦
+    (fun w ω ↦ M.stochTerm (min w t) w ω) hX.aestronglyMeasurable (ae_of_all _ fun w ↦
       M.coeFn_itoProcessCLM_volTrunc (ht.trans hT) w)
   rw [← h1]
   exact h2.symm

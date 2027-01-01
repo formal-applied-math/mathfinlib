@@ -62,7 +62,7 @@ theorem stochFubini_ito (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     ∫ u, ItoIntegralCovariation.itoIsometry hB T (φ u) ∂ν
       = ItoIntegralCovariation.itoIsometry hB T g :=
   stochFubini_ofCLM (ItoIntegralCovariation.itoIsometry hB T).toContinuousLinearMap
-    φ hφ ψ hψ hφψ g hg
+    φ hφ ψ hψ.aestronglyMeasurable hφψ g hg
 
 end Ito
 
@@ -85,7 +85,7 @@ theorem stochFubini_wiener (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
     (hg : ⇑g =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))] fun s ↦ ∫ u, ψ u s ∂ν) :
     ∫ u, wienerIntegralLp B hB T (φ u) ∂ν = wienerIntegralLp B hB T g :=
-  stochFubini_ofCLM (wienerIntegralLp B hB T) φ hφ ψ hψ hφψ g hg
+  stochFubini_ofCLM (wienerIntegralLp B hB T) φ hφ ψ hψ.aestronglyMeasurable hφψ g hg
 
 end Wiener
 

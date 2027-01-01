@@ -1425,7 +1425,7 @@ attribute [blueprint "thm:stochastic-fubini-levy"
   (statement := /-- Let $N$ be a Poisson random measure with $\sigma$-finite mark-intensity $\nu$ and let
   $\int H\,d\tilde N$ be its compensated-Poisson integral on the $L^2$ closure of the marked
   simple integrands (`itoLevyIntegralL2`). For a Bochner-integrable family $\varphi$ of
-  integrands in the closure, with jointly integrable representatives $\psi$ on the product of
+  integrands in the closure, with representatives $\psi$ jointly measurable on the product of
   the s-finite parameter measure $\mu$ and $dP \otimes d\hat\nu$, and any $g$ in the closure
   representing the integrated integrand $p \mapsto \int \psi_a(p)\,d\mu(a)$,
   $\int_a \Big(\int \varphi_a\,d\tilde N\Big)\,d\mu(a) = \int g\,d\tilde N$ in $L^2(P)$. Such a

@@ -99,7 +99,7 @@ theorem stochFubini_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ) (T t : �
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T ℱ] fun s ↦ ∫ u, ψ u s ∂ν) :
     ∫ u, itoProcessCLM hB T t (φ u) ∂ν = itoProcessCLM hB T t g :=
-  stochFubini_ofCLM (itoProcessCLM hB T t) φ hφ ψ hψ hφψ g hg
+  stochFubini_ofCLM (itoProcessCLM hB T t) φ hφ ψ hψ.aestronglyMeasurable hφψ g hg
 
 omit [IsProbabilityMeasure μ] in
 /-- **Two a.s. continuous processes that agree a.s. at each time of a countable dense set agree
@@ -149,7 +149,8 @@ theorem stochFubini_process (hB : IsFilteredPreBrownian B ℱ μ) {T : ℝ≥0} 
     ∀ᵐ ω ∂μ, ∀ t, t ≤ T → ∫ u, X u t ω ∂ν = Y t ω := by
   have hfix (t : ℝ≥0) (ht : t ≤ T) : ∀ᵐ ω ∂μ, ∫ u, X u t ω ∂ν = Y t ω := by
     have h1 := coeFn_integral_ae_eq (m := μ) (fun u ↦ itoProcessCLM hB T t (φ u))
-      ((itoProcessCLM hB T t).integrable_comp hφ) (fun u ω ↦ X u t ω) (hXint t ht)
+      ((itoProcessCLM hB T t).integrable_comp hφ)
+      (fun u ω ↦ X u t ω) (hXint t ht).aestronglyMeasurable
       (hX.mono fun u hu ↦ (hu t ht).symm)
     rw [stochFubini_itoProcessCLM hB T t φ hφ ψ hψ hφψ g hg] at h1
     filter_upwards [h1, hY t ht] with ω h1 h2 using (h1.symm.trans h2.symm)

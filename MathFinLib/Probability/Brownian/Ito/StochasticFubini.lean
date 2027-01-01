@@ -31,13 +31,12 @@ combines it with the commutation.
 No `StochasticIntegralTower` class is introduced: `I` as an explicit continuous linear map is
 already maximal generality; the isometry of the towers is never used.
 
-The hypotheses of `stochFubini_ofCLM` are regularity of a parameter family, and two of them
-follow from the third once the family has jointly measurable representatives:
-`jointIntegrable_of_integrable_lp` shows that a Bochner integrable family `φ : A → Lp ℝ 2 m`
-with a jointly measurable representative `ψ` is jointly integrable, because the `L¹` norm on a
-finite measure is dominated by the `L²` norm. And the Bochner integrability itself holds for a
-jointly measurable kernel `k` on a countably generated space (`aestronglyMeasurable_toLp_kernel`,
-by the second countability of `L²` there), so only the size `∫ ‖φ u‖ du < ∞` remains to be checked.
+The theorem asks for a Bochner integrable family `φ : A → Lp ℝ 2 m` with a jointly measurable
+representative `ψ`. On a finite measure `ψ` is then jointly integrable
+(`jointIntegrable_of_integrable_lp`), because the `L¹` norm is dominated by the `L²` norm. And the
+measurability of `φ` itself holds for a jointly measurable kernel `k` on a countably generated space
+(`aestronglyMeasurable_toLp_kernel`, by the second countability of `L²` there), so only the size
+`∫ ‖φ u‖ du < ∞` remains to be checked.
 
 ## Main definitions
 
@@ -46,7 +45,7 @@ by the second countability of `L²` there), so only the size `∫ ‖φ u‖ du 
 ## Main results
 
 * `coeFn_integral_ae_eq`: the `Lp ℝ 2 m`-valued Bochner integral `∫ u, φ u ∂ν` is
-  `m`-a.e. the pointwise integral `x ↦ ∫ u, ψ u x ∂ν`, for `ψ` jointly integrable.
+  `m`-a.e. the pointwise integral `x ↦ ∫ u, ψ u x ∂ν`, for `ψ` jointly measurable.
 * `stochFubini_ofCLM`: for every continuous linear `I : Lp ℝ 2 m →L[ℝ] F`,
   `∫ u, I (φ u) ∂ν = I g` for any `g ∈ Lp ℝ 2 m` representing `x ↦ ∫ u, ψ u x ∂ν`.
 * `integral_norm_le_norm_mul`: on a finite measure `∫ ‖g‖ ≤ ‖g‖₂ · m(univ)^{1/2}`.
@@ -98,44 +97,6 @@ lemma setIntegral_integral_lp (φ : A → Lp ℝ 2 m) (hφ : Integrable φ ν)
           hφ).symm
     _ = ∫ u, ∫ x in s, φ u x ∂m ∂ν := integral_congr_ae (ae_of_all _ fun u ↦ key (φ u))
 
-/-- **The `L²`-representative fact.** The Bochner integral `∫ u, φ u ∂ν` in `Lp ℝ 2 m` is
-`m`-a.e. the pointwise parameter integral `x ↦ ∫ u, ψ u x ∂ν`, where `ψ u` represents
-`φ u` for `ν`-almost every `u` and `(u, x) ↦ ψ u x` is jointly integrable (on a finite `m` this
-follows from joint square-integrability). -/
-theorem coeFn_integral_ae_eq [SigmaFinite m] [SFinite ν] (φ : A → Lp ℝ 2 m)
-    (hφ : Integrable φ ν) (ψ : A → S → ℝ) (hψ : JointIntegrable ψ ν m)
-    (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[m] ψ u) :
-    ⇑(∫ u, φ u ∂ν) =ᵐ[m] fun x ↦ ∫ u, ψ u x ∂ν := by
-  replace hψ : Integrable (Function.uncurry ψ) (ν.prod m) := hψ
-  refine ae_eq_of_forall_setIntegral_eq_of_sigmaFinite (fun s _ hsfin ↦ ?_) (fun s _ _ ↦ ?_)
-    fun s hs hfin ↦ ?_
-  · have : IsFiniteMeasure (m.restrict s) :=
-      ⟨by rw [Measure.restrict_apply_univ]; exact hsfin⟩
-    exact (Lp.memLp (∫ u, φ u ∂ν)).mono_measure Measure.restrict_le_self |>.integrable
-      one_le_two
-  · exact hψ.integral_prod_right.integrableOn
-  · have hs' : Integrable (Function.uncurry ψ) (ν.prod (m.restrict s)) :=
-      hψ.mono_measure (Measure.prod_mono le_rfl Measure.restrict_le_self)
-    rw [setIntegral_integral_lp φ hφ hs hfin.ne]
-    calc ∫ u, ∫ x in s, φ u x ∂m ∂ν = ∫ u, ∫ x in s, ψ u x ∂m ∂ν :=
-          integral_congr_ae (hφψ.mono fun u hu ↦
-            integral_congr_ae (hu.filter_mono (ae_mono Measure.restrict_le_self)))
-      _ = ∫ x in s, ∫ u, ψ u x ∂ν ∂m := integral_integral_swap hs'
-
-/-- **Stochastic Fubini for a continuous linear integral** (tower-agnostic). If `I` is a
-continuous linear map out of `Lp ℝ 2 m` (a Wiener or Itô integral), `φ : A → Lp ℝ 2 m`
-is Bochner integrable (`∫ ‖φ u‖₂ dν < ∞`, Veraar's sharp condition), `ψ` is jointly integrable and
-represents `φ u` for almost every `u`, and `g ∈ Lp ℝ 2 m` represents the integrated integrand
-`x ↦ ∫ u, ψ u x ∂ν`, then `∫ u, I (φ u) ∂ν = I g`: the parameter integral of the stochastic
-integrals is the stochastic integral of the parameter integral. -/
-theorem stochFubini_ofCLM {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-    [SigmaFinite m] [SFinite ν] (I : Lp ℝ 2 m →L[ℝ] F) (φ : A → Lp ℝ 2 m)
-    (hφ : Integrable φ ν) (ψ : A → S → ℝ) (hψ : JointIntegrable ψ ν m)
-    (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[m] ψ u) (g : Lp ℝ 2 m) (hg : ⇑g =ᵐ[m] fun x ↦ ∫ u, ψ u x ∂ν) :
-    ∫ u, I (φ u) ∂ν = I g := by
-  rw [I.integral_comp_comm hφ]
-  exact congrArg I (Lp.ext ((coeFn_integral_ae_eq φ hφ ψ hψ hφψ).trans hg.symm))
-
 /-- **On a finite measure the `L¹` norm is dominated by the `L²` norm**:
 `∫ ‖g‖ ≤ ‖g‖₂ · m(univ)^{1/2}` (the exponent is written `1/1 - 1/2`, as in
 `eLpNorm_le_eLpNorm_mul_rpow_measure_univ`). -/
@@ -173,6 +134,49 @@ theorem jointIntegrable_of_integrable_lp [IsFiniteMeasure m] (φ : A → Lp ℝ 
             integral_congr_ae (hu.mono fun y hy ↦ by simp only [Function.uncurry_apply_pair, hy])
         _ ≤ _ := integral_norm_le_norm_mul (φ u)
     exact (Real.norm_of_nonneg (integral_nonneg fun _ ↦ norm_nonneg _)).trans_le h3
+
+/-- **The `L²`-representative fact.** The Bochner integral `∫ u, φ u ∂ν` in `Lp ℝ 2 m` is
+`m`-a.e. the pointwise parameter integral `x ↦ ∫ u, ψ u x ∂ν`, where `ψ u` represents
+`φ u` for `ν`-almost every `u` and `(u, x) ↦ ψ u x` is jointly a.e. strongly measurable. On an
+infinite `m` the representatives need not be jointly integrable; they are on `A × s` for every `s`
+of finite measure (`jointIntegrable_of_integrable_lp`). -/
+theorem coeFn_integral_ae_eq [SigmaFinite m] [SFinite ν] (φ : A → Lp ℝ 2 m)
+    (hφ : Integrable φ ν) (ψ : A → S → ℝ)
+    (hψ : AEStronglyMeasurable (Function.uncurry ψ) (ν.prod m))
+    (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[m] ψ u) :
+    ⇑(∫ u, φ u ∂ν) =ᵐ[m] fun x ↦ ∫ u, ψ u x ∂ν := by
+  have hψs (s : Set S) (hfin : m s < ∞) :
+      Integrable (Function.uncurry ψ) (ν.prod (m.restrict s)) := by
+    have : IsFiniteMeasure (m.restrict s) := ⟨by simpa using hfin⟩
+    let L := LpToLpRestrictCLM S ℝ ℝ m 2 s
+    exact jointIntegrable_of_integrable_lp (fun u ↦ L (φ u)) (L.integrable_comp hφ) ψ
+      (hψ.mono_measure (Measure.prod_mono le_rfl Measure.restrict_le_self))
+      (hφψ.mono fun u hu ↦ (LpToLpRestrictCLM_coeFn ℝ s (φ u)).trans
+        (hu.filter_mono (ae_mono Measure.restrict_le_self)))
+  refine ae_eq_of_forall_setIntegral_eq_of_sigmaFinite (fun s _ hfin ↦ ?_)
+    (fun s _ hfin ↦ (hψs s hfin).integral_prod_right) fun s hs hfin ↦ ?_
+  · have : IsFiniteMeasure (m.restrict s) := ⟨by simpa using hfin⟩
+    exact ((Lp.memLp _).mono_measure Measure.restrict_le_self).integrable one_le_two
+  · rw [setIntegral_integral_lp φ hφ hs hfin.ne]
+    calc ∫ u, ∫ x in s, φ u x ∂m ∂ν = ∫ u, ∫ x in s, ψ u x ∂m ∂ν :=
+          integral_congr_ae (hφψ.mono fun u hu ↦
+            integral_congr_ae (hu.filter_mono (ae_mono Measure.restrict_le_self)))
+      _ = ∫ x in s, ∫ u, ψ u x ∂ν ∂m := integral_integral_swap (hψs s hfin)
+
+/-- **Stochastic Fubini for a continuous linear integral** (tower-agnostic). If `I` is a
+continuous linear map out of `Lp ℝ 2 m` (a Wiener or Itô integral), `φ : A → Lp ℝ 2 m`
+is Bochner integrable (`∫ ‖φ u‖₂ dν < ∞`, Veraar's sharp condition), `ψ` is jointly
+a.e. strongly measurable and represents `φ u` for almost every `u`, and `g ∈ Lp ℝ 2 m` represents
+the integrated integrand `x ↦ ∫ u, ψ u x ∂ν`, then `∫ u, I (φ u) ∂ν = I g`: the parameter integral
+of the stochastic integrals is the stochastic integral of the parameter integral. -/
+theorem stochFubini_ofCLM {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    [SigmaFinite m] [SFinite ν] (I : Lp ℝ 2 m →L[ℝ] F) (φ : A → Lp ℝ 2 m)
+    (hφ : Integrable φ ν) (ψ : A → S → ℝ)
+    (hψ : AEStronglyMeasurable (Function.uncurry ψ) (ν.prod m))
+    (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[m] ψ u) (g : Lp ℝ 2 m) (hg : ⇑g =ᵐ[m] fun x ↦ ∫ u, ψ u x ∂ν) :
+    ∫ u, I (φ u) ∂ν = I g := by
+  rw [I.integral_comp_comm hφ]
+  exact congrArg I (Lp.ext ((coeFn_integral_ae_eq φ hφ ψ hψ hφψ).trans hg.symm))
 
 /-- A map into a second-countable metric space is measurable as soon as all its distance
 functions `a ↦ dist (K a) x` are. -/

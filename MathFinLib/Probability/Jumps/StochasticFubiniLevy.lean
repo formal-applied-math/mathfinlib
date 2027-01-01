@@ -18,7 +18,9 @@ interchanges it with an integral over a parameter.
 The closure is a complete space, so the Bochner integral of a family in it exists there and a
 continuous linear map commutes with it. What has to be proved is that this Bochner integral is the
 class of the pointwise parameter integral `p ↦ ∫ a, ψ a p ∂μ` of the representatives. That is
-`coeFn_integral_ae_eq`, which holds for the σ-finite measure `dP ⊗ dν̂`.
+`coeFn_integral_ae_eq`, which holds for the σ-finite measure `dP ⊗ dν̂`. The representatives need
+only be jointly measurable: joint integrability would exclude integrands that are square integrable
+but not integrable, such as small jumps of infinite variation.
 
 ## Main results
 
@@ -51,13 +53,13 @@ variable {Ω : Type*} [MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]
   {A : Type*} [MeasurableSpace A] {μ : Measure A} [SFinite μ]
 
 /-- The Bochner integral of a family in `levyClosure N` is represented by the pointwise parameter
-integral of jointly integrable representatives. In particular the integrated integrand
+integral of jointly a.e. strongly measurable representatives. In particular the integrated integrand
 `p ↦ ∫ a, ψ a p ∂μ` is represented by an element of the closure, where the compensated integral is
 defined. -/
 theorem coeFn_integral_levyClosure_ae_eq (N : PoissonRandomMeasure P ν)
     (φ : A → levyClosure N) (hφ : Integrable φ μ)
     (ψ : A → Ω × (ℝ × E) → ℝ)
-    (hψ : JointIntegrable ψ μ (P.prod (referenceIntensity ν)))
+    (hψ : AEStronglyMeasurable (Function.uncurry ψ) (μ.prod (P.prod (referenceIntensity ν))))
     (hφψ : ∀ᵐ a ∂μ, ⇑(φ a).1 =ᵐ[P.prod (referenceIntensity ν)] ψ a) :
     ⇑(∫ a, φ a ∂μ).1 =ᵐ[P.prod (referenceIntensity ν)] fun p ↦ ∫ a, ψ a p ∂μ := by
   have hcoe : ∫ a, (φ a).1 ∂μ = (∫ a, φ a ∂μ).1 :=
@@ -66,14 +68,14 @@ theorem coeFn_integral_levyClosure_ae_eq (N : PoissonRandomMeasure P ν)
   exact coeFn_integral_ae_eq _ ((levyClosure N).subtypeL.integrable_comp hφ) ψ hψ hφψ
 
 /-- **Stochastic Fubini for the compensated-Poisson integral.** Let `φ : A → levyClosure N` be
-Bochner integrable, let `ψ` be jointly integrable representatives of `φ` on
+Bochner integrable, let `ψ` be representatives of `φ` that are jointly a.e. strongly measurable for
 `μ ⊗ (P.prod (referenceIntensity ν))`, and let `g ∈ levyClosure N` represent the integrated
 integrand `p ↦ ∫ a, ψ a p ∂μ`. Then the parameter integral of the compensated integrals is the
 compensated integral of `g`, as an equality in `L²(P)`. -/
 theorem stochFubini_levy (N : PoissonRandomMeasure P ν)
     (φ : A → levyClosure N) (hφ : Integrable φ μ)
     (ψ : A → Ω × (ℝ × E) → ℝ)
-    (hψ : JointIntegrable ψ μ (P.prod (referenceIntensity ν)))
+    (hψ : AEStronglyMeasurable (Function.uncurry ψ) (μ.prod (P.prod (referenceIntensity ν))))
     (hφψ : ∀ᵐ a ∂μ, ⇑(φ a).1 =ᵐ[P.prod (referenceIntensity ν)] ψ a)
     (g : levyClosure N) (hg : ⇑g.1 =ᵐ[P.prod (referenceIntensity ν)]
       fun p ↦ ∫ a, ψ a p ∂μ) :

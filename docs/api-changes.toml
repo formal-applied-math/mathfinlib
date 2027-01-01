@@ -3728,8 +3728,8 @@ reason = "`IsMeasurablePathPreBrownian` is a structure and no longer a class. Ap
 [[declaration]]
 name = "MathFinLib.StochasticFubini.coeFn_integral_ae_eq"
 before = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "3307287613015812304", "umbrella"]
-after = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "921458765712937341", "umbrella"]
-reason = "The measure may be σ-finite instead of finite. Callers need no change, because a finite measure is σ-finite."
+after = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "8902262610374328173", "umbrella"]
+reason = "The measure may be σ-finite instead of finite, and the representatives need only be jointly measurable instead of jointly integrable. For `hψ : JointIntegrable ψ ν m` pass `hψ.aestronglyMeasurable`."
 
 [[declaration]]
 name = "MathFinLib.StochasticFubini.setIntegral_integral_lp"
@@ -3740,8 +3740,8 @@ reason = "The measure need not be finite; only the set of integration must be. P
 [[declaration]]
 name = "MathFinLib.StochasticFubini.stochFubini_ofCLM"
 before = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "4377054658005091294", "umbrella"]
-after = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "10931538734021136940", "umbrella"]
-reason = "The measure may be σ-finite instead of finite. Callers need no change, because a finite measure is σ-finite."
+after = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "9274694917969085634", "umbrella"]
+reason = "The measure may be σ-finite instead of finite, and the representatives need only be jointly measurable instead of jointly integrable. For `hψ : JointIntegrable ψ ν m` pass `hψ.aestronglyMeasurable`."
 
 [[reexport]]
 module = "MathFinLib.Insurance.Lundberg"

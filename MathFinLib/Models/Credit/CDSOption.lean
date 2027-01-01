@@ -149,8 +149,9 @@ noncomputable def initialCDSSpread (μ : Measure Ω) (R Λ : ℝ≥0 → Ω → 
     (n : ℕ) : ℝ :=
   (1 - ρ) * (∫ ω, pathLosses R Λ t n ω ∂μ) / ∫ ω, pathAnnuity R Λ t n ω ∂μ
 
-/-- For a deterministic rate and hazard, the forward spread seen from time `0` is the par spread
-`cdsParSpreadGrid` of the discount curve `e^{−r}` and the survival curve `e^{−h}`. -/
+/-- For a deterministic integrated rate `r` and a deterministic cumulative hazard `h`, the forward
+spread seen from time `0` is the par spread `cdsParSpreadGrid` of the discount curve `e^{−r}`
+and the survival curve `e^{−h}`. -/
 theorem initialCDSSpread_eq_cdsParSpreadGrid (μ : Measure Ω) [IsProbabilityMeasure μ]
     (r h : ℝ≥0 → ℝ) (t : ℕ → ℝ≥0) (ρ : ℝ) (n : ℕ) :
     initialCDSSpread μ (fun s _ ↦ r s) (fun s _ ↦ h s) t ρ n
@@ -161,7 +162,8 @@ theorem initialCDSSpread_eq_cdsParSpreadGrid (μ : Measure Ω) [IsProbabilityMea
 
 /-- The **risky annuity measure** for the option date `t 0`: the numéraire measure of the
 pre-default annuity against the account `e^{R + Λ}`, which earns the short rate plus the intensity.
-Its density is `e^{−(R + Λ)(t₀)} A_{t₀} / A₀` with `A₀ = 𝔼[pathAnnuity]`. -/
+Its density is `e^{−(R + Λ)(t₀)} A_{t₀} / A₀` with `A₀ = 𝔼[pathAnnuity]`. If `pathAnnuity`
+is not integrable, or there is no period, it is the zero measure. -/
 noncomputable def riskyAnnuityMeasure (μ : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ)
     (R Λ : ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (n : ℕ) : Measure Ω :=
   numeraireMeasure μ (fun ω ↦ rexp (R (t 0) ω + Λ (t 0) ω)) (riskyAnnuityAt μ 𝓕 R Λ t n (t 0)) 1

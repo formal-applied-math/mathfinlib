@@ -1793,4 +1793,4 @@ lean = ["MathFinLib.Cox.knockOutPayer", "MathFinLib.Cox.knockOutReceiver"]
 library = ["MathFinLib.Cox.value_knockOutPayer", "MathFinLib.Cox.value_knockOutPayer_black", "MathFinLib.Cox.value_knockOutPayer_sub_value_knockOutReceiver", "MathFinLib.Cox.value_cdsBuyer_forward"]
 have = "For a random short rate and a random hazard, the payer is worth the risky annuity times a call on the forward spread under the annuity measure, and Black's formula if the spread is lognormal there and the strike, the volatility and `T` are positive. The payer less the receiver is worth the forward CDS."
 targets = "the option that survives default, with front-end protection; an upfront strike"
-nodes = ["thm:defaultable-claim-value", "thm:black-swaption"]
+nodes = ["thm:defaultable-claim-value"]

@@ -81,6 +81,33 @@
       }
     },
     {
+      "id": "mf-garleanu-pedersen",
+      "name": "Dynamic trading with predictable returns and quadratic costs (Gârleanu-Pedersen)",
+      "description": "Several assets earn excess returns r(t+1) = B f(t) + u(t+1), with factors f(t+1) − f(t) = −Φ f(t) + ε(t+1) and (I − Φ)^n → 0. The shocks u and ε are independent of each other, each sequence is independent and identically distributed with mean zero and finite variances, and u has positive definite covariance Σ. Given the position x(−1) and the factors f(0), an investor with risk aversion γ > 0, discount rate ρ in (0, 1) and trading cost (λ/2) Δx'ΣΔx, λ > 0, maximises the expected discounted sum over t ≥ 0 of returns less the risk penalty (γ/2) x'Σx and trading costs, over positions adapted to the shocks with E Σ (1−ρ)^t |x(t)|² < ∞. Then 0 < a < λ for the closed-form scalar a. The policy x(t) = x(t−1) + (a/λ)(aim(t) − x(t−1)), with aim(t) = (γΣ)⁻¹ B (I + (a/γ)Φ)⁻¹ f(t), is admissible and optimal, and any admissible optimum equals it almost surely at every date.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Markets.Execution.PredictableReturns\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- With independent and identically distributed shocks, trading the fraction `a / λ` of the way to\nthe aim portfolio at every date is admissible, optimal and the only optimum. -/\ntheorem garleanu_pedersen_unique_optimum {ι κ Ω : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι]\n    [DecidableEq κ] {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    (m : PredictableReturns ι κ) {u : ℕ → Ω → ι → ℝ} {ε : ℕ → Ω → κ → ℝ}\n    (hu : ∀ t, Measurable (u t)) (hε : ∀ t, Measurable (ε t))\n    (hu_indep : iIndepFun u P) (hε_indep : iIndepFun ε P)\n    (huε : IndepFun (fun ω t ↦ u t ω) (fun ω t ↦ ε t ω) P)\n    (hu_law : ∀ t, IdentDistrib (u t) (u 0) P P) (hε_law : ∀ t, IdentDistrib (ε t) (ε 0) P P)\n    (hu_sq : ∀ i, MemLp (fun ω ↦ u 0 ω i) 2 P) (hε_sq : ∀ j, MemLp (fun ω ↦ ε 0 ω j) 2 P)\n    (hu_mean : ∀ i, ∫ ω, u 0 ω i ∂P = 0) (hε_mean : ∀ j, ∫ ω, ε 0 ω j ∂P = 0)\n    (hu_cov : ∀ i j, cov[fun ω ↦ u 0 ω i, fun ω ↦ u 0 ω j; P] = m.S i j) :\n    let ℱ := Filtration.natural (fun t ω ↦ (u t ω, ε t ω))\n      fun t ↦ ((hu t).prodMk (hε t)).stronglyMeasurable\n    (0 < m.a ∧ m.a < m.lam) ∧ m.IsAdmissible P ℱ (m.aimPosition ε) ∧\n      ∀ x, m.IsAdmissible P ℱ x →\n        (IsMaxOn (m.objective P u ε) {y | m.IsAdmissible P ℱ y} x ↔\n          ∀ t, x t =ᵐ[P] m.aimPosition ε t) :=\n  ⟨m.a_mem_Ioo, (PredictableReturns.isShocks_natural hu hε hu_indep hε_indep huε hu_law hε_law\n    hu_sq hε_sq hu_mean hε_mean hu_cov).isMaxOn_objective_iff⟩\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "N. Gârleanu and L. H. Pedersen, Dynamic Trading with Predictable Returns and Transaction Costs (Journal of Finance 2013)",
+        "citations": [
+          {
+            "key": "GarleanuPedersen2013",
+            "locator": "Props. 2 and 4 with Assumption 1"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Infinite horizon, discrete dates, any finite number of assets and factors, trading cost matrix λΣ only (Assumption 1 of the paper, not a general cost matrix). The factor mean reversion Φ needs only (I − Φ)^n → 0 and need not be symmetric or diagonal. The square-summability of the positions is part of admissibility here; the paper's text does not state it. The module proves the result under weaker assumptions on the shocks (conditional mean zero, constant noise covariance, bounded second moments of ε), the exact loss of any admissible position against the optimum, and that the objective is the limit of expected discounted payments at the riskless rate ρ/(1 − ρ). Not proved: the value function of the paper, persistent price impact, and the continuous-time model.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "Claude",
+          "note": "Substantially AI-assisted under Yang Ye's direction."
+        }
+      }
+    },
+    {
       "id": "mf-almgren-chriss-EL",
       "name": "The Almgren-Chriss Schedule Is Optimal",
       "description": "The closed-form Almgren-Chriss trajectory X(t) = X_0 · sinh(κ(T-t))/sinh(κT) satisfies the Euler-Lagrange equation X'' = κ² X for every κ and T. For impact η > 0, risk weight c ≥ 0, T > 0 and κ = √(c/η), take this trajectory, or the straight line X_0 (T-t)/T when c = 0. It is admissible (absolutely continuous on [0, T] with square-integrable velocity, from X_0 to 0), it minimizes ∫(η y'² + c y²) dt over the admissible trajectories, and every admissible trajectory that costs no more agrees with it on [0, T]. For a deterministic schedule y against a price σB with B a Brownian motion, the implementation shortfall η∫y'² dt − σ∫y dB has mean plus λ times variance equal to ∫(η y'² + λσ² y²) dt. So for λ ≥ 0 the trajectory with c = λσ² has the smallest mean plus λ times variance of the shortfall among the deterministic admissible schedules, and a schedule that does as well agrees with it on [0, T]. Adapted schedules are not compared.",

@@ -471,15 +471,6 @@ area = "choice/trading"
 family = "mechanisms"
 
 [[node]]
-label = "thm:garleanu-pedersen"
-title = "Dynamic trading with predictable returns: aim in front of the target (Gârleanu-Pedersen)"
-statement = "Let excess returns be Bf_t + u_{t+1} with noise covariance Σ positive definite, factors Δf_{t+1} = −Φf_t + ε_{t+1} with stable I − Φ, and maximise E Σ_t over t ≥ 0 of [(1−ρ)^(t+1)(x_t·r_{t+1} − (γ/2) x_tᵀΣx_t) − (1−ρ)^t (λ/2) Δx_tᵀΣΔx_t] over adapted positions with E Σ_t (1−ρ)^t |x_t|² < ∞, where x_{−1} and f₀ are given, ε and u are independent i.i.d. sequences of mean 0 with finite variances, ρ in (0, 1), γ, λ > 0. The unique optimum is x_t = x_{t−1} + (a/λ)(aim_t − x_{t−1}), where aim_t = (γΣ)⁻¹B(I + (a/γ)Φ)⁻¹f_t and a = (−(γ(1−ρ) + λρ) + √((γ(1−ρ) + λρ)² + 4γλ(1−ρ)²))/(2(1−ρ))."
-uses = []
-area = "choice/trading"
-family = "mechanisms"
-ground = "Mathlib: conditional expectation, positive definite matrices"
-
-[[node]]
 label = "thm:obizhaeva-wang"
 title = "Obizhaeva–Wang: the continuous optimal schedule under exponential resilience"
 statement = "For G(s) = exp(−ρs) with ρ > 0, among signed measures X on [0, T] of total mass x the cost ½∬G(|t − s|) dX(s) dX(t) is least exactly for blocks of x/(ρT + 2) at 0 and T and trading at the constant rate ρx/(ρT + 2) between."

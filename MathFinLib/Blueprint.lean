@@ -205,6 +205,7 @@ import MathFinLib.Markets.DeFi.ConstantMeanLPContract
 import MathFinLib.Markets.DeFi.UniswapMechanics
 import MathFinLib.Markets.Execution.AlmgrenChriss
 import MathFinLib.Markets.Execution.ObizhaevaWang
+import MathFinLib.Markets.Execution.PredictableReturns
 import MathFinLib.Markets.Execution.PropagatorNoManipulation
 import MathFinLib.Markets.Microstructure.GlostenMilgromCondExp
 import MathFinLib.Markets.Microstructure.GlostenMilgromMarket
@@ -7886,6 +7887,21 @@ attribute [blueprint "thm:obizhaeva-wang-grid"
   $(1-a)$ times that, with $a=e^{-\rho T/N}$. This is not an optimum over continuous
   signed measures. -/)]
   MathFinLib.Propagator.existsUnique_owSchedule_isMinOn_impactCost
+
+attribute [blueprint "thm:garleanu-pedersen"
+  (title := "Dynamic trading with predictable returns: aim in front of the target")
+  (statement := /-- Let excess returns be $Bf_t + u_{t+1}$ with noise covariance $\Sigma$ positive
+  definite and factors $f_{t+1} - f_t = -\Phi f_t + \varepsilon_{t+1}$ with $(I - \Phi)^n \to 0$.
+  Given $x_{-1}$ and $f_0$, maximise $E\sum_{t\ge0}[(1-\rho)^{t+1}(x_t\cdot r_{t+1} -
+  \tfrac\gamma2 x_t^\top\Sigma x_t) - (1-\rho)^t\tfrac\lambda2\Delta x_t^\top\Sigma\Delta x_t]$
+  over adapted positions with $E\sum_t(1-\rho)^t|x_t|^2 < \infty$, where $\rho\in(0,1)$ and
+  $\gamma,\lambda>0$. The shocks are square integrable with conditional mean zero, constant noise
+  covariance and bounded second moments of $\varepsilon$; two independent i.i.d. sequences are an
+  instance (`PredictableReturns.isShocks_natural`). The unique optimum is $x_t = x_{t-1} +
+  (a/\lambda)(\mathrm{aim}_t - x_{t-1})$ with $\mathrm{aim}_t = (\gamma\Sigma)^{-1}B(I +
+  (a/\gamma)\Phi)^{-1}f_t$ and $a = (-(\gamma(1-\rho)+\lambda\rho) +
+  \sqrt{(\gamma(1-\rho)+\lambda\rho)^2 + 4\gamma\lambda(1-\rho)^2})/(2(1-\rho))$. -/)]
+  MathFinLib.PredictableReturns.IsShocks.isMaxOn_objective_iff
 
 attribute [blueprint "thm:longstaff-schwartz-population"
   (title := "Population Longstaff-Schwartz convergence")

@@ -1017,6 +1017,23 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Trading on predictable returns with quadratic costs (2027-01-02)
+
+Entry `mf-garleanu-pedersen` (`benchmarks/market_microstructure.json`, status `full`), module
+`MathFinLib/Markets/Execution/PredictableReturns.lean`. Excess returns are `B f t + u (t+1)`, the
+factors revert by `Φ` with `(I − Φ)ⁿ → 0`, and a trade costs `(λ/2) Δx' Σ Δx`. The policy that
+trades the fraction `a/λ` of the way to the aim portfolio `(γΣ)⁻¹ B (I + (a/γ)Φ)⁻¹ f t` at every
+date is admissible, optimal and the only optimum among adapted positions with
+`E Σ (1−ρ)ᵗ |x t|² < ∞` (`PredictableReturns.IsShocks.isMaxOn_objective_iff`). The loss of any other
+admissible position is an explicit sum of squares
+(`PredictableReturns.IsShocks.objective_sub_objective`). The shocks need conditional mean zero,
+a constant noise covariance and bounded second moments; independent, identically distributed
+sequences are an instance (`PredictableReturns.isShocks_natural`). The objective is the limit of the
+expected discounted payments at the riskless rate `ρ/(1−ρ)`
+(`PredictableReturns.IsShocks.tendsto_integral_discountedPayments`). Not proved: a cost matrix that
+is not a multiple of `Σ`, the paper's value function, persistent price impact and the
+continuous-time model.
+
 ### The price of a jump diffusion has a density (2026-12-31)
 
 `mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a

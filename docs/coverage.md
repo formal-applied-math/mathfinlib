@@ -11469,7 +11469,7 @@ Conditional policy values converge in L2; stopping-time or realized-payoff conve
 not claimed. Empirical least squares, simulated-path convergence, the in-the-money variant,
 and a derived Markov-state instance remain open under issue 616.
 
-### The n-piece GSR volatility: the forward-measure law and the bond put (2026-12-14)
+### The n-piece GSR volatility: the forward-measure law (2026-12-14)
 
 One `full` entry, `mf-gsr-n-piece-forward-measure-short-rate`: the GSR short rate under the
 `t`-forward measure, for a volatility constant on `n` pieces. The module of its first version is

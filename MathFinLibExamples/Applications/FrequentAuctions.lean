@@ -43,7 +43,8 @@ namespace MathFinLib.Examples.FrequentAuctions
 
 open MeasureTheory ProbabilityTheory Filter Topology KyleSequential
 
-/-- **One auction**: 1,000 shares move the price by 2, and the auction leaves the variance 8. -/
+/-- **One auction**: in any equilibrium with a price affine in the order flow, 1,000 shares move the
+price by 2, and the auction leaves the variance 8. -/
 theorem one_auction {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {V : Ω → ℝ}
     {U X : Fin 1 → Ω → ℝ} {P : Fin 1 → (Fin 1 → ℝ) → ℝ}
     (h : KyleSequentialModel μ V U 100 4 1000 fun _ ↦ 1) (hP : IsAffineInFlow P)
@@ -56,8 +57,9 @@ theorem one_auction {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {V
   have h2 := (he.condVar_and_condExp_profit h hc hP).1 1
   exact ⟨h1.2.trans (.of_eq (by funext ω; norm_num)), h2.trans (.of_eq (by funext ω; norm_num))⟩
 
-/-- **Many auctions**: as the number of equal intervals grows, the price impact of 1,000 shares at
-midday tends to 4, and the variance that is left tends to 8. -/
+/-- **Many auctions**: in any equilibria with prices affine in the current order flow, as the number
+of equal intervals grows, the price impact of 1,000 shares at midday tends to 4, and the variance
+that is left tends to 8. -/
 theorem many_auctions {N : ℕ → ℕ} {Ω : ℕ → Type*} {mΩ : ∀ i, MeasurableSpace (Ω i)}
     {μ : ∀ i, Measure (Ω i)} {V : ∀ i, Ω i → ℝ} {U X : ∀ i, Fin (N i) → Ω i → ℝ}
     {P : ∀ i, Fin (N i) → (Fin (N i) → ℝ) → ℝ}

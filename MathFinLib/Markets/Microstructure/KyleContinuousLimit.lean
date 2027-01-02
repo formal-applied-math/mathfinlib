@@ -228,11 +228,11 @@ private lemma alpha_mem_Icc (h : c.IsSolution σ_v σ_u Δt) (hv : 0 < σ_v) (hu
 end IsSolution
 
 /-- **Kyle's coefficients tend to those of the continuous equilibrium** (Kyle 1985, Theorem 4,
-without `δ` and without uniformity up to `t = 1`). Let the `N i` auctions have positive lengths with
-sum `1`, none longer than `m i → 0`, and let auction `n i` start at a time that tends to `t < 1`.
-Then the price impact tends to `σ_v / σ_u`, the error variance to `(1 - t) σ_v²`, the trading
-intensity to `σ_u / (σ_v (1 - t))` and the quadratic coefficient of the value function to
-`σ_u / (2 σ_v)`. -/
+without `δ` and without uniformity up to `t = 1`). Take solutions of Kyle's difference equations
+with common `σ_v` and `σ_u`. Let the `N i` auctions have positive lengths with sum `1`, none longer
+than `m i → 0`, and let auction `n i` start at a time that tends to `t < 1`. Then the price impact
+tends to `σ_v / σ_u`, the error variance to `(1 - t) σ_v²`, the trading intensity to
+`σ_u / (σ_v (1 - t))` and the quadratic coefficient of the value function to `σ_u / (2 σ_v)`. -/
 theorem tendsto_of_mesh {ι : Type*} {l : Filter ι} {N : ι → ℕ} {c : ∀ i, KyleCoefficients (N i)}
     {Δt : ∀ i, Fin (N i) → ℝ} {m : ι → ℝ} {t : ℝ} (hv : 0 < σ_v) (hu : 0 < σ_u)
     (hc : ∀ i, (c i).IsSolution σ_v σ_u (Δt i)) (hΔ : ∀ i n, 0 < Δt i n)
@@ -362,9 +362,10 @@ theorem tendsto_continuousEquilibrium {ι : Type*} {l : Filter ι} {N : ι → �
     (fun i ↦ (h i).Δt_pos) hsum hm hm0 hn ht
   exact ⟨h1, h3, h2⟩
 
-/-- **Auctions of equal length.** With `N i → ∞` auctions of length `1 / N i`, the price impact of
-the auctions `n i` with `n i / N i → t < 1` tends to `σ_v / σ_u`, and the variance of the value
-given the order flow before them tends to `(1 - t) σ_v²`. -/
+/-- **Auctions of equal length.** In any equilibria, with prices affine in the current order flow,
+of models that share `p₀`, `σ_v` and `σ_u` and have `N i → ∞` auctions of length `1 / N i`, the
+price impact of the auctions `n i` with `n i / N i → t < 1` tends to `σ_v / σ_u`, and the variance
+of the value given the order flow before them tends to `(1 - t) σ_v²`. -/
 theorem tendsto_continuousEquilibrium_equalLengths {ι : Type*} {l : Filter ι} {N : ι → ℕ}
     {Ω : ι → Type*} {mΩ : ∀ i, MeasurableSpace (Ω i)} {μ : ∀ i, Measure (Ω i)}
     {V : ∀ i, Ω i → ℝ} {U X : ∀ i, Fin (N i) → Ω i → ℝ} {p₀ σ_v σ_u t : ℝ}
@@ -384,8 +385,7 @@ theorem tendsto_continuousEquilibrium_equalLengths {ι : Type*} {l : Filter ι} 
     (fun i ↦ by simp [hN0 i]) (fun _ _ ↦ le_rfl)
     (by simpa [Function.comp_def] using
       tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop (R := ℝ).comp hN))
-    (n := n) (by simpa [Fin.partialSum, List.ofFn_const, (Fin.is_le _ : _), (n _).isLt.le,
-      div_eq_mul_inv] using hn) ht
+    (n := n) (by simpa [Fin.partialSum, List.ofFn_const, div_eq_mul_inv] using hn) ht
   exact ⟨lam, S, h1, h2, h3, h4⟩
 
 end KyleSequential

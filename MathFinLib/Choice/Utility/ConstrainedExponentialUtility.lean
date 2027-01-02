@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla, Yang Ye
+Authors: axknxla
 -/
 module
 
@@ -928,9 +928,7 @@ section Measurability
 variable {E : Type*} {m : MeasurableSpace E} {S : E → Matrix ι J ℝ}
 
 omit [Fintype J] in
-/-- The exposure of a measurable family of amounts against a measurable volatility matrix is
-measurable. -/
-theorem measurable_exposure [Finite J] {κ : Type*} [Fintype κ] {S : E → Matrix κ J ℝ}
+private lemma measurable_exposure [Finite J] {κ : Type*} [Fintype κ] {S : E → Matrix κ J ℝ}
     (hS : ∀ i j, Measurable fun z ↦ S z i j) {a : E → EuclideanSpace ℝ κ} (ha : Measurable a) :
     Measurable fun z ↦ noiseExposure (S z) (a z) := by
   refine (PiLp.continuous_toLp 2 _).measurable.comp (measurable_pi_iff.2 fun j ↦ ?_)

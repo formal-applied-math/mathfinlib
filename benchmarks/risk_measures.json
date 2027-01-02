@@ -718,6 +718,36 @@
       }
     },
     {
+      "id": "mf-expected-shortfall-distortion",
+      "name": "Expected Shortfall Is a Concave Distortion Risk Measure on a Finite Space",
+      "domain": "mathematical_finance",
+      "description": "On a finite probability space and for α ∈ (0, 1), the distortion risk measure of g(u) = min(u/(1 − α), 1), the Choquet integral of the capacity g ∘ P, equals the expected shortfall ES_α(X) = (1 − α)⁻¹ ∫_α^1 VaR_u(X) du of every loss X. On [0, 1] the distortion g is monotone and concave, with g(0) = 0 and g(1) = 1. Finite probability spaces only.",
+      "code": {
+        "lean": "import MathFinLib.Risk.DistortionRisk\n\nopen MeasureTheory Set\nopen MathFinLib\n\n/-- On a finite probability space expected shortfall at level `α` is the distortion risk measure\nof `u ↦ min (u / (1 - α)) 1`. -/\ntheorem expected_shortfall_distortion_thm {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]\n    [MeasurableSingletonClass Ω] {P : Measure Ω} [IsProbabilityMeasure P] (X : Ω → ℝ) {α : ℝ}\n    (hα : α ∈ Ioo 0 1) :\n    distortionRisk (fun u ↦ min (u / (1 - α)) 1) P X = expectedShortfall X P α := by\n  simpa only [esDistortion, div_eq_inv_mul] using! distortionRisk_esDistortion (P := P) (X := X) hα\n\n/-- The distortion `u ↦ min (u / (1 - α)) 1` is concave and monotone on `[0, 1]`, with value `0` at\n`0` and `1` at `1`. -/\ntheorem expected_shortfall_distortion_concave_thm {α : ℝ} (hα : α ∈ Ioo 0 1) :\n    IsConcaveDistortion (fun u ↦ min (u / (1 - α)) 1) := by\n  simpa only [esDistortion, div_eq_inv_mul] using! isConcaveDistortion_esDistortion ⟨hα.1.le, hα.2⟩\n"
+      },
+      "metadata": {
+        "chapter": 13,
+        "reference": "S. M. Pesenti, Q. Wang and R. Wang, Optimizing distortion riskmetrics with distributional uncertainty, arXiv:2011.04889v2 (2022), Example 1; D. Denneberg, Non-additive measure and integral, Kluwer (1994), Chapter 6",
+        "citations": [
+          {
+            "key": "PesentiWangWang2022",
+            "locator": "Example 1"
+          },
+          {
+            "key": "Denneberg1994",
+            "locator": "Chapter 6"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, from MathFinLib.distortionRisk_esDistortion and MathFinLib.isConcaveDistortion_esDistortion (MathFinLib/Risk/DistortionRisk.lean). With the outcomes sorted by loss, the difference of the distorted tail probabilities at the k-th outcome is (1 − α)⁻¹ times the length of the part of (α, 1) between the mass before the k-th outcome and the mass up to it, on which the k-th loss is the quantile, so the sum is the mean of the quantile over (α, 1). SCOPE: finite probability spaces only; outcomes of probability zero are allowed. With MathFinLib.isCoherentRiskMeasure_distortionRisk the two theorems give the coherence of expected shortfall on a finite space; qrm-es-coherent proves it on every probability space. The distortion identity on a general probability space is not proved.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-expectile-elicitable",
       "name": "Expectiles Are Elicited by the Asymmetric Squared Loss",
       "domain": "mathematical_finance",
@@ -1971,6 +2001,31 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Finite states with full physical support and a strictly positive pricing probability. The subhedging capital is the negative of the superhedging capital of the negative claim. The cited section treats exponential utility and relative entropy; the indifference-price statement is derived here."
+      }
+    },
+    {
+      "id": "mf-indifference-price-monotone-convex",
+      "name": "Monotonicity and Convexity of the Exponential Indifference Ask",
+      "description": "In a finite market with full physical support and a strictly positive pricing probability, and at every positive risk aversion, the seller's exponential indifference price is a convex risk measure of the claim: nondecreasing, cash-invariant and convex on the whole space of claims. The buyer's price is nondecreasing and concave.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialIndifference\n\nopen MathFinLib MeasureTheory\n\nvariable {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω] [MeasurableSingletonClass Ω]\n  {P : Measure Ω} [IsProbabilityMeasure P] {G : Submodule ℝ (Ω → ℝ)}\n  {q : Ω → ℝ} {γ : ℝ}\n\ntheorem indifference_price_monotone_convex\n    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω)\n    (hγ : 0 < γ) :\n    Monotone (fun H : Ω → ℝ ↦ exponentialSellerPrice P G H γ) ∧\n      ConvexOn ℝ Set.univ (fun H : Ω → ℝ ↦ exponentialSellerPrice P G H γ) ∧\n      IsConvexRiskMeasure P (fun H : Ω → ℝ ↦ exponentialSellerPrice P G H γ) ∧\n      Monotone (fun H : Ω → ℝ ↦ exponentialBuyerPrice P G H γ) ∧\n      ConcaveOn ℝ Set.univ (fun H : Ω → ℝ ↦ exponentialBuyerPrice P G H γ) :=\n  ⟨MathFinLib.monotone_exponentialSellerPrice hP hq hpos hγ,\n    MathFinLib.convexOn_exponentialSellerPrice hP hq hpos hγ,\n    MathFinLib.isConvexRiskMeasure_exponentialSellerPrice hP hq hpos hγ,\n    MathFinLib.monotone_exponentialBuyerPrice hP hq hpos hγ,\n    MathFinLib.concaveOn_exponentialBuyerPrice hP hq hpos hγ⟩\n"
+      },
+      "metadata": {
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §3.2",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite measurable states, full physical support, a strictly positive pricing probability vector and positive risk aversion. Monotonicity is for the pointwise order on claims, which under full support is the almost-sure order of the risk-measure axioms. Monotonicity and convexity are the finite entropic case of hedging a convex risk measure over a subspace of gains. The statements on general probability spaces in MathFinLib/Risk/ExponentialEntropyDuality.lean are not part of this entry. The cited section treats exponential utility and relative entropy; the indifference-price statements are derived here.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3",
+          "note": "Proof and corpus entry drafted by ZCode/GLM-5.3 under Yang Ye."
+        }
       }
     },
     {

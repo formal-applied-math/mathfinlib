@@ -149,7 +149,32 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: the price is defined as the FX-density-weighted discounted expectation of the payoff; the Esscher tilt along the FX driver and bs_dividends_call_formula at the discount rate r_dom give Black's closed form on quantoForward with the d's at sig_S alone. Disclosed: the module inherits the single-rate parametrization of quantoForward and quantoForward_of_gaussian — one rate r_dom plays both the foreign asset's pre-tilt drift and the domestic discounting, i.e. the equal-rates (r_f = r_d) specialization of the two-rate source, whose general form puts r_d - r_f + rho*sig_S*sig_FX in the dividend slot; the two-rate statement is not made. The FX rate is quoted domestic per foreign, fixing the minus sign of the adjustment. Stated at one date (the joint-Gaussian terminal model of quantoForward_of_gaussian), not as a diffusion. The FX density is the numeraire density of the FX-converted account N_T = N_0 exp(-sig_FX sqrt(T) Z_FX - sig_FX^2 T/2) against a constant account: quantoOption_eq_integral_numeraireMeasure states the same price as the plain discounted expectation under numeraireMeasure of that account (the account is posited, and the quanto adjustment is still computed, not derived from a Girsanov theorem on a stochastic FX process). Axioms-clean."
+        "formalization_scope": "Full formal proof: the price is defined as the FX-density-weighted discounted expectation of the payoff; the Esscher tilt along the FX driver and bs_dividends_call_formula at the discount rate r_dom give Black's closed form on quantoForward with the d's at sig_S alone. Disclosed: the module inherits the single-rate parametrization of quantoForward and quantoForward_of_gaussian — one rate r_dom plays both the foreign asset's pre-tilt drift and the domestic discounting, i.e. the equal-rates (r_f = r_d) specialization of the two-rate source, whose general form puts r_d - r_f + rho*sig_S*sig_FX in the dividend slot; the two-rate statement is mf-quanto-two-currency-market. The FX rate is quoted domestic per foreign, fixing the minus sign of the adjustment. Stated at one date (the joint-Gaussian terminal model of quantoForward_of_gaussian), not as a diffusion. The FX density is the numeraire density of the FX-converted account N_T = N_0 exp(-sig_FX sqrt(T) Z_FX - sig_FX^2 T/2) against a constant account: quantoOption_eq_integral_numeraireMeasure states the same price as the plain discounted expectation under numeraireMeasure of that account (the account is posited, and the quanto adjustment is computed here; its derivation from a Girsanov theorem is in mf-quanto-two-currency-market). Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-quanto-two-currency-market",
+      "name": "The Quanto Call in a Two-Currency Black-Scholes Market",
+      "description": "Two correlated Brownian motions drive a foreign stock and an exchange rate, and a domestic investor trades the foreign account and the foreign stock at their domestic prices. The Girsanov measure of the market price of risk is a pricing measure of this market. Under it the foreign stock, in its own currency, is a geometric Brownian motion with drift r_f - rho*sig_S*sig_X, its mean at T is the quanto forward F = S0*exp((r_f - rho*sig_S*sig_X)*T), and the market price of the claim paying max(S_T - K, 0) in domestic currency is exp(-r_d*T)*(F*Phi(d1) - K*Phi(d2)), with d1, d2 on F at the volatility sig_S.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.QuantoOption\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib\n\n/-- **The quanto adjustment and the quanto call in a two-currency market.** -/\ntheorem quanto_two_currency_market\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n    {W : Fin 2 → ℝ≥0 → Ω → ℝ} (h : FilteredIto.IsBrownianFamily W 𝓕 P) (p : QuantoParameters)\n    (hS₀ : 0 < p.S₀) (hX₀ : p.X₀ ≠ 0) (hS : 0 < p.σS) (hX : p.σX ≠ 0) (hρ : p.ρ ^ 2 < 1)\n    {K : ℝ} (hK : 0 < K) {T H : ℝ≥0} (hT : 0 < T) (hTH : T ≤ H) :\n    (p.market P h.adapted).IsPricingMeasure T (p.pricingMeasure P W H) ∧\n    IsBrownianOn (p.pricingMeasure P W H) H (p.driver W 0) ∧\n    p.foreignAsset W = Contracts.BlackScholes.pathAssets p.S₀\n      (p.rf - p.ρ * p.σS * p.σX) p.σS (p.driver W 0) () ∧\n    ∫ ω, p.foreignAsset W T ω ∂p.pricingMeasure P W H\n      = quantoForward p.S₀ p.rf p.ρ p.σS p.σX T ∧\n    (p.market P h.adapted).price (p.pricingMeasure P W H) (quantoCall p.rf K T)\n      = Real.exp (-p.rd * T) *\n        (quantoForward p.S₀ p.rf p.ρ p.σS p.σX T *\n            Phi (bsd1 (quantoForward p.S₀ p.rf p.ρ p.σS p.σX T) K 0 p.σS T)\n          - K * Phi (bsd2 (quantoForward p.S₀ p.rf p.ρ p.σS p.σX T) K 0 p.σS T)) :=\n  ⟨p.isPricingMeasure_pricingMeasure h hS.ne' hX hρ hTH, p.isBrownianOn_driver h 0 H,\n    p.foreignAsset_eq hS.ne', p.integral_foreignAsset_eq_quantoForward h hS.ne' hTH,\n    p.price_quantoCall h hT hTH hS₀ hX₀ hK hS⟩\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "The quanto drift adjustment under the domestic risk-neutral measure and the quanto option (Bagaria ch. 17 sec. 17.2, Theorem 17.4 and the exercise on the quanto option; Reiner 1992)",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 17 §17.2, Theorem 17.4"
+          },
+          {
+            "key": "Reiner1992"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof from a two-member Brownian family on a filtration under the physical measure, with physical drifts for the stock and the exchange rate. The traded assets are the foreign account and the foreign stock converted at the exchange rate (domestic per foreign); the numeraire is the domestic account. The pricing measure is the Girsanov measure, with horizon H at least T, of a constant market price of risk vector; both deflated assets are proved to be martingales up to T. The claim is written on the two traded assets: it pays the excess over K of exp(r_f*T) times their ratio, which is the foreign stock in foreign currency. Assumptions: constant coefficients, sig_S > 0, sig_X nonzero, rho^2 < 1, S0 > 0, X0 nonzero, K > 0, 0 < T <= H. Not proved: uniqueness of the pricing measure or completeness of the market, path continuity of the corrected drivers, and independence of the two corrected drivers under the pricing measure. The price is the value under this pricing measure. Axioms-clean."
       }
     },
     {
@@ -983,6 +1008,34 @@
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction; review fixes by Claude (Sonnet 5.6 and Opus 5.6)."
+        }
+      }
+    },
+    {
+      "id": "mf-asian-avgstrike-conditional-variance",
+      "name": "Conditional Variance Gap Bound for the Discrete Average-Strike Call",
+      "domain": "mathematical_finance",
+      "description": "Let X = S_T - A be the signed payoff of the discrete average-strike call before its positive part and Z the standardized Brownian contrast. The price exceeds the Gaussian conditioning lower bound by at most half the discount factor times the square root of E[Var(X | Z)], which is the finite double sum of u_i u_j F_i F_j (exp(sigma^2 min(t_i, t_j)) - exp(c_i c_j)) with u the signed weights, F_k = S exp(r t_k) the forwards and c_k the conditional rates. Given sigma(Z), the conditional variance of a weighted lognormal basket is almost surely the finite double sum of u_i u_j m_i m_j (exp(sigma^2 min(t_i, t_j) - c_i c_j) - 1), with m_k = F_k exp(c_k Z - c_k^2 / 2) the conditional means.",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.AsianMarket\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.AsianAverageStrike MathFinLib.Contracts MathFinLib.Contracts.BlackScholes\n\nvariable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W μ)\n\ninclude hW\n\n/-- Twice the gap of the Gaussian conditioning bound for the discrete average-strike call\n    is at most the discounted square root of the expected conditional variance of `S_T - A`\n    given the contrast, that expectation written as a finite double sum. -/\nexample {S σ : ℝ} (r : ℝ) (hS : 0 < S) (hσ : 0 < σ)\n    {n : ℕ} (ts : Fin (n + 1) → ℝ≥0) (hle : ∀ i : Fin n, ts (Fin.castSucc i) ≤ ts (Fin.last n))\n    (hlt : ∃ i : Fin n, ts (Fin.castSucc i) < ts (Fin.last n)) :\n    let T := ts (Fin.last n)\n    let u := avgStrikeWeight n\n    let c := condRate σ (fun j ↦ (ts j : ℝ)) u\n    let F := fun k ↦ S * Real.exp (r * ts k)\n    let d := condShift F c\n    let D := Real.exp (-r * T)\n    let V := (market μ hW.measurable S r r σ).price μ\n      (averageStrikeCall T fun i : Fin n ↦ ts (Fin.castSucc i))\n    ∃ z, (∀ y, 0 < expSum u d c y ↔ z < y) ∧ condBoundCall D u d c z ≤ V ∧\n      2 * (V - condBoundCall D u d c z) ≤\n        D * Real.sqrt (∑ i, ∑ j, u i * u j * F i * F j\n          * (Real.exp (σ ^ 2 * min (ts i : ℝ) (ts j)) - Real.exp (c i * c j))) :=\n  MathFinLib.Contracts.BlackScholes.averageStrike_price_condVar_bound hW r hS hσ ts hle hlt\n\n/-- The conditional variance of the basket given `σ(Z)`, in closed form. -/\nexample (S r σ : ℝ) {m : ℕ} (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)\n    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :\n    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))\n    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω\n    let X := fun ω ↦ ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)\n        + σ * W (ts k) ω))\n    Var[X; μ | MeasurableSpace.comap Z inferInstance]\n      =ᵐ[μ] fun ω ↦ condVarExpSum S r σ (fun j ↦ (ts j : ℝ)) u (Z ω) :=\n  MathFinLib.AsianAverageStrike.condVar_ae_eq_condVarExpSum hW S r σ ts u hvar\n\n/-- The expectation of that conditional variance is the double sum under the root. -/\nexample (S r σ : ℝ) {m : ℕ} (ts : Fin m → ℝ≥0) (u : Fin m → ℝ)\n    (hvar : 0 < ∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j))) :\n    let sd := Real.sqrt (∑ i, ∑ j, u i * u j * (σ ^ 2 * min (ts i : ℝ) (ts j)))\n    let Z := fun ω ↦ σ / sd * ∑ j, u j * W (ts j) ω\n    let X := fun ω ↦ ∑ k, u k * (S * Real.exp ((r - σ ^ 2 / 2) * (ts k : ℝ)\n        + σ * W (ts k) ω))\n    let F := fun k ↦ S * Real.exp (r * ts k)\n    let c := condRate σ (fun j ↦ (ts j : ℝ)) u\n    ∫ ω, (Var[X; μ | MeasurableSpace.comap Z inferInstance]) ω ∂μ\n      = ∑ i, ∑ j, u i * u j * F i * F j\n        * (Real.exp (σ ^ 2 * min (ts i : ℝ) (ts j)) - Real.exp (c i * c j)) :=\n  (integral_congr_ae (condVar_ae_eq_condVarExpSum hW S r σ ts u hvar)).trans\n    (integral_condVarExpSum_eq hW S r σ ts u hvar)\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "G. W. P. Thompson, Fast narrow bounds on the value of Asian options, Judge Institute of Management working paper wp0209, section 3; L. C. G. Rogers and Z. Shi, The value of an Asian option, Journal of Applied Probability 32 (4) (1995) 1077-1088",
+        "citations": [
+          {
+            "key": "ThompsonAsianBounds"
+          },
+          {
+            "key": "RogersShi1995"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The dates satisfy t_i <= T with at least one t_i < T, and spot and volatility are positive. The two double sums, for the conditional variance and for its expectation, are proved for any real spot, rate and weights whose basket of log-returns has positive variance. The price V itself is not computed in closed form, and no accuracy beyond the stated bound is claimed. The bound is weaker than the L1 estimate it is derived from, and than the Rogers-Shi form E[sqrt(Var(X | Z))], which is not proved. The continuous-fixing limit is not treated.",
+        "provenance": {
+          "model": "GLM-5.3-flash, claude-opus-5-6",
+          "note": "Drafted by GLM-5.3-flash and revised by Claude (Opus 5.6) under the contributor's direction."
         }
       }
     }

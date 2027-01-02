@@ -52,6 +52,7 @@ public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.CreditBasket
 public import MathFinLibExamples.Applications.CreditLinkedDebt
+public import MathFinLibExamples.Applications.CredibilityRating
 public import MathFinLibExamples.Applications.DeFiSettlement
 public import MathFinLibExamples.Applications.DefaultSwap
 public import MathFinLibExamples.Applications.DefaultSwapGain
@@ -93,6 +94,7 @@ public import MathFinLibExamples.Applications.FloatingDebt
 public import MathFinLibExamples.Applications.ForeignRateParity
 public import MathFinLibExamples.Applications.ForwardRateAgreementSettlement
 public import MathFinLibExamples.Applications.ForwardStartBounds
+public import MathFinLibExamples.Applications.FractionalPrice
 public import MathFinLibExamples.Applications.FundedDividendHedge
 public import MathFinLibExamples.Applications.GarchDiffusion
 public import MathFinLibExamples.Applications.GaussianExponentialHedge
@@ -108,6 +110,7 @@ public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.IndexTilt
 public import MathFinLibExamples.Applications.InformationLeak
 public import MathFinLibExamples.Applications.InsiderLiquidity
+public import MathFinLibExamples.Applications.InsiderSignal
 public import MathFinLibExamples.Applications.InstalmentCall
 public import MathFinLibExamples.Applications.JointDefaultClayton
 public import MathFinLibExamples.Applications.JointDefaultGaussian
@@ -141,12 +144,14 @@ public import MathFinLibExamples.Applications.PerpetuityTransversality
 public import MathFinLibExamples.Applications.PerpetuityValuation
 public import MathFinLibExamples.Applications.PerpetualPowerStream
 public import MathFinLibExamples.Applications.PolicyReserve
+public import MathFinLibExamples.Applications.PowerPerpetualFunding
 public import MathFinLibExamples.Applications.PriceLevelTarget
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
 public import MathFinLibExamples.Applications.PutCoverCapital
 public import MathFinLibExamples.Applications.PutPricingEquation
 public import MathFinLibExamples.Applications.PutUnderAllMartingaleLaws
+public import MathFinLibExamples.Applications.QuantoCorrelation
 public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RobustCashExercise
 public import MathFinLibExamples.Applications.RoughHestonLimit
@@ -209,6 +214,7 @@ public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.UnboundedExercise
 public import MathFinLibExamples.Applications.ExerciseInformationGap
 public import MathFinLibExamples.Applications.NondominatedExercise
+public import MathFinLibExamples.Applications.NondominatedAmericanHorizon
 public import MathFinLibExamples.Applications.UnderfundedBinomialPut
 public import MathFinLibExamples.Applications.UnitLinkedPaymentHedge
 public import MathFinLibExamples.Applications.UsdJpyAtTheMoney
@@ -250,6 +256,7 @@ public import MathFinLibExamples.Applications.TwoModels
 public import MathFinLibExamples.Applications.UnlistedClaim
 public import MathFinLibExamples.Applications.VarianceBudget
 public import MathFinLibExamples.Applications.RegimeAlarm
+public import MathFinLibExamples.Applications.RegimeDriftCall
 public import MathFinLibExamples.Applications.VolatilityDoublingDelay
 public import MathFinLibExamples.Applications.VolatilitySampleBias
 public import MathFinLibExamples.Applications.VolatilityMisspecification
@@ -257,6 +264,7 @@ public import MathFinLibExamples.Tour
 public import MathFinLibExamples.Applications.LeadLagGain
 public import MathFinLibExamples.Applications.LeveragedIndexFund
 public import MathFinLibExamples.Applications.LogReturnWithJumps
+public import MathFinLibExamples.Applications.LogOptimalNumeraireScenario
 public import MathFinLibExamples.Applications.MeasureChangeTest
 public import MathFinLibExamples.Applications.MergedClaims
 public import MathFinLibExamples.Applications.PerfectCorrelationVaR
@@ -274,7 +282,9 @@ public import MathFinLibExamples.Applications.SquareFromGainsAndVariance
 public import MathFinLibExamples.Applications.TenDayValueAtRisk
 public import MathFinLibExamples.Applications.TickDataVarianceSwap
 public import MathFinLibExamples.Applications.UnboundedPriceOfRisk
+public import MathFinLibExamples.Applications.UniformFactor
 public import MathFinLibExamples.Applications.WiderSpreadEntry
+public import MathFinLibExamples.Applications.YieldFiltering
 
 /-!
 # Worked examples
@@ -456,6 +466,8 @@ Each application states what the library supplies and what it does not.
   by more than 50 basis points.
 * `Applications.ForwardStartBounds`: the cheapest and the dearest martingale model for a
   forward-start call when only calls are quoted, and two hedges with one strike.
+* `Applications.FractionalPrice`: a price whose moves persist, a fractional Brownian motion with
+  Hurst parameter 0.7, has a free lunch with vanishing risk and no local pricing law.
 * `Applications.FundedDividendHedge`: the holdings that fund a two-date dividend stream with a
   terminal value, the same claim valued with the stock as numéraire and up to a stopping date, and
   its exposure netted against a debt.
@@ -536,6 +548,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.NovikovDigital`: a negative Brownian observation switches on a drift. The
   terminal Novikov tilt values an observed digital using the earlier density, and the same
   density satisfies the conditional martingale identity between two interior dates.
+  For continuous paths the density is a likelihood ratio watched at every moment up to time 4: it
+  reaches a level `c` with probability at most `1 / c` under the original law, and falls to `1 / c`
+  with probability at most `1 / c` under the tilted law.
 * `Applications.NumeraireChange`: a call hedge measured in shares, and holdings that are
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond
@@ -561,6 +576,8 @@ Each application states what the library supplies and what it does not.
   the payments on both laws of a countable exit model.
 * `Applications.PolicyReserve`: the prospective reserve before and after a premium on a two-year
   term insurance policy.
+* `Applications.PowerPerpetualFunding`: a rate of funding at which the discounted gain of a contract
+  without a maturity, marked at a power of the stock, has no drift at any date.
 * `Applications.PriceLevelTarget`: a contract that pays the squared gap between a price index and
   its target, when only a bound on inflation is known. If inflation can move, the largest cost has a
   kink at the target. It is the only bounded viscosity solution of an equation that has no bounded
@@ -745,6 +762,9 @@ Each application states what the library supplies and what it does not.
   probability of a large loss.
 * `Applications.RegimeAlarm`: the market is calm or turbulent and nobody sees which. One large loss
   moves the probability of another on the next day from 2.5% to 6.46%.
+* `Applications.RegimeDriftCall`: the expected return of a stock drops from 8% to −10% if its driver
+  is negative after a year. The two-year call keeps its Black–Scholes value, and every contract read
+  at fixed dates within the two years has the price a desk quotes that ignores the switch.
 
 * `Applications.NoiseSpectrum`: with twice as many assets as days, the Marchenko-Pastur law of pure
   noise has half its mass at `0` and none above the upper edge used as the noise cut.
@@ -780,4 +800,7 @@ Each application states what the library supplies and what it does not.
   and how a drift or a heavy tail breaks the rule.
 * `Applications.UnboundedPriceOfRisk`: a price of risk bounded only in conditional mean still gives
   a density of mean one.
+* `Applications.UniformFactor`: if the terminal information shows whether a uniform factor lies in
+  `[0, 1 / (n + 1)]` for every `n`, no finite set of assets traded at finitely many dates gives a
+  market that is complete and free of arbitrage.
 -/

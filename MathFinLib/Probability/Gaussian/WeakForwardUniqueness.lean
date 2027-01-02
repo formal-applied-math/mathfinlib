@@ -24,8 +24,8 @@ solves, on `[0, T]`, the integrated weak forward equation with coefficient funct
 
 and the generator integrand is interval-integrable (so the interval integral is not a junk
 value). `MathFinLib.GyongyMimicry.gyongy_mimicry_of_flowUnique` is stated with it: the laws of the
-two processes it compares are such flows, and its hypothesis `hunique` says that there is one flow
-from each start.
+two processes it compares are such flows, and its hypothesis `hunique` says that two flows with
+the same start agree.
 
 For constant coefficients (`afn ≡ b`, `bfn ≡ v`) the equation is solved here. Tested against the
 real waves `x ↦ Re (z e^{iξx})`, it says that the characteristic function `φ_s(ξ)` of `ρ s` solves
@@ -224,7 +224,7 @@ theorem weakForwardUniqueConst {ρ η : ℝ → Measure ℝ} {b v T : ℝ}
   rw [hρ.charFun_eq ξ s hs, hη.charFun_eq ξ s hs, hstart]
 
 /-- **A constant-coefficient weak forward flow is the initial law convolved with a Gaussian**:
-`ρ_s = ρ_0 ∗ N(bs, vs)` for `s ∈ (0, T]`. No moment of `ρ_0` is assumed. -/
+for `v ≥ 0`, `ρ_s = ρ_0 ∗ N(bs, vs)` for `s ∈ (0, T]`. No moment of `ρ_0` is assumed. -/
 theorem IsWeakForwardFlow.eq_conv_gaussianReal {b v T : ℝ} (hv : 0 ≤ v) {ρ : ℝ → Measure ℝ}
     (hρ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ) :
     ∀ s ∈ Set.Ioc (0 : ℝ) T, ρ s = ρ 0 ∗ gaussianReal (b * s) (v * s).toNNReal := by

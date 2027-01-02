@@ -445,6 +445,7 @@ graph TD
   dcfTransversalityUniformIntegrability["Uniform integrability and subjective conditional transversality"]:::proved
   dcfValuation["Finite-horizon discounted cash-flow valuation"]:::proved
   delbaenRepresentation["Delbaen's representation of coherent risk measures"]:::proved
+  dividendBarrierBrownian["De Finetti's problem for a Brownian surplus: a barrier is optimal"]:::proved
   dmwMultiAsset["Dalang–Morton–Willinger for several assets"]:::proved
   entropicGibbsGap["Relative entropy gap in the Gibbs bound"]:::proved
   entropyProjection["Existence and uniqueness of the law of least entropy"]:::proved
@@ -1315,7 +1316,6 @@ graph TD
     comonotoneImprovement["Every split of a risk is improved by a comonotone one"]:::frontier
     conditionalMeanSharing["Conditional mean risk sharing of log-concave losses is comonotone"]:::frontier
     deVylderGoovaerts["Equalised claims and the finite-time ruin probability"]:::frontier
-    dividendBarrierBrownian["De Finetti's problem for a Brownian surplus: a barrier is optimal"]:::frontier
     dividendBarrierLevy["When a barrier is optimal for a surplus with claims"]:::frontier
     dividendCapitalInjection["When it pays to save the company: dividends with capital injections"]:::frontier
     dividendFiniteHorizon["Dividends over a finite horizon: the barrier moves and the derivative of the value is a stopping value"]:::frontier
@@ -2161,6 +2161,12 @@ graph TD
   fatouProperty --> delbaenRepresentation
   riskRepresentingDensities --> delbaenRepresentation
   convexRiskRepresentation --> delbaenRepresentation
+  brownianMotion --> dividendBarrierBrownian
+  covariance --> dividendBarrierBrownian
+  filteredBrownianMotion --> dividendBarrierBrownian
+  martingale --> dividendBarrierBrownian
+  doobMaximalInequality --> dividendBarrierBrownian
+  exponentialMartingaleIndependentIncrements --> dividendBarrierBrownian
   emm --> dmwMultiAsset
   martingale --> dmwMultiAsset
   noArbitrage --> dmwMultiAsset
@@ -7551,9 +7557,6 @@ graph TD
   modelFreeVariance --> discreteVarianceSwapStrike
   burkholderDavisGundy --> discreteVarianceSwapStrike
   itoFormulaC2 --> discreteVarianceSwapStrike
-  optimalDividendProblem --> dividendBarrierBrownian
-  runningMinimumDrift --> dividendBarrierBrownian
-  hjbVerification --> dividendBarrierBrownian
   scaleFunctionExit --> dividendBarrierLevy
   scaleFunction --> dividendBarrierLevy
   optimalDividendProblem --> dividendBarrierLevy
@@ -8689,6 +8692,7 @@ graph TD
 | `thm:dcf-transversality-uniform-integrability` Uniform integrability and subjective conditional transversality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-transversality-uniform-integrability%22%20in%3Abody) |
 | `thm:dcf-valuation` Finite-horizon discounted cash-flow valuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-valuation%22%20in%3Abody) |
 | `thm:delbaen-representation` Delbaen's representation of coherent risk measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adelbaen-representation%22%20in%3Abody) |
+| `thm:dividend-barrier-brownian` De Finetti's problem for a Brownian surplus: a barrier is optimal | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-barrier-brownian%22%20in%3Abody) |
 | `thm:dmw-multi-asset` Dalang–Morton–Willinger for several assets | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Admw-multi-asset%22%20in%3Abody) |
 | `thm:entropic-gibbs-gap` Relative entropy gap in the Gibbs bound | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aentropic-gibbs-gap%22%20in%3Abody) |
 | `thm:entropy-projection` Existence and uniqueness of the law of least entropy | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aentropy-projection%22%20in%3Abody) |
@@ -9426,7 +9430,6 @@ graph TD
 | `thm:discrete-hedging-error-rate` The exact rate of the discrete hedging error: calls and digitals | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-hedging-error-rate%22%20in%3Abody) |
 | `thm:discrete-utility-maximisation` Utility maximisation in discrete time on any probability space | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-utility-maximisation%22%20in%3Abody) |
 | `thm:discrete-variance-swap-strike` The strike of a discretely sampled variance swap | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-variance-swap-strike%22%20in%3Abody) |
-| `thm:dividend-barrier-brownian` De Finetti's problem for a Brownian surplus: a barrier is optimal | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-barrier-brownian%22%20in%3Abody) |
 | `thm:dividend-barrier-levy` When a barrier is optimal for a surplus with claims | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-barrier-levy%22%20in%3Abody) |
 | `thm:dividend-capital-injection` When it pays to save the company: dividends with capital injections | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-capital-injection%22%20in%3Abody) |
 | `thm:dividend-finite-horizon` Dividends over a finite horizon: the barrier moves and the derivative of the value is a stopping value | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-finite-horizon%22%20in%3Abody) |

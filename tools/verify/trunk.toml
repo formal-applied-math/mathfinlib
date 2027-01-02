@@ -216,9 +216,11 @@ coefficients = [
   "MathFinLib.DCF.cashFlowValueMultiplier", "MathFinLib.mmMatrixValueCoeff",
 ]
 # The premium rates of the dividend problem, and the discounted mean of all premiums until the next
-# claim, a constant in the bounds for its value.
+# claim, a constant in the bounds for its value. The combination of two exponentials that is the value
+# of the Brownian problem below the barrier.
 dividend_problem = [
   "MathFinLib.DividendModel.premium", "MathFinLib.DividendModel.premiumWorth",
+  "MathFinLib.BrownianDividendModel.innerValue",
 ]
 # Conditional sums of supplied deflated payments, their supremum over the cutoff, and what is left
 # of a supplied value above it. The structure `NonnegativeDeflatedValuation` is what ties them to
@@ -409,6 +411,21 @@ target = "MathFinLib.Contracts.Contract.value"
 name = "MathFinLib.DividendModel.value"
 instance = "MathFinLib.DividendModel.value_eq_iSup_account"
 target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.BrownianDividendModel.Strategy.value"
+instance = "MathFinLib.BrownianDividendModel.Strategy.value_eq_iSup_account"
+target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.BrownianDividendModel.value"
+instance = "MathFinLib.BrownianDividendModel.value_eq_iSup_account"
+target = "MathFinLib.Contracts.Contract.value"
+
+[[device]]
+name = "MathFinLib.BrownianDividendModel.barrierValue"
+instance = "MathFinLib.BrownianDividendModel.value_eq"
+target = "MathFinLib.BrownianDividendModel.value"
 
 [[device]]
 name = "MathFinLib.IsNormalizedCallPrice"

@@ -54,6 +54,8 @@ that a barrier strategy attains it, is proved in
 * [K. Lindensjö and F. Lindskog, *Optimal dividends and capital injection under dividend
   restrictions*][LindensjoLindskog2020], Theorem 3.1 and (2.5), (3.2), (3.3), without a restriction
   on the payments
+* [M. Jeanblanc-Picqué and A. N. Shiryaev, *Optimization of the flow of
+  dividends*][JeanblancShiryaev1995]
 * [S. E. Shreve, J. P. Lehoczky and D. P. Gaver, *Optimal consumption for general diffusions with
   absorbing and reflecting barriers*][ShreveLehoczkyGaver1984]
 
@@ -169,13 +171,13 @@ noncomputable def barrierValue (x : ℝ) : ℝ :=
   if x ≤ M.barrier then M.innerValue x else M.drift / M.discount + x - M.barrier
 
 /-- The denominator `r₁e^{r₁b*} - r₂e^{r₂b*}`. -/
-noncomputable def valueDenom : ℝ :=
+noncomputable def innerDenom : ℝ :=
   M.posRoot * Real.exp (M.posRoot * M.barrier) - M.negRoot * Real.exp (M.negRoot * M.barrier)
 
-lemma valueDenom_pos : 0 < M.valueDenom := by
+lemma innerDenom_pos : 0 < M.innerDenom := by
   have h1 := mul_pos M.posRoot_pos (Real.exp_pos (M.posRoot * M.barrier))
   have h2 := mul_neg_of_neg_of_pos M.negRoot_neg (Real.exp_pos (M.negRoot * M.barrier))
-  unfold valueDenom; linarith
+  unfold innerDenom; linarith
 
 /-- The second derivative of `F` vanishes at the barrier. -/
 private lemma sq_root_mul_exp_barrier : M.posRoot ^ 2 * Real.exp (M.posRoot * M.barrier)
@@ -194,18 +196,18 @@ lemma innerValue_zero : M.innerValue 0 = 0 := by simp [innerValue]
 
 /-- At the barrier the value is the value `μ/α` of the drift paid for ever. -/
 lemma innerValue_barrier : M.innerValue M.barrier = M.drift / M.discount := by
-  have hd := M.valueDenom_pos
+  have hd := M.innerDenom_pos
   have h := M.sq_root_mul_exp_barrier
   have h1 := M.posRoot_eq
   have h2 := M.negRoot_eq
-  rw [innerValue, ← valueDenom, div_eq_div_iff hd.ne' M.discount_pos.ne', valueDenom]
+  rw [innerValue, ← innerDenom, div_eq_div_iff hd.ne' M.discount_pos.ne', innerDenom]
   generalize Real.exp (M.posRoot * M.barrier) = E₁ at h ⊢
   generalize Real.exp (M.negRoot * M.barrier) = E₂ at h ⊢
   linear_combination (-E₁) * h1 + E₂ * h2 + M.vol ^ 2 / 2 * h
 
 /-- The derivative of `F`. -/
 noncomputable def innerSlope (x : ℝ) : ℝ :=
-  (M.posRoot * Real.exp (M.posRoot * x) - M.negRoot * Real.exp (M.negRoot * x)) / M.valueDenom
+  (M.posRoot * Real.exp (M.posRoot * x) - M.negRoot * Real.exp (M.negRoot * x)) / M.innerDenom
 
 lemma hasDerivAt_innerValue (x : ℝ) : HasDerivAt M.innerValue (M.innerSlope x) x := by
   have h (r : ℝ) : HasDerivAt (fun x ↦ Real.exp (r * x)) (r * Real.exp (r * x)) x := by
@@ -214,7 +216,7 @@ lemma hasDerivAt_innerValue (x : ℝ) : HasDerivAt M.innerValue (M.innerSlope x)
 
 /-- The derivative of `F` is at least `1` everywhere. -/
 lemma one_le_innerSlope (x : ℝ) : 1 ≤ M.innerSlope x := by
-  rw [innerSlope, one_le_div M.valueDenom_pos, valueDenom]
+  rw [innerSlope, one_le_div M.innerDenom_pos, innerDenom]
   have h := M.sq_root_mul_exp_barrier
   have e (r : ℝ) : Real.exp (r * x)
       = Real.exp (r * M.barrier) * Real.exp (r * (x - M.barrier)) := by

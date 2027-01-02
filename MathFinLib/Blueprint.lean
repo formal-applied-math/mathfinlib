@@ -57,6 +57,7 @@ import MathFinLib.Models.Jumps.JumpDiffusionPrice
 import MathFinLib.Insurance.PoissonRuin
 import MathFinLib.Insurance.CramerAsymptotics
 import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
+import MathFinLib.Insurance.OptimalDividends.BrownianBarrier
 import MathFinLib.Insurance.CompensatedClaims
 import MathFinLib.Models.BlackScholes.PDE
 import MathFinLib.Models.BlackScholes.ImpliedVolExistence
@@ -7251,6 +7252,18 @@ attribute [blueprint "thm:dividend-boundary-waiting"
   pays nothing before the time $t>0$ and the first claim. So it pays no lump at once and does not
   stay on the boundary. -/)]
   MathFinLib.DividendModel.twoInsurers_isWaitingBoundaryPoint
+
+attribute [blueprint "thm:dividend-barrier-brownian"
+  (title := "De Finetti's problem for a Brownian surplus: a barrier is optimal")
+  (statement := /-- A company with surplus $x+\mu t+\sigma W_t-D_t$, $x\ge 0$, $\mu,\sigma>0$, pays
+  dividends $D$ until ruin and discounts at rate $\alpha>0$. Let $W$ be a Brownian motion with
+  continuous paths for a filtration, and let $D$ be adapted to it, nondecreasing, right-continuous
+  and covered by the surplus. Let $r_2<0<r_1$ be the roots of $\sigma^2r^2/2+\mu r=\alpha$ and
+  $b^*=\log(r_2^2/r_1^2)/(r_1-r_2)>0$. The largest expected discounted dividend from $x\le b^*$ is
+  $(e^{r_1x}-e^{r_2x})/(r_1e^{r_1b^*}-r_2e^{r_2b^*})$, and from $x>b^*$ it is $\mu/\alpha+x-b^*$. It
+  is attained by paying exactly what keeps the surplus at or below $b^*$, until the surplus is
+  $0$. -/)]
+  MathFinLib.BrownianDividendModel.value_barrierStrategy
 
 attribute [blueprint "def:brownian-family"
   (title := "Independent Brownian family on a filtration")

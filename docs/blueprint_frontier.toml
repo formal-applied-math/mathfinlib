@@ -657,14 +657,6 @@ family = "insurance"
 # ---- Insurance risk: dividends
 
 [[node]]
-label = "thm:dividend-barrier-brownian"
-title = "De Finetti's problem for a Brownian surplus: a barrier is optimal"
-statement = "A company with surplus x + μt + σW_t − D_t, μ, σ > 0, pays dividends D until ruin and discounts at rate α > 0. Let r₂ < 0 < r₁ be the roots of σ²r²/2 + μr = α and b* = log(r₂²/r₁²)/(r₁ − r₂) > 0. The largest expected discounted dividend from x ≤ b* is (exp(r₁x) − exp(r₂x)) / (r₁ exp(r₁b*) − r₂ exp(r₂b*)), and from x > b* it is μ/α + x − b*. It is attained by paying exactly what keeps the surplus at or below b*."
-uses = ["def:optimal-dividend-problem", "thm:running-minimum-drift", "thm:hjb-verification"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
 label = "thm:dividend-capital-injection"
 title = "When it pays to save the company: dividends with capital injections"
 statement = "In De Finetti's problem for a Brownian surplus let the owners also inject capital, at a cost k > 1 for each unit. Let V be the value without injections. If k ≤ V'(0), it is optimal to inject what keeps the surplus at or above 0 and to pay what keeps it at or below a barrier, and ruin never happens. If k ≥ V'(0), it is optimal never to inject, and the value is V."

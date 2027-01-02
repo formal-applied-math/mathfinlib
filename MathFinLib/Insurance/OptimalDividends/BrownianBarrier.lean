@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Insurance.OptimalDividends.BrownianModel
 public import MathFinLib.Insurance.OptimalDividends.FirstClaim
+public import MathFinLib.Pricing.Value
 public import MathFinLib.Probability.Brownian.BrownianDoobMaximal
 public import MathFinLib.Probability.Brownian.BrownianMartingale
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedProcess
@@ -41,12 +42,16 @@ besides the surplus. No completeness or right-continuity is asked of it.
 * `BrownianDividendModel.excess`: the least payments that keep the surplus at or below the barrier.
 * `BrownianDividendModel.emptyTime`: the first time the surplus after these payments is `0`.
 * `BrownianDividendModel.barrierStrategy`: pay the excess until that time.
+* `BrownianDividendModel.Strategy.account`: the dividends up to a date, reinvested at the discount
+  rate.
 
 ## Main results
 
 * `BrownianDividendModel.Strategy.value_le`: no strategy is worth more than the formula.
 * `BrownianDividendModel.value_barrierStrategy`: the barrier strategy is worth the formula.
 * `BrownianDividendModel.value_eq`: the formula is the value of the problem.
+* `BrownianDividendModel.value_eq_iSup_account`: the value as the least upper bound of the values of
+  contracts that pay the balance of a dividend account at a fixed date.
 * `BrownianDividendModel.surplus_barrierStrategy_mem_Icc`: until the surplus is `0`, the barrier
   strategy keeps it in `[0, b*]`.
 
@@ -54,6 +59,8 @@ besides the surplus. No completeness or right-continuity is asked of it.
 
 * [K. Lindensjö and F. Lindskog, *Optimal dividends and capital injection under dividend
   restrictions*][LindensjoLindskog2020], Theorem 3.1, without a restriction on the payments
+* [M. Jeanblanc-Picqué and A. N. Shiryaev, *Optimization of the flow of
+  dividends*][JeanblancShiryaev1995]
 * [S. E. Shreve, J. P. Lehoczky and D. P. Gaver, *Optimal consumption for general diffusions with
   absorbing and reflecting barriers*][ShreveLehoczkyGaver1984]
 
@@ -66,6 +73,7 @@ motion, MSC 91G05, MSC 93E20, MSC 60J65, JEL G22
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Topology Set Function
+open MathFinLib.Contracts (Contract Payoff scenarioAt)
 open scoped ENNReal NNReal
 
 namespace MathFinLib
@@ -79,13 +87,13 @@ variable (M : BrownianDividendModel)
 /-- A bound of the derivative of `F` within `w` of the barrier. -/
 private noncomputable def slopeBound (w : ℝ) : ℝ :=
   (M.posRoot * Real.exp (M.posRoot * (M.barrier + w))
-    - M.negRoot * Real.exp (M.negRoot * (M.barrier - w))) / M.valueDenom
+    - M.negRoot * Real.exp (M.negRoot * (M.barrier - w))) / M.innerDenom
 
 private lemma slope_le {x w : ℝ} (h1 : M.barrier - w ≤ x) (h2 : x ≤ M.barrier + w) :
     M.innerSlope x ≤ M.slopeBound w := by
   have hr := M.posRoot_pos
   have hr' := M.negRoot_neg
-  refine div_le_div_of_nonneg_right (sub_le_sub ?_ ?_) M.valueDenom_pos.le
+  refine div_le_div_of_nonneg_right (sub_le_sub ?_ ?_) M.innerDenom_pos.le
   · gcongr
   · exact mul_le_mul_of_nonpos_left (Real.exp_le_exp.2 (mul_le_mul_of_nonpos_left h1 hr'.le)) hr'.le
 
@@ -112,9 +120,9 @@ private lemma exists_abs_le : ∃ K, 0 ≤ K ∧ ∀ y x, |x| ≤ y →
   have h1 := M.posRoot_pos
   have h2 := M.negRoot_neg
   have hρ := M.sub_root_pos
-  have hd := M.valueDenom_pos
+  have hd := M.innerDenom_pos
   have hμ := div_pos M.drift_pos M.discount_pos
-  refine ⟨1 / M.valueDenom + M.drift / M.discount + 1 / (M.posRoot - M.negRoot) + 1, by positivity,
+  refine ⟨1 / M.innerDenom + M.drift / M.discount + 1 / (M.posRoot - M.negRoot) + 1, by positivity,
     fun y x hxy ↦ ?_⟩
   have hy := (abs_nonneg x).trans hxy
   obtain ⟨hx1, hx2⟩ := abs_le.1 hxy
@@ -125,12 +133,12 @@ private lemma exists_abs_le : ∃ K, 0 ≤ K ∧ ∀ y x, |x| ≤ y →
     linarith [Real.add_one_le_exp ((M.posRoot - M.negRoot) * y)]
   have e1 : Real.exp (M.posRoot * x) ≤ E := Real.exp_le_exp.2 (by nlinarith)
   have e2 : Real.exp (M.negRoot * x) ≤ E := Real.exp_le_exp.2 (by nlinarith)
-  have hF : |M.innerValue x| ≤ 1 / M.valueDenom * E := by
-    rw [innerValue, ← valueDenom, abs_div, abs_of_pos hd, one_div, ← div_eq_inv_mul]
+  have hF : |M.innerValue x| ≤ 1 / M.innerDenom * E := by
+    rw [innerValue, ← innerDenom, abs_div, abs_of_pos hd, one_div, ← div_eq_inv_mul]
     refine div_le_div_of_nonneg_right (abs_le.2 ⟨?_, ?_⟩) hd.le
     · linarith [Real.exp_pos (M.posRoot * x)]
     · linarith [Real.exp_pos (M.negRoot * x)]
-  have n1 : 0 ≤ 1 / M.valueDenom * E := by positivity
+  have n1 : 0 ≤ 1 / M.innerDenom * E := by positivity
   have n2 : 0 ≤ 1 / (M.posRoot - M.negRoot) * E := by positivity
   have n3 : M.drift / M.discount ≤ M.drift / M.discount * E := le_mul_of_one_le_right hμ.le hE1
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -142,7 +150,7 @@ private lemma exists_abs_le : ∃ K, 0 ≤ K ∧ ∀ y x, |x| ≤ y →
       rw [abs_of_nonneg (by linarith)]
       linarith
   · have hs : M.slopeBound y ≤ E := by
-      rw [slopeBound, div_le_iff₀ hd, valueDenom, mul_add, mul_sub, Real.exp_add, Real.exp_sub]
+      rw [slopeBound, div_le_iff₀ hd, innerDenom, mul_add, mul_sub, Real.exp_add, Real.exp_sub]
       have a1 : Real.exp (M.posRoot * y) ≤ E := Real.exp_le_exp.2 (by nlinarith)
       have a2 : (Real.exp (M.negRoot * y))⁻¹ ≤ E := by
         rw [← Real.exp_neg]; exact Real.exp_le_exp.2 (by nlinarith)
@@ -349,15 +357,6 @@ private lemma Strategy.measurableSet_forall_nonneg (L : M.Strategy 𝓕 W x)
 
 /-! ### Martingale steps -/
 
-private lemma setIntegral_mul_martingale [IsFiniteMeasure P] {N : ℝ≥0 → Ω → ℝ}
-    (hN : Martingale N 𝓕 P) {f : Ω → ℝ} {s t : ℝ≥0} (hst : s ≤ t) (hf : StronglyMeasurable[𝓕 s] f)
-    (hi : Integrable (f * N t) P) {B : Set Ω} (hB : MeasurableSet[𝓕 s] B) :
-    ∫ ω in B, f ω * N t ω ∂P = ∫ ω in B, f ω * N s ω ∂P := by
-  refine (setIntegral_condExp (𝓕.le s) hi hB).symm.trans (setIntegral_congr_ae (𝓕.le s _ hB) ?_)
-  filter_upwards [condExp_mul_of_stronglyMeasurable_left hf hi (hN.integrable t),
-    hN.condExp_ae_eq hst] with ω h1 h2 _
-  rw [h1, Pi.mul_apply, h2]
-
 /-- The growth of the functions that are integrated. -/
 private def HasGrowth (M : BrownianDividendModel) (G : ℝ → ℝ) : Prop :=
   Measurable G ∧ ∃ K, 0 ≤ K ∧ ∀ y z, |z| ≤ y →
@@ -472,11 +471,14 @@ private lemma setIntegral_exp_step (hW : IsFilteredPreBrownian W 𝓕 P)
     ring_nf
   rw [← integral_const_mul, ← integral_const_mul]
   simp only [e]
-  refine setIntegral_mul_martingale (hW.waldExponential_isMartingale (r * M.vol)) hst
-    (Measurable.stronglyMeasurable ?_) ?_ hB
-  · exact (((L.adapted s).const_sub x).const_mul r).exp
-  · exact ((L.integrable_comp hW hWc (hasGrowth_exp hr') s t).const_mul
-      (Real.exp (-(M.discount * t)))).congr (.of_forall (e t))
+  have hN := hW.waldExponential_isMartingale (r * M.vol)
+  have hi := ((L.integrable_comp hW hWc (hasGrowth_exp hr') s t).const_mul
+    (Real.exp (-(M.discount * t)))).congr (.of_forall (e t))
+  refine (setIntegral_condExp (𝓕.le s) hi hB).symm.trans (setIntegral_congr_ae (𝓕.le s _ hB) ?_)
+  filter_upwards [condExp_mul_of_stronglyMeasurable_left
+    (((L.adapted s).const_sub x).const_mul r).exp.stronglyMeasurable hi (hN.integrable t),
+    hN.condExp_ae_eq hst] with ω h1 h2 _
+  exact h1.trans (congrArg (_ * ·) h2)
 
 /-- `e^{-αt}F(Y_t - d)` is a martingale from time `s` on, if `d` is known at time `s`. -/
 private lemma setIntegral_innerValue_step (hW : IsFilteredPreBrownian W 𝓕 P)
@@ -491,9 +493,9 @@ private lemma setIntegral_innerValue_step (hW : IsFilteredPreBrownian W 𝓕 P)
   have e (u : ℝ≥0) : ∫ ω in B, M.innerValue (M.freeSurplus x (W · ω) u - L.pay ω s) ∂P
       = ((∫ ω in B, Real.exp (M.posRoot * (M.freeSurplus x (W · ω) u - L.pay ω s)) ∂P)
         - ∫ ω in B, Real.exp (M.negRoot * (M.freeSurplus x (W · ω) u - L.pay ω s)) ∂P)
-          / M.valueDenom := by
+          / M.innerDenom := by
     have h (z : ℝ) : M.innerValue z
-        = (Real.exp (M.posRoot * z) - Real.exp (M.negRoot * z)) / M.valueDenom := rfl
+        = (Real.exp (M.posRoot * z) - Real.exp (M.negRoot * z)) / M.innerDenom := rfl
     simp only [h]
     rw [integral_div, integral_sub
       (L.integrable_comp hW hWc (hasGrowth_exp abs_posRoot_le) s u).integrableOn
@@ -655,7 +657,7 @@ end Strategy
 
 /-- Random variables that are small when the path moves little over the steps of the grid have
 positive parts that tend to `0` in mean. -/
-private lemma tendsto_integral_max [IsProbabilityMeasure P] (hWc : ∀ ω, Continuous (W · ω))
+private lemma tendsto_integral_max (hWc : ∀ ω, Continuous (W · ω))
     {T : ℝ≥0} {f : ℕ → Ω → ℝ} (hf : ∀ n, Integrable (f n) P) {H : Ω → ℝ} (hH : Integrable H P)
     (h : ∀ᵐ ω ∂P, ∃ φ : ℝ → ℝ, ContinuousAt φ 0 ∧ φ 0 = 0 ∧
       (∀ n w, 0 ≤ w → MovesAtMost (M.freeSurplus x (W · ω)) T n w → f n ω ≤ φ w) ∧
@@ -682,12 +684,6 @@ private lemma tendsto_integral_max [IsProbabilityMeasure P] (hWc : ∀ ω, Conti
 private lemma exp_discount_le_one (t : ℝ≥0) : Real.exp (-(M.discount * t)) ≤ 1 :=
   Real.exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg M.discount_pos.le t.coe_nonneg))
 
-private lemma sum_indicator_sub (A : ℕ → Set Ω) (c : ℝ) (n : ℕ) (ω : Ω) :
-    ∑ i ∈ Finset.range (n + 1),
-        ((A i).indicator (fun _ ↦ c) ω - (A (i + 1)).indicator (fun _ ↦ c) ω)
-      = (A 0).indicator (fun _ ↦ c) ω - (A (n + 1)).indicator (fun _ ↦ c) ω :=
-  Finset.sum_range_sub' (fun i ↦ (A i).indicator (fun _ ↦ c) ω) _
-
 /-! ### No strategy is worth more -/
 
 namespace Strategy
@@ -708,7 +704,7 @@ private lemma neg_defect_le {ω : Ω} (h0 : W 0 ω = 0) {T : ℝ≥0} {n : ℕ} 
     linarith [M.sub_le_barrierValue_sub h]
   set c := M.barrierValue (-w)
   rw [← hV, neg_le_neg_iff]
-  have hsum := sum_indicator_sub (L.alive T n) c n ω
+  have hsum := Finset.sum_range_sub' (fun i ↦ (L.alive T n i).indicator (fun _ ↦ c) ω) (n + 1)
   have hends : c ≤ (L.alive T n 0).indicator (fun _ ↦ c) ω
       - (L.alive T n (n + 1)).indicator (fun _ ↦ c) ω := by
     by_cases h1 : ω ∈ L.alive T n 0 <;> by_cases h2 : ω ∈ L.alive T n (n + 1) <;>
@@ -851,12 +847,10 @@ private lemma lintegral_setLIntegral_le (hW : IsFilteredPreBrownian W 𝓕 P)
       have := mul_le_mul_of_nonneg_left (hgrid n) (Real.exp_pos (M.discount * (T / (n + 1)))).le
       linarith)
 
-/-- **No strategy is worth more than the barrier formula.** -/
-theorem value_le (hW : IsFilteredPreBrownian W 𝓕 P) (hWc : ∀ ω, Continuous (W · ω)) :
-    L.value P ≤ ENNReal.ofReal (M.barrierValue x) := by
-  have hmono (ω : Ω) : Monotone fun n : ℕ ↦ ∫⁻ s in Iic (n : ℝ),
-      ENNReal.ofReal (Real.exp (-(M.discount * s))) ∂(L.pay ω).measure := fun m n h ↦
-    lintegral_mono_set (Iic_subset_Iic.2 (Nat.cast_le.2 h))
+omit [IsProbabilityMeasure P] in
+/-- The value as the limit of the values of the dividends up to a date. -/
+private lemma value_eq_iSup_nat : L.value P = ⨆ n : ℕ, ∫⁻ ω, ∫⁻ s in Iic (n : ℝ),
+    ENNReal.ofReal (Real.exp (-(M.discount * s))) ∂(L.pay ω).measure ∂P := by
   have hU : ⋃ n : ℕ, Iic (n : ℝ) = univ := iUnion_eq_univ_iff.2 exists_nat_ge
   have h (ω : Ω) : ∫⁻ s, ENNReal.ofReal (Real.exp (-(M.discount * s))) ∂(L.pay ω).measure
       = ⨆ n : ℕ, ∫⁻ s in Iic (n : ℝ),
@@ -864,8 +858,46 @@ theorem value_le (hW : IsFilteredPreBrownian W 𝓕 P) (hWc : ∀ ω, Continuous
     rw [← setLIntegral_univ, ← hU, setLIntegral_iUnion_of_directed]
     exact Monotone.directed_le fun m n h ↦ Iic_subset_Iic.2 (Nat.cast_le.2 h)
   rw [value, lintegral_congr h, lintegral_iSup (fun n ↦ L.measurable_setLIntegral n)
-    fun m n hmn ω ↦ hmono ω hmn]
-  exact iSup_le fun n ↦ by simpa using L.lintegral_setLIntegral_le hW hWc n
+    fun m n hmn ω ↦ lintegral_mono_set (Iic_subset_Iic.2 (Nat.cast_le.2 hmn))]
+
+/-- **No strategy is worth more than the barrier formula.** -/
+theorem value_le (hW : IsFilteredPreBrownian W 𝓕 P) (hWc : ∀ ω, Continuous (W · ω)) :
+    L.value P ≤ ENNReal.ofReal (M.barrierValue x) :=
+  L.value_eq_iSup_nat.trans_le
+    (iSup_le fun n ↦ by simpa using L.lintegral_setLIntegral_le hW hWc n)
+
+/-- The dividend account: the dividends paid up to time `T`, each of which earns the discount rate
+from its payment on. -/
+noncomputable def account (L : M.Strategy 𝓕 W x) : Unit → ℝ≥0 → Ω → ℝ := fun _ T ω ↦
+  Real.exp (M.discount * T)
+    * ∫ s in Iic (T : ℝ), Real.exp (-(M.discount * s)) ∂(L.pay ω).measure
+
+/-- **The value of a strategy is the value of its dividend account over a long time.** It is the
+least upper bound, over the dates `T`, of the values of the contracts that pay the balance of the
+account at `T`. Values are with the law of the surplus, which is not a pricing measure of a market:
+the model has no traded asset. -/
+theorem value_eq_iSup_account (hW : IsFilteredPreBrownian W 𝓕 P)
+    (hWc : ∀ ω, Continuous (W · ω)) :
+    L.value P = ⨆ T : ℝ≥0, ENNReal.ofReal ((Contract.pay T (.obs () T)).value P
+      (fun u _ ↦ Real.exp (-(M.discount * u))) L.account) := by
+  have h (T : ℝ≥0) : ENNReal.ofReal ((Contract.pay T (.obs () T)).value P
+      (fun u _ ↦ Real.exp (-(M.discount * u))) L.account)
+      = ∫⁻ ω, ∫⁻ s in Iic (T : ℝ),
+        ENNReal.ofReal (Real.exp (-(M.discount * s))) ∂(L.pay ω).measure ∂P := by
+    have hfin := ((L.lintegral_setLIntegral_le hW hWc T).trans_lt ENNReal.ofReal_lt_top).ne
+    rw [Contract.value_pay, ← ENNReal.ofReal_toReal hfin,
+      ← integral_toReal (L.measurable_setLIntegral T).aemeasurable
+        (ae_lt_top (L.measurable_setLIntegral T) hfin)]
+    congr 2 with ω
+    simp only [Payoff.eval, scenarioAt, account]
+    rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+    exact integral_eq_lintegral_of_nonneg_ae (.of_forall fun s ↦ (Real.exp_pos _).le)
+      (by fun_prop : Measurable _).aestronglyMeasurable
+  simp_rw [h]
+  refine le_antisymm (L.value_eq_iSup_nat.trans_le (iSup_le fun n ↦ ?_))
+    (iSup_le fun T ↦ lintegral_mono fun ω ↦ setLIntegral_le_lintegral _ _)
+  simpa using le_iSup (fun T : ℝ≥0 ↦ ∫⁻ ω, ∫⁻ s in Iic (T : ℝ),
+    ENNReal.ofReal (Real.exp (-(M.discount * s))) ∂(L.pay ω).measure ∂P) n
 
 end Strategy
 
@@ -1152,7 +1184,8 @@ private lemma defect_le {ω : Ω} {T : ℝ≥0} {n : ℕ} {w S : ℝ} (hw0 : 0 �
       exact mul_le_of_le_one_left (add_nonneg hd0 hF0) he1
   refine (Finset.sum_le_sum fun i hi ↦
     key i (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))).trans ?_
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, sum_indicator_sub,
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum,
+    Finset.sum_range_sub' (fun i ↦ (running M x W T n i).indicator (fun _ ↦ c) ω),
     Finset.sum_range_sub (fun i ↦ L.pay ω (grid T n i)), grid_last, grid_zero, NNReal.coe_zero]
   have h1 := DividendModel.nonneg_of_zero_of_neg (L.pay_of_neg ω) 0
   refine add_le_add (mul_le_mul_of_nonneg_left (by linarith) hσ) ?_
@@ -1191,7 +1224,7 @@ private lemma le_value_barrierStrategy (hW : IsFilteredPreBrownian W 𝓕 P) (T 
       exact (((this.sub continuous_const).mul continuous_const).add
         M.continuous_innerValue).continuousAt
     · have : M.slopeBound 0 = 1 := by
-        rw [slopeBound, add_zero, sub_zero, ← valueDenom, div_self M.valueDenom_pos.ne']
+        rw [slopeBound, add_zero, sub_zero, ← innerDenom, div_self M.innerDenom_pos.ne']
       change (M.slopeBound 0 - 1) * S + M.innerValue 0 = 0
       rw [this, M.innerValue_zero]; ring
     · have hρ := M.sub_root_pos
@@ -1307,6 +1340,14 @@ theorem value_eq (hx : 0 ≤ x) (hWc : ∀ ω, Continuous (W · ω)) (hW : IsFil
   le_antisymm (iSup_le fun L ↦ L.value_le hW hWc)
     ((value_barrierStrategy hx hWc hW).symm.trans_le
       (le_iSup (fun L : M.Strategy 𝓕 W x ↦ L.value P) _))
+
+/-- **The value as a bound for contract values.** It is the least upper bound, over all strategies
+and all dates `T`, of the values of the contracts that pay at `T` the dividends up to `T`,
+reinvested at the discount rate. -/
+theorem value_eq_iSup_account (hWc : ∀ ω, Continuous (W · ω)) (hW : IsFilteredPreBrownian W 𝓕 P) :
+    M.value 𝓕 W P x = ⨆ L : M.Strategy 𝓕 W x, ⨆ T : ℝ≥0, ENNReal.ofReal
+      ((Contract.pay T (.obs () T)).value P (fun u _ ↦ Real.exp (-(M.discount * u))) L.account) :=
+  iSup_congr fun L ↦ L.value_eq_iSup_account hW hWc
 
 end Barrier
 

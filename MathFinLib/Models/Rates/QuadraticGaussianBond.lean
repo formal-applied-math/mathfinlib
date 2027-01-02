@@ -31,7 +31,8 @@ with the loadings
 `C = −q·cirBondB (2κ) (2σ√q)` — the CIR rate loading at mean reversion `2κ` and volatility
 `2σ√q`, scaled by `−q`, which solves the Riccati equation `C' = 2σ²C² − 2κC − q`
 (`hasDerivAt_qgBondC`) and is nonpositive at every nonnegative maturity (`qgBondC_nonpos`) —
-and `A(τ) = ∫₀^τ (σ²C − δ₀)` (`hasDerivAt_qgBondA`). The price is the Feynman–Kac formula
+and `A(τ) = ∫₀^τ (σ²C − δ₀)` (`hasDerivAt_qgBondA`), which is a CIR level loading less `δ₀τ`
+(`qgBondA_eq_cirBondA`). The price is the Feynman–Kac formula
 `condExp_discounted_eq` for the state `X`: given `𝓕_t`,
 
   `𝔼[exp(−∫₀ᵀ (qX² + δ₀)) | 𝓕_t] = exp(−∫₀ᵗ (qX² + δ₀)) · exp(A(T − t) + C(T − t) X_t²)`
@@ -41,11 +42,12 @@ and for `δ₀ ≥ 0` the rate is nonnegative so the price is at most one (`qgBo
 
 In the slice `δ = 0` the domination that the Feynman–Kac formula asks for is elementary: the rate is
 at least `δ₀`, and the exponent `A + Cx²` is at most `A`, because `C ≤ 0`. For `δ ≠ 0` there is also
-a linear loading `B`, which solves `B' = (2σ²C − κ)B − δ`. Then `Bx + Cx²` is bounded in `x` only by
-`−B²/(4C)`, and `C` vanishes at maturity, so the domination needs a bound of that quotient up to
-maturity. That case is not derived here. The state equation `dX = −κX dt + σ dB` has the explicit
-solution `gaussRatePath (fun _ ↦ 0) κ σ x₀ B` (`isScalarSDESolution_gaussRatePath_zero_forcing`),
-which shows that the hypotheses of the price theorem can be met.
+a linear loading `B`, which solves `B' = (2σ²C − κ)B − δ`, and the exponent `A + Bx + Cx²` is no
+longer at most `A`. That case is not derived here.
+
+The state equation `dX = −κX dt + σ dB` has the explicit solution
+`gaussRatePath (fun _ ↦ 0) κ σ x₀ B` (`isScalarSDESolution_gaussRatePath_zero_forcing`), which
+shows that the hypotheses of the price theorem can be met.
 
 ## Main definitions
 
@@ -57,6 +59,7 @@ which shows that the hypotheses of the price theorem can be met.
 
 * `hasDerivAt_qgBondC`, `qgBondC_nonpos` — the Riccati equation of `C` and its sign.
 * `hasDerivAt_qgBondA`, `qgBondA_nonpos` — the level equation of `A` and its sign at `δ₀ ≥ 0`.
+* `qgBondA_eq_cirBondA` — `A` in closed form, through the CIR level loading.
 * `qgBondPrice_condExp` — the bond price at `t`: the discounted exponential of the quadratic
   Gaussian rate given `𝓕_t` is `exp(−∫₀ᵗ r) · exp(A(T−t) + C(T−t) X_t²)`.
 * `qgBondPrice_eq` — the bond price at `0`: `exp(A(T) + C(T) x₀²)`.
@@ -153,6 +156,25 @@ theorem qgBondA_zero (κ σ q δ₀ : ℝ) : qgBondA κ σ q δ₀ 0 = 0 := by
 theorem continuous_qgBondA {κ σ q δ₀ : ℝ} (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) :
     Continuous (qgBondA κ σ q δ₀) :=
   continuous_iff_continuousAt.2 fun τ ↦ (hasDerivAt_qgBondA hq hγq τ).continuousAt
+
+/-- **The level loading in closed form**: for `κ, σ ≠ 0` and `q > 0` it is the CIR level loading at
+mean reversion `2κ`, mean level `σ²q/(2κ)` and volatility `2σ√q`, less `δ₀τ`. -/
+theorem qgBondA_eq_cirBondA {κ σ q : ℝ} (hκ : κ ≠ 0) (hσ : σ ≠ 0) (hq : 0 < q) (δ₀ τ : ℝ) :
+    qgBondA κ σ q δ₀ τ
+      = cirBondA (2 * κ) (σ ^ 2 * q / (2 * κ)) (2 * σ * Real.sqrt q) τ - δ₀ * τ := by
+  have hs : 2 * σ * Real.sqrt q ≠ 0 := mul_ne_zero (by simpa using hσ) (Real.sqrt_pos.2 hq).ne'
+  have h (t : ℝ) : HasDerivAt
+      (fun u ↦ cirBondA (2 * κ) (σ ^ 2 * q / (2 * κ)) (2 * σ * Real.sqrt q) u - δ₀ * u)
+      (σ ^ 2 * qgBondC κ σ q t - δ₀) t :=
+    ((hasDerivAt_cirBondA (2 * κ) (σ ^ 2 * q / (2 * κ)) hs t).sub
+      ((hasDerivAt_id' t).const_mul δ₀)).congr_deriv (by
+        rw [mul_div_cancel₀ _ (mul_ne_zero two_ne_zero hκ), qgBondC]
+        ring)
+  have hc : Continuous fun t ↦ σ ^ 2 * qgBondC κ σ q t - δ₀ :=
+    ((continuous_qgBondC hq.le (by positivity)).const_mul _).sub continuous_const
+  rw [qgBondA, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ ↦ h t)
+    (hc.intervalIntegrable _ _), cirBondA_zero]
+  ring
 
 /-- **The level loading is nonpositive** at every maturity `τ ≥ 0` when `δ₀ ≥ 0`: the integrand
 `σ²C − δ₀` is nonpositive there, since `C ≤ 0`. -/

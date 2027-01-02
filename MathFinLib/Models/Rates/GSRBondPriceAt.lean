@@ -108,7 +108,8 @@ lemma gsrShortKernelLp_coeFn (σ : GsrVol) (κ : ℝ) (t : ℝ≥0) :
 
 /-- **The horizon-`T` GSR kernel seen from time `t`.** On `(0, t]`,
 `σ(u) g_T(u) = σ(u) g_t(u) + B(T − t)·σ(u) e^{−κ(t−u)}`: the Vasicek splitting
-(`kernelRestrict_vasicekIntegratedKernelLp`) weighted by the volatility. -/
+(`kernelRestrict_vasicekIntegratedKernelLp`) weighted by the volatility. Here `κ ≠ 0` and `t ≤ T`.
+-/
 lemma kernelRestrict_gsrKernelLp {κ : ℝ} (hκ : κ ≠ 0) (σ : GsrVol) {t T : ℝ≥0} (htT : t ≤ T) :
     kernelRestrict htT (gsrKernelLp σ κ T)
       = gsrKernelLp σ κ t + vasicekBondB κ ((T - t : ℝ≥0) : ℝ) • gsrShortKernelLp σ κ t := by
@@ -131,7 +132,7 @@ lemma kernelRestrict_gsrKernelLp {κ : ℝ} (hκ : κ ≠ 0) (σ : GsrVol) {t T 
   ring
 
 /-- **The variance of the remainder**: `∫_t^T (σ g_T)(u)² du = gsrBondV κ σ t T`, for the `L²`
-representative of the kernel. -/
+representative of the kernel and `κ ≠ 0`. -/
 lemma integral_sq_gsrKernelLp_Ioc (σ : GsrVol) {κ : ℝ} (hκ : κ ≠ 0) (t T : ℝ≥0) :
     ∫ s in Set.Ioc (t : ℝ) T, gsrKernelLp σ κ T s ^ 2 = gsrBondV κ σ t T := by
   rw [gsrBondV_eq_integral_gsrKernel_sq hκ]
@@ -180,7 +181,8 @@ noncomputable def gsrShortRateV (κ : ℝ) (σ : GsrVol) (a t : ℝ) : ℝ :=
   ∫ u in Set.Ioc a t, gsrShortKernel σ κ t u ^ 2
 
 /-- **The short-rate variance in closed form, for a volatility constant on pieces**: `stepVariance`
-at the antiderivative `ouKernelSqAntideriv κ t` of `e^{−2κ(t−u)}`. -/
+at the antiderivative `ouKernelSqAntideriv κ t` of `e^{−2κ(t−u)}`, for `κ ≠ 0` and a window with
+`a ≤ t`. -/
 theorem gsrShortRateV_steps {κ : ℝ} (hκ : κ ≠ 0) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts)
     {a t : ℝ} (hat : a ≤ t) : gsrShortRateV κ (.steps σ ts) a t
       = stepVariance (ouKernelSqAntideriv κ t) t a σ ts :=
@@ -225,8 +227,8 @@ lemma gsrShortRateV_steps_pos (κ : ℝ) {σ ts : List ℝ} (hspec : GsrVolSpec 
   rw [Real.volume_Ioc]
   exact ENNReal.ofReal_pos.2 (sub_pos.2 (lt_min hm ht))
 
-/-- **GSR at a constant volatility is Vasicek**: when `σ ≡ s` the variance of `r_t` is the Vasicek
-variance `s²(1 − e^{−2κt})/(2κ)`. -/
+/-- **GSR at a constant volatility is Vasicek**: when `κ ≠ 0` and `σ ≡ s`, the variance of `r_t` is
+the Vasicek variance `s²(1 − e^{−2κt})/(2κ)`. -/
 lemma gsrShortRateV_eq_vasicek {κ : ℝ} (hκ : κ ≠ 0) {σ : GsrVol} {s : ℝ} (hσ : ∀ u, σ u = s)
     (t : ℝ≥0) : gsrShortRateV κ σ 0 t = vasicekSDEVariance s κ t := by
   simp only [gsrShortRateV, gsrShortKernel, hσ, mul_pow, integral_const_mul,

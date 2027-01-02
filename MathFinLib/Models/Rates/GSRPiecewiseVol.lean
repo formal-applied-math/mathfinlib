@@ -309,7 +309,8 @@ lemma gsrBondV_eq_integral_gsrKernel_sq {κ : ℝ} (hκ : κ ≠ 0) (σ : GsrVol
   simp only [gsrBondV, gsrKernel, vasicekIntegratedKernel, intervalIntegral_exp_neg_mul hκ]
 
 /-- **The variance of the integrated rate in closed form, for a volatility constant on pieces**:
-`stepVariance` at the antiderivative `vasicekIntegratedKernelSqAntideriv κ T` of `g_T²`. -/
+`stepVariance` at the antiderivative `vasicekIntegratedKernelSqAntideriv κ T` of `g_T²`, for `κ ≠ 0`
+and a window with `a ≤ T`. -/
 theorem gsrBondV_steps {κ : ℝ} (hκ : κ ≠ 0) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts) {a T : ℝ}
     (haT : a ≤ T) : gsrBondV κ (.steps σ ts) a T
       = stepVariance (vasicekIntegratedKernelSqAntideriv κ T) T a σ ts :=
@@ -356,15 +357,15 @@ theorem gsrBondPrice_eq [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ) 
 /-! ### A constant volatility: GSR is Vasicek -/
 
 /-- **The variance at a constant volatility is Vasicek's**: `gsrBondV κ σ 0 T = s²·vasicekBondV κ T`
-when `σ ≡ s`. -/
+when `κ ≠ 0` and `σ ≡ s`. -/
 theorem gsrBondV_eq_vasicek {κ : ℝ} (hκ : κ ≠ 0) {σ : GsrVol} {s : ℝ} (hσ : ∀ u, σ u = s)
     (T : ℝ≥0) : gsrBondV κ σ 0 T = s ^ 2 * vasicekBondV κ T := by
   simp only [gsrBondV_eq_integral_gsrKernel_sq hκ, gsrKernel, hσ, mul_pow, integral_const_mul,
     vasicekIntegratedKernel_integral_sq hκ]
 
-/-- **GSR at a constant volatility is Vasicek**: when `σ ≡ s` the GSR kernel is `s` times the
-Vasicek integrated kernel, so by linearity of the Wiener integral the integrated GSR
-rate is almost surely the integrated Vasicek rate `vasicekIntegratedRate`. -/
+/-- **GSR at a constant volatility is Vasicek**: when `κ > 0` and `σ ≡ s`, the GSR kernel is `s`
+times the Vasicek integrated kernel, so by linearity of the Wiener integral the integrated GSR rate
+is almost surely the integrated Vasicek rate `vasicekIntegratedRate`. -/
 theorem gsrIntegratedRate_ae_eq_vasicek (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ}
     (hκ : 0 < κ) {σ : GsrVol} {s : ℝ} (hσ : ∀ u, σ u = s) (T : ℝ≥0) :
     gsrIntegratedRate hB r₀ θ κ σ T =ᵐ[μ] vasicekIntegratedRate hB r₀ θ s hκ T := by

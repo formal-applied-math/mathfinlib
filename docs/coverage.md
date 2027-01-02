@@ -11874,13 +11874,15 @@ left, stated for a bounded measurable volatility `σ(t)` (`GsrVol`) and a mean r
   `gsrShortRate_hasLaw_gaussian`, `gsrShortRate_hasLaw_forwardMeasure`), the bond price at `0` and at
   `t` (`gsrBondPrice_eq`, `bondPrice_gsr`), the coupon bond (`value_fixedFlows_gsr`,
   `price_fixedFlows_gsr`), the bond put (`value_bondPut_gsr`) and the caplet (`value_caplet_gsr`).
-- `gsrShortRateV_pos_iff`: the put and the caplet need a positive variance, which holds exactly when
-  `σ` does not vanish almost everywhere before the expiry.
+- The put and the caplet take `κ > 0`, `T₀ < T₁` and a positive variance of the short rate at the
+  expiry `T₀`. By `gsrShortRateV_pos_iff` the variance is positive exactly when `σ` does not vanish
+  almost everywhere before the expiry.
 - For a volatility constant on `n` pieces (`GsrVol.steps`) one lemma gives every variance in closed
   form (`integral_sq_gsrSigma_mul`, with the instances `gsrBondV_steps` and `gsrShortRateV_steps`).
   `value_fixedFlows_gsr_steps`, `value_bondPut_gsr_steps` and `value_caplet_gsr_steps` are the
-  coupon bond, the put and the caplet in closed form.
-- A constant volatility, so any number of equal pieces, gives the Vasicek model
+  coupon bond, the put and the caplet in closed form. The last two take positive breakpoints, a
+  nonzero first piece and `0 < T₀`.
+- For `κ > 0` a constant volatility, so any number of equal pieces, gives the Vasicek model
   (`gsrIntegratedRate_ae_eq_vasicek`, `value_bondPut_gsr_eq_vasicek`).
 
 The seven entries on two pieces and the one on `n` pieces are instances, with the variance written

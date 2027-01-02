@@ -48,9 +48,10 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 
 /-- **The GSR bond price at time `t`**, for `κ ≠ 0`. With `D t = exp(−∫₀ᵗ r)` along the GSR
 integrated rate of a bounded measurable volatility `σ` and `𝓕` the natural filtration of the driving
-Brownian motion, the price at `t` of one unit paid at `T ≥ t` is `P(t, T) = A(t, T)·exp(−B(T −
-t)·r_t)` almost surely, where `r_t` is the short rate in its Wiener representation (`gsrShortRate`),
-`B` is Vasicek's coefficient and `A = gsrBondA`. The measure is read as the pricing measure. -/
+Brownian motion, the price at `t` of one unit paid at `T ≥ t` is
+`P(t, T) = A(t, T)·exp(−B(T − t)·r_t)` almost surely, where `r_t` is the short rate in its Wiener
+representation (`gsrShortRate`), `B` is Vasicek's coefficient and `A = gsrBondA`. The measure is
+read as the pricing measure. -/
 theorem bondPrice_gsr (hB : IsMeasurablePathPreBrownian B μ) (r₀ θ : ℝ) {κ : ℝ} (hκ : κ ≠ 0)
     (σ : GsrVol) {t T : ℝ≥0} (htT : t ≤ T) :
     bondPrice μ (Filtration.natural B fun s ↦ (hB.measurable s).stronglyMeasurable)

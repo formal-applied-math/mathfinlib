@@ -89,10 +89,11 @@ the caplet is `(1 + δK)` bond puts, which are Black puts on the lognormal bond.
 * `value_bondPut_hullWhite`, `value_bondPut_vasicek`: the Hull-White and Vasicek bond
   puts (`σ ≠ 0`, `0 < T₀ < T₁`), with volatility `vasicekBondB κ (T₁ - T₀)` times the standard
   deviation of `r_{T₀}`.
-* `value_bondPut_gsr`, `value_bondPut_gsr_steps`: the bond put in the GSR model, for a bounded
-  measurable volatility and for one constant on pieces.
-* `zeroCurve_gsr_eq_vasicek`, `value_bondPut_gsr_eq_vasicek`: at a constant volatility the GSR zero
-  curve and bond put are the Vasicek ones.
+* `value_bondPut_gsr`, `value_bondPut_gsr_steps`: the bond put in the GSR model with `κ > 0` and
+  `T₀ < T₁`, for a bounded measurable volatility with a positive variance of `r_{T₀}`, and for one
+  constant on pieces with positive breakpoints and a nonzero first piece (`0 < T₀`).
+* `zeroCurve_gsr_eq_vasicek`, `value_bondPut_gsr_eq_vasicek`: at a constant volatility and `κ > 0`
+  the GSR zero curve is the Vasicek one, and so is the bond put when the volatility is not zero.
 * `value_caplet_hullWhite`, `value_caplet_vasicek`, `value_caplet_gsr`,
   `value_caplet_gsr_steps`: in a `BondModel` for each of these models, the caplet is worth `1 + δK`
   bond puts struck at `1/(1 + δK)`, each priced as above. The caplet is not priced as a
@@ -545,7 +546,7 @@ theorem value_caplet_vasicek (hB : IsMeasurablePathPreBrownian B μ)
 
 /-- **The zero-coupon bond put in the GSR model.** With `κ > 0`, a bounded measurable volatility `σ`
 that does not vanish almost everywhere before `T₀` (`hv`, by `gsrShortRateV_pos_iff`) and `T₀ < T₁`,
-a put struck at `k` expiring at `T₀` on the bond `P(T₀, T₁)` (an underlying `b` that is a.e. the
+a put struck at `k > 0` expiring at `T₀` on the bond `P(T₀, T₁)` (an underlying `b` that is a.e. the
 conditional expectation `bondPrice` of the GSR discount factor) is worth
 
   `P(0, T₀)·k·Φ(−d₂) − P(0, T₁)·Φ(−d₁)`,   `d₁ = bsd1 F k 0 s 1`,   `d₂ = bsd2 F k 0 s 1`,
@@ -577,8 +578,9 @@ theorem value_bondPut_gsr (hB : IsMeasurablePathPreBrownian B μ) (r₀ θ : ℝ
     (bondPrice_gsr hB r₀ θ hκ.ne' σ hT.le)
 
 /-- **The bond put in the GSR model with a volatility constant on `n` pieces**: `value_bondPut_gsr`
-with the variance in closed form (`gsrShortRateV_steps`), for `κ > 0`. The breakpoints are positive
-and the first piece is not zero, which makes the variance positive; the later pieces may vanish. -/
+with the variance in closed form (`gsrShortRateV_steps`), for `κ > 0`, `0 < T₀ < T₁` and `k > 0`.
+The breakpoints are positive and the first piece is not zero, which makes the variance positive; the
+later pieces may vanish. -/
 theorem value_bondPut_gsr_steps (hB : IsMeasurablePathPreBrownian B μ) (r₀ θ : ℝ) {κ : ℝ}
     (hκ : 0 < κ) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts)
     (hpos : ∀ u ∈ ts, 0 < u) (hσ : σ.headD 0 ≠ 0) (h0 : 0 < T₀) (hT : T₀ < T₁)
@@ -651,8 +653,8 @@ theorem value_caplet_gsr_steps (hB : IsMeasurablePathPreBrownian B μ) (r₀ θ 
 /-! ### A constant volatility: the GSR put is the Vasicek put -/
 
 omit [IsProbabilityMeasure μ] in
-/-- **The zero curve of the GSR model at a constant volatility is Vasicek's**: the integrated rates
-agree almost surely (`gsrIntegratedRate_ae_eq_vasicek`), so every `𝔼[D T]` does. -/
+/-- **The zero curve of the GSR model at a constant volatility is Vasicek's**, for `κ > 0`: the
+integrated rates agree almost surely (`gsrIntegratedRate_ae_eq_vasicek`), so every `𝔼[D T]` does. -/
 theorem zeroCurve_gsr_eq_vasicek (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ} (hκ : 0 < κ)
     {σ : GsrVol} {s : ℝ} (hσ : ∀ u, σ u = s) (T : ℝ≥0) :
     zeroCurve μ (shortRateDiscount (gsrIntegratedRate hB r₀ θ κ σ)) T
@@ -660,10 +662,11 @@ theorem zeroCurve_gsr_eq_vasicek (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {
   integral_congr_ae <| (gsrIntegratedRate_ae_eq_vasicek hB r₀ θ hκ hσ T).mono fun ω h ↦ by
     simp only [shortRateDiscount, h]
 
-/-- **The GSR put at a constant volatility is the Vasicek put.** When `κ > 0` and `σ ≡ s ≠ 0`, the
-GSR put of `value_bondPut_gsr` is worth the closed form of `value_bondPut_vasicek`: the zero curve
-is Vasicek's (`zeroCurve_gsr_eq_vasicek`) and the variance of `r_{T₀}` is `s²(1 − e^{−2κT₀})/(2κ)`
-(`gsrShortRateV_eq_vasicek`). A volatility of equal pieces is constant, by `gsrSigma_mem`. -/
+/-- **The GSR put at a constant volatility is the Vasicek put.** When `κ > 0`, `σ ≡ s ≠ 0`,
+`0 < T₀ < T₁` and the strike is positive, the GSR put of `value_bondPut_gsr` is worth the closed
+form of `value_bondPut_vasicek`: the zero curve is Vasicek's (`zeroCurve_gsr_eq_vasicek`) and the
+variance of `r_{T₀}` is `s²(1 − e^{−2κT₀})/(2κ)` (`gsrShortRateV_eq_vasicek`). A volatility of equal
+pieces is constant, by `gsrSigma_mem`. -/
 theorem value_bondPut_gsr_eq_vasicek (hB : IsMeasurablePathPreBrownian B μ) (r₀ θ : ℝ) {κ : ℝ}
     (hκ : 0 < κ) {σ : GsrVol} {s : ℝ} (hσ : ∀ u, σ u = s) (hs : s ≠ 0) (h0 : 0 < T₀) (hT : T₀ < T₁)
     {D : ℝ≥0 → Ω → ℝ}

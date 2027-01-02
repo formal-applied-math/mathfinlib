@@ -2036,6 +2036,7 @@ public import MathFinLib.Insurance.OptimalDividends.FirstClaim
 public import MathFinLib.Insurance.OptimalDividends.HoldingGain
 public import MathFinLib.Insurance.OptimalDividends.WaitingBoundary
 public import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
+public import MathFinLib.Insurance.OptimalDividends.CappedRate
 
 -- Markets
 public import MathFinLib.Markets.Execution.AlmgrenChriss

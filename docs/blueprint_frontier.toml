@@ -688,14 +688,6 @@ uses = ["thm:scale-function-exit", "def:scale-function", "def:optimal-dividend-p
 area = "risk/insurance"
 family = "insurance"
 
-[[node]]
-label = "thm:dividend-ratcheting"
-title = "Dividends that may never be cut"
-statement = "A company with a Brownian surplus of drift μ > 0 and volatility σ > 0 pays dividends until ruin at a rate that never decreases and never exceeds c̄ ≤ μ, discounted at r > 0. If 2μc̄ ≤ σ²r, paying at the rate c̄ from the start is optimal, with value (c̄/r)(1 − exp(−γx)), where γ > 0 solves σ²γ²/2 = (μ − c̄)γ + r. Otherwise there is a nondecreasing function of the running maximum of the surplus such that paying at the rate it gives is optimal."
-uses = ["def:optimal-dividend-problem", "thm:hjb-verification", "thm:running-minimum-drift"]
-area = "risk/insurance"
-family = "insurance"
-
 
 # ---- Insurance risk: contracts and risk sharing
 

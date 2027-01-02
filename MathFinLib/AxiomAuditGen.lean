@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3152 MathFinLib constants, 30 upstream). Citations
+corpus (3157 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -472,6 +472,18 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.CalibrationProblem.semistaticGains' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.CalibrationProblem.semistaticGains
+
+/-- info: 'MathFinLib.CappedDividends.dividendProblem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CappedDividends.dividendProblem
+
+/-- info: 'MathFinLib.CappedDividends.isGreatest_dividends_of_monotone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CappedDividends.isGreatest_dividends_of_monotone
+
+/-- info: 'MathFinLib.CappedDividends.rateSurplus' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CappedDividends.rateSurplus
 
 /-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5917,6 +5929,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StateSpaceModel.IsSolution.hasCondDistrib_obs
 
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.IsPerpetualControl' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.IsPerpetualControl
+
 /-- info: 'MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution
@@ -5956,6 +5972,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.StochasticControl.ControlProblem.discount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticControl.ControlProblem.discount
+
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.expectedReward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.expectedReward
 
 /-- info: 'MathFinLib.StochasticControl.ControlProblem.hamiltonian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

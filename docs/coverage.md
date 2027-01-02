@@ -24,6 +24,36 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Dividends that may never be cut: the full rate (2027-01-02)
+
+One `full` entry, `mf-dividends-never-cut`, in `benchmarks/actuarial.json`. Module
+[`CappedRate`](../MathFinLib/Insurance/OptimalDividends/CappedRate.lean). The corpus grows from 1742
+to 1743 results. Blueprint: `thm:dividend-ratcheting`, which was a frontier node.
+
+A firm has the surplus `dX = (μ − C) dt + σ dB` and pays dividends at the predictable rate `C` until
+the surplus is used up, with `σ ≠ 0` and the discount rate `r > 0`. The rate is between `0` and
+`K > 0`, is at least `c ≤ K`, and never decreases.
+
+- If `2μK ≤ σ²r`, paying `K` from the start is optimal from every `x > 0`. The value is
+  `(K/r)(1 − e^(−γx))`, where `γ > 0` solves `σ²γ²/2 = (μ − K)γ + r`
+  (`isGreatest_dividends_of_monotone`).
+- The value is the same if the rate may also fall (`isGreatest_dividends`). So the promise never to
+  cut the dividend costs nothing here.
+- The condition is equivalent to `Kγ/r ≤ 1`, which says that the derivative of the value at zero is
+  at most one (`mul_decayRate_le_iff`).
+- In a complete filtration, for every admissible rate and every finite horizon, the surplus at the
+  start and the gains of some predictable strategy in the earnings of the firm almost surely cover
+  the dividends paid so far at each time up to the horizon
+  (`financesConsumption_dividends`, in the sense of `FinancesConsumption`).
+
+The problem without the promise was a part of the worked example
+[`CappedDividends`](../MathFinLibExamples/Applications/CappedDividends.lean). It moved to the library
+with the same statements, and the example now uses it and adds a firm for which the promise is free
+(`isGreatest_promise`).
+
+Not proved: the optimal rate for `2μK > σ²r`, which in the source is a nondecreasing function of the
+running maximum of the surplus.
+
 ## The log-optimal wealth as numéraire in continuous time (2027-01-01)
 
 Two `full` entries in `benchmarks/portfolio_and_performance.json`, modules
@@ -1988,10 +2018,11 @@ Not proved: that a value function is smooth, that a maximiser exists, and the tr
 conditions for an unbounded `v`, apart from the one of the upper bound for `v ≥ 0`. They are
 hypotheses.
 
-The [worked example](../MathFinLibExamples/Applications/CappedDividends.lean) finds the best
+The module [`CappedRate`](../MathFinLib/Insurance/OptimalDividends/CappedRate.lean) finds the best
 dividends of a firm that is closed when its surplus is used up, if the cap on their rate is small
-compared with the risk. It also has the value of every constant rate, and a firm for which the full
-rate is not the best. The best policy for a large cap is not proved.
+compared with the risk. It also has the value of every constant rate. The
+[worked example](../MathFinLibExamples/Applications/CappedDividends.lean) applies both, and has a
+firm for which the full rate is not the best. The best policy for a large cap is not proved.
 
 ### The solution of the Feynman–Kac equation is constructed (2026-12-25)
 

@@ -177,6 +177,7 @@ control_values = [
   "MathFinLib.primalUtilityValue", "MathFinLib.dualUtilityValue", "MathFinLib.gainUtilityValue",
   "MathFinLib.randomPrimalUtilityValue", "MathFinLib.randomDualUtilityValue",
   "MathFinLib.robustUtilityValue", "MathFinLib.robustDualValue", "MathFinLib.robustGainUtilityValue",
+  "MathFinLib.CappedDividends.value",
 ]
 # Values read from a process and values formed by local quadratic hedge regression.
 process_values = [

@@ -432,6 +432,33 @@
       }
     },
     {
+      "id": "mf-kyle-continuous-limit",
+      "name": "Kyle's Sequential Auctions Tend to the Continuous Equilibrium",
+      "description": "Take Kyle's models with N_i auctions, a value V ~ N(p₀, σ_v²) and independent noise orders of variances σ_u² Δt_n, where the lengths Δt_n > 0 have sum 1 and none exceeds m_i → 0. Let auction n_i start at a time that tends to t < 1. First theorem: in the solutions of Kyle's difference equations the price impact λ tends to σ_v/σ_u, the error variance Σ to (1 − t)σ_v², the trading intensity β to σ_u/(σ_v(1 − t)), and the quadratic coefficient α of the insider's value function to σ_u/(2σ_v). Second theorem: the same limits of λ, β and Σ hold in any equilibria whose prices are affine in the current order flow, where almost surely the price moves by λ times the order flow, the insider orders β Δt (V − p), and the conditional variance of V given the past order flow is Σ. Third theorem: in the same kind of equilibria, the limits of the price impact and of the conditional variance for N_i → ∞ auctions of length 1/N_i and n_i/N_i → t < 1. Not proved: the limit of the constant term δ of the value function, and uniform convergence of Σ and δ up to t = 1.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Markets.Microstructure.KyleContinuousLimit\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.KyleSequential Filter Topology\n\ntheorem kyle_coefficients_limit_example {ι : Type*} {l : Filter ι} {N : ι → ℕ} {c : ∀ i, KyleCoefficients (N i)}\n    {Δt : ∀ i, Fin (N i) → ℝ} {m : ι → ℝ} {t : ℝ} {σ_v σ_u : ℝ} (hv : 0 < σ_v) (hu : 0 < σ_u)\n    (hc : ∀ i, (c i).IsSolution σ_v σ_u (Δt i)) (hΔ : ∀ i n, 0 < Δt i n)\n    (hsum : ∀ i, ∑ n, Δt i n = 1) (hm : ∀ i n, Δt i n ≤ m i) (hm0 : Tendsto m l (𝓝 0))\n    {n : ∀ i, Fin (N i)} (hn : Tendsto (fun i ↦ Fin.partialSum (Δt i) (n i).castSucc) l (𝓝 t))\n    (ht : t < 1) :\n    Tendsto (fun i ↦ (c i).lam (n i)) l (𝓝 (σ_v / σ_u)) ∧\n      Tendsto (fun i ↦ (c i).errVar (n i).castSucc) l (𝓝 ((1 - t) * σ_v ^ 2)) ∧\n      Tendsto (fun i ↦ (c i).β (n i)) l (𝓝 (σ_u / (σ_v * (1 - t)))) ∧\n      Tendsto (fun i ↦ (c i).α (n i).castSucc) l (𝓝 (σ_u / (2 * σ_v))) :=\n  KyleCoefficients.tendsto_of_mesh hv hu hc hΔ hsum hm hm0 hn ht\n\ntheorem kyle_continuous_limit_example {ι : Type*} {l : Filter ι} {N : ι → ℕ}\n    {Ω : ι → Type*} {mΩ : ∀ i, MeasurableSpace (Ω i)} {μ : ∀ i, Measure (Ω i)}\n    {V : ∀ i, Ω i → ℝ} {U X : ∀ i, Fin (N i) → Ω i → ℝ} {p₀ σ_v σ_u t : ℝ}\n    {Δt : ∀ i, Fin (N i) → ℝ} {P : ∀ i, Fin (N i) → (Fin (N i) → ℝ) → ℝ} {m : ι → ℝ}\n    (h : ∀ i, KyleSequentialModel (μ i) (V i) (U i) p₀ σ_v σ_u (Δt i))\n    (hP : ∀ i, IsAffineInFlow (P i))\n    (he : ∀ i, IsKyleSequentialEquilibrium (μ i) (V i) (U i) p₀ (P i) (X i))\n    (hsum : ∀ i, ∑ n, Δt i n = 1) (hm : ∀ i n, Δt i n ≤ m i) (hm0 : Tendsto m l (𝓝 0))\n    {n : ∀ i, Fin (N i)} (hn : Tendsto (fun i ↦ Fin.partialSum (Δt i) (n i).castSucc) l (𝓝 t))\n    (ht : t < 1) :\n    ∃ lam β S : ι → ℝ,\n      (∀ i, price p₀ (P i) (X i + U i) (n i).succ =ᵐ[μ i] fun ω ↦\n        price p₀ (P i) (X i + U i) (n i).castSucc ω + lam i * (X i (n i) ω + U i (n i) ω)) ∧\n      (∀ i, X i (n i) =ᵐ[μ i] fun ω ↦\n        β i * Δt i (n i) * (V i ω - price p₀ (P i) (X i + U i) (n i).castSucc ω)) ∧\n      (∀ i, Var[V i; μ i | flowInfo (X i + U i) (n i).castSucc] =ᵐ[μ i] fun _ ↦ S i) ∧\n      Tendsto lam l (𝓝 (σ_v / σ_u)) ∧ Tendsto β l (𝓝 (σ_u / (σ_v * (1 - t)))) ∧\n      Tendsto S l (𝓝 ((1 - t) * σ_v ^ 2)) :=\n  tendsto_continuousEquilibrium h hP he hsum hm hm0 hn ht\n\ntheorem kyle_equal_lengths_limit_example {ι : Type*} {l : Filter ι} {N : ι → ℕ}\n    {Ω : ι → Type*} {mΩ : ∀ i, MeasurableSpace (Ω i)} {μ : ∀ i, Measure (Ω i)}\n    {V : ∀ i, Ω i → ℝ} {U X : ∀ i, Fin (N i) → Ω i → ℝ} {p₀ σ_v σ_u t : ℝ}\n    {P : ∀ i, Fin (N i) → (Fin (N i) → ℝ) → ℝ}\n    (h : ∀ i, KyleSequentialModel (μ i) (V i) (U i) p₀ σ_v σ_u fun _ ↦ 1 / (N i : ℝ))\n    (hP : ∀ i, IsAffineInFlow (P i))\n    (he : ∀ i, IsKyleSequentialEquilibrium (μ i) (V i) (U i) p₀ (P i) (X i))\n    (hN : Tendsto N l atTop) {n : ∀ i, Fin (N i)}\n    (hn : Tendsto (fun i ↦ (n i : ℝ) / N i) l (𝓝 t)) (ht : t < 1) :\n    ∃ lam S : ι → ℝ,\n      (∀ i, price p₀ (P i) (X i + U i) (n i).succ =ᵐ[μ i] fun ω ↦\n        price p₀ (P i) (X i + U i) (n i).castSucc ω + lam i * (X i (n i) ω + U i (n i) ω)) ∧\n      (∀ i, Var[V i; μ i | flowInfo (X i + U i) (n i).castSucc] =ᵐ[μ i] fun _ ↦ S i) ∧\n      Tendsto lam l (𝓝 (σ_v / σ_u)) ∧ Tendsto S l (𝓝 ((1 - t) * σ_v ^ 2)) :=\n  tendsto_continuousEquilibrium_equalLengths h hP he hN hn ht\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "Kyle (1985), Continuous Auctions and Insider Trading, Econometrica 53(6), Theorem 4",
+        "citations": [
+          {
+            "key": "Kyle1985",
+            "locator": "Theorem 3, (4.8)-(4.11); Theorem 4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the limits of λ, β, Σ and α at times t < 1, for auctions of arbitrary lengths whose maximum tends to 0. Kyle's Theorem 4 also has the limit of the constant term δ of the value function and uniform convergence of Σ and δ up to t = 1; these are not proved. The uniform convergence of λ, β and α on closed intervals without t = 1 appears in its sequential form: the auctions may vary along the sequence. The continuous-time model is not constructed, so the limits are stated as numbers and not as the coefficients of an equilibrium in continuous time (Kyle's Theorem 3). The equilibria are those with a price affine in the current order flow, as in mf-kyle-sequential. Proof: Kyle's variable φ = 4α²Σ/σ_u² lies between the time r that is left and r + 2√(m r), and α changes little before the last auctions; the argument replaces Kyle's passage to a differential equation. Lives in MathFinLib/Markets/Microstructure/KyleContinuousLimit.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction.",
+          "issue": 973
+        }
+      }
+    },
+    {
       "id": "mf-kyle-permanent-impact-no-manipulation",
       "name": "Kyle's Equilibrium Slope, Read as a Constant Propagator Kernel, Admits No Price Manipulation",
       "domain": "mathematical_finance",

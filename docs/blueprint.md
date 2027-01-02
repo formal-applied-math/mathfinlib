@@ -786,6 +786,7 @@ graph TD
   itoProcessByPartsFiniteVariation["Integration by parts for an Itô process and a path of finite variation"]:::proved
   jumpDiffusionMarketIncomplete["The jump-diffusion market has two pricing measures"]:::proved
   jumpDiffusionMixing["Merton's formula"]:::proved
+  kyleContinuousLimit["Kyle's sequential auctions tend to the continuous equilibrium"]:::proved
   localTimeExists["Existence of the local time"]:::proved
   marketContinuousSecondFtap["Completeness and the pricing law at maturity"]:::proved
   marketGridSuperhedging["Superhedging duality on a one-period market grid"]:::proved
@@ -1133,7 +1134,6 @@ graph TD
     impactGameEquilibrium["Two traders under the same transient impact: the unique Nash equilibrium"]:::frontier
     infiniteHorizonImpactEquilibrium["Infinite-horizon impact equilibria and the critical cost"]:::frontier
     insiderCompetitionNecessary["Competition among insiders and existence of an order-book equilibrium"]:::frontier
-    kyleContinuousLimit["Kyle's sequential auctions tend to the continuous equilibrium"]:::frontier
     kyleDynamicInformation["Kyle-Back equilibrium with a signal that arrives over time"]:::frontier
     kyleMultiassetDepthMartingale["Martingale property of the dual market depth"]:::frontier
     kyleRandomHorizon["The Kyle model with an announcement at a random time (Back-Baruch)"]:::frontier
@@ -4119,6 +4119,8 @@ graph TD
   standardNormalCdf --> jumpDiffusionMixing
   compoundPoissonMgf --> jumpDiffusionMixing
   jumpDiffusionMarket --> jumpDiffusionMixing
+  covariance --> kyleContinuousLimit
+  kyleSequential --> kyleContinuousLimit
   integralOperator --> localTimeExists
   localMartingale --> localTimeExists
   localTime --> localTimeExists
@@ -7799,7 +7801,6 @@ graph TD
   lawInvariantFatou --> kusuoka
   quantileTransform --> kusuoka
   expectedShortfall --> kusuoka
-  kyleSequential --> kyleContinuousLimit
   backEquilibrium --> kyleDynamicInformation
   itoFormulaC2 --> kyleDynamicInformation
   kyleDepthDual --> kyleMultiassetDepthMartingale
@@ -9030,6 +9031,7 @@ graph TD
 | `thm:ito-process-by-parts-finite-variation` Integration by parts for an Itô process and a path of finite variation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-process-by-parts-finite-variation%22%20in%3Abody) |
 | `thm:jump-diffusion-market-incomplete` The jump-diffusion market has two pricing measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-market-incomplete%22%20in%3Abody) |
 | `thm:jump-diffusion-mixing` Merton's formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-mixing%22%20in%3Abody) |
+| `thm:kyle-continuous-limit` Kyle's sequential auctions tend to the continuous equilibrium | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-continuous-limit%22%20in%3Abody) |
 | `thm:local-time-exists` Existence of the local time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alocal-time-exists%22%20in%3Abody) |
 | `thm:market-continuous-second-ftap` Completeness and the pricing law at maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-continuous-second-ftap%22%20in%3Abody) |
 | `thm:market-grid-superhedging` Superhedging duality on a one-period market grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-grid-superhedging%22%20in%3Abody) |
@@ -9542,7 +9544,6 @@ graph TD
 | `thm:kim-omberg` Portfolio choice with a mean-reverting price of risk (Kim-Omberg) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akim-omberg%22%20in%3Abody) |
 | `thm:kou-jump-diffusion` Kou double-exponential jump-diffusion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akou-jump-diffusion%22%20in%3Abody) |
 | `thm:kusuoka` Kusuoka representation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akusuoka%22%20in%3Abody) |
-| `thm:kyle-continuous-limit` Kyle's sequential auctions tend to the continuous equilibrium | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-continuous-limit%22%20in%3Abody) |
 | `thm:kyle-dynamic-information` Kyle-Back equilibrium with a signal that arrives over time | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-dynamic-information%22%20in%3Abody) |
 | `thm:kyle-multiasset-depth-martingale` Martingale property of the dual market depth | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-multiasset-depth-martingale%22%20in%3Abody) |
 | `thm:kyle-random-horizon` The Kyle model with an announcement at a random time (Back-Baruch) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-random-horizon%22%20in%3Abody) |

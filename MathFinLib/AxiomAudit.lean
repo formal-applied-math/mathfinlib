@@ -10486,6 +10486,21 @@ depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.KyleCoefficients.isSolution_one_iff
 
+/-- info: 'MathFinLib.KyleCoefficients.tendsto_of_mesh' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleCoefficients.tendsto_of_mesh
+
+/-- info: 'MathFinLib.KyleSequential.tendsto_continuousEquilibrium' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleSequential.tendsto_continuousEquilibrium
+
+/-- info: 'MathFinLib.KyleSequential.tendsto_continuousEquilibrium_equalLengths' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.KyleSequential.tendsto_continuousEquilibrium_equalLengths
+
 /-! ### Barrier claims in the Black–Scholes market (2026-12-23) -/
 
 /-- info: 'MathFinLib.Contracts.BlackScholes.map_restrict_exists_drift_le' depends on axioms:

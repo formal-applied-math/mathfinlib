@@ -95,6 +95,7 @@ public import MathFinLibExamples.Applications.ForeignRateParity
 public import MathFinLibExamples.Applications.ForwardRateAgreementSettlement
 public import MathFinLibExamples.Applications.ForwardStartBounds
 public import MathFinLibExamples.Applications.FractionalPrice
+public import MathFinLibExamples.Applications.FrequentAuctions
 public import MathFinLibExamples.Applications.FundedDividendHedge
 public import MathFinLibExamples.Applications.GarchDiffusion
 public import MathFinLibExamples.Applications.GaussianExponentialHedge
@@ -468,6 +469,9 @@ Each application states what the library supplies and what it does not.
   forward-start call when only calls are quoted, and two hedges with one strike.
 * `Applications.FractionalPrice`: a price whose moves persist, a fractional Brownian motion with
   Hurst parameter 0.7, has a free lunch with vanishing risk and no local pricing law.
+* `Applications.FrequentAuctions`: one auction a day against many, when one trader knows the value.
+  Frequent auctions double the price impact, and at midday they have revealed as much as the single
+  auction.
 * `Applications.FundedDividendHedge`: the holdings that fund a two-date dividend stream with a
   terminal value, the same claim valued with the stock as numéraire and up to a stopping date, and
   its exposure netted against a debt.

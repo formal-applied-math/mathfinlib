@@ -2093,6 +2093,8 @@ public import MathFinLib.Markets.Microstructure.KyleUniqueness
 public import MathFinLib.Markets.Microstructure.KyleRecursion
 public import MathFinLib.Markets.Microstructure.KyleSequentialModel
 public import MathFinLib.Markets.Microstructure.KyleSequential
+-- The coefficients of the equilibrium as the auctions become frequent
+public import MathFinLib.Markets.Microstructure.KyleContinuousLimit
 public import MathFinLib.Markets.Microstructure.KylePropagator
 -- Contributed 2026-11 (#432–#467): lattices, smile interpolation and quoting, SABR Greeks,
 -- lookback and shout options, Marchenko–Pastur edges, concentrated-liquidity VaR

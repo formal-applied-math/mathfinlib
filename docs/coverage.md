@@ -4485,12 +4485,39 @@ uniqueness among all Borel rules.
 The worked example `ThreeAuctionInsider.lean` computes the orders, the informed share of the order
 flow and the price impact in three auctions.
 
-The text of Kyle's paper was not available to us; the equations were compared with Çetin and Larsen
-(arXiv 2307.09392), Theorem 2.1. They have equal lengths, an equivalent pair of equations for `λ` and
-`Σ`, the condition `λ_n α_n < 1`, no equation for `δ`, and an insider who sees the past noise orders.
+The text of Kyle's paper was not available for this entry; the equations were compared with Çetin
+and Larsen (arXiv 2307.09392), Theorem 2.1. They have equal lengths, an equivalent pair of equations
+for `λ` and `Σ`, the condition `λ_n α_n < 1`, no equation for `δ`, and an insider who sees the past
+noise orders. The paper has since been read for the next entry. It names Theorem 2 as the sequential
+equilibrium.
 
-Not proved: uniqueness for rules that are not affine in the current order flow, the limit of many
-auctions and the continuous-time model, other laws, and several insiders.
+Not proved: uniqueness for rules that are not affine in the current order flow, the continuous-time
+model, other laws, and several insiders. The limit of many auctions is the next entry.
+
+### Kyle's auctions in the limit of continuous trading (2027-01-02)
+
+One `full` entry in benchmarks/market_microstructure.json, `mf-kyle-continuous-limit` (corpus 1742
+to 1743, full 1706 to 1707). Module `MathFinLib/Markets/Microstructure/KyleContinuousLimit.lean`,
+blueprint node `thm:kyle-continuous-limit`.
+
+The auctions have arbitrary positive lengths with sum `1`, and the longest length tends to `0`. At
+auctions that start at times tending to `t < 1`, the coefficients of the sequential equilibrium tend
+to those of Kyle's continuous auction equilibrium (Kyle 1985, Theorems 3 and 4):
+
+- for the solutions of the difference equations, `λ → σ_v/σ_u`, `Σ → (1 − t)σ_v²`,
+  `β → σ_u/(σ_v(1 − t))` and `α → σ_u/(2σ_v)` (`KyleCoefficients.tendsto_of_mesh`);
+- in any equilibria whose prices are affine in the current order flow, the price impact, the trading
+  intensity and the conditional variance of the value have these limits
+  (`KyleSequential.tendsto_continuousEquilibrium`);
+- the same for the price impact and the variance with auctions of length `1/N`
+  (`KyleSequential.tendsto_continuousEquilibrium_equalLengths`).
+
+The worked example `FrequentAuctions.lean` compares one auction a day with many: the price impact
+doubles, and at midday the frequent auctions have revealed as much as the single one.
+
+Not proved: the limit of the constant term `δ` of the value function, uniform convergence of `Σ` and
+`δ` up to `t = 1`, and the continuous-time model, whose coefficients enter only as the values of the
+limits.
 
 ### Barrier claims in the Black–Scholes market (2026-12-23)
 

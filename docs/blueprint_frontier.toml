@@ -2831,14 +2831,6 @@ uses = ["thm:snell-envelope", "def:snell-envelope"]
 area = "valuation/american"
 
 [[node]]
-label = "thm:binomial-share-bounds"
-title = "One-period binomial superhedging with a limited number of shares"
-statement = "Let S > 0 and 0 < d < R < u be the spot, the down factor, the bank factor and the up factor of one binomial period, let L ≤ H, and let a claim pay U after an up move and D after a down move, with replication cost P. A capital x finances a portfolio of δ ∈ [L, H] shares and a bank account that is worth at least U and D in the two states exactly when x ≥ max(P, (U − H S(u − R))/R, (D + L S(R − d))/R). This least capital is attained by the replicating number of shares moved to the nearest point of [L, H]."
-uses = ["def:super-replication", "def:crr-risk-neutral-probability"]
-area = "valuation/general"
-family = "trees"
-
-[[node]]
 label = "thm:binomial-game-option"
 title = "The price of a game option in the binomial market"
 statement = "In the binomial market with d < 1 + r < u and N steps, let Q be the martingale measure and 0 ≤ L ≤ U adapted discounted payoffs: the buyer who exercises at τ receives L_τ if τ ≤ σ, the seller who cancels at σ < τ pays U_σ. A hedge from x is a pair of a self-financing strategy with discounted wealth X, X_0 = x, and a stopping time σ with X_{σ∧n} ≥ U_σ 1{σ < n} + L_n 1{n ≤ σ} for all n ≤ N on every path. The least x from which there is a hedge is attained and equals the value V_0 of the Dynkin game of thm:dynkin-game-value under Q with ξ = L_N."

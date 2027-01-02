@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3152 MathFinLib constants, 30 upstream). Citations
+corpus (3154 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -5993,6 +5993,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StoppingRule.zero
 
+/-- info: 'MathFinLib.SuperReplicates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SuperReplicates
+
 /-- info: 'MathFinLib.SurvivalModel.completeExpectation_eq_integral_survive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.SurvivalModel.completeExpectation_eq_integral_survive
@@ -6568,6 +6572,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.binomial_replication_cost_eq_pricingKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.binomial_replication_cost_eq_pricingKernel
+
+/-- info: 'MathFinLib.binomial_superReplication_share_bounds_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.binomial_superReplication_share_bounds_iff
 
 /-- info: 'MathFinLib.binomial_upAndIn_reflection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

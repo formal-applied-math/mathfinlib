@@ -11,6 +11,7 @@ public import MathFinLibExamples.Applications.Attainability
 public import MathFinLibExamples.Applications.BarrierAtStrike
 public import MathFinLibExamples.Applications.BasketSurface
 public import MathFinLibExamples.Applications.BinaryPayoffMartingale
+public import MathFinLibExamples.Applications.BinomialShareBounds
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesCalculus
 public import MathFinLibExamples.Applications.BlackScholesClarkOcone

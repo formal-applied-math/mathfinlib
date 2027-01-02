@@ -7,6 +7,7 @@ module
 
 public import MathFinLibTest.ApiStability
 public import MathFinLibTest.Automation
+public import MathFinLibTest.BinomialShareBounds
 public import MathFinLibTest.Builder
 public import MathFinLibTest.CreditGrid
 public import MathFinLibTest.InsuranceModels

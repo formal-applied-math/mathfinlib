@@ -615,6 +615,7 @@ import MathFinLib.Models.Rates.VasicekBondPrice
 import MathFinLib.Models.StochVol.SABRImpliedVol
 import MathFinLib.Pricing.FTAP.FTAP
 import MathFinLib.Pricing.SuperhedgingDuality
+import MathFinLib.Models.Binomial.ShareBounds
 import MathFinLib.Probability.Brownian.BrownianMarkov
 import MathFinLib.Probability.Dependence.ClaytonCopula
 import MathFinLib.Probability.Dependence.CopulaFamilies
@@ -3301,6 +3302,17 @@ attribute [blueprint "def:super-replication"
   (statement := /-- The cost $x$ and the portfolio $\theta$ super-replicate a claim $Y$ when $Y \le
   x + \sum_m \theta_m z_m$ in every state, where $z_m$ is the excess return of asset $m$. -/)]
   MathFinLib.SuperReplicates
+
+attribute [blueprint "thm:binomial-share-bounds"
+  (title := "Exact one-period binomial superhedging with share limits")
+  (uses := ["def:super-replication", "def:crr-risk-neutral-probability"])
+  (statement := /-- In the one-period binomial model with positive spot and no arbitrage,
+  write $R=e^r$ and let $[L,H]$ be the permitted share interval. A native discounted
+  superhedge of payoffs $U,D$ exists at initial capital $x$ if and only if
+  $x$ is at least the maximum of the unconstrained binomial price,
+  $e^{-r}(U-HS(u-R))$, and $e^{-r}(D+LS(R-d))$. The clipped replicating share
+  position attains that capital. -/)]
+  MathFinLib.binomial_superReplication_share_bounds_iff
 
 -- ===== valuation/trees: Trees =====
 

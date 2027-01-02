@@ -4,6 +4,10 @@
 work on the project. Lean module headers and commit history identify formalization authors, and
 the [bibliography](references.bib) credits the mathematical sources.
 
+- [Sven Hardy Benson](https://github.com/Svyable): exact one-period binomial superhedging under
+  lower and upper share constraints, clipped hedge attainment, and a cap-inversion application
+  using the native discounted super-replication predicate (#1592; AI-assisted).
+
 - [Code-yD](https://github.com/Code-yD): finite-law value-at-risk commutes with nondecreasing
   transformations, including at level one, and flips the level under nonincreasing ones; the
   quantile identity for the historical value-at-risk of a Uniswap v3 position.

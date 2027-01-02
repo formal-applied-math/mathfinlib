@@ -252,6 +252,7 @@ graph TD
   binomialGirsanov["Girsanov on the binomial tree"]:::proved
   binomialLawInRobustModel["The classical binomial law is a law of the robust model"]:::proved
   binomialRepresentation["Martingale representation in the binomial model"]:::proved
+  binomialShareBounds["Exact one-period binomial superhedging with share limits"]:::proved
   blackSwaption["Black's swaption formula"]:::proved
   bondImmunization["Duration and immunization"]:::proved
   boundedContinuousClockPartition["A finite stopping partition of a bounded continuous clock"]:::proved
@@ -1470,7 +1471,6 @@ graph TD
     siegelParadox["Siegel's paradox"]:::frontier
   end
   subgraph frontier_valuationGeneral["⏳ frontier · Valuation · Arbitrage pricing"]
-    binomialShareBounds["One-period binomial superhedging with a limited number of shares"]:::frontier
     convexCostSuperhedging["Superhedging with convex trading costs"]:::frontier
     differentialRatesPricing["Pricing when the borrowing rate exceeds the lending rate"]:::frontier
     faceliftSuperreplication["Superreplication with bounds on the hedge ratio: the facelift"]:::frontier
@@ -1657,6 +1657,9 @@ graph TD
   coinFlipMeasure --> binomialRepresentation
   martingale --> binomialRepresentation
   productPathConditioning --> binomialRepresentation
+  crrRiskNeutralProbability --> binomialShareBounds
+  statePricePricing --> binomialShareBounds
+  superReplication --> binomialShareBounds
   blackScholesLaw --> blackSwaption
   contract --> blackSwaption
   contractValue --> blackSwaption
@@ -7442,8 +7445,6 @@ graph TD
   dynkinGameValue --> binomialGameOption
   binomialRepresentation --> binomialGameOption
   binomialAmericanHedge --> binomialGameOption
-  superReplication --> binomialShareBounds
-  crrRiskNeutralProbability --> binomialShareBounds
   sdeFlowDerivative --> bismutElworthyLi
   feynmanKacVariableCoefficient --> bismutElworthyLi
   executionNonlinearImpact --> blockTradeLiquidationPremium
@@ -8496,6 +8497,7 @@ graph TD
 | `thm:binomial-girsanov` Girsanov on the binomial tree | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-girsanov%22%20in%3Abody) |
 | `thm:binomial-law-in-robust-model` The classical binomial law is a law of the robust model | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-law-in-robust-model%22%20in%3Abody) |
 | `thm:binomial-representation` Martingale representation in the binomial model | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-representation%22%20in%3Abody) |
+| `thm:binomial-share-bounds` Exact one-period binomial superhedging with share limits | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-share-bounds%22%20in%3Abody) |
 | `thm:black-swaption` Black's swaption formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-swaption%22%20in%3Abody) |
 | `thm:bond-immunization` Duration and immunization | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abond-immunization%22%20in%3Abody) |
 | `thm:bounded-continuous-clock-partition` A finite stopping partition of a bounded continuous clock | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abounded-continuous-clock-partition%22%20in%3Abody) |
@@ -9373,7 +9375,6 @@ graph TD
 | `thm:bid-ask-surface-consistency` Consistency of call quotes under bid-ask spreads | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abid-ask-surface-consistency%22%20in%3Abody) |
 | `thm:binomial-american-put-rate` The error of the binomial American put (Lamberton) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-american-put-rate%22%20in%3Abody) |
 | `thm:binomial-game-option` The price of a game option in the binomial market | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-game-option%22%20in%3Abody) |
-| `thm:binomial-share-bounds` One-period binomial superhedging with a limited number of shares | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-share-bounds%22%20in%3Abody) |
 | `thm:bismut-elworthy-li` Greeks as weighted expectations (Bismut-Elworthy-Li) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abismut-elworthy-li%22%20in%3Abody) |
 | `thm:block-trade-liquidation-premium` The risk premium of a block trade with no deadline | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablock-trade-liquidation-premium%22%20in%3Abody) |
 | `thm:bns-characteristic-function` The Barndorff-Nielsen-Shephard model: characteristic function and martingale condition | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abns-characteristic-function%22%20in%3Abody) |

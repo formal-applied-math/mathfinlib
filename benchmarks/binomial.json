@@ -981,6 +981,35 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. isPricingMeasure_pairFlipMeasure in MathFinLib/Models/Binomial/CorrelatedTree.lean prices the two-asset market at horizon T under the joint law with marginals the two CRR up-probabilities and a strictly feasible correlation (every one-step mass strictly positive), for a physical law of i.i.d. step-pairs from any pair with strictly positive masses; each deflated spot is a pair-filtration martingale because the four-cell node average of one asset's discounted spot collapses to that asset's two-cell average (pairMass_firstCoordMoment, pairMass_secondCoordMoment). Also proved in the module, not restated in the snippet: the marginals clause (pairFlipMeasure_map_fst, pairFlipMeasure_map_snd: each asset's own moves are the one-asset coin-flip law), the row and column sums (pairMass_marginal_row, pairMass_marginal_col, pairMass_sum) and the feasibility characterisation (pairMass_nonneg_iff). The snippet proves the market-pricing and price conjuncts. price_twoAssetMarket_pay prices an option on the joint moves at the discounted sum over the 4^N step-pair patterns; at one step the discounted price is the four-cell table (twoAssetPrice_oneStep). The feasibility range is pairMass_nonneg_iff: every cell nonnegative iff pairCov q1 q2 rho is between -min(q1 q2, (1-q1)(1-q2)) and min(q1(1-q2), (1-q1)q2), with comonotone at the upper end and countermonotone at the lower. SCOPE: the correlation is constant across steps; monitoring is at the step grid; the tree is binomial in each asset (two moves per asset, so four joint moves per step, not a five-node Boyle lattice); the physical law is restricted to i.i.d. step-pairs with strictly positive masses; the joint-move price is under the joint law, so it is a correlation-dependent price; the i.i.d. pricing measures proved here form a one-parameter family, and non-uniqueness and the full set of pricing measures are not proved. For unequal interior marginals every feasible indicator correlation is strictly below one. With a degenerate marginal the covariance scale vanishes and the parameter no longer specifies a correlation."
       }
+    },
+    {
+      "id": "mf-binomial-share-bounds",
+      "name": "One-period binomial superhedging with bounded shares",
+      "description": "In a one-stock two-state binomial model with positive spot and no arbitrage, a superhedge with shares in [L,H] exists if and only if initial capital covers the unconstrained replication price and the two inventory-limit demands. Payoffs and excess returns passed to SuperReplicates are discounted.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.ShareBounds\n\nopen MathFinLib\n\n/-- One-period binomial superhedging: the exact capital threshold with share bounds. -/\ntheorem binomial_share_bounds_capital {S u d r U D L H x : ℝ}\n    (hS : 0 < S) (h : BinomialNoArb u d r) (hLH : L ≤ H) :\n    let e := Real.exp (-r)\n    let a := e * S * (u - Real.exp r)\n    let b := e * S * (Real.exp r - d)\n    (∃ θ : Unit → ℝ, L ≤ θ () ∧ θ () ≤ H ∧\n      SuperReplicates (fun (_ : Unit) (up : Bool) ↦ if up then a else -b)\n        (fun up ↦ if up then e * U else e * D) x θ) ↔\n      max (binomialOptionPriceOnePeriod u d r U D)\n        (max (e * (U - H * S * (u - Real.exp r))) (e * (D + L * S * (Real.exp r - d)))) ≤ x :=\n  MathFinLib.binomial_superReplication_share_bounds_iff hS h hLH\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "One-period binomial replication (Cox-Ross-Rubinstein 1979; Shreve I 1.2); bounded-share extension proposed in MathFinLib #1592",
+        "citations": [
+          {
+            "key": "CoxRossRubinstein1979"
+          },
+          {
+            "key": "ShreveSCFI",
+            "locator": "1.2"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Exact one-period result with real share bounds L ≤ H and no-arbitrage hypotheses. The native SuperReplicates predicate receives discounted payoffs and excess stock returns. No transaction costs, additional risky assets, or intermediate trades. Explicit clipped-delta attainment is established in the same source module.",
+        "provenance": {
+          "model": "OpenAI Codex",
+          "note": "AI-assisted native formalization under Sven Hardy Benson’s direction, following maintainer guidance in MathFinLib issue #1592."
+        }
+      }
     }
   ]
 }

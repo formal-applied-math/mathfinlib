@@ -336,6 +336,16 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.bermudanCallPrice_eq_binomialPrice
 
+/-! ## One-period binomial superhedging with share bounds (2027-01-01) -/
+
+/-- info: 'MathFinLib.binomial_superReplication_share_bounds_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.binomial_superReplication_share_bounds_iff
+
+/-- info: 'MathFinLib.binomial_superReplication_share_bounds_attained' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.binomial_superReplication_share_bounds_attained
+
 /-! ## Two-asset binomial tree with correlated moves -/
 
 /-- info: 'MathFinLib.pairMass_nonneg_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/

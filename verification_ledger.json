@@ -5995,6 +5995,34 @@
       "verified_at_commit": "d123a7d15f113a7cb5380a1835522b2bc0fe97cd",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-binomial-share-bounds": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "binomial.json",
+      "build_hash": "b98579e10d36a85837796a4d4cbc59196b5e6f1d754ceeb355a849a4d9899129",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "587d0d5a7c38440c385756fbd28600612b4bf7c4ab6e44f37027e32a42ea3e19",
+      "date": "2027-01-02",
+      "dependencies": "94db643e688662084ec91cff491df4eadf13846d34e21b2460fba41e3218c917",
+      "elapsed_s": 2.521851761000107,
+      "id": "mf-binomial-share-bounds",
+      "input_hash": "2aca9e21a74906eb62ce9f9784972bdc2ff643a4f92d6d4d44c684ab8747efdd",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "66999e0426c7b9ba2e3a7b9b0a978ae911c5aaf76da3437e0a0778ca579491c4",
+      "schema": 2,
+      "snippet": "12e53eb32f7012ef47a328d3aa300f850cd1254da82bd3bb906efe2dccea5543",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "a5507e184319b504477cff33ef4e8c51ae8700c4",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-binomial-snell-is-snell-envelope": {
       "audit": {
         "anonymous": 0,

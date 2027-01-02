@@ -979,6 +979,7 @@ public import MathFinLib.Pricing.NoArbitrageDerivations
 -- at most its super-replication cost (the pricing-side companion of the coherent-risk
 -- representation)
 public import MathFinLib.Pricing.SuperhedgingDuality
+public import MathFinLib.Pricing.BinomialShareBounds
 public import MathFinLib.Pricing.Value
 public import MathFinLib.Pricing.DCF.Corollaries
 public import MathFinLib.Pricing.DCF.RiskNeutralValuation
@@ -1325,6 +1326,7 @@ public import MathFinLib.Models.Forwards.SchwartzOneFactor
 public import MathFinLib.Models.Forwards.SchwartzSmith
 -- Phase 13 additions:
 public import MathFinLib.Models.Binomial.Model
+public import MathFinLib.Models.Binomial.ShareBounds
 public import MathFinLib.Models.Binomial.American
 public import MathFinLib.Models.Binomial.AmericanMarket
 public import MathFinLib.Models.Binomial.AmericanHedge

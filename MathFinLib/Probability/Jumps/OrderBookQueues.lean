@@ -38,8 +38,6 @@ probability does not depend on this rate.
 
 ## Main results
 
-* `MathFinLib.exists_isLeast_eq_of_rightContinuous`: a right-continuous path in a discrete space has
-  a first time at each of its values.
 * `MathFinLib.measureReal_emptiesFirst_queueSize`: the probability that the next price move is up.
 
 ## References
@@ -62,18 +60,6 @@ open scoped NNReal ENNReal Topology
 
 variable {Ω Ω' : Type*} {mΩ : MeasurableSpace Ω} {mΩ' : MeasurableSpace Ω'} {μ : Measure Ω}
   {μ' : Measure Ω'} {r : ℝ≥0}
-
-/-! ### Right-continuous paths in a discrete space -/
-
-/-- A right-continuous path with values in a discrete space has a first time at each of its
-values. -/
-lemma exists_isLeast_eq_of_rightContinuous {E : Type*} [TopologicalSpace E] [DiscreteTopology E]
-    {f : ℝ≥0 → E} (hf : ∀ t, ContinuousWithinAt f (Ici t) t) (q : ℝ≥0) :
-    ∃ t, IsLeast {s | f s = f q} t := by
-  obtain ⟨u, htu, hu⟩ := (mem_nhdsGE_iff_exists_Ico_subset' (lt_add_one _)).1
-    (eventually_eq_of_continuousWithinAt_discrete (hf (sInf {s | f s = f q})))
-  obtain ⟨s, hs, hsu⟩ := exists_lt_of_csInf_lt (s := {s | f s = f q}) ⟨q, rfl⟩ htu
-  exact ⟨_, (hu ⟨csInf_le' hs, hsu⟩).symm.trans hs, fun _ ↦ csInf_le'⟩
 
 /-! ### The queues -/
 

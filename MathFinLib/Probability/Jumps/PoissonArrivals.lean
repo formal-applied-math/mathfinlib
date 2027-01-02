@@ -66,6 +66,8 @@ process at each time.
   `MathFinLib.IsPoissonProcess.integral_compoundSum`:
   at a fixed time `t`, i.i.d. claims independent of the count `N_t` give a compound Poisson sum of
   intensity `λ t`, so `𝔼[∑_{i < N_t} Xᵢ] = λ t 𝔼[X₀]` (Wald's identity along the process).
+* `MathFinLib.exists_isLeast_eq_of_rightContinuous`: a right-continuous path in a discrete space has
+  a first time at each of its values.
 * `MathFinLib.exists_le_eq_of_le_nat`: a counting path with jumps of size one takes every value.
 * `MathFinLib.hasSum_sum_Ico_leftLim`, `MathFinLib.hasProd_prod_Ico_leftLim`: a sum or product over
   the counts is one over the jump times.
@@ -106,6 +108,16 @@ theorem eventually_eq_of_continuousWithinAt_discrete {α : Type*} [TopologicalSp
     ∀ᶠ r in 𝓝[≥] s, f r = f s := by
   have h := hr.tendsto
   rwa [nhds_discrete, tendsto_pure] at h
+
+/-- A right-continuous path with values in a discrete space has a first time at each of its
+values. -/
+theorem exists_isLeast_eq_of_rightContinuous {α : Type*} [TopologicalSpace α] [DiscreteTopology α]
+    {f : ℝ≥0 → α} (hf : ∀ t, ContinuousWithinAt f (Ici t) t) (q : ℝ≥0) :
+    ∃ t, IsLeast {s | f s = f q} t := by
+  obtain ⟨u, htu, hu⟩ := (mem_nhdsGE_iff_exists_Ico_subset' (lt_add_one _)).1
+    (eventually_eq_of_continuousWithinAt_discrete (hf (sInf {s | f s = f q})))
+  obtain ⟨s, hs, hsu⟩ := exists_lt_of_csInf_lt (s := {s | f s = f q}) ⟨q, rfl⟩ htu
+  exact ⟨_, (hu ⟨csInf_le' hs, hsu⟩).symm.trans hs, fun _ ↦ csInf_le'⟩
 
 /-- A function of a nondecreasing right-continuous path with values in `ℕ` is càdlàg. -/
 theorem isCadlag_comp_nat (hn : Monotone n) (hr : ∀ t, ContinuousWithinAt n (Ici t) t)

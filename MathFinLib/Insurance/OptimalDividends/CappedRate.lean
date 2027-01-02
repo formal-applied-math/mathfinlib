@@ -12,7 +12,7 @@ public import MathFinLib.Probability.Brownian.SDE.HJBVerificationDiscounted
 /-!
 # Dividends at a capped rate, and dividends that may never be cut
 
-A firm has the surplus `dX = (m - a) dt + σ dB`, where `a` is the rate at which it pays dividends,
+A firm has the surplus `dX = (m - a) dt + σ dB` with `σ ≠ 0`, and pays dividends at the rate `a`,
 with `0 ≤ a ≤ K`. It is closed when the surplus is used up. The owners discount at the rate `δ > 0`
 and maximise the mean of the discounted dividends up to the closure.
 
@@ -30,9 +30,9 @@ sign. Their rates are adapted to the Brownian filtration. Here the rates are pre
 filtration in which `B` is a Brownian motion, and `x = 0`, where the firm is closed at once, is left
 out.
 
-The dividends are consumption that the firm finances: whatever the admissible rate is, the surplus
-at the start and the earnings of the firm, held until the closure, cover the dividends paid so far
-at every time, in the sense of `FinancesConsumption`. This needs a complete filtration.
+The dividends are consumption that the firm finances, in the sense of `FinancesConsumption`: in a
+complete filtration, for every admissible rate, the surplus at the start and the gains of some
+predictable strategy in the earnings of the firm cover the dividends paid so far at every time.
 
 Not proved: the optimal rate if `2 m K > δ σ²`. In the source it is then a nondecreasing function of
 the running maximum of the surplus if the rate may not fall (Theorem 3.5).
@@ -307,9 +307,10 @@ theorem expectedReward_const (hB : IsFilteredPreBrownian B ℱ μ)
     (value_derivatives δ a _ _ (dividendProblem m σ K).isOpen_domain).1 hc
     (hamiltonian_const hB hBc hσ hδ a hx.le) (value_exit _ hu) hT.1 hT.2 (expectedReward_ne_bot _ _)
 
-/-- **Pay at the full rate until the firm is closed.** Let `2 m K ≤ δ σ²`. Among all predictable
-dividend rates between `0` and `K`, with the surplus `x > 0` at the start, the greatest mean of the
-discounted dividends up to the closure is `(K / δ) (1 - exp (-β x))`. -/
+/-- **Pay at the full rate until the firm is closed.** Let `σ ≠ 0`, `δ > 0`, `K > 0` and
+`2 m K ≤ δ σ²`. Among all predictable dividend rates between `0` and `K`, with the surplus `x > 0`
+at the start, the greatest mean of the discounted dividends up to the closure is
+`(K / δ) (1 - exp (-β x))`. -/
 theorem isGreatest_dividends (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : σ ≠ 0) (hδ : 0 < δ) (hK : 0 < K) (hx : 0 < x)
     (h : 2 * m * K ≤ δ * σ ^ 2) :
@@ -343,10 +344,11 @@ theorem dividend_ae_eq_full (hB : IsFilteredPreBrownian B ℱ μ)
   linarith
 
 /-- **Dividends that may never be cut.** The owners promise that the dividend rate never falls. It
-is between `0` and `K > 0`, and at least `c`. Let `2 m K ≤ δ σ²`, and let the surplus be `x > 0` at
-the start. Paying `K` from the start is worth `(K / δ) (1 - exp (-γ x))`, where `γ > 0` solves
-`σ² γ² / 2 = (m - K) γ + δ`. This is the greatest mean of the discounted dividends up to the closure
-among all such predictable rates that almost surely never decrease. It does not depend on `c`. -/
+is between `0` and `K > 0`, and at least `c ≤ K`. Let `σ ≠ 0`, `δ > 0` and `2 m K ≤ δ σ²`, and let
+the surplus be `x > 0` at the start. Paying `K` from the start is worth
+`(K / δ) (1 - exp (-γ x))`, where `γ > 0` solves `σ² γ² / 2 = (m - K) γ + δ`. This is the greatest
+mean of the discounted dividends up to the closure among all such predictable rates that almost
+surely never decrease. It does not depend on `c`. -/
 theorem isGreatest_dividends_of_monotone (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : σ ≠ 0) (hδ : 0 < δ) (hK : 0 < K) (hx : 0 < x)
     (h : 2 * m * K ≤ δ * σ ^ 2) {c γ : ℝ} (hc : c ≤ K) (hγ : 0 < γ)
@@ -364,9 +366,10 @@ theorem isGreatest_dividends_of_monotone (hB : IsFilteredPreBrownian B ℱ μ)
     fun _ ⟨a, X, ha, _, _, hr⟩ ↦ (isGreatest_dividends hB hBc hσ hδ hK hx h).2 ⟨a, X, ha, hr⟩⟩
 
 /-- **The dividends are financed by the firm.** Let the filtration be complete. Under every
-admissible dividend rate, from the surplus `x`, the dividends paid up to each time `t ≤ T` and
-before the closure are at most `x` plus the gains from holding the earnings `m t + σ B_t` of the
-firm until it is closed. -/
+admissible dividend rate there is a predictable trading strategy in the earnings `m t + σ B_t` of
+the firm such that, at each time `t ≤ T`, the dividends paid so far and before the closure are at
+most the surplus `x` at the start plus its gains. In the proof the strategy holds the earnings until
+the firm is closed. -/
 theorem financesConsumption_dividends [ℱ.IsComplete μ] (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) {a : ℝ≥0 → Ω → Icc (0 : ℝ) K} {X : Unit → ℝ≥0 → Ω → ℝ}
     (ha : (dividendProblem m σ K).IsPerpetualControl (.singleton hB) 0 (fun _ ↦ x) a X) (T : ℝ≥0) :
@@ -403,7 +406,6 @@ theorem financesConsumption_dividends [ℱ.IsComplete μ] (hB : IsFilteredPreBro
       localItoMod hB (hb () ()) s ω = σ * (B s ω - B 0 ω) := by
     have h2 := (hI s hs).symm.trans (hJ s hs)
     rwa [min_eq_left hse, hc s hs, h1 s hs] at h2
-  -- the surplus is not negative up to the closure
   have h0 : 0 ≤ X () u ω := by
     rcases (min_le_right t (P.exit X ω)).lt_or_eq with h | h
     · exact (ControlProblem.mem_domain_of_lt_exit h : 0 < X () u ω).le
@@ -420,7 +422,6 @@ theorem financesConsumption_dividends [ℱ.IsComplete μ] (hB : IsFilteredPreBro
     rw [integral_sub (integrableOn_const (by rw [timeMeasure_Ioc]; exact ENNReal.ofReal_ne_top))
       hai, setIntegral_const, measureReal_def, timeMeasure_Ioc]
     simp [mul_comm]
-  -- nothing is paid after the closure
   have hle : ∫ s in Ioc 0 t, (dividendProblem m σ K).runningReward 0 a X (s, ω) ∂timeMeasure
       ≤ ∫ s in Ioc 0 u, (a s ω : ℝ) ∂timeMeasure := by
     have e : Ioc 0 t ∩ Ioc 0 u = Ioc 0 u :=

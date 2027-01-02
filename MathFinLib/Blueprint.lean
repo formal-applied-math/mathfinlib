@@ -6123,9 +6123,9 @@ attribute [blueprint "thm:hjb-stationary-viscosity"
 attribute [blueprint "thm:dividend-ratcheting"
   (title := "Dividends that may never be cut")
   (uses := ["thm:hjb-verification-infinite-horizon"])
-  (statement := /-- A firm with the surplus $dX=(\mu-C)\,dt+\sigma\,dB$ pays dividends at the
+  (statement := /-- A firm with the surplus $dX=(\mu-C)\,dt+\sigma\,dB$, $\sigma\neq0$, pays dividends at the
   predictable rate $C$ until the surplus is used up, discounted at $r>0$. The rate may never
-  decrease, is between $0$ and $\bar c>0$, and is at least $c$. If $2\mu\bar c\leq\sigma^2r$, then from
+  decrease, is between $0$ and $\bar c>0$, and is at least $c\leq\bar c$. If $2\mu\bar c\leq\sigma^2r$, then from
   every surplus $x>0$ paying $\bar c$ from the start is optimal, and the value is
   $(\bar c/r)(1-e^{-\gamma x})$, where $\gamma>0$ solves
   $\sigma^2\gamma^2/2=(\mu-\bar c)\gamma+r$. The value is the same if the rate may also decrease

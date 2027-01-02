@@ -552,15 +552,6 @@ area = "choice/trading"
 family = "mechanisms"
 
 [[node]]
-label = "thm:order-book-up-move"
-title = "The probability that the next price move is up (Cont-de Larrard)"
-statement = "Let the best bid and ask queues be independent birth and death chains with limit orders at rate λ and market orders plus cancellations at rate λ, and let the price move up when the ask queue empties first. From n orders at the bid and p at the ask the probability of an up move is (1/π)∫₀^π (2 − cos t − √((2 − cos t)² − 1))^p sin(nt) cos(t/2)/sin(t/2) dt."
-uses = []
-area = "choice/trading"
-family = "mechanisms"
-ground = "Mathlib: random walks as sums of independent variables, Fourier integrals"
-
-[[node]]
 label = "def:hawkes-process"
 title = "Hawkes processes: existence, uniqueness and mean intensity"
 statement = "For μ > 0 and a kernel φ ≥ 0 with ∫φ < 1 there is a counting process, unique in law, with intensity λ_t = μ + ∫_{[0,t)} φ(t − s) dN_s; its mean intensity is bounded and tends to μ/(1 − ∫φ)."

@@ -24,6 +24,26 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## The next price move of an order book (2027-01-02)
+
+One `full` entry, `mf-order-book-up-move` (`benchmarks/market_microstructure.json`). The corpus goes
+from 1742 to 1743 entries, and from 1706 to 1707 `full`.
+
+Proved in `MathFinLib/Probability/Jumps/OrderBookQueues.lean`: when limit orders and removals
+reach the best bid and the best ask as four independent Poisson processes of one positive rate, the
+probability that the ask queue empties before the bid queue is the integral of Cont and de Larrard
+(2013, Proposition 2), for every `n ≥ 1` orders at the bid and `p ≥ 0` at the ask
+(`measureReal_emptiesFirst_queueSize`).
+
+The embedded walk is in `MathFinLib/Probability/Discrete/OrderBookUpMove.lean`. The probability and
+the integral are both harmonic (`orderBookUpProb_harmonic`, `orderBookUpIntegral_harmonic`) and agree
+on the axes, and a maximum principle with a bound on the growth gives equality
+(`orderBookUpProb_eq_integral`). Two Poisson processes of one rate have the same law of the path
+(`IsPoissonProcess.map_path_eq` in `MathFinLib/Probability/Jumps/PoissonCharacterization.lean`), so
+the four streams may be split off one Poisson process.
+
+Not proved: unequal rates, orders of other sizes, and the law of the prices after the first move.
+
 ## The log-optimal wealth as numéraire in continuous time (2027-01-01)
 
 Two `full` entries in `benchmarks/portfolio_and_performance.json`, modules

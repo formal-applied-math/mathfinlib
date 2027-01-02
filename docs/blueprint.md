@@ -631,6 +631,7 @@ graph TD
   martingaleTransportStability["Stability of martingale optimal transport on the line"]:::proved
   oneAssetMarketMakingHj["The one-asset matrix Riccati verifies the quadratic approximate HJ equation"]:::proved
   oneDateMarket["The one-date market and its pricing measures"]:::proved
+  orderBookUpMove["The probability that the next price move is up (Cont-de Larrard)"]:::proved
   perronFrobeniusMarkov["Ergodicity of a finite irreducible Markov chain"]:::proved
   poissonRuin["Lundberg's inequality from Poisson arrivals"]:::proved
   potentialsOptimalExponentialHedge["Schrödinger potentials are the optimal portfolio for exponential utility"]:::proved
@@ -1149,7 +1150,6 @@ graph TD
     orderBookErgodicity["A limit order book with bounded inflow and draining long queues is ergodic"]:::frontier
     orderBookPriceThresholds["Price thresholds in a random limit order book"]:::frontier
     orderBookStationaryDepth["The stationary depth of a book with market orders and cancellations"]:::frontier
-    orderBookUpMove["The probability that the next price move is up (Cont-de Larrard)"]:::frontier
     orderQueueFluidLimit["The fluid limit of the best queues and of the place of an order in its queue"]:::frontier
     ouOptimalEntryExit["When to buy and when to sell a mean-reverting spread"]:::frontier
     powerLawPropagatorManipulation["Price manipulation with power-law impact and decay"]:::frontier
@@ -3014,6 +3014,10 @@ graph TD
   pricingMeasure --> oneDateMarket
   revealed --> oneDateMarket
   revealedMarket --> oneDateMarket
+  arrivalCount --> orderBookUpMove
+  poissonProcess --> orderBookUpMove
+  compoundPoissonMgf --> orderBookUpMove
+  poissonProcessFromWaitingTimes --> orderBookUpMove
   finiteStationaryDistribution --> perronFrobeniusMarkov
   markovPathMeasure --> perronFrobeniusMarkov
   martingale --> perronFrobeniusMarkov
@@ -8875,6 +8879,7 @@ graph TD
 | `thm:martingale-transport-stability` Stability of martingale optimal transport on the line | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transport-stability%22%20in%3Abody) |
 | `thm:one-asset-market-making-hj` The one-asset matrix Riccati verifies the quadratic approximate HJ equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-asset-market-making-hj%22%20in%3Abody) |
 | `thm:one-date-market` The one-date market and its pricing measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-date-market%22%20in%3Abody) |
+| `thm:order-book-up-move` The probability that the next price move is up (Cont-de Larrard) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aorder-book-up-move%22%20in%3Abody) |
 | `thm:perron-frobenius-markov` Ergodicity of a finite irreducible Markov chain | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aperron-frobenius-markov%22%20in%3Abody) |
 | `thm:poisson-ruin` Lundberg's inequality from Poisson arrivals | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-ruin%22%20in%3Abody) |
 | `thm:potentials-optimal-exponential-hedge` Schrödinger potentials are the optimal portfolio for exponential utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apotentials-optimal-exponential-hedge%22%20in%3Abody) |
@@ -9630,7 +9635,6 @@ graph TD
 | `thm:order-book-ergodicity` A limit order book with bounded inflow and draining long queues is ergodic | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aorder-book-ergodicity%22%20in%3Abody) |
 | `thm:order-book-price-thresholds` Price thresholds in a random limit order book | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aorder-book-price-thresholds%22%20in%3Abody) |
 | `thm:order-book-stationary-depth` The stationary depth of a book with market orders and cancellations | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aorder-book-stationary-depth%22%20in%3Abody) |
-| `thm:order-book-up-move` The probability that the next price move is up (Cont-de Larrard) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aorder-book-up-move%22%20in%3Abody) |
 | `thm:order-queue-fluid-limit` The fluid limit of the best queues and of the place of an order in its queue | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aorder-queue-fluid-limit%22%20in%3Abody) |
 | `thm:osband-principle` Osband's principle for consistent scores | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aosband-principle%22%20in%3Abody) |
 | `thm:ou-optimal-entry-exit` When to buy and when to sell a mean-reverting spread | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aou-optimal-entry-exit%22%20in%3Abody) |

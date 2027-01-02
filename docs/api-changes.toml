@@ -4263,3 +4263,9 @@ module = "MathFinLib.Choice.Portfolio.BlackLitterman"
 dependency = "MathFinLib.Probability.Gaussian.BivariateGaussian"
 base = "b8baf06df4258250657bc293a5fc4018d06b901b"
 reason = "The posterior mean now follows from `MathFinLib.Probability.Gaussian.GaussianRegression`. Import `MathFinLib.Probability.Gaussian.BivariateGaussian` for the bivariate formula."
+
+[[declaration]]
+name = "MathFinLib.infinitePi_map_head_tail"
+before = ["MathFinLib.Probability.Laws.ProductShift", "axiom", "17090481033124177662", "umbrella"]
+after = ["MathFinLib.Probability.Laws.ProductShift", "axiom", "5851496835888944001", "umbrella"]
+reason = "The law may be on any measurable space. It was on `ℝ`. Calls with a law on `ℝ` need no change; `α` is a new implicit argument."

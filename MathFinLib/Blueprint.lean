@@ -194,6 +194,7 @@ import MathFinLib.Insurance.SurvivalForce
 import MathFinLib.Insurance.SurvivalRelations
 import MathFinLib.Insurance.LifeExpectancy
 import MathFinLib.Insurance.Lundberg
+import MathFinLib.Insurance.ExactRuinProbability
 import MathFinLib.Insurance.PolicyReserve
 import MathFinLib.Insurance.PanjerRecursion
 import MathFinLib.Markets.DeFi.LPContract
@@ -7152,6 +7153,26 @@ attribute [blueprint "thm:exponential-ruin-bound"
   inequality for a random walk is its discrete case, and the bound for Poisson claims is a case in
   continuous time. -/)]
   MathFinLib.measure_exists_neg_le_exp
+
+attribute [blueprint "thm:exact-ruin-probability"
+  (title := "The exact ruin probability")
+  (uses := ["thm:exponential-ruin-bound"])
+  (statement := /-- Let a surplus $X$ start at $u$ and have right-continuous paths, and let $\tau$ be
+  the infimum of the times at which $X<0$. Suppose that $e^{-\gamma X}$ is a martingale for some
+  $\gamma>0$, that $X$ tends to infinity on almost every path without ruin, and that ruin has
+  positive probability. Then
+  $$P(\tau<\infty)=\frac{e^{-\gamma u}}{\mathbb E[e^{-\gamma X_\tau}\mid\tau<\infty]}.$$
+  The same holds for a random walk with i.i.d. steps $Y_k$ and $\mathbb E[e^{-\gamma Y_0}]=1$
+  (`MathFinLib.measureReal_ruin_surplus_eq_div`). -/)]
+  MathFinLib.measureReal_ruin_eq_div
+
+attribute [blueprint "thm:certain-ruin"
+  (title := "When ruin is certain")
+  (statement := /-- Let the steps of a random walk be i.i.d. and integrable, with mean at most zero
+  and not almost surely zero. From every start $u$ the walk is almost surely negative at some time.
+  The same holds for a process with independent stationary increments
+  (`MathFinLib.ae_exists_add_sub_neg`). -/)]
+  MathFinLib.ae_exists_surplus_neg
 
 attribute [blueprint "thm:embedded-ruin-bound"
   (title := "Lundberg's inequality for the embedded walk")

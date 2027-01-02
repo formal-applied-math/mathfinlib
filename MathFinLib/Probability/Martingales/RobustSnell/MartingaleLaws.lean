@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -343,16 +343,21 @@ end Family
 
 /-! ### Martingales and supermartingales at stopping times -/
 
+/-- **A right-continuous martingale for `𝓕` is a martingale for `𝓕₊`.** -/
+theorem _root_.MeasureTheory.Martingale.rightCont {P : Measure Ω} [IsFiniteMeasure P]
+    {X : ℝ≥0 → Ω → ℝ} (hX : Martingale X 𝓕 P) (hc : ∀ ω, IsRightContinuous (X · ω)) :
+    Martingale X 𝓕₊ P :=
+  (isMartingaleAfter_zero_iff (S := fun _ : Unit ↦ X) fun _ r ↦
+    (hX.stronglyAdapted r).mono (Filtration.le_rightCont 𝓕 r)).1
+    (((isMartingaleAfter_zero_iff fun _ ↦ hX.stronglyAdapted).2 fun _ ↦ hX).rightCont
+      (fun _ ↦ hX.stronglyAdapted) fun _ ↦ hc) ()
+
 /-- **A right-continuous martingale is a strong supermartingale** for the stopping times of `𝓕₊`,
 although `𝓕` need not be right-continuous. This is optional sampling. -/
 theorem _root_.MeasureTheory.Martingale.isStrongSupermartingale {P : Measure Ω}
     [IsFiniteMeasure P] {X : ℝ≥0 → Ω → ℝ} (hX : Martingale X 𝓕 P)
     (hc : ∀ ω, IsRightContinuous (X · ω)) (T : ℝ≥0) : IsStrongSupermartingale 𝓕₊ T X P := by
-  have hX' : Martingale X 𝓕₊ P :=
-    (isMartingaleAfter_zero_iff (S := fun _ : Unit ↦ X) fun _ r ↦
-      (hX.stronglyAdapted r).mono (Filtration.le_rightCont 𝓕 r)).1
-      (((isMartingaleAfter_zero_iff fun _ ↦ hX.stronglyAdapted).2 fun _ ↦ hX).rightCont
-        (fun _ ↦ hX.stronglyAdapted) fun _ ↦ hc) ()
+  have hX' := hX.rightCont hc
   intro τ hτ
   have hτT (ω : Ω) : (τ ω : WithTop ℝ≥0) ≤ T := WithTop.coe_le_coe.2 (hτ.2 ω).2
   refine ⟨integrable_condExp.congr (hX'.stoppedValue_ae_eq_condExp_of_le_const' hc hτ.1 hτT).symm,

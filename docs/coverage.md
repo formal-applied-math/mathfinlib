@@ -1017,6 +1017,24 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The exact ruin probability, and certain ruin (2027-01-02)
+
+Entries `mf-exact-ruin-probability` and `mf-certain-ruin` (`benchmarks/actuarial.json`, both
+`full`), module `MathFinLib/Insurance/ExactRuinProbability.lean`.
+
+* `measureReal_ruin_eq_div`: for a right-continuous surplus `X` from `u` with a martingale
+  `e^{−γX}`, `γ > 0`, that tends to infinity on almost every path without ruin,
+  `P(ruin) = e^{−γu} / E[e^{−γX_τ} | ruin]` if ruin has positive probability.
+  `measureReal_ruin_surplus_eq_div` is the case of a random walk.
+* `ae_exists_surplus_neg`: a random walk with i.i.d. integrable steps of mean at most zero, not
+  almost surely zero, goes below zero from every start. `ae_exists_add_sub_neg` is the case of a
+  process with independent stationary increments.
+
+`MathFinLibExamples/Applications/SkipFreeRuin.lean` computes the conditional mean for integer steps
+of at least `−1`, where the ruin probability is `e^{−R(u+1)}`. Not proved: the existence of the
+adjustment coefficient, and the law of the surplus at ruin in general. Corpus: 1742 to 1744 entries,
+1706 to 1708 `full`.
+
 ### The price of a jump diffusion has a density (2026-12-31)
 
 `mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a

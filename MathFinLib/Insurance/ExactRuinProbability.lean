@@ -6,868 +6,514 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Insurance.Lundberg
-public import MathFinLib.Probability.Discrete.SnellDuality
-public import Mathlib.Probability.Martingale.BorelCantelli
-public import Mathlib.Probability.StrongLaw
+public import BrownianMotion.StochasticIntegral.OptionalSampling
+public import Mathlib.Probability.ConditionalProbability
+public import Mathlib.Probability.Independence.Process.HasIndepIncrements.Basic
+import MathFinLib.Probability.Laws.ProductShift
+import MathFinLib.Probability.Martingales.ContinuousExit
+import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Probability.StrongLaw
 
 /-!
 # The exact ruin probability, and when ruin is certain
 
-**The martingale method gives the exact value.** Let the surplus `Uₙ = u + ∑_{k<n} Yₖ` have
-i.i.d. increments and let `R > 0` be an adjustment coefficient, `𝔼[e^{−R Y₀}] = 1`, so that
-`n ↦ e^{−R Uₙ}` is a martingale (`lundbergExp_martingale`). If the surplus tends to infinity,
-then the exponential stopped at the time of ruin integrates to its initial value over the ruin
-event: `∫ in ruin, e^{−R U_τ} ∂P = e^{−R u}` (`integral_exp_atRuin_eq_exp`), where
-`τ = ruinTime u Y` is the first period with a negative surplus. On paths without ruin the
-stopped exponential is at most `1` and tends to `0`; on the ruin event it is constant from the
-time of ruin on. Because `U_τ < 0` on the ruin event, the identity is Lundberg's inequality
-with the exact constant: `P(ruin) = e^{−R u} / 𝔼[e^{−R U_τ} | ruin]` when ruin has positive
-probability (`ruinProb_eq_exp_div_expAtRuin`), and in every case `P(ruin) ≤ e^{−R u}`
-(`ruinProb_le_exp`).
+**The exact value.** Let the surplus `X` of an insurer start at `u` and have right-continuous paths,
+let `e^{−γX}` be a martingale for some `γ > 0`, and let `X` tend to infinity on almost every path
+without ruin. Write `τ` for the time of ruin, the infimum of the times `t` with `X_t < 0`.
+Lundberg's bound `ℙ(τ < ∞) ≤ e^{−γu}` (`Insurance/Lundberg.lean`) then has an exact form: `𝔼[e^{−γ
+X_τ}; τ < ∞] = e^{−γu}`, and if ruin has positive probability, `ℙ(τ < ∞) = e^{−γu} / 𝔼[e^{−γ X_τ} ∣
+τ < ∞]`.
 
-**Ruin is certain when the mean gain is not positive.** If the increments are integrable and
-`𝔼[Y₀] < 0`, the strong law gives `Uₙ / n → 𝔼[Y₀] < 0`, so the surplus eventually stays
-negative: ruin from every `u` with probability one (`ruinProb_eq_one_of_mean_neg`). If
-`𝔼[Y₀] = 0` and the increments are bounded, the walk is a martingale with bounded differences,
-and Doob's one-sided convergence criterion (`Submartingale.bddAbove_iff_exists_tendsto`) says
-that a path either converges or is unbounded above. A path that never ruins keeps the negated
-walk below `u`, hence bounded above, hence convergent; then the increments vanish, which for
-i.i.d. increments means `Y₀ = 0` almost surely. So for a non-degenerate walk with mean zero and
-bounded increments, ruin from every `u` has probability one
-(`ruinProb_eq_one_of_mean_eq_zero_of_bounded`). Without boundedness, the zero-mean case needs
-the recurrence theory of random walks, which Mathlib does not have at this pin.
+The proof stops the martingale at `τ ∧ n`. Before ruin `X ≥ 0`, so `e^{−γX_n} ≤ 1` on `{τ > n}`, and
+this part vanishes as `n → ∞`: on a path with ruin the event ends, and on a path without ruin `X_n`
+tends to infinity. On `{τ ≤ n}` the stopped value is `e^{−γX_τ}`, which increases to its value on
+`{τ < ∞}`. The identity is proved for processes in continuous time and for random walks. At ruin
+`X_τ ≤ 0` (`stoppedValue_ruin_nonpos`), so the denominator is at least `1`.
 
-## Main definitions
-
-* `MathFinLib.ruinTime u Y`: the first period `n` with `surplus u Y n ω < 0`, `0` when there is
-  none (junk there: the statements about it are made on the ruin event).
+**Certain ruin.** Let the steps of a random walk be i.i.d. and integrable, with mean at most zero
+and not almost surely zero. Then the walk goes below zero from every start, almost surely. The proof
+uses no moment beyond the first. Let `h v` be the probability that the walk started at `v` never
+goes below zero, and `Y` one step. Then `h v = 𝔼[h(v + Y)]` for `v ≥ 0`. Integrating over `v ∈ [0,
+n]` and letting `n → ∞` gives `𝔼[∫₀^Y h] = h(∞) 𝔼 Y ≤ 0`, where the integral is zero for `Y ≤ 0`
+because `h` vanishes on the negative half-line. So `h(∞) = 0`, or `𝔼 Y = 0` and `h` vanishes on `[0,
+Y)` almost surely; then the equation for `h` carries the zeros to infinity. A process with
+independent stationary increments contains such a walk.
 
 ## Main results
 
-* `MathFinLib.integral_exp_atRuin_eq_exp`: the stopped exponential integrates to `e^{−R u}`
-  over the ruin event.
-* `MathFinLib.ruinProb_eq_exp_div_expAtRuin`: `P(ruin) = e^{−R u} / 𝔼[e^{−R U_τ} | ruin]` when
-  ruin has positive probability.
-* `MathFinLib.ruinProb_le_exp`: `P(ruin) ≤ e^{−R u}`, Lundberg's inequality.
-* `MathFinLib.ruinProb_eq_one_of_mean_neg`: ruin is certain when `𝔼[Y₀] < 0`.
-* `MathFinLib.ruinProb_eq_one_of_mean_eq_zero_of_bounded`: ruin is certain when `𝔼[Y₀] = 0`,
-  the increments are bounded and not almost surely zero.
+* `MathFinLib.setIntegral_exp_neg_ruin`, `MathFinLib.measureReal_ruin_eq_div`: the identity and the
+  exact ruin probability for a surplus in continuous time.
+* `MathFinLib.setIntegral_exp_neg_ruin_surplus`, `MathFinLib.measureReal_ruin_surplus_eq_div`: the
+  same for a random walk with an adjustment coefficient, and `MathFinLib.tendsto_surplus_atTop`: the
+  surplus of such a walk tends to infinity.
+* `MathFinLib.ae_exists_surplus_neg`: certain ruin of a random walk.
+* `MathFinLib.ae_exists_add_sub_neg`: certain ruin of a process with independent stationary
+  increments.
 
 ## References
 
-* [S. Asmussen and H. Albrecher, *Ruin Probabilities*][AsmussenAlbrecher2010], the martingale
-  method (II.3)
-* [J. Spielmann, *Classification of the Bounds on the Probability of Ruin for Lévy Processes
-  with Light-tailed Jumps*][Spielmann2017], Proposition 4 and Theorem 1 (A)
-* [H. Guérin, M. Mandjes, J.-F. Renaud and A. B. Zotsa Ngoufack, *Insurance Risk Models in a
-  Heterogeneous Time-dependent Population: Scaling Limits and Ruin Probabilities*]
-  [GuerinMandjesRenaudZotsaNgoufack2026], Theorem 4.6
+* [J. Spielmann, *Classification of the bounds on the probability of ruin for Lévy processes with
+  light-tailed jumps*][Spielmann2017], Proposition 4 for the exact value and Theorem 1 (A) for
+  certain ruin, both for Lévy processes
+* [S. Asmussen and H. Albrecher, *Ruin Probabilities*][AsmussenAlbrecher2010], for the model
 
 ## Tags
 
-ruin probability, exact ruin probability, certain ruin, Lundberg inequality, exponential
-martingale, optional stopping, strong law of large numbers, collective risk theory,
-MSC 91G05, MSC 60G50, JEL G22
+ruin probability, certain ruin, time of ruin, adjustment coefficient, exponential martingale,
+optional stopping, random walk, first-step analysis, collective risk theory, MSC 91G05, MSC 60G50,
+MSC 60G40, JEL G22
 -/
 
 @[expose] public section
 
 namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Filter Set
+open Filter MeasureTheory ProbabilityTheory Set Topology
+open scoped NNReal MeasureTheory.Filtration
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
-  {Y : ℕ → Ω → ℝ} {R u : ℝ}
 
-/-! ### The time of ruin -/
+/-! ### The exact probability -/
 
-open Classical in
-/-- The **time of ruin**: the first `n` with `surplus u Y n ω < 0`. The definition is total: on
-the complement of the ruin event the value is the junk `0`, and the statements about the time
-of ruin are made on the ruin event. -/
-noncomputable def ruinTime (u : ℝ) (Y : ℕ → Ω → ℝ) (ω : Ω) : ℕ :=
-  if h : ∃ n, surplus u Y n ω < 0 then Nat.find h else 0
+section Exact
 
-/-- The surplus at the time of ruin is negative. -/
-theorem ruinTime_lt {ω : Ω} (h : ∃ n, surplus u Y n ω < 0) :
-    surplus u Y (ruinTime u Y ω) ω < 0 := by
-  rw [ruinTime]
-  split
-  · exact Nat.find_spec h
-  · exact absurd h ‹¬∃ n, surplus u Y n ω < 0›
+variable {ι : Type*} [ConditionallyCompleteLinearOrderBot ι] [TopologicalSpace ι]
+  [OrderTopology ι] [SecondCountableTopology ι] [TopologicalSpace.PseudoMetrizableSpace ι]
+  {𝓕 : Filtration ι mΩ} {X : ι → Ω → ℝ} {γ u : ℝ}
 
-/-- The time of ruin is no later than any period of ruin. -/
-theorem ruinTime_min {n : ℕ} {ω : Ω} (hn : surplus u Y n ω < 0) :
-    ruinTime u Y ω ≤ n := by
-  rw [ruinTime]
-  split
-  · exact Nat.find_le hn
-  · exact Nat.zero_le n
+omit [TopologicalSpace ι] [OrderTopology ι] [SecondCountableTopology ι]
+  [TopologicalSpace.PseudoMetrizableSpace ι] in
+private lemma ruin_eq (X : ι → Ω → ℝ) :
+    {ω | ∃ t, X t ω < 0} = {ω | hittingAfter X (Iio 0) ⊥ ω ≠ ⊤} := by
+  ext ω
+  simp [hittingAfter_eq_top_iff]
 
-/-- Without ruin the time of ruin is the junk value `0`. -/
-theorem ruinTime_eq_zero_of_no_ruin {ω : Ω} (h : ∀ n, 0 ≤ surplus u Y n ω) :
-    ruinTime u Y ω = 0 := by
-  rw [ruinTime]
-  split
-  · next hr =>
-    exact absurd (Nat.find_spec hr) fun hx ↦ not_lt.2 (h _) hx
-  · rfl
-
-/-- On the ruin event, the time of ruin is at most `n` exactly when some period up to `n` ruins. -/
-theorem ruinTime_le_iff {n : ℕ} {ω : Ω} (hruin : ∃ k, surplus u Y k ω < 0) :
-    ruinTime u Y ω ≤ n ↔ ∃ k ≤ n, surplus u Y k ω < 0 := by
-  refine ⟨fun hle ↦ ⟨ruinTime u Y ω, hle, ruinTime_lt hruin⟩,
-    fun ⟨k, hk, hx⟩ ↦ (ruinTime_min hx).trans hk⟩
-
-/-- The surplus walk is measurable in `ω`. -/
-theorem measurable_surplus (hY : ∀ k, Measurable (Y k)) (n : ℕ) :
-    Measurable fun ω ↦ surplus u Y n ω := by
-  unfold surplus
-  exact measurable_const.add (Finset.measurable_fun_sum _ fun k _ ↦ hY k)
-
-/-- The ruin event `{ω | ∃ n, surplus u Y n ω < 0}` is measurable. -/
-theorem measurableSet_ruin (hY : ∀ k, Measurable (Y k)) :
-    MeasurableSet {ω | ∃ n, surplus u Y n ω < 0} := by
-  rw [Set.ofPred_exists]
-  exact MeasurableSet.iUnion fun n ↦
-    measurableSet_lt (measurable_surplus hY n) measurable_const
-
-/-- The sets where the time of ruin takes a given value are measurable. -/
-theorem measurableSet_ruinTime_eq (hY : ∀ k, Measurable (Y k)) (k : ℕ) :
-    MeasurableSet {ω | ruinTime u Y ω = k} := by
-  have hmeas : ∀ n : ℕ, Measurable fun ω ↦ (surplus u Y n ω < 0) :=
-    fun n ↦ Measurable.lt (measurable_surplus hY n) measurable_const
-  rcases Nat.eq_zero_or_pos k with rfl | hk
-  · have hsets : {ω | ruinTime u Y ω = 0}
-        = {ω | surplus u Y 0 ω < 0} ∪ {ω | ∀ n, 0 ≤ surplus u Y n ω} := by
-      ext ω
-      simp only [mem_union, Set.mem_ofPred_eq]
-      rw [ruinTime]
-      split
-      · next hr =>
-        constructor
-        · intro h
-          refine Or.inl ?_
-          rw [← h]
-          exact Nat.find_spec hr
-        · rintro (h | hno)
-          · rw [Nat.find_eq_iff]
-            exact ⟨h, fun m hm _ ↦ absurd hm (Nat.not_lt_zero m)⟩
-          · exact absurd hr (by rintro ⟨m, hm⟩; exact not_lt.2 (hno m) hm)
-      · next hno =>
-        constructor
-        · exact fun _ ↦ Or.inr fun n ↦ not_lt.1 fun hlt ↦ hno ⟨n, hlt⟩
-        · exact fun _ ↦ rfl
-    rw [hsets]
-    have hseteq : {ω | ∀ n, 0 ≤ surplus u Y n ω} = (⋃ n, {ω | surplus u Y n ω < 0})ᶜ := by
-      refine Set.ext fun ω ↦ ?_
-      rw [Set.mem_compl_iff, Set.mem_iUnion, not_exists]
-      exact forall_congr' fun n ↦ not_lt.symm
-    rw [hseteq]
-    exact (measurableSet_setOfPred.mpr (hmeas 0)).union
-      (MeasurableSet.compl (MeasurableSet.iUnion fun n ↦
-        measurableSet_lt (measurable_surplus hY n) measurable_const))
-  · have hsets : {ω | ruinTime u Y ω = k}
-        = {ω | surplus u Y k ω < 0 ∧ ∀ j < k, 0 ≤ surplus u Y j ω} := by
-      ext ω
-      simp only [Set.mem_ofPred_eq]
-      rw [ruinTime]
-      split
-      · next hr =>
-        constructor
-        · intro h
-          refine ⟨?_, fun j hj ↦ ?_⟩
-          · rw [← h]
-            exact Nat.find_spec hr
-          · exact le_of_not_gt fun hgt ↦ absurd hgt (Nat.find_min hr (by rw [h]; exact hj))
-        · rintro ⟨hx, hmin⟩
-          rw [Nat.find_eq_iff]
-          exact ⟨hx, fun m hm hlt ↦ absurd hlt (not_lt.2 (hmin m hm))⟩
-      · next hno =>
-        constructor
-        · exact fun h ↦ absurd h (by omega)
-        · exact fun hx ↦ absurd hx.1 fun hlt ↦ hno ⟨k, hlt⟩
-    rw [hsets]
-    have hsplit : {ω | surplus u Y k ω < 0 ∧ ∀ j < k, 0 ≤ surplus u Y j ω}
-        = {ω | surplus u Y k ω < 0}
-          ∩ ⋂ j : ℕ, ({ω | surplus u Y j ω < 0}ᶜ ∪ {ω | k ≤ j}) := by
-      refine Set.ext fun ω ↦ ?_
-      rw [Set.mem_inter_iff, Set.mem_iInter]
-      constructor
-      · rintro ⟨hx, hmin⟩
-        refine ⟨hx, fun j ↦ ?_⟩
-        rcases Nat.lt_or_ge j k with hj | hj
-        · exact Or.inl (not_lt.2 (hmin j hj))
-        · exact Or.inr hj
-      · rintro ⟨hx, hmin⟩
-        refine ⟨hx, fun j hj ↦ ?_⟩
-        rcases hmin j with h1 | h1
-        · exact not_lt.1 h1
-        · exact absurd hj (not_lt.2 h1)
-    rw [hsplit]
-    refine MeasurableSet.inter (measurableSet_setOfPred.mpr (hmeas k)) (MeasurableSet.iInter
-      fun j ↦ ?_)
-    have hj2 : {x : Ω | k ≤ j} = {x : Ω | (j : ℝ) < (k : ℝ)}ᶜ := by
-      ext x
-      simp only [Set.mem_ofPred_eq, Set.mem_compl_iff, Nat.cast_lt]
-      exact not_lt.symm
-    rw [hj2]
-    have hjm : Measurable fun _ : Ω ↦ (j : ℝ) := measurable_const
-    have hkm : Measurable fun _ : Ω ↦ (k : ℝ) := measurable_const
-    exact ((measurableSet_setOfPred.mpr (hmeas j)).compl).union (measurableSet_lt hjm hkm).compl
-
-/-! ### The stopped surplus -/
-
-/-- The **stopped time**: the first period of ruin up to `n`, and `n` when there is none. -/
-private noncomputable def ruinStoppedTime (u : ℝ) (Y : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℕ :=
-  if h : ((Finset.range (n + 1)).filter fun k ↦ surplus u Y k ω < 0).Nonempty then
-    ((Finset.range (n + 1)).filter fun k ↦ surplus u Y k ω < 0).min' h
-  else n
-
-private theorem ruinStoppedTime_le (n : ℕ) (ω : Ω) : ruinStoppedTime u Y n ω ≤ n := by
-  rw [ruinStoppedTime]
-  split
-  · next h =>
-    have hmem := Finset.min'_mem ((Finset.range (n + 1)).filter
-      (fun j ↦ surplus u Y j ω < 0)) h
-    exact Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_filter.mp hmem).1)
-  · exact le_refl n
-
-/-- At the stopped time the surplus is negative when some period up to `n` ruins. -/
-private theorem ruinStoppedTime_lt {n : ℕ} {ω : Ω} (hx : ∃ k ≤ n, surplus u Y k ω < 0) :
-    surplus u Y (ruinStoppedTime u Y n ω) ω < 0 := by
-  rw [ruinStoppedTime]
-  split
-  · next h =>
-    have hmem := Finset.min'_mem ((Finset.range (n + 1)).filter
-      (fun j ↦ surplus u Y j ω < 0)) h
-    exact (Finset.mem_filter.mp hmem).2
-  · next h =>
-    exact absurd hx fun ⟨k, hk, hlt⟩ ↦ h ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr
-      (by omega), hlt⟩⟩
-
-/-- With no period of ruin up to `n` the stopped time is `n`. -/
-private theorem ruinStoppedTime_self {n : ℕ} {ω : Ω} (h : ∀ k ≤ n, 0 ≤ surplus u Y k ω) :
-    ruinStoppedTime u Y n ω = n := by
-  rw [ruinStoppedTime]
-  split
-  · next hne =>
-    have hmem := Finset.min'_mem ((Finset.range (n + 1)).filter
-      (fun j ↦ surplus u Y j ω < 0)) hne
-    exact absurd (Finset.mem_filter.mp hmem).2
-      (not_lt.2 (h _ (Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_filter.mp hmem).1))))
-  · rfl
-
-/-- Once ruin has happened by period `n`, the stopped time is the time of ruin. -/
-private theorem ruinStoppedTime_eq_ruinTime {n : ℕ} {ω : Ω} (hruin : ∃ k, surplus u Y k ω < 0)
-    (hle : ruinTime u Y ω ≤ n) :
-    ruinStoppedTime u Y n ω = ruinTime u Y ω := by
-  rw [ruinStoppedTime]
-  split
-  · next h =>
-    rw [Finset.min'_eq_iff]
-    refine ⟨Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), ruinTime_lt hruin⟩, ?_⟩
-    intro b hb
-    exact ruinTime_min (Finset.mem_filter.mp hb).2
-  · next h =>
-    refine absurd (Exists.intro (ruinTime u Y ω) (Finset.mem_filter.mpr
-      ⟨Finset.mem_range.mpr (by omega), ruinTime_lt hruin⟩)) h
-
-/-- The surplus is measurable against the increment filtration up to `i` once its last increment
-is in the past. -/
-private theorem measurable_surplus_filtration (hY : ∀ k, Measurable (Y k)) {j i : ℕ} (hji : j ≤ i) :
-    Measurable[incrementFiltration Y hY i] fun ω ↦ surplus u Y j ω := by
-  unfold surplus
-  refine measurable_const.add (Finset.measurable_fun_sum _ fun k hk ↦ ?_)
-  exact (comap_measurable (Y k)).mono
-    (le_iSup₂ (f := fun k (_ : k ∈ Set.Iio i) ↦ MeasurableSpace.comap (Y k) inferInstance) k
-      (Set.mem_Iio.mpr (lt_of_lt_of_le (Finset.mem_range.mp hk) hji))) le_rfl
-
-private theorem isStoppingTime_ruinStoppedTime (hY : ∀ k, Measurable (Y k)) (n : ℕ) :
-    IsStoppingTime (incrementFiltration Y hY) fun ω ↦ ((ruinStoppedTime u Y n ω : ℕ) : ℕ∞) := by
-  intro i
-  show MeasurableSet[incrementFiltration Y hY i]
-    {ω | ((ruinStoppedTime u Y n ω : ℕ) : ℕ∞) ≤ ((i : ℕ) : ℕ∞)}
-  by_cases hni : n ≤ i
-  · have hseteq : {ω | ((ruinStoppedTime u Y n ω : ℕ) : ℕ∞) ≤ i} = Set.univ := by
-      ext ω
-      exact ⟨fun _ ↦ Set.mem_univ ω, fun _ ↦ WithTop.coe_le_coe.2
-        (le_trans (ruinStoppedTime_le n ω) hni)⟩
-    rw [hseteq]
-    exact MeasurableSet.univ
-  · have hval (ω : Ω) : ((ruinStoppedTime u Y n ω : ℕ) : ℕ∞) ≤ ((i : ℕ) : ℕ∞)
-        ↔ ∃ m ≤ i, surplus u Y m ω < 0 := by
-      by_cases hx : ∃ k ≤ n, surplus u Y k ω < 0
-      · rw [ruinStoppedTime]
-        split
-        · next h =>
-          constructor
-          · intro hle
-            exact ⟨_, WithTop.coe_le_coe.mp hle,
-              (Finset.mem_filter.mp (Finset.min'_mem _ h)).2⟩
-          · rintro ⟨m, hm, hmlt⟩
-            have hmem : ((Finset.range (n + 1)).filter
-                (fun j ↦ surplus u Y j ω < 0)).Nonempty :=
-              ⟨m, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hmlt⟩⟩
-            rw [Subsingleton.elim h hmem]
-            exact WithTop.coe_le_coe.2 (le_trans (Finset.min'_le
-              ((Finset.range (n + 1)).filter (fun j ↦ surplus u Y j ω < 0)) m
-              (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hmlt⟩)) hm)
-        · next h =>
-          exact absurd hx fun ⟨k, hk, hlt⟩ ↦ h ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr
-            (by omega), hlt⟩⟩
-      · rw [ruinStoppedTime]
-        split
-        · next h =>
-          obtain ⟨k, hk⟩ := h
-          exact absurd (Exists.intro k (And.intro (Nat.lt_succ_iff.mp
-            (Finset.mem_range.mp (Finset.mem_filter.mp hk).1))
-            (Finset.mem_filter.mp hk).2)) hx
-        · next =>
-          constructor
-          · intro hle
-            exact absurd (WithTop.coe_le_coe.mp hle) hni
-          · rintro ⟨m, hm, hmlt⟩
-            exact absurd (Exists.intro m (And.intro (le_trans hm
-              (le_of_lt (not_le.mp hni))) hmlt)) hx
-    have hseteq : {ω | ((ruinStoppedTime u Y n ω : ℕ) : ℕ∞) ≤ i}
-        = {ω | ∃ m ≤ i, surplus u Y m ω < 0} := by
-      ext ω
-      exact hval ω
-    rw [hseteq]
-    have hseteq2 : {ω | ∃ m ≤ i, surplus u Y m ω < 0}
-        = ⋃ m ∈ ((Finset.range (i + 1) : Finset ℕ) : Set ℕ), {ω | surplus u Y m ω < 0} := by
-      ext ω
-      rw [Set.mem_iUnion₂]
-      constructor
-      · rintro ⟨m, hm, hlt⟩
-        exact ⟨m, Finset.mem_coe.mpr (Finset.mem_range.mpr (by omega)), hlt⟩
-      · rintro ⟨m, hm, hlt⟩
-        exact ⟨m, Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_coe.mp hm)), hlt⟩
-    rw [hseteq2]
-    exact MeasurableSet.biUnion (Finset.countable_toSet (Finset.range (i + 1))) fun m hm ↦
-      measurableSet_lt (measurable_surplus_filtration hY
-        (Nat.le_of_lt_succ (Finset.mem_range.mp (Finset.mem_coe.mp hm)))) measurable_const
-
-/-- **Optional stopping for the stopped surplus**: the exponential at the stopped time has the
-initial value as its mean. -/
-private theorem integral_exp_stopped (u : ℝ) (hY : ∀ k, Measurable (Y k))
-    (hindep : iIndepFun Y P) (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P)
-    (hadj : mgf (Y 0) P (-R) = 1) (n : ℕ) :
-    ∫ ω, Real.exp (-R * surplus u Y (ruinStoppedTime u Y n ω) ω) ∂P = Real.exp (-R * u) := by
-  have hM := lundbergExp_martingale u hY hindep hident hadj
-  show ∫ ω, lundbergExp R u Y (ruinStoppedTime u Y n ω) ω ∂P = Real.exp (-R * u)
-  rw [Martingale.integral_stoppedValue_eq hM (isStoppingTime_ruinStoppedTime hY n)
-    (fun ω ↦ ruinStoppedTime_le n ω)]
-  have h0 : lundbergExp R u Y 0 = fun ω ↦ Real.exp (-R * u) := by
-    funext ω
-    unfold lundbergExp surplus
-    simp
-  rw [h0, integral_const, probReal_univ, one_smul]
-
-/-! ### The exact ruin probability -/
-
-/-- The level sets of the time of ruin up to `n` are measurable. -/
-theorem measurableSet_ruinTime_le (hY : ∀ k, Measurable (Y k)) (n : ℕ) :
-    MeasurableSet {ω | ruinTime u Y ω ≤ n} := by
-  have hseteq : {ω | ruinTime u Y ω ≤ n}
-      = ⋃ k ∈ ((Finset.range (n + 1) : Finset ℕ) : Set ℕ), {ω | ruinTime u Y ω = k} := by
+/-- The identity for a general set of times, along a sequence of times `s n → ∞`. -/
+private lemma setIntegral_exp_ruin [approx : Approximable 𝓕 P] (hγ : 0 < γ)
+    (h0 : ∀ᵐ ω ∂P, X ⊥ ω = u)
+    (hX : Martingale (fun t ω ↦ Real.exp (-γ * X t ω)) 𝓕 P)
+    (hc : ∀ ω, IsRightContinuous (X · ω))
+    (hτ : IsStoppingTime 𝓕 (hittingAfter X (Iio 0) ⊥))
+    {s : ℕ → ι} (hs : Monotone s) (hs' : Tendsto s atTop atTop)
+    (htop : ∀ᵐ ω ∂P, (∀ t, 0 ≤ X t ω) → Tendsto (X · ω) atTop atTop) :
+    ∫ ω in {ω | ∃ t, X t ω < 0},
+      Real.exp (-γ * stoppedValue X (hittingAfter X (Iio 0) ⊥) ω) ∂P = Real.exp (-γ * u) := by
+  set τ := hittingAfter X (Iio 0) ⊥ with hτ_def
+  set M : ι → Ω → ℝ := fun t ω ↦ Real.exp (-γ * X t ω) with hM
+  have hMc (ω : Ω) : IsRightContinuous (M · ω) :=
+    (hc ω).continuous_comp (by fun_prop : Continuous fun x ↦ Real.exp (-γ * x))
+  have hst := hX.stoppedProcess hMc hτ
+  have hA (n : ℕ) : MeasurableSet {ω | τ ω ≤ s n} := 𝓕.le _ _ (hτ (s n))
+  have hmean (n : ℕ) : ∫ ω, stoppedProcess M τ (s n) ω ∂P = Real.exp (-γ * u) := by
+    have h := hst.setIntegral_eq (bot_le (a := s n)) MeasurableSet.univ
+    rw [setIntegral_univ, setIntegral_univ] at h
+    rw [← h, integral_congr_ae (g := fun _ ↦ Real.exp (-γ * u)), integral_const, probReal_univ,
+      one_smul]
+    filter_upwards [h0] with ω hω
+    rw [stoppedProcess_eq_of_le bot_le, hM]
+    simp only [hω]
+  -- before ruin the exponential is at most one
+  have hle {n : ℕ} {ω : Ω} (h : ¬ τ ω ≤ s n) : M (s n) ω ≤ 1 :=
+    Real.exp_le_one_iff.2 <| by
+      have := not_lt.1 (notMem_of_lt_hittingAfter (not_le.1 h) bot_le)
+      nlinarith
+  -- what is left of the martingale off the ruin event vanishes
+  have hrest : Tendsto (fun n ↦ ∫ ω, {ω | τ ω ≤ s n}ᶜ.indicator (M (s n)) ω ∂P) atTop (𝓝 0) := by
+    rw [← integral_zero Ω ℝ (μ := P)]
+    refine tendsto_integral_of_dominated_convergence (fun _ ↦ 1)
+      (fun n ↦ ((hX.integrable (s n)).indicator (hA n).compl).aestronglyMeasurable)
+      (integrable_const 1) (fun n ↦ ae_of_all _ fun ω ↦ ?_) ?_
+    · by_cases h : τ ω ≤ s n
+      · simp [h]
+      · rw [indicator_of_mem (by exact h), Real.norm_of_nonneg (Real.exp_pos _).le]
+        exact hle h
+    · filter_upwards [htop] with ω hω
+      by_cases h : τ ω = ⊤
+      · have hpos (t : ι) : 0 ≤ X t ω := not_lt.1 (hittingAfter_eq_top_iff.1 h t bot_le)
+        refine (Real.tendsto_exp_atBot.comp
+          (((hω hpos).comp hs').const_mul_atTop_of_neg (neg_neg_of_pos hγ))).congr fun n ↦ ?_
+        rw [indicator_of_mem (by simp [h])]
+        rfl
+      · obtain ⟨t, ht⟩ := WithTop.ne_top_iff_exists.1 h
+        refine tendsto_const_nhds.congr' ?_
+        filter_upwards [hs'.eventually_ge_atTop t] with n hn
+        rw [indicator_of_notMem]
+        simpa [← ht] using hn
+  have hsplit (n : ℕ) : stoppedProcess M τ (s n)
+      = {ω | τ ω ≤ s n}.indicator (stoppedValue M τ) + {ω | τ ω ≤ s n}ᶜ.indicator (M (s n)) := by
     ext ω
-    rw [Set.mem_iUnion₂]
-    constructor
-    · intro hle
-      exact ⟨ruinTime u Y ω, Finset.mem_coe.mpr (Finset.mem_range.mpr
-        (Nat.lt_succ_of_le hle)), rfl⟩
-    · rintro ⟨k, hk, heq⟩
-      show ruinTime u Y ω ≤ n
-      rw [heq]
-      exact Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_coe.mp hk))
-  rw [hseteq]
-  exact MeasurableSet.biUnion (Finset.countable_toSet (Finset.range (n + 1)))
-    fun k _ ↦ measurableSet_ruinTime_eq hY k
+    by_cases h : τ ω ≤ s n
+    · simp [h, stoppedProcess_eq_of_ge h, stoppedValue]
+    · simp [h, stoppedProcess_eq_of_le (not_le.1 h).le]
+  have hi (n : ℕ) : Integrable ({ω | τ ω ≤ s n}.indicator (stoppedValue M τ)) P := by
+    have h := (hst.integrable (s n)).sub ((hX.integrable (s n)).indicator (hA n).compl)
+    rwa [hsplit, add_sub_cancel_right] at h
+  have hlim : Tendsto (fun n ↦ ∫ ω, {ω | τ ω ≤ s n}.indicator (stoppedValue M τ) ω ∂P) atTop
+      (𝓝 (Real.exp (-γ * u))) := by
+    refine (sub_zero (Real.exp (-γ * u)) ▸ hrest.const_sub _).congr fun n ↦ ?_
+    rw [← hmean n, hsplit, integral_add' (hi n) ((hX.integrable _).indicator (hA n).compl),
+      add_sub_cancel_right]
+  have hpt (ω : Ω) : Tendsto (fun n ↦ {ω | τ ω ≤ s n}.indicator (stoppedValue M τ) ω) atTop
+      (𝓝 ({ω | ∃ t, X t ω < 0}.indicator (stoppedValue M τ) ω)) := by
+    refine tendsto_const_nhds.congr' ?_
+    rw [ruin_eq]
+    by_cases h : τ ω = ⊤
+    · filter_upwards with n
+      simp [h, ← hτ_def]
+    · obtain ⟨t, ht⟩ := WithTop.ne_top_iff_exists.1 h
+      filter_upwards [hs'.eventually_ge_atTop t] with n hn
+      rw [indicator_of_mem (by exact h), indicator_of_mem]
+      simpa [← ht] using hn
+  have hnn (ω : Ω) : 0 ≤ stoppedValue M τ ω := (Real.exp_pos _).le
+  have hmono : ∀ ω, Monotone fun n ↦ {ω | τ ω ≤ s n}.indicator (stoppedValue M τ) ω :=
+    fun ω m n hmn ↦ indicator_le_indicator_of_subset
+      (show {ω | τ ω ≤ s m} ⊆ {ω | τ ω ≤ s n} from
+        fun _ h ↦ le_trans h (WithTop.coe_le_coe.2 (hs hmn))) hnn ω
+  have hint : Integrable ({ω | ∃ t, X t ω < 0}.indicator (stoppedValue M τ)) P := by
+    refine ⟨aestronglyMeasurable_of_tendsto_ae atTop (fun n ↦ (hi n).1) (ae_of_all _ hpt),
+      ((lintegral_congr fun ω ↦ (hpt ω).eNorm.liminf_eq.symm).trans_le
+        (lintegral_liminf_le' fun n ↦ (hi n).1.eNorm)).trans_lt ?_⟩
+    have h : Tendsto (fun n ↦ ∫⁻ ω, ‖{ω | τ ω ≤ s n}.indicator (stoppedValue M τ) ω‖ₑ ∂P) atTop
+        (𝓝 (ENNReal.ofReal (Real.exp (-γ * u)))) := by
+      refine ((ENNReal.continuous_ofReal.tendsto _).comp hlim).congr fun n ↦ ?_
+      rw [← ofReal_integral_norm_eq_lintegral_eNorm (hi n)]
+      exact congrArg _ (integral_congr_ae (ae_of_all _ fun ω ↦
+        (Real.norm_of_nonneg (indicator_nonneg (fun ω _ ↦ hnn ω) ω)).symm))
+    rw [h.liminf_eq]
+    exact ENNReal.ofReal_lt_top
+  have hruin : MeasurableSet {ω | ∃ t, X t ω < 0} := by
+    have : {ω | ∃ t, X t ω < 0} = ⋃ n, {ω | τ ω ≤ s n} := by
+      ext ω
+      rw [ruin_eq, mem_iUnion]
+      refine ⟨fun h ↦ ?_, fun ⟨n, hn⟩ ↦ ne_top_of_le_ne_top WithTop.coe_ne_top hn⟩
+      obtain ⟨t, ht⟩ := WithTop.ne_top_iff_exists.1 h
+      obtain ⟨n, hn⟩ := (hs'.eventually_ge_atTop t).exists
+      exact ⟨n, by simpa [hτ_def, ← ht] using hn⟩
+    rw [this]
+    exact MeasurableSet.iUnion hA
+  refine Eq.trans ?_ (tendsto_nhds_unique (integral_tendsto_of_tendsto_of_monotone hi hint
+    (ae_of_all _ hmono) (ae_of_all _ hpt)) hlim)
+  rw [integral_indicator hruin]
+  rfl
 
-/-- The surplus at the time of ruin is measurable. -/
-private theorem measurable_surplus_atRuin (hY : ∀ k, Measurable (Y k)) :
-    Measurable fun ω ↦ surplus u Y (ruinTime u Y ω) ω := by
-  intro s hs
-  have hdecomp : (fun ω ↦ surplus u Y (ruinTime u Y ω) ω) ⁻¹' s
-      = ⋃ k : ℕ, {ω | ruinTime u Y ω = k} ∩ {ω | surplus u Y k ω ∈ s} := by
-    ext ω
-    simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_ofPred_eq]
-    constructor
-    · intro hx
-      exact ⟨ruinTime u Y ω, rfl, hx⟩
-    · rintro ⟨k, heq, hx⟩
-      rw [← heq] at hx
-      exact hx
-  rw [hdecomp]
-  have hpre : ∀ k : ℕ, MeasurableSet {ω | surplus u Y k ω ∈ s} := fun k ↦
-    measurable_surplus hY k hs
-  exact MeasurableSet.iUnion fun k ↦ (measurableSet_ruinTime_eq hY k).inter (hpre k)
+/-- The identity over the ruin event, divided by the probability of ruin. -/
+private lemma measureReal_eq_div_integral_cond {A : Set Ω} {f : Ω → ℝ} {c : ℝ} (hA : P A ≠ 0)
+    (hc : c ≠ 0) (h : ∫ ω in A, f ω ∂P = c) : P.real A = c / ∫ ω, f ω ∂P[|A] := by
+  have hA' : P.real A ≠ 0 := (measureReal_ne_zero_iff (measure_ne_top _ _)).2 hA
+  rw [ProbabilityTheory.cond, integral_smul_measure, h, ENNReal.toReal_inv, smul_eq_mul]
+  change _ = c / ((P.real A)⁻¹ * c)
+  field_simp
 
-/-- The surplus at the stopped time `min (ruinTime ·) n` is measurable. -/
-private theorem measurable_surplus_atMin (hY : ∀ k, Measurable (Y k)) (n : ℕ) :
-    Measurable fun ω ↦ surplus u Y (min (ruinTime u Y ω) n) ω := by
-  classical
-  have hsplit : (fun ω ↦ surplus u Y (min (ruinTime u Y ω) n) ω)
-      = {ω | ruinTime u Y ω ≤ n}.piecewise
-          (fun ω ↦ surplus u Y (ruinTime u Y ω) ω) (fun ω ↦ surplus u Y n ω) := by
-    funext ω
-    by_cases hω : ruinTime u Y ω ≤ n
-    · simp [Set.piecewise, hω]
-    · simp [Set.piecewise, hω, min_eq_right (le_of_lt (not_le.mp hω))]
-  rw [hsplit]
-  exact (measurable_surplus_atRuin hY).piecewise (measurableSet_ruinTime_le hY n)
-    (measurable_surplus hY n)
+omit [SecondCountableTopology ι] [TopologicalSpace.PseudoMetrizableSpace ι] in
+/-- **The surplus at the time of ruin is at most zero** for a right-continuous path. In discrete
+time it is negative; in continuous time a path can reach zero continuously and then go below. -/
+theorem stoppedValue_ruin_nonpos {ω : Ω} (hc : IsRightContinuous (X · ω))
+    (h : ∃ t, X t ω < 0) : stoppedValue X (hittingAfter X (Iio 0) ⊥) ω ≤ 0 := by
+  obtain ⟨σ, hσ⟩ := WithTop.ne_top_iff_exists.1
+    (by simpa [hittingAfter_eq_top_iff] using h : hittingAfter X (Iio 0) ⊥ ω ≠ ⊤)
+  rw [stoppedValue, ← hσ]
+  change X σ ω ≤ 0
+  by_contra! hpos
+  obtain ⟨t, ht⟩ := h
+  have hσt : σ < t := by
+    refine (WithTop.coe_le_coe.1 (hσ ▸ hittingAfter_le_of_mem bot_le ht)).lt_of_ne ?_
+    rintro rfl
+    exact hpos.not_gt ht
+  obtain ⟨b, hb, hbs⟩ := (nhdsGT_basis_of_exists_gt ⟨t, hσt⟩).eventually_iff.1
+    ((hc σ).eventually (lt_mem_nhds hpos))
+  obtain ⟨r, hr, hr0⟩ := hittingAfter_lt_iff.1 (hσ ▸ WithTop.coe_lt_coe.2 hb)
+  have hσr : σ ≤ r := WithTop.coe_le_coe.1 (hσ ▸ hittingAfter_le_of_mem bot_le hr0)
+  rcases hσr.eq_or_lt with rfl | hσr
+  · exact hpos.not_gt hr0
+  · exact (hbs ⟨hσr, hr.2⟩).not_gt hr0
 
-/-- On the ruin event the stopped time is the minimum of the time of ruin and the horizon. -/
-private theorem ruinStoppedTime_eq_min {n : ℕ} {ω : Ω} (hruin : ∃ k, surplus u Y k ω < 0) :
-    ruinStoppedTime u Y n ω = min (ruinTime u Y ω) n := by
-  rcases le_or_gt (ruinTime u Y ω) n with hle | hgt
-  · rw [ruinStoppedTime_eq_ruinTime hruin hle, min_eq_left hle]
-  · have hself : ∀ k ≤ n, 0 ≤ surplus u Y k ω := fun k hk => not_lt.1 fun hlt =>
-      absurd (ruinTime_min hlt) (by have := ruinTime_min hlt; omega)
-    rw [ruinStoppedTime_self hself, min_eq_right (le_of_lt hgt)]
+end Exact
 
-/-- The stopped exponential is measurable. -/
-private theorem measurable_exp_stopped (hY : ∀ k, Measurable (Y k)) (n : ℕ) :
-    Measurable fun ω ↦ Real.exp (-R * surplus u Y (ruinStoppedTime u Y n ω) ω) := by
-  classical
-  have hsplit : (fun ω ↦ Real.exp (-R * surplus u Y (ruinStoppedTime u Y n ω) ω))
-      = {ω | ∃ n, surplus u Y n ω < 0}.piecewise
-          (fun ω ↦ Real.exp (-R * surplus u Y (min (ruinTime u Y ω) n) ω))
-          (fun ω ↦ Real.exp (-R * surplus u Y n ω)) := by
-    funext ω
-    by_cases hω : ∃ k, surplus u Y k ω < 0
-    · simp [Set.piecewise, hω, ruinStoppedTime_eq_min hω]
-    · simp [Set.piecewise, hω, ruinStoppedTime_self (fun (k : ℕ) (hk : k ≤ n) =>
-        not_lt.1 fun hlt : surplus u Y k ω < 0 ↦ absurd ⟨k, hlt⟩ hω)]
-  rw [hsplit]
-  exact ((measurable_surplus_atMin hY n).const_mul (-R)).exp.piecewise (measurableSet_ruin hY)
-    (((measurable_surplus hY n).const_mul (-R)).exp)
+section Process
 
-omit [IsProbabilityMeasure P] in
-/-- A nonnegative measurable function with a nonzero integral is integrable. -/
-private theorem integrable_of_integral_ne_zero {h : Ω → ℝ}
-    (hmeas : AEStronglyMeasurable h P) (hnonneg : ∀ ω, 0 ≤ h ω) (hne : ∫ ω, h ω ∂P ≠ 0) :
-    Integrable h P := by
-  have h1 := integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hnonneg) hmeas
-  have hnetop : (∫⁻ ω, ENNReal.ofReal (h ω) ∂P) ≠ ⊤ := by
-    intro hinf
-    rw [hinf, ENNReal.toReal_top] at h1
-    exact hne h1
-  have hnorm : (∫⁻ ω, ENNReal.ofReal (h ω) ∂P) = (∫⁻ ω, ‖h ω‖ₑ ∂P) :=
-    lintegral_congr fun ω ↦ (Real.eNorm_of_nonneg (hnonneg ω)).symm
-  refine And.intro hmeas ?_
-  show (∫⁻ ω, ‖h ω‖ₑ ∂P) < ⊤
-  rw [← hnorm]
-  exact Ne.lt_top hnetop
+variable {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {γ u : ℝ}
 
-omit [IsProbabilityMeasure P] in
-/-- A nonnegative measurable function has a nonnegative integral. -/
-private theorem integral_nonneg_of_nonneg {h : Ω → ℝ} (hmeas : AEStronglyMeasurable h P)
-    (hnonneg : ∀ ω, 0 ≤ h ω) : 0 ≤ ∫ ω, h ω ∂P := by
-  rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hnonneg) hmeas]
-  exact ENNReal.toReal_nonneg
+/-- **The exponential martingale at the time of ruin.** Let the surplus `X` start at `u` and have
+right-continuous paths, let `e^{−γX}` be a martingale for some `γ > 0`, and let `X` tend to infinity
+on almost every path without ruin. With `τ` the time of ruin,
+`𝔼[e^{−γ X_τ}; τ < ∞] = e^{−γu}`. The filtration need not be right-continuous, and the increments
+need not be independent. -/
+theorem setIntegral_exp_neg_ruin (hγ : 0 < γ) (h0 : ∀ᵐ ω ∂P, X 0 ω = u)
+    (hX : Martingale (fun t ω ↦ Real.exp (-γ * X t ω)) 𝓕 P)
+    (hc : ∀ ω, IsRightContinuous (X · ω))
+    (htop : ∀ᵐ ω ∂P, (∀ t, 0 ≤ X t ω) → Tendsto (X · ω) atTop atTop) :
+    ∫ ω in {ω | ∃ t, X t ω < 0},
+      Real.exp (-γ * stoppedValue X (hittingAfter X (Iio 0) 0) ω) ∂P = Real.exp (-γ * u) := by
+  have hX' := hX.rightCont fun ω ↦
+    (hc ω).continuous_comp (by fun_prop : Continuous fun x ↦ Real.exp (-γ * x))
+  have ha : Adapted 𝓕₊ X := fun t ↦ by
+    have := ((hX'.stronglyAdapted t).measurable.log).const_mul (-γ)⁻¹
+    simpa [Real.log_exp, hγ.ne'] using this
+  exact setIntegral_exp_ruin (approx := NNReal.approximable) hγ h0 hX' hc
+    (isStoppingTime_hittingAfter_of_open ha hc isOpen_Iio ⊥) Nat.mono_cast tendsto_natCast_atTop_atTop htop
 
-omit [IsProbabilityMeasure P] in
-/-- For a nonnegative integrable function the lower integral of its `ofReal` is the `ofReal`
-of its Bochner integral. -/
-private theorem lintegral_ofReal_eq' {h : Ω → ℝ} (hnonneg : ∀ ω, 0 ≤ h ω)
-    (hmeas : AEStronglyMeasurable h P) (hint : Integrable h P) :
-    ∫⁻ ω, ENNReal.ofReal (h ω) ∂P = ENNReal.ofReal (∫ ω, h ω ∂P) := by
-  have h1 := integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hnonneg) hmeas
-  have hnorm : (∫⁻ ω, ENNReal.ofReal (h ω) ∂P) = (∫⁻ ω, ‖h ω‖ₑ ∂P) :=
-    lintegral_congr fun ω ↦ (Real.eNorm_of_nonneg (hnonneg ω)).symm
-  rw [hnorm] at h1
-  calc ∫⁻ ω, ENNReal.ofReal (h ω) ∂P
-      = ENNReal.ofReal (∫⁻ ω, ‖h ω‖ₑ ∂P).toReal := by
-        rw [hnorm]
-        exact (ENNReal.ofReal_toReal hint.hasFiniteIntegral.ne).symm
-    _ = ENNReal.ofReal (∫ ω, h ω ∂P) := by rw [← h1]
+/-- **The exact ruin probability.** Under the hypotheses of `setIntegral_exp_neg_ruin`, if ruin has
+positive probability then `ℙ(τ < ∞) = e^{−γu} / 𝔼[e^{−γ X_τ} ∣ τ < ∞]`. -/
+theorem measureReal_ruin_eq_div (hγ : 0 < γ) (h0 : ∀ᵐ ω ∂P, X 0 ω = u)
+    (hX : Martingale (fun t ω ↦ Real.exp (-γ * X t ω)) 𝓕 P)
+    (hc : ∀ ω, IsRightContinuous (X · ω))
+    (htop : ∀ᵐ ω ∂P, (∀ t, 0 ≤ X t ω) → Tendsto (X · ω) atTop atTop)
+    (hruin : P {ω | ∃ t, X t ω < 0} ≠ 0) :
+    P.real {ω | ∃ t, X t ω < 0} = Real.exp (-γ * u) /
+      ∫ ω, Real.exp (-γ * stoppedValue X (hittingAfter X (Iio 0) 0) ω)
+        ∂P[|{ω | ∃ t, X t ω < 0}] :=
+  measureReal_eq_div_integral_cond hruin (Real.exp_pos _).ne'
+    (setIntegral_exp_neg_ruin hγ h0 hX hc htop)
 
-omit [IsProbabilityMeasure P] in
-/-- The set integral of `1` over a measurable set is its measure. -/
-private theorem setIntegral_one_eq_toReal {A : Set Ω} :
-    ∫ _ in A, (1 : ℝ) ∂P = (P A).toReal := by
-  rw [MeasureTheory.setIntegral_one_eq_measureReal, Measure.real]
+end Process
 
-/-- **The exact ruin probability.** Let the surplus `Uₙ = u + ∑_{k<n} Yₖ` have i.i.d. increments
-and let `R > 0` be an adjustment coefficient, `𝔼[e^{−R Y₀}] = 1`. If the surplus tends to
-infinity almost surely, then the exponential martingale stopped at the time of ruin has its
-initial value as its mean over the ruin event:
-`∫ ω in {ruin}, e^{−R U_{τ(ω)}} ∂P = e^{−R u}`. At the time of ruin the surplus is negative,
-so the stopped exponential is at least one there; the identity is therefore Lundberg's
-inequality with the exact constant. -/
-theorem integral_exp_atRuin_eq_exp (u : ℝ) (hY : ∀ k, Measurable (Y k))
-    (hindep : iIndepFun Y P) (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P)
-    (hR : 0 < R) (hadj : mgf (Y 0) P (-R) = 1)
-    (htop : ∀ᵐ ω ∂P, Tendsto (fun n ↦ surplus u Y n ω) atTop atTop) :
+section Walk
+
+variable {Y : ℕ → Ω → ℝ} {R u : ℝ}
+
+/-- **At an adjustment coefficient the surplus tends to infinity.** If the period results are i.i.d.
+and integrable, not almost surely zero, and `𝔼[e^{−R Y₀}] = 1` for some `R > 0`, then `𝔼 Y₀ > 0`,
+because `e^{−Ry} > 1 − Ry` for `y ≠ 0`, and the strong law of large numbers applies. -/
+theorem tendsto_surplus_atTop (hindep : iIndepFun Y P)
+    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hint : Integrable (Y 0) P)
+    (hne : ¬ Y 0 =ᵐ[P] 0) (hR : 0 < R) (hadj : mgf (Y 0) P (-R) = 1) (u : ℝ) :
+    ∀ᵐ ω ∂P, Tendsto (fun n ↦ surplus u Y n ω) atTop atTop := by
+  have hexp : Integrable (fun ω ↦ Real.exp (-R * Y 0 ω)) P :=
+    Integrable.of_integral_ne_zero (by change mgf (Y 0) P (-R) ≠ 0; simp [hadj])
+  have hnn (ω : Ω) : 0 ≤ Real.exp (-R * Y 0 ω) - 1 + R * Y 0 ω := by
+    linarith [Real.add_one_le_exp (-R * Y 0 ω)]
+  have hi := (hexp.sub (integrable_const 1)).add (hint.const_mul R)
+  have hval : ∫ ω, (Real.exp (-R * Y 0 ω) - 1 + R * Y 0 ω) ∂P = R * ∫ ω, Y 0 ω ∂P := by
+    rw [integral_add (f := fun ω ↦ Real.exp (-R * Y 0 ω) - 1) (hexp.sub (integrable_const 1))
+        (hint.const_mul R),
+      integral_sub hexp (integrable_const 1), integral_const_mul]
+    change mgf (Y 0) P (-R) - _ + _ = _
+    simp [hadj]
+  have hmean : 0 < ∫ ω, Y 0 ω ∂P := by
+    refine pos_of_mul_pos_right ((hval ▸ integral_nonneg hnn).lt_of_ne fun h ↦ hne ?_) hR.le
+    filter_upwards [(integral_eq_zero_iff_of_nonneg hnn hi).1 (hval.trans h.symm)] with ω hω
+    by_contra hy
+    have := Real.add_one_lt_exp (mul_ne_zero (neg_ne_zero.2 hR.ne') hy)
+    have hω' : Real.exp (-R * Y 0 ω) - 1 + R * Y 0 ω = 0 := hω
+    linarith
+  filter_upwards [strong_law_ae_real Y hint (fun i j hij ↦ hindep.indepFun hij) hident] with ω hω
+  refine tendsto_atTop_add_const_left _ u
+    ((Tendsto.pos_mul_atTop hmean hω tendsto_natCast_atTop_atTop).congr' ?_)
+  filter_upwards [eventually_ne_atTop 0] with n hn
+  rw [div_mul_cancel₀ _ (Nat.cast_ne_zero.2 hn)]
+
+/-- **The exponential martingale at the time of ruin of a random walk.** Let the period results `Yₖ`
+be i.i.d., let `R > 0` satisfy `𝔼[e^{−R Y₀}] = 1`, and let the surplus `Uₙ = u + ∑_{k<n} Yₖ` tend to
+infinity on almost every path without ruin. With `τ` the time of ruin,
+`𝔼[e^{−R U_τ}; τ < ∞] = e^{−Ru}`. -/
+theorem setIntegral_exp_neg_ruin_surplus (hY : ∀ k, Measurable (Y k)) (hindep : iIndepFun Y P)
+    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hR : 0 < R) (hadj : mgf (Y 0) P (-R) = 1)
+    (htop : ∀ᵐ ω ∂P, (∀ n, 0 ≤ surplus u Y n ω) → Tendsto (surplus u Y · ω) atTop atTop) :
     ∫ ω in {ω | ∃ n, surplus u Y n ω < 0},
-      Real.exp (-R * surplus u Y (ruinTime u Y ω) ω) ∂P = Real.exp (-R * u) := by
-  classical
-  have hAm : MeasurableSet {ω | ∃ n, surplus u Y n ω < 0} := measurableSet_ruin hY
-  have hintFn : ∀ n, Integrable (fun ω ↦ Real.exp (-R * surplus u Y
-      (ruinStoppedTime u Y n ω) ω)) P := by
-    intro n
-    exact integrable_of_integral_ne_zero (measurable_exp_stopped hY n).aestronglyMeasurable
-      (fun ω ↦ Real.exp_nonneg _) (by
-        rw [integral_exp_stopped u hY hindep hident hadj n]
-        exact ne_of_gt (Real.exp_pos _))
-  have hAg : AEStronglyMeasurable
-      (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) P :=
-    ((measurable_surplus_atRuin hY).const_mul (-R)).exp.aestronglyMeasurable
-  have hBm : ∀ n, MeasurableSet ({ω | ∃ n, surplus u Y n ω < 0} ∩
-      {ω | ruinTime u Y ω ≤ n}) := fun n ↦ hAm.inter (measurableSet_ruinTime_le hY n)
-  have hintInd : ∀ n, Integrable (({ω | ∃ n, surplus u Y n ω < 0} ∩
-      {ω | ruinTime u Y ω ≤ n}).indicator
-      (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω))) P := by
-    intro n
-    refine Integrable.mono (hintFn n) (hAg.indicator (hBm n)) ?_
-    filter_upwards with ω
-    by_cases hω : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n}
-    · rw [Set.indicator_of_mem hω, Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _),
-        Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _)]
-      rw [ruinStoppedTime_eq_min hω.1, min_eq_left hω.2]
-    · simp [Set.indicator_of_notMem hω, Real.exp_nonneg]
-  have hintMid : ∀ n, Integrable (({ω | ∃ n, surplus u Y n ω < 0} ∩
-      ({ω | ruinTime u Y ω ≤ n})ᶜ).indicator (fun ω ↦ Real.exp (-R * surplus u Y n ω))) P := by
-    intro n
-    refine Integrable.mono (integrable_const (1 : ℝ))
-      ((((measurable_surplus hY n).const_mul (-R)).exp.aestronglyMeasurable).indicator
-        (hAm.inter (measurableSet_ruinTime_le hY n).compl)) ?_
-    filter_upwards with ω
-    by_cases hω : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ ({ω | ruinTime u Y ω ≤ n})ᶜ
-    · rw [Set.mem_inter_iff] at hω
-      rcases hω with ⟨hAω, hτ⟩
-      simp only [Set.indicator_of_mem ((Set.mem_inter_iff ω _ _).mpr ⟨hAω, hτ⟩), Real.norm_eq_abs,
-        abs_of_nonneg (Real.exp_nonneg _)]
-      refine Real.exp_le_one_iff.mpr ?_
-      have hs0 : 0 ≤ surplus u Y n ω := not_lt.1 fun hlt ↦ absurd (ruinTime_min hlt) hτ
-      have hform : (-R) * surplus u Y n ω = -(R * surplus u Y n ω) := by ring
-      linarith [mul_nonneg hR.le hs0, hform]
-    · simp [Set.indicator_of_notMem hω]
-  have hintComp : ∀ n, Integrable (({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-      (fun ω ↦ Real.exp (-R * surplus u Y n ω))) P := by
-    intro n
-    refine Integrable.mono (integrable_const (1 : ℝ))
-      ((((measurable_surplus hY n).const_mul (-R)).exp.aestronglyMeasurable).indicator
-        hAm.compl) ?_
-    filter_upwards with ω
-    by_cases hω : ω ∈ ({ω | ∃ n, surplus u Y n ω < 0})ᶜ
-    · rw [Set.indicator_of_mem hω, Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _),
-        Real.norm_eq_abs]
-      refine Real.exp_le_one_iff.mpr ?_
-      have hno : ∀ k, 0 ≤ surplus u Y k ω := fun k ↦ not_lt.1 fun hlt ↦ hω ⟨k, hlt⟩
-      have hform : (-R) * surplus u Y n ω = -(R * surplus u Y n ω) := by ring
-      linarith [mul_nonneg hR.le (hno n), hform]
-    · simp [Set.indicator_of_notMem hω]
-  -- the identity per horizon: the stopped exponential splits over ruin-before-n,
-  -- ruin-after-n, and no ruin
-  have hsplitInt : ∀ n, (∫ ω, Real.exp (-R * surplus u Y (ruinStoppedTime u Y n ω) ω) ∂P)
-      = (∫ ω, ({ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n}).indicator
-          (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω ∂P)
-        + (∫ ω, ({ω | ∃ n, surplus u Y n ω < 0} ∩ ({ω | ruinTime u Y ω ≤ n})ᶜ).indicator
-            (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω ∂P)
-        + (∫ ω, ({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-            (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω ∂P) := by
-    intro n
-    have hpoint : ∀ ω : Ω, Real.exp (-R * surplus u Y (ruinStoppedTime u Y n ω) ω)
-        = ({ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n}).indicator
-            (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω
-          + ({ω | ∃ n, surplus u Y n ω < 0} ∩ ({ω | ruinTime u Y ω ≤ n})ᶜ).indicator
-            (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω
-          + ({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-            (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω := by
-      intro ω
-      by_cases hAω : ω ∈ {ω | ∃ n, surplus u Y n ω < 0}
-      · by_cases hτn : ruinTime u Y ω ≤ n
-        · have hmemB : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n} := by
-            rw [Set.mem_inter_iff]; exact ⟨hAω, hτn⟩
-          have hnotM : ¬(ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩
-              ({ω | ruinTime u Y ω ≤ n})ᶜ) := fun hmem ↦ hmem.2 hτn
-          have hnotC : ¬(ω ∈ ({ω | ∃ n, surplus u Y n ω < 0})ᶜ) := fun hmem ↦ hmem hAω
-          rw [Set.indicator_of_mem hmemB, Set.indicator_of_notMem hnotM,
-            Set.indicator_of_notMem hnotC, ruinStoppedTime_eq_min hAω, min_eq_left hτn]
-          simp
-        · have hmemM : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ ({ω | ruinTime u Y ω ≤ n})ᶜ := by
-            rw [Set.mem_inter_iff]; exact ⟨hAω, hτn⟩
-          have hnotB : ¬(ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n}) :=
-            fun hmem ↦ hτn hmem.2
-          have hnotC : ¬(ω ∈ ({ω | ∃ n, surplus u Y n ω < 0})ᶜ) := fun hmem ↦ hmem hAω
-          rw [Set.indicator_of_notMem hnotB, Set.indicator_of_mem hmemM,
-            Set.indicator_of_notMem hnotC, ruinStoppedTime_eq_min hAω,
-            min_eq_right (le_of_lt (not_le.mp hτn))]
-          simp
-      · have hnotB : ¬(ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n}) :=
-          fun hmem ↦ hAω hmem.1
-        have hnotM : ¬(ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ ({ω | ruinTime u Y ω ≤ n})ᶜ) :=
-          fun hmem ↦ hAω hmem.1
-        rw [Set.indicator_of_notMem hnotB, Set.indicator_of_notMem hnotM,
-          Set.indicator_of_mem (show ω ∈ ({ω | ∃ n, surplus u Y n ω < 0})ᶜ from hAω),
-          ruinStoppedTime_self (fun (k : ℕ) (hk : k ≤ n) => not_lt.1
-            fun hlt : surplus u Y k ω < 0 ↦ absurd ⟨k, hlt⟩ hAω)]
-        simp
-    have hpointFn : (fun ω ↦ Real.exp (-R * surplus u Y (ruinStoppedTime u Y n ω) ω))
-        = fun a => ((({ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n}).indicator
-              (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω))
-            + ({ω | ∃ n, surplus u Y n ω < 0} ∩ ({ω | ruinTime u Y ω ≤ n})ᶜ).indicator
-              (fun ω ↦ Real.exp (-R * surplus u Y n ω)))
-          + ({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-            (fun ω ↦ Real.exp (-R * surplus u Y n ω))) a := by
-      funext ω
-      exact hpoint ω
-    rw [hpointFn]
-    exact Eq.trans (integral_add ((hintInd n).add (hintMid n)) (hintComp n))
-      (congrArg (fun t : ℝ => t + ∫ ω, ({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-        (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω ∂P)
-        (integral_add (hintInd n) (hintMid n)))
-  -- the two tail parts tend to 0
-  have hmidInd : Tendsto (fun n ↦ ∫ ω, ({ω | ∃ n, surplus u Y n ω < 0} ∩
-      ({ω | ruinTime u Y ω ≤ n})ᶜ).indicator
-      (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω ∂P) atTop (nhds 0) := by
-    have hmeas : ∀ n, AEStronglyMeasurable (({ω | ∃ n, surplus u Y n ω < 0} ∩
-        ({ω | ruinTime u Y ω ≤ n})ᶜ).indicator (fun ω ↦ Real.exp (-R * surplus u Y n ω))) P :=
-      fun n ↦ ((((measurable_surplus hY n).const_mul (-R)).exp.aestronglyMeasurable
-        ).indicator (hAm.inter ((measurableSet_ruinTime_le hY n)).compl))
-    have hbound : ∀ n, ∀ᵐ ω ∂P, ‖({ω | ∃ n, surplus u Y n ω < 0} ∩
-        ({ω | ruinTime u Y ω ≤ n})ᶜ).indicator (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω‖ ≤ 1 := by
-      intro n
-      filter_upwards with ω
-      by_cases hω : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ ({ω | ruinTime u Y ω ≤ n})ᶜ
-      · rw [Set.mem_inter_iff] at hω
-        rcases hω with ⟨hAω, hτ⟩
-        simp only [Set.indicator_of_mem ((Set.mem_inter_iff ω _ _).mpr ⟨hAω, hτ⟩), Real.norm_eq_abs,
-          abs_of_nonneg (Real.exp_nonneg _)]
-        refine Real.exp_le_one_iff.mpr ?_
-        have hs0 : 0 ≤ surplus u Y n ω := not_lt.1 fun hlt ↦ absurd (ruinTime_min hlt) hτ
-        have hform : (-R) * surplus u Y n ω = -(R * surplus u Y n ω) := by ring
-        linarith [mul_nonneg hR.le hs0, hform]
-      · simp [Set.indicator_of_notMem hω]
-    have hlim : ∀ᵐ ω ∂P, Tendsto (fun n ↦ ({ω | ∃ n, surplus u Y n ω < 0} ∩
-        ({ω | ruinTime u Y ω ≤ n})ᶜ).indicator
-        (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω) atTop (nhds 0) := by
-      filter_upwards with ω
-      by_cases hAω : ω ∈ {ω | ∃ n, surplus u Y n ω < 0}
-      · refine (tendsto_congr' (Filter.eventually_atTop.mpr ⟨ruinTime u Y ω,
-          fun n hn ↦ ?_⟩)).mpr tendsto_const_nhds
-        simp [Set.indicator_of_notMem (fun hmem : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩
-          ({ω | ruinTime u Y ω ≤ n})ᶜ ↦ by
-          rw [Set.mem_inter_iff, Set.mem_compl_iff] at hmem
-          exact hmem.2 hn)]
-      · refine (tendsto_congr' (Eventually.of_forall fun n ↦ ?_)).mpr tendsto_const_nhds
-        simp [Set.indicator_of_notMem (fun hmem : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩
-          ({ω | ruinTime u Y ω ≤ n})ᶜ ↦ hAω hmem.1)]
-    simpa using tendsto_integral_of_dominated_convergence (fun _ ↦ (1 : ℝ)) hmeas
-      (integrable_const (1 : ℝ)) hbound hlim
-  have hcompInd : Tendsto (fun n ↦ ∫ ω, ({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-      (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω ∂P) atTop (nhds 0) := by
-    have hmeas : ∀ n, AEStronglyMeasurable (({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-        (fun ω ↦ Real.exp (-R * surplus u Y n ω))) P := fun n ↦
-      ((((measurable_surplus hY n).const_mul (-R)).exp.aestronglyMeasurable
-        ).indicator hAm.compl)
-    have hbound : ∀ n, ∀ᵐ ω ∂P, ‖({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-        (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω‖ ≤ 1 := by
-      intro n
-      filter_upwards with ω
-      by_cases hω : ω ∈ ({ω | ∃ n, surplus u Y n ω < 0})ᶜ
-      · simp only [Set.indicator_of_mem hω, Real.norm_eq_abs,
-          abs_of_nonneg (Real.exp_nonneg _)]
-        refine Real.exp_le_one_iff.mpr ?_
-        have hno : ∀ k, 0 ≤ surplus u Y k ω := fun k ↦ not_lt.1 fun hlt ↦ hω ⟨k, hlt⟩
-        have hform : (-R) * surplus u Y n ω = -(R * surplus u Y n ω) := by ring
-        linarith [mul_nonneg hR.le (hno n), hform]
-      · simp [Set.indicator_of_notMem hω]
-    have hlim : ∀ᵐ ω ∂P, Tendsto (fun n ↦ ({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-        (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω) atTop (nhds 0) := by
-      filter_upwards [htop] with ω htopω
-      by_cases hω : ω ∈ ({ω | ∃ n, surplus u Y n ω < 0})ᶜ
-      · have hpoint : ∀ n, ({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-          (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω = Real.exp (-R * surplus u Y n ω) :=
-          fun n ↦ Set.indicator_of_mem hω _
-        have hrew : ∀ n : ℕ, Real.exp (-R * surplus u Y n ω)
-            = Real.exp (-surplus u Y n ω * R) := fun n ↦ by
-          congr 1
-          ring
-        have hchain : Tendsto (fun n ↦ Real.exp (-surplus u Y n ω * R)) atTop (nhds 0) :=
-          Real.tendsto_exp_atBot.comp
-            ((tendsto_neg_atBot_iff.mpr htopω).atBot_mul_const' hR)
-        exact (tendsto_congr' (Eventually.of_forall hpoint)).mpr
-          ((tendsto_congr' (Eventually.of_forall hrew)).mpr hchain)
-      · refine (tendsto_congr' (Eventually.of_forall fun n ↦ ?_)).mpr tendsto_const_nhds
-        simp [Set.indicator_of_notMem hω]
-    simpa using tendsto_integral_of_dominated_convergence (fun _ ↦ (1 : ℝ)) hmeas
-      (integrable_const (1 : ℝ)) hbound hlim
-  -- the ruin-before-n integrals increase to the full ruin integral
-  have hcval : ∀ n, (∫ ω in {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n},
-      (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω ∂P)
-      = (∫ ω, ({ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n}).indicator
-        (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω ∂P) := fun n ↦
-    (MeasureTheory.integral_indicator (hBm n)).symm
-  have hcen : ∀ n, (∫ ω in {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n},
-      (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω ∂P)
-      = Real.exp (-R * u) - (∫ ω, ({ω | ∃ n, surplus u Y n ω < 0} ∩
-          ({ω | ruinTime u Y ω ≤ n})ᶜ).indicator
-          (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω ∂P)
-        - (∫ ω, ({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-          (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω ∂P) := by
-    intro n
-    linarith [hcval n, hsplitInt n, integral_exp_stopped u hY hindep hident hadj n]
-  have hint0 : ∀ n, 0 ≤ (∫ ω, ({ω | ∃ n, surplus u Y n ω < 0} ∩
-        ({ω | ruinTime u Y ω ≤ n})ᶜ).indicator
-        (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω ∂P) ∧
-      0 ≤ (∫ ω, ({ω | ∃ n, surplus u Y n ω < 0}ᶜ).indicator
-        (fun ω ↦ Real.exp (-R * surplus u Y n ω)) ω ∂P) := by
-    intro n
-    constructor
-    · refine integral_nonneg_of_nonneg ?_ ?_
-      · exact ((((measurable_surplus hY n).const_mul (-R)).exp.aestronglyMeasurable
-          ).indicator (hAm.inter (measurableSet_ruinTime_le hY n).compl))
-      · intro ω
-        by_cases hω : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ ({ω | ruinTime u Y ω ≤ n})ᶜ
-        · rw [Set.indicator_of_mem hω]; exact Real.exp_nonneg _
-        · simp [Set.indicator_of_notMem hω]
-    · refine integral_nonneg_of_nonneg ?_ ?_
-      · exact ((((measurable_surplus hY n).const_mul (-R)).exp.aestronglyMeasurable
-          ).indicator hAm.compl)
-      · intro ω
-        by_cases hω : ω ∈ ({ω | ∃ n, surplus u Y n ω < 0})ᶜ
-        · rw [Set.indicator_of_mem hω]; exact Real.exp_nonneg _
-        · simp [Set.indicator_of_notMem hω]
-  have hcTend : Tendsto (fun n ↦ ∫ ω in {ω | ∃ n, surplus u Y n ω < 0} ∩
-      {ω | ruinTime u Y ω ≤ n},
-      (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω ∂P)
-      atTop (nhds (Real.exp (-R * u))) := by
-    have hstep := (((tendsto_const_nhds (x := Real.exp (-R * u))).sub hmidInd).sub hcompInd)
-    exact (tendsto_congr' (Eventually.of_forall fun n ↦ hcen n)).mpr (by simpa using hstep)
-  have hcreal : ∀ n, (∫ ω in {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n},
-      (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω ∂P)
-      = (∫⁻ ω, ENNReal.ofReal (({ω | ∃ n, surplus u Y n ω < 0} ∩
-          {ω | ruinTime u Y ω ≤ n}).indicator
-          (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω) ∂P).toReal := by
-    intro n
-    rw [hcval n]
-    exact integral_eq_lintegral_of_nonneg_ae
-      (Eventually.of_forall fun ω ↦ by
-        by_cases hω : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n}
-        · rw [Set.indicator_of_mem hω]; exact Real.exp_nonneg _
-        · simp [Set.indicator_of_notMem hω])
-      (hAg.indicator (hBm n))
-  have h4 : ∀ n, (∫⁻ ω, ENNReal.ofReal (({ω | ∃ n, surplus u Y n ω < 0} ∩
-        {ω | ruinTime u Y ω ≤ n}).indicator
-        (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω) ∂P) ≠ ⊤ := by
-    intro n
-    have hle : (∫⁻ ω, ENNReal.ofReal (({ω | ∃ n, surplus u Y n ω < 0} ∩
-          {ω | ruinTime u Y ω ≤ n}).indicator
-          (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω) ∂P)
-        ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
-      calc ∫⁻ ω, ENNReal.ofReal (({ω | ∃ n, surplus u Y n ω < 0} ∩
-            {ω | ruinTime u Y ω ≤ n}).indicator
-            (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω) ∂P
-          ≤ ∫⁻ ω, ENNReal.ofReal (Real.exp (-R * surplus u Y (ruinStoppedTime u Y n ω) ω)) ∂P :=
-            lintegral_mono fun ω ↦ ENNReal.ofReal_le_ofReal ?_
-        _ = ENNReal.ofReal (Real.exp (-R * u)) := by
-            rw [lintegral_ofReal_eq' (fun ω ↦ Real.exp_nonneg _)
-              (measurable_exp_stopped hY n).aestronglyMeasurable (hintFn n),
-              integral_exp_stopped u hY hindep hident hadj n]
-      by_cases hω : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n}
-      · rw [Set.indicator_of_mem hω, ruinStoppedTime_eq_min hω.1, min_eq_left hω.2]
-      · simp [Set.indicator_of_notMem hω, Real.exp_nonneg]
-    exact ne_of_lt (lt_of_le_of_lt hle ENNReal.ofReal_lt_top)
-  -- monotone convergence over the increasing ruin horizons
-  have hpt : ∀ ω : Ω, ENNReal.ofReal (({ω | ∃ n, surplus u Y n ω < 0}).indicator
-        (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω)
-      = ⨆ n : ℕ, ENNReal.ofReal (({ω | ∃ n, surplus u Y n ω < 0} ∩
-          {ω | ruinTime u Y ω ≤ n}).indicator
-          (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω) := by
-    intro ω
-    by_cases hω : ω ∈ {ω | ∃ n, surplus u Y n ω < 0}
-    · refine le_antisymm (le_iSup_of_le (ruinTime u Y ω) ?_) (iSup_le fun n ↦ ?_)
-      · rw [Set.indicator_of_mem hω,
-          Set.indicator_of_mem (by
-            rw [Set.mem_inter_iff, Set.mem_ofPred_eq]
-            exact ⟨hω, le_refl (ruinTime u Y ω)⟩)]
-      · refine ENNReal.ofReal_le_ofReal ?_
-        by_cases hωn : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n}
-        · rw [Set.indicator_of_mem hωn, Set.indicator_of_mem hω]
-        · rw [Set.indicator_of_notMem hωn]
-          by_cases hωA : ω ∈ {ω | ∃ n, surplus u Y n ω < 0}
-          · rw [Set.indicator_of_mem hωA]
-            exact Real.exp_nonneg _
-          · rw [Set.indicator_of_notMem hωA]
-            exact le_refl 0
-    · have hzero : ∀ n, ENNReal.ofReal (({ω | ∃ n, surplus u Y n ω < 0} ∩
-          {ω | ruinTime u Y ω ≤ n}).indicator
-          (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω) = 0 := fun n => by
-        simp [hω]
-      have hzeroA : ENNReal.ofReal (({ω | ∃ n, surplus u Y n ω < 0}).indicator
-          (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω) = 0 := by
-        simp [Set.indicator_of_notMem hω, ENNReal.ofReal_zero]
-      refine le_antisymm ?_ (iSup_le fun n ↦ ?_)
-      · rw [hzeroA]
-        exact le_iSup_of_le 0 (hzero 0).symm.le
-      · rw [hzero n, hzeroA]
-  have hsup : (∫ ω in {ω | ∃ n, surplus u Y n ω < 0},
-        (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω ∂P)
-      = ⨆ n : ℕ, (∫ ω in {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n},
-        (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω ∂P) := by
-    have h1 : (∫ ω in {ω | ∃ n, surplus u Y n ω < 0},
-          (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω ∂P)
-        = (∫⁻ ω in {ω | ∃ n, surplus u Y n ω < 0},
-          ENNReal.ofReal (Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ∂P).toReal := by
-      show ∫ ω, (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω
-        ∂(P.restrict _) = _
-      exact integral_eq_lintegral_of_nonneg_ae
-        (Eventually.of_forall fun ω ↦ Real.exp_nonneg
-          (-R * surplus u Y (ruinTime u Y ω) ω))
-        (((measurable_surplus_atRuin hY).const_mul (-R)).exp.aestronglyMeasurable)
-    have h5 : (∫⁻ ω in {ω | ∃ n, surplus u Y n ω < 0},
-          ENNReal.ofReal (Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ∂P)
-        = (∫⁻ ω, ENNReal.ofReal (({ω | ∃ n, surplus u Y n ω < 0}).indicator
-          (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω) ∂P) := by
-      rw [← MeasureTheory.lintegral_indicator (μ := P) hAm
-        (fun ω ↦ ENNReal.ofReal (Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)))]
-      exact MeasureTheory.lintegral_congr fun ω ↦ by
-        by_cases hω : ω ∈ {ω | ∃ n, surplus u Y n ω < 0}
-        · rw [Set.indicator_of_mem hω, Set.indicator_of_mem hω]
-        · simp [Set.indicator_of_notMem hω, ENNReal.ofReal_zero]
-    have h6 : (∫⁻ ω, ENNReal.ofReal (({ω | ∃ n, surplus u Y n ω < 0}).indicator
-          (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω) ∂P)
-        = (∫⁻ ω, (⨆ n : ℕ, ENNReal.ofReal (({ω | ∃ n, surplus u Y n ω < 0} ∩
-            {ω | ruinTime u Y ω ≤ n}).indicator
-            (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω)) ∂P) :=
-      MeasureTheory.lintegral_congr fun ω ↦ hpt ω
-    rw [h1, h5, h6, MeasureTheory.lintegral_iSup' (fun n ↦
-      ((hAg.indicator (hBm n)).aemeasurable).ennreal_ofReal)
-      (Eventually.of_forall fun ω ↦ by
-        intro n m hnm
-        beta_reduce
-        by_cases hωn : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n}
-        · rw [Set.mem_inter_iff] at hωn
-          obtain ⟨hAω, hτn⟩ := hωn
-          have hmemN : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ n} :=
-            ⟨hAω, hτn⟩
-          have hmemM : ω ∈ {ω | ∃ n, surplus u Y n ω < 0} ∩ {ω | ruinTime u Y ω ≤ m} :=
-            ⟨hAω, le_trans hτn hnm⟩
-          rw [Set.indicator_of_mem hmemN, Set.indicator_of_mem hmemM]
-        · beta_reduce
-          simp [Set.indicator_of_notMem hωn]),
-      ENNReal.toReal_iSup h4]
-    exact iSup_congr fun n ↦ (hcreal n).symm
-  rw [hsup]
-  refine le_antisymm ?_ ?_
-  · refine csSup_le (Set.range_nonempty _) fun x hx ↦ ?_
-    obtain ⟨n, rfl⟩ := Set.mem_range.mp hx
-    linarith [hcen n, (hint0 n).1, (hint0 n).2]
-  · intro hlt
-    have hbdd : BddAbove (Set.range (fun n ↦ ∫ ω in {ω | ∃ n, surplus u Y n ω < 0} ∩
-        {ω | ruinTime u Y ω ≤ n},
-        (fun ω ↦ Real.exp (-R * surplus u Y (ruinTime u Y ω) ω)) ω ∂P)) :=
-      ⟨Real.exp (-R * u), fun x hx ↦ by
-        obtain ⟨n, rfl⟩ := Set.mem_range.mp hx
-        linarith [hcen n, (hint0 n).1, (hint0 n).2]⟩
-    obtain ⟨i, hi⟩ := Filter.eventually_atTop.mp
-      (hcTend.eventually (Ioi_mem_nhds (not_le.mp hlt)))
-    exact absurd (le_csSup hbdd (Set.mem_range_self i)) (not_le.2 (hi i (Nat.le_refl i)))
+      Real.exp (-R * stoppedValue (surplus u Y) (hittingAfter (surplus u Y) (Iio 0) 0) ω) ∂P
+        = Real.exp (-R * u) := by
+  have ha : Adapted (incrementFiltration Y hY) (surplus u Y) := fun n ↦
+    (adapted_sum_incrementFiltration hY n).const_add u
+  exact setIntegral_exp_ruin hR (ae_of_all _ fun ω ↦ by simp [surplus])
+    (lundbergExp_martingale u hY hindep hident hadj)
+    (fun _ ↦ continuous_of_discreteTopology.isRightContinuous)
+    (ha.isStoppingTime_hittingAfter measurableSet_Iio) monotone_id tendsto_id htop
+
+/-- **The exact ruin probability of a random walk.** Under the hypotheses of
+`setIntegral_exp_neg_ruin_surplus`, if ruin has positive probability then
+`ℙ(τ < ∞) = e^{−Ru} / 𝔼[e^{−R U_τ} ∣ τ < ∞]`. For integrable results that are not almost surely
+zero, the surplus tends to infinity by `tendsto_surplus_atTop`. -/
+theorem measureReal_ruin_surplus_eq_div (hY : ∀ k, Measurable (Y k)) (hindep : iIndepFun Y P)
+    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hR : 0 < R) (hadj : mgf (Y 0) P (-R) = 1)
+    (htop : ∀ᵐ ω ∂P, (∀ n, 0 ≤ surplus u Y n ω) → Tendsto (surplus u Y · ω) atTop atTop)
+    (hruin : P {ω | ∃ n, surplus u Y n ω < 0} ≠ 0) :
+    P.real {ω | ∃ n, surplus u Y n ω < 0} = Real.exp (-R * u) /
+      ∫ ω, Real.exp (-R * stoppedValue (surplus u Y) (hittingAfter (surplus u Y) (Iio 0) 0) ω)
+        ∂P[|{ω | ∃ n, surplus u Y n ω < 0}] :=
+  measureReal_eq_div_integral_cond hruin (Real.exp_pos _).ne'
+    (setIntegral_exp_neg_ruin_surplus hY hindep hident hR hadj htop)
+
+end Walk
+
+/-! ### Certain ruin -/
+
+section Certain
+
+/-- A bounded nondecreasing solution of the first-step equation of a walk whose steps have mean at
+most zero and are not zero vanishes, if it vanishes on the negative half-line. -/
+private lemma eq_zero_of_firstStep {η : Measure ℝ} [IsProbabilityMeasure η]
+    (hi : Integrable (fun x ↦ x) η) (hmean : ∫ x, x ∂η ≤ 0) (hne : ¬ ∀ᵐ x ∂η, x = 0) {h : ℝ → ℝ}
+    (hmono : Monotone h) (h0 : ∀ v, 0 ≤ h v) (h1 : ∀ v, h v ≤ 1) (hneg : ∀ v < 0, h v = 0)
+    (hstep : ∀ v, 0 ≤ v → h v = ∫ a, h (v + a) ∂η) (v : ℝ) : h v = 0 := by
+  have hn (v : ℝ) : ‖h v‖ ≤ 1 := by rw [Real.norm_of_nonneg (h0 v)]; exact h1 v
+  have hii (a b : ℝ) : IntervalIntegrable h volume a b := hmono.intervalIntegrable
+  have hhi (v : ℝ) : Integrable (fun a ↦ h (v + a)) η :=
+    .of_bound (hmono.measurable.comp (measurable_const_add v)).aestronglyMeasurable 1
+      (ae_of_all _ fun _ ↦ hn _)
+  -- the largest value of `h`, at infinity
+  have hbdd : BddAbove (range h) := ⟨1, by rintro _ ⟨x, rfl⟩; exact h1 x⟩
+  set L := ⨆ v, h v
+  have hL : Tendsto h atTop (𝓝 L) := tendsto_atTop_ciSup hmono hbdd
+  have hbound (c a : ℝ) : ‖∫ v in (0 : ℝ)..a, h (c + v)‖ ≤ |a| := by
+    simpa using intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := a)
+      (f := fun v ↦ h (c + v)) fun v _ ↦ hn (c + v)
+  have hprim (c : ℝ) : Integrable (fun a ↦ ∫ v in (0 : ℝ)..a, h (c + v)) η :=
+    hi.abs.mono' (intervalIntegral.continuous_primitive
+      (fun a b ↦ (hmono.comp (monotone_id.const_add c)).intervalIntegrable) 0).aestronglyMeasurable
+      (ae_of_all _ (hbound c))
+  -- integrate the first-step equation over the starting point
+  have hF (n : ℕ) : ∫ a, (∫ v in (0 : ℝ)..a, h (n + v)) ∂η = ∫ a, (∫ v in (0 : ℝ)..a, h v) ∂η := by
+    have hswap : ∫ a, (∫ v in (0 : ℝ)..n, h (v + a)) ∂η = ∫ v in (0 : ℝ)..n, h v := by
+      rw [← intervalIntegral_integral_swap]
+      · refine intervalIntegral.integral_congr fun v hv ↦ (hstep v ?_).symm
+        rw [uIcc_of_le n.cast_nonneg] at hv
+        exact hv.1
+      · have : IsFiniteMeasure (volume.restrict (uIoc (0 : ℝ) n)) :=
+          ⟨by simp⟩
+        exact .of_bound (hmono.measurable.comp measurable_add).aestronglyMeasurable 1
+          (ae_of_all _ fun _ ↦ hn _)
+    have hpt (a : ℝ) : ∫ v in (0 : ℝ)..a, h (n + v)
+        = (∫ v in (0 : ℝ)..n, h (v + a)) - (∫ v in (0 : ℝ)..n, h v) + ∫ v in (0 : ℝ)..a, h v := by
+      rw [intervalIntegral.integral_comp_add_left h, intervalIntegral.integral_comp_add_right h,
+        add_zero, zero_add]
+      have h1 := intervalIntegral.integral_add_adjacent_intervals (hii 0 n) (hii n (n + a))
+      have h2 := intervalIntegral.integral_add_adjacent_intervals (hii 0 a) (hii a (n + a))
+      linarith
+    have hi1 : Integrable (fun a ↦ ∫ v in (0 : ℝ)..n, h (v + a)) η := by
+      have := ((hprim n).sub (hprim 0)).add (integrable_const (∫ v in (0 : ℝ)..n, h v))
+      refine this.congr (ae_of_all _ fun a ↦ ?_)
+      simp only [Pi.add_apply, Pi.sub_apply, hpt, zero_add]
+      ring
+    have hi0 := hprim 0
+    simp only [zero_add] at hi0
+    simp_rw [hpt]
+    rw [integral_add (f := fun a ↦ (∫ v in (0 : ℝ)..n, h (v + a)) - ∫ v in (0 : ℝ)..n, h v)
+        (hi1.sub (integrable_const _)) hi0, integral_sub hi1 (integrable_const _),
+      hswap, integral_const, probReal_univ, one_smul, sub_self, zero_add]
+  have hlim : Tendsto (fun n : ℕ ↦ ∫ a, (∫ v in (0 : ℝ)..a, h (n + v)) ∂η) atTop
+      (𝓝 (∫ a, a * L ∂η)) := by
+    refine tendsto_integral_of_dominated_convergence (fun a ↦ |a|)
+      (fun n ↦ (hprim n).aestronglyMeasurable) hi.abs (fun n ↦ ae_of_all _ (hbound n))
+      (ae_of_all _ fun a ↦ ?_)
+    rw [← sub_zero a, ← smul_eq_mul, ← intervalIntegral.integral_const, sub_zero]
+    refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ ↦ 1)
+      (.of_forall fun n ↦ (hmono.measurable.comp (measurable_const_add _)).aestronglyMeasurable)
+      (.of_forall fun n ↦ ae_of_all _ fun _ _ ↦ hn _) intervalIntegrable_const
+      (ae_of_all _ fun v _ ↦ hL.comp (tendsto_atTop_add_const_right _ v
+        tendsto_natCast_atTop_atTop))
+  have hF0 : ∫ a, (∫ v in (0 : ℝ)..a, h v) ∂η = L * ∫ a, a ∂η := by
+    rw [tendsto_nhds_unique (tendsto_const_nhds.congr fun n ↦ (hF n).symm) hlim,
+      integral_mul_const, mul_comm]
+  have hFneg (a : ℝ) (ha : a ≤ 0) : ∫ v in (0 : ℝ)..a, h v = 0 := by
+    rw [intervalIntegral.integral_symm, intervalIntegral.integral_of_le ha,
+      integral_Ioc_eq_integral_Ioo, setIntegral_eq_zero_of_forall_eq_zero fun v (hv : v ∈ Ioo a 0) ↦
+        hneg v hv.2,
+      neg_zero]
+  have hFnn (a : ℝ) : 0 ≤ ∫ v in (0 : ℝ)..a, h v := by
+    rcases le_total a 0 with ha | ha
+    · rw [hFneg a ha]
+    · exact intervalIntegral.integral_nonneg ha fun _ _ ↦ h0 _
+  have hL0 : 0 ≤ L := (h0 0).trans (le_ciSup hbdd 0)
+  rcases hL0.eq_or_lt with hL0 | hL0
+  · exact le_antisymm ((le_ciSup hbdd v).trans_eq hL0.symm) (h0 v)
+  have hE : ∫ x, x ∂η = 0 :=
+    hmean.antisymm (nonneg_of_mul_nonneg_right (hF0 ▸ integral_nonneg hFnn) hL0)
+  have hFae : ∀ᵐ a ∂η, ∫ v in (0 : ℝ)..a, h v = 0 := by
+    have hi0 := hprim 0
+    simp only [zero_add] at hi0
+    exact (integral_eq_zero_iff_of_nonneg hFnn hi0).1 (by rw [hF0, hE, mul_zero])
+  -- the steps exceed some `δ > 0` with positive probability
+  obtain ⟨δ, hδ, hfreq⟩ : ∃ δ > 0, ∃ᵐ x ∂η, δ < x := by
+    by_contra! hcon
+    refine hne ?_
+    have hle : ∀ᵐ x ∂η, x ≤ 0 := by
+      have := ae_all_iff.2 fun n : ℕ ↦ hcon (1 / ((n : ℝ) + 1)) (by positivity)
+      filter_upwards [this] with x hx
+      exact ge_of_tendsto' tendsto_one_div_add_atTop_nhds_zero_nat hx
+    have h2 := (integral_eq_zero_iff_of_nonneg_ae (f := fun x : ℝ ↦ -x)
+      (hle.mono fun x hx ↦ neg_nonneg.2 hx) hi.neg).1 (by rw [integral_neg, hE, neg_zero])
+    exact h2.mono fun x hx ↦ neg_eq_zero.1 hx
+  -- so the zeros of `h` spread from `0` in steps of `δ`
+  have hz (n : ℕ) : h (n * δ) = 0 := by
+    induction n with
+    | zero =>
+      obtain ⟨a, ha, hFa⟩ := (hfreq.and_eventually hFae).exists
+      have h2 : a * h 0 ≤ ∫ v in (0 : ℝ)..a, h v := by
+        have := intervalIntegral.integral_mono_on (hδ.trans ha).le
+          (intervalIntegrable_const (c := h 0)) (hii 0 a) fun v hv ↦ hmono hv.1
+        simpa using this
+      rw [Nat.cast_zero, zero_mul]
+      exact le_antisymm (nonpos_of_mul_nonpos_right (h2.trans_eq hFa) (hδ.trans ha)) (h0 0)
+    | succ n ih =>
+      have h2 : ∀ᵐ a ∂η, h (n * δ + a) = 0 :=
+        (integral_eq_zero_iff_of_nonneg (fun _ ↦ h0 _) (hhi _)).1
+          (by rw [← hstep _ (by positivity), ih])
+      obtain ⟨a, ha, hha⟩ := (hfreq.and_eventually h2).exists
+      refine le_antisymm (hha ▸ hmono ?_) (h0 _)
+      push_cast
+      linarith
+  obtain ⟨n, hn'⟩ := exists_nat_ge (v / δ)
+  exact le_antisymm (hz n ▸ hmono ((div_le_iff₀ hδ).1 hn')) (h0 v)
+
+variable {Y : ℕ → Ω → ℝ}
+
+/-- **Ruin is certain for a random walk whose gains have mean at most zero.** Let the period results
+`Yₖ` be i.i.d. and integrable with `𝔼 Y₀ ≤ 0`, and not almost surely zero. Then for every initial
+capital `u` the surplus `u + ∑_{k<n} Yₖ` is almost surely negative at some time. -/
+theorem ae_exists_surplus_neg (hY : ∀ k, Measurable (Y k)) (hindep : iIndepFun Y P)
+    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hint : Integrable (Y 0) P)
+    (hmean : ∫ ω, Y 0 ω ∂P ≤ 0) (hne : ¬ Y 0 =ᵐ[P] 0) (u : ℝ) :
+    ∀ᵐ ω ∂P, ∃ n, surplus u Y n ω < 0 := by
+  set η := P.map (Y 0) with hη
+  have : IsProbabilityMeasure η :=
+    (Measure.isProbabilityMeasure_map_iff (hY 0).aemeasurable).2 inferInstance
+  set A : ℝ → Set (ℕ → ℝ) := fun v ↦ {y | ∀ n, 0 ≤ v + ∑ k ∈ Finset.range n, y k} with hA
+  have hAm (v : ℝ) : MeasurableSet (A v) := by
+    simp only [hA, ofPred_forall]
+    exact MeasurableSet.iInter fun n ↦ measurableSet_le measurable_const (by fun_prop)
+  have hlaw : P.map (fun ω k ↦ Y k ω) = Measure.infinitePi fun _ : ℕ ↦ η := by
+    rw [(iIndepFun_iff_map_fun_eq_infinitePi_map hY).1 hindep]
+    exact congrArg _ (funext fun k ↦ (hident k).map_eq)
+  have h : (Measure.infinitePi fun _ : ℕ ↦ η).real (A u) = 0 := by
+    refine eq_zero_of_firstStep (η := η) (h := fun v ↦ (Measure.infinitePi fun _ ↦ η).real (A v))
+      ?_ ?_ ?_ (fun a b hab ↦ measureReal_mono fun y hy n ↦ (hy n).trans (by gcongr))
+      (fun _ ↦ measureReal_nonneg) (fun _ ↦ measureReal_le_one) (fun v hv ↦ ?_)
+      (fun v hv ↦ infinitePi_real_forall_nonneg_step η hv) u
+    · exact (integrable_map_measure aestronglyMeasurable_id (hY 0).aemeasurable).2 hint
+    · rwa [hη, integral_map (f := fun x : ℝ ↦ x) (hY 0).aemeasurable
+        measurable_id.aestronglyMeasurable]
+    · rwa [hη, ae_map_iff (hY 0).aemeasurable (measurableSet_singleton 0)]
+    · have : A v = ∅ := eq_empty_of_forall_notMem fun y hy ↦ hv.not_ge (by simpa using hy 0)
+      simp only [this, measureReal_empty]
+  rw [← hlaw, map_measureReal_apply (measurable_pi_iff.2 hY) (hAm u),
+    measureReal_eq_zero_iff] at h
+  exact measure_mono_null (show {ω | ∃ n, surplus u Y n ω < 0}ᶜ ⊆ (fun ω k ↦ Y k ω) ⁻¹' A u from
+    fun ω hω n ↦ not_lt.1 fun hn ↦ hω ⟨n, hn⟩) h
+
+/-- **Ruin is certain for a process with independent stationary increments whose gains have mean at
+most zero.** Let `S` have independent increments, and for one time `t` let the increments over the
+periods `[kt, (k+1)t]` have the law of `S_t − S_0`, which is integrable with mean at most zero and
+not almost surely zero. Then for every `u` the surplus `u + S − S_0` is almost surely negative at
+some time. No regularity of the paths is used. -/
+theorem ae_exists_add_sub_neg {S : ℝ≥0 → Ω → ℝ} (hS : ∀ t, Measurable (S t))
+    (hindep : HasIndepIncrements S P) (t : ℝ≥0)
+    (hstat : ∀ k : ℕ, IdentDistrib (S ((k + 1) * t) - S (k * t)) (S t - S 0) P P)
+    (hint : Integrable (S t - S 0) P) (hmean : ∫ ω, (S t ω - S 0 ω) ∂P ≤ 0)
+    (hne : ¬ S t =ᵐ[P] S 0) (u : ℝ) :
+    ∀ᵐ ω ∂P, ∃ s, u + (S s ω - S 0 ω) < 0 := by
+  have hm : Monotone fun k : ℕ ↦ (k : ℝ≥0) * t := fun a b hab ↦ by dsimp only; gcongr
+  set Y : ℕ → Ω → ℝ := fun k ω ↦ S ((k + 1 : ℕ) * t) ω - S (k * t) ω with hY
+  have hY0 : Y 0 = S t - S 0 := by ext ω; simp [hY]
+  have hYk (k : ℕ) : Y k = S ((k + 1) * t) - S (k * t) := by ext ω; simp [hY]
+  have h := ae_exists_surplus_neg (Y := Y) (fun k ↦ (hS _).sub (hS _)) (hindep.nat hm)
+    (fun k ↦ by rw [hYk, hY0]; exact hstat k) (hY0 ▸ hint) (by rw [hY0]; exact hmean)
+    (by rw [hY0]; exact fun h ↦ hne (h.mono fun ω hω ↦ sub_eq_zero.1 hω)) u
+  filter_upwards [h] with ω ⟨n, hω⟩
+  have hsum : ∑ k ∈ Finset.range n, Y k ω = S (n * t) ω - S 0 ω :=
+    (Finset.sum_range_sub (fun k : ℕ ↦ S (k * t) ω) n).trans (by simp)
+  exact ⟨n * t, by rwa [surplus, hsum] at hω⟩
+
+end Certain
 
 end MathFinLib

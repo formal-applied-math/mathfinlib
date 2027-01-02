@@ -162,6 +162,7 @@ public import MathFinLibExamples.Applications.ShadowRateBond
 public import MathFinLibExamples.Applications.SharedNoiseWeights
 public import MathFinLibExamples.Applications.ShiftedCIRCurve
 public import MathFinLibExamples.Applications.ShortSaleBan
+public import MathFinLibExamples.Applications.SkipFreeRuin
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
 public import MathFinLibExamples.Applications.SquareRootAbsorption
@@ -618,6 +619,8 @@ Each application states what the library supplies and what it does not.
   how it changes the seller's price of a claim.
 * `Applications.ShoutOrWait`: when the rate is at most the dividend yield, the right to choose the
   date of a shout adds nothing to the put struck today, and waiting to a fixed date loses value.
+* `Applications.SkipFreeRuin`: the ruin probability `e^{−R(u+1)}` of an insurer that loses at most
+  one unit in a period.
 * `Applications.SmileView`: an investor with exponential utility and a view of the joint law of an
   index and its volatility index trades three option smiles. The best portfolio is given by the
   Schrödinger potentials of the calibrated law closest to the view, and it is worth their relative

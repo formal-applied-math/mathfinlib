@@ -9194,6 +9194,28 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FractionalKernel.exists_sum_integral_sq_le
 
+/-! ### The exact ruin probability, and certain ruin (2027-01-02) -/
+
+/-- info: 'MathFinLib.measureReal_ruin_eq_div' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measureReal_ruin_eq_div
+
+/-- info: 'MathFinLib.measureReal_ruin_surplus_eq_div' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measureReal_ruin_surplus_eq_div
+
+/-- info: 'MathFinLib.ae_exists_surplus_neg' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ae_exists_surplus_neg
+
+/-- info: 'MathFinLib.ae_exists_add_sub_neg' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ae_exists_add_sub_neg
+
 /-! ### The exponential ruin bound (2026-12-23) -/
 
 /-- info: 'MeasureTheory.Supermartingale.measure_exists_le_le' depends on axioms:

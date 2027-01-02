@@ -143,13 +143,13 @@ theorem barrier_pos : 0 < M.barrier := by
 noncomputable def innerDenom : ℝ :=
   M.posRoot * Real.exp (M.posRoot * M.barrier) - M.negRoot * Real.exp (M.negRoot * M.barrier)
 
-/-- The function `F(x) = (e^{r₁x} - e^{r₂x}) / (r₁e^{r₁b*} - r₂e^{r₂b*})`, which is the value below
-the barrier. -/
+/-- The function `F(x) = (e^{r₁x} - e^{r₂x}) / (r₁e^{r₁b*} - r₂e^{r₂b*})`, which is the value for
+`0 ≤ x ≤ b*`. -/
 noncomputable def innerValue (x : ℝ) : ℝ :=
   (Real.exp (M.posRoot * x) - Real.exp (M.negRoot * x)) / M.innerDenom
 
-/-- The closed form of the value: `(e^{r₁x} - e^{r₂x}) / (r₁e^{r₁b*} - r₂e^{r₂b*})` up to the
-barrier `b*`, and `μ/α + x - b*` above it. -/
+/-- The closed form of the value for `x ≥ 0`: `(e^{r₁x} - e^{r₂x}) / (r₁e^{r₁b*} - r₂e^{r₂b*})` up to
+the barrier `b*`, and `μ/α + x - b*` above it. For `x < 0` it is negative and is not the value. -/
 noncomputable def barrierValue (x : ℝ) : ℝ :=
   if x ≤ M.barrier then M.innerValue x else M.drift / M.discount + x - M.barrier
 
@@ -302,7 +302,8 @@ noncomputable def Strategy.value (L : M.Strategy 𝓕 W x) (P : Measure Ω) : �
   ∫⁻ ω, ∫⁻ s, ENNReal.ofReal (Real.exp (-(M.discount * s))) ∂(L.pay ω).measure ∂P
 
 variable (M) in
-/-- The value of de Finetti's problem: the supremum of the expected discounted dividends. -/
+/-- The value of de Finetti's problem: the supremum of the expected discounted dividends.
+If `x < 0` and some path starts at `0`, there is no strategy, and the supremum is `0`. -/
 noncomputable def value (𝓕 : Filtration ℝ≥0 mΩ) (W : ℝ≥0 → Ω → ℝ) (P : Measure Ω) (x : ℝ) :
     ℝ≥0∞ := ⨆ L : M.Strategy 𝓕 W x, L.value P
 

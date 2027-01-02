@@ -6017,18 +6017,18 @@ attribute [blueprint "def:market-beta"
 
 attribute [blueprint "thm:complete-market-optimal-wealth"
   (title := "The martingale method: optimal terminal wealth in a complete market")
-  (statement := /-- Let a bank account with the rate $\rho$ and as many stocks as Brownian motions
-  with continuous paths have predictable coefficients on the filtration of the Brownian motions with
-  the null sets added, prices without zeros, and a volatility matrix that is invertible at almost
-  every time and path. Let $\theta$ be the market price of risk, let $H>0$ satisfy $H_0=1$ and
-  $dH=-H(\rho\,dt+\theta\cdot dB)$ on $[0,T]$, and let $U$ be an Inada utility with inverse
-  marginal utility $I$, such that $H_TI(yH_T)$ and $U(I(yH_T))$ are integrable for every $y>0$.
-  For every capital $x>0$ exactly one $y>0$ satisfies $E[H_TI(yH_T)]=x$. Some self-financing
-  portfolio from $x$ with nonnegative wealth has the terminal wealth $I(yH_T)$, and its expected
-  utility $E[U(I(yH_T))]$ is the largest among all such portfolios from $x$. The process $H$
-  exists when $\rho$ is integrable and $\theta$ square integrable in time
-  (`MartingaleMethod.exists_isStatePriceDensity`), for example for bounded coefficients with one
-  stock whose volatility is bounded away from $0$. -/)]
+  (statement := /-- Let finitely many Brownian motions have continuous paths, and let information be their filtration
+  with the null sets added. A market has a bank account with the rate $\rho$ and as many stocks as
+  Brownian motions. The account and the prices are predictable and have no zeros, and the volatility
+  matrix is predictable and invertible at almost every time and path. Let $\theta$ be a predictable
+  market price of risk, let $H>0$ satisfy $H_0=1$ and $dH=-H(\rho\,dt+\theta\cdot dB)$ on $[0,T]$,
+  and let $U$ be an Inada utility with inverse marginal utility $I$, such that $H_TI(yH_T)$ and
+  $U(I(yH_T))$ are integrable for every $y>0$. For every capital $x>0$ exactly one $y>0$ satisfies
+  $E[H_TI(yH_T)]=x$. Some self-financing portfolio from $x$ with nonnegative wealth has the terminal
+  wealth $I(yH_T)$, and its expected utility $E[U(I(yH_T))]$ is the largest among all such
+  portfolios from $x$. The process $H$ exists when $\rho$ is predictable and integrable in time and
+  $\theta$ is square integrable in time (`MartingaleMethod.exists_isStatePriceDensity`), for example
+  for bounded predictable coefficients with one stock whose volatility is bounded away from $0$. -/)]
   MathFinLib.MartingaleMethod.exists_optimal_terminal_wealth
 
 attribute [blueprint "thm:kelly-criterion"

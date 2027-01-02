@@ -13496,6 +13496,30 @@
   "label": "thm:seller-price-process",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/SellerPriceProcess.lean"},
+ {"uses": ["def:covariance", "thm:kkt-sufficiency", "def:portfolio-variance"],
+  "title": "The two-fund theorem",
+  "text":
+  "Let the covariance matrix of the square-integrable returns $R_i$ be positive\n  definite, and let $w_1$, $w_2$ have the least variance among the fully invested portfolios with\n  expected returns $m_1 \\ne m_2$. The fully invested portfolio of least variance with expected return\n  $m$ is $w_1 + \\frac{m - m_1}{m_2 - m_1}(w_2 - w_1)$, for every $m$, and there is no other. Short\n  positions are allowed.",
+  "name": "MathFinLib.isMinOn_variance_iff_eq_two_fund",
+  "module": "MathFinLib.Choice.Portfolio.MarkowitzLagrangian",
+  "line": 454,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:two-fund",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean"},
+ {"uses": [],
+  "title": "The smoothing estimate for the Zakai equation",
+  "text":
+  "Let $T_\\varepsilon\\mu$ be the convolution of a finite signed measure $\\mu$ with\n  a Gaussian density of variance $\\varepsilon$, and $J^\\varepsilon(\\mu)$ the drift of\n  $\\|T_\\varepsilon\\zeta\\|^2$ along the Zakai equation at $\\zeta=\\mu$. If $b$ and $\\sigma$ are\n  bounded and Lipschitz and $g$ is bounded and measurable, then\n  $J^\\varepsilon(\\mu)\\le M\\,\\|T_\\varepsilon|\\mu|\\|^2$ for every $\\varepsilon>0$. The constant $M$\n  depends on the dimension, the two Lipschitz constants and the bound of $g$, and not on\n  $\\varepsilon$. The estimate is that of Kurtz and Xiong, as used by Calvia and Ferrari in\n  Proposition 4.4.",
+  "name": "MathFinLib.zakaiForm_le",
+  "module": "MathFinLib.Probability.Filtering.KernelEstimate",
+  "line": 455,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:zakai-smoothing-estimate",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Filtering/KernelEstimate.lean"},
  {"uses":
   ["def:brownian-natural-filtration",
    "def:brownian-motion",
@@ -13521,39 +13545,15 @@
   "title":
   "The martingale method: optimal terminal wealth in a complete market",
   "text":
-  "Let a bank account with the rate $\\rho$ and as many stocks as Brownian motions\n  with continuous paths have predictable coefficients on the filtration of the Brownian motions with\n  the null sets added, prices without zeros, and a volatility matrix that is invertible at almost\n  every time and path. Let $\\theta$ be the market price of risk, let $H>0$ satisfy $H_0=1$ and\n  $dH=-H(\\rho\\,dt+\\theta\\cdot dB)$ on $[0,T]$, and let $U$ be an Inada utility with inverse\n  marginal utility $I$, such that $H_TI(yH_T)$ and $U(I(yH_T))$ are integrable for every $y>0$.\n  For every capital $x>0$ exactly one $y>0$ satisfies $E[H_TI(yH_T)]=x$. Some self-financing\n  portfolio from $x$ with nonnegative wealth has the terminal wealth $I(yH_T)$, and its expected\n  utility $E[U(I(yH_T))]$ is the largest among all such portfolios from $x$. The process $H$\n  exists when $\\rho$ is integrable and $\\theta$ square integrable in time\n  (`MartingaleMethod.exists_isStatePriceDensity`), for example for bounded coefficients with one\n  stock whose volatility is bounded away from $0$.",
+  "Let finitely many Brownian motions have continuous paths, and let information be their filtration\n  with the null sets added. A market has a bank account with the rate $\\rho$ and as many stocks as\n  Brownian motions. The account and the prices are predictable and have no zeros, and the volatility\n  matrix is predictable and invertible at almost every time and path. Let $\\theta$ be a predictable\n  market price of risk, let $H>0$ satisfy $H_0=1$ and $dH=-H(\\rho\\,dt+\\theta\\cdot dB)$ on $[0,T]$,\n  and let $U$ be an Inada utility with inverse marginal utility $I$, such that $H_TI(yH_T)$ and\n  $U(I(yH_T))$ are integrable for every $y>0$. For every capital $x>0$ exactly one $y>0$ satisfies\n  $E[H_TI(yH_T)]=x$. Some self-financing portfolio from $x$ with nonnegative wealth has the terminal\n  wealth $I(yH_T)$, and its expected utility $E[U(I(yH_T))]$ is the largest among all such\n  portfolios from $x$. The process $H$ exists when $\\rho$ is predictable and integrable in time and\n  $\\theta$ is square integrable in time (`MartingaleMethod.exists_isStatePriceDensity`), for example\n  for bounded predictable coefficients with one stock whose volatility is bounded away from $0$.",
   "name": "MathFinLib.MartingaleMethod.exists_optimal_terminal_wealth",
   "module": "MathFinLib.Choice.Portfolio.MartingaleMethod",
-  "line": 452,
+  "line": 457,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:complete-market-optimal-wealth",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MartingaleMethod.lean"},
- {"uses": ["def:covariance", "thm:kkt-sufficiency", "def:portfolio-variance"],
-  "title": "The two-fund theorem",
-  "text":
-  "Let the covariance matrix of the square-integrable returns $R_i$ be positive\n  definite, and let $w_1$, $w_2$ have the least variance among the fully invested portfolios with\n  expected returns $m_1 \\ne m_2$. The fully invested portfolio of least variance with expected return\n  $m$ is $w_1 + \\frac{m - m_1}{m_2 - m_1}(w_2 - w_1)$, for every $m$, and there is no other. Short\n  positions are allowed.",
-  "name": "MathFinLib.isMinOn_variance_iff_eq_two_fund",
-  "module": "MathFinLib.Choice.Portfolio.MarkowitzLagrangian",
-  "line": 454,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:two-fund",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/MarkowitzLagrangian.lean"},
- {"uses": [],
-  "title": "The smoothing estimate for the Zakai equation",
-  "text":
-  "Let $T_\\varepsilon\\mu$ be the convolution of a finite signed measure $\\mu$ with\n  a Gaussian density of variance $\\varepsilon$, and $J^\\varepsilon(\\mu)$ the drift of\n  $\\|T_\\varepsilon\\zeta\\|^2$ along the Zakai equation at $\\zeta=\\mu$. If $b$ and $\\sigma$ are\n  bounded and Lipschitz and $g$ is bounded and measurable, then\n  $J^\\varepsilon(\\mu)\\le M\\,\\|T_\\varepsilon|\\mu|\\|^2$ for every $\\varepsilon>0$. The constant $M$\n  depends on the dimension, the two Lipschitz constants and the bound of $g$, and not on\n  $\\varepsilon$. The estimate is that of Kurtz and Xiong, as used by Calvia and Ferrari in\n  Proposition 4.4.",
-  "name": "MathFinLib.zakaiForm_le",
-  "module": "MathFinLib.Probability.Filtering.KernelEstimate",
-  "line": 455,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:zakai-smoothing-estimate",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Filtering/KernelEstimate.lean"},
  {"uses":
   ["def:state-price-pricing",
    "def:market",

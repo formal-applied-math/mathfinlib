@@ -59,7 +59,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 /-- **The best expected log utility is `log x + (r + θ² / 2) T`** with `θ = (m - r) / σ`, among the
 self-financing portfolios in the bank account and the stock with nonnegative wealth from the capital
 `x`, and it is attained. A portfolio whose terminal wealth is zero with positive probability has the
-expected utility `-∞`. -/
+expected utility `-∞`. Here `σ ≠ 0`, `S₀ ≠ 0` and `x > 0`, the Brownian motion has continuous paths,
+and information is its filtration with the null sets added. -/
 theorem isGreatest_expected_log_wealth (hW : IsFilteredPreBrownian W ℱ μ)
     (hWm : ∀ t, Measurable (W t)) (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hσ : σ ≠ 0) (hS₀ : S₀ ≠ 0)
     (hx : 0 < x) (T : ℝ≥0) :

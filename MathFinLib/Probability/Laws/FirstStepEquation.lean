@@ -48,7 +48,8 @@ open Filter MeasureTheory ProbabilityTheory Set Topology
 Pairwise independence of the steps is enough. -/
 theorem tendsto_sum_range_atTop {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {Y : ℕ → Ω → ℝ} (hindep : Pairwise fun i j ↦ IndepFun (Y i) (Y j) P)
-    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hint : Integrable (Y 0) P) (hmean : 0 < ∫ ω, Y 0 ω ∂P) :
+    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hint : Integrable (Y 0) P)
+    (hmean : 0 < ∫ ω, Y 0 ω ∂P) :
     ∀ᵐ ω ∂P, Tendsto (fun n ↦ ∑ k ∈ Finset.range n, Y k ω) atTop atTop := by
   filter_upwards [strong_law_ae_real Y hint hindep hident] with ω hω
   refine (Tendsto.pos_mul_atTop hmean hω tendsto_natCast_atTop_atTop).congr' ?_

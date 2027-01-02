@@ -141,8 +141,8 @@ the mean. -/
 theorem isArrivalCount_arrivalCount_of_iid (hint : Integrable (ξ 0) μ)
     (hpos : 0 < ∫ ω, ξ 0 ω ∂μ) (hind : Pairwise fun i j ↦ IndepFun (ξ i) (ξ j) μ)
     (hid : ∀ i, IdentDistrib (ξ i) (ξ 0) μ μ) (h0 : ∀ᵐ ω ∂μ, 0 ≤ ξ 0 ω) :
-    IsArrivalCount ξ (arrivalCount ξ) μ := by
-  exact isArrivalCount_arrivalCount_of_tendsto
+    IsArrivalCount ξ (arrivalCount ξ) μ :=
+  isArrivalCount_arrivalCount_of_tendsto
     (ae_all_iff.2 fun i ↦ (hid i).symm.ae_mem_snd measurableSet_Ici h0)
     (tendsto_sum_range_atTop hind hid hint hpos)
 

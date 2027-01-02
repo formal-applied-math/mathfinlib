@@ -69,7 +69,8 @@ Not proved in this file or in `OUSemigroupGenerator.lean`: the generator as a li
 `(P_t f - f)/t → Lf`; Dynkin's formula in expectation, `P_t f(x) - f(x) = ∫₀ᵗ P_s (Lf)(x) ds`;
 the moment ladder `d/dt 𝔼[Xⁿ] = -nκ·𝔼[Xⁿ] + (σ²/2)·n(n-1)·𝔼[Xⁿ⁻²]` beyond its first two rungs
 (the monomials are unbounded, and the derivative results assume a bounded payoff); and the
-`L²(π)` theory.
+`L²(π)` theory. `PolynomialMoments.lean` proves Dynkin's formula for polynomials and the whole
+ladder, for a given solution of the stochastic differential equation.
 
 ## References
 

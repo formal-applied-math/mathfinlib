@@ -46,7 +46,8 @@ This file proves the eigenidentities by induction on `Polynomial.hermite_succ`
   `P_t f = Σ c_n e^{-λ_n t} φ_n` (eq. 14.17) and the bound
   `Var_π(P_t f) ≤ e^{-2κt} Var_π(f)` (`OUHermiteExpansion.lean`).
 * **Not here:** that `ouGen` is the OU process's infinitesimal generator (it is defined as the
-  polynomial operator above; no process appears in this file); self-adjointness of the
+  polynomial operator above; no process appears in this file, and `PolynomialMoments.lean` proves
+  Dynkin's formula with it on polynomials); self-adjointness of the
   generator against the stationary law (Calc 14.13's pairing, eq. 14.18) and its spectrum,
   the general-diffusion no-flux statement (only the Gaussian instance is proved), the
   swirl as a stochastic process, and the Laguerre/Jacobi rows of the Pearson table
@@ -94,8 +95,8 @@ open Polynomial Matrix
 `L p = -(κ • X) * p.derivative + (σ²/2) • p.derivative.derivative` — drift term `-κx·p'`
 plus diffusion term `(σ²/2)·p''`. Polynomial algebra only: on `Polynomial ℝ` this map is
 triangular degree by degree (the drift preserves degree, the diffusion lowers it by two; not
-stated as a lemma here) — which is why the chapter's polynomial moment ladder (not formalized
-here) sees its diagonal eigenvalues before any eigenvectors exist. -/
+stated as a lemma here) — which is why the chapter's polynomial moment ladder
+(`PolynomialMoments.lean`) sees its diagonal eigenvalues before any eigenvectors exist. -/
 noncomputable def ouGen (κ σ : ℝ) (p : Polynomial ℝ) : Polynomial ℝ :=
   -(κ • Polynomial.X) * p.derivative + (σ ^ 2 / 2) • p.derivative.derivative
 
@@ -240,7 +241,7 @@ theorem ouGen_comp_smulX (κ σ s : ℝ) (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ
 /-- **The scaled eigenidentity, polynomial level (Calc 14.14 / Pearson-table OU row).**
 At the stationary scale `s² = σ²/2κ`, the generator maps the scaled Hermite polynomial
 `q_n = He_n(x/s)` to `-(nκ) • q_n`. The eigenvalue is `-nκ` — the OU row of the
-eigenvalue table, and the diagonal of the chapter's moment ladder (not formalized here). -/
+eigenvalue table, and the diagonal of the chapter's moment ladder (`PolynomialMoments.lean`). -/
 theorem ouGen_scaledHermite {κ σ s : ℝ} (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2)
     (n : ℕ) :
     ouGen κ σ (scaledHermite s n) = (-(n : ℝ) * κ) • scaledHermite s n := by

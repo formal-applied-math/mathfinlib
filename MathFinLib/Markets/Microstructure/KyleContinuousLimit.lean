@@ -58,7 +58,8 @@ is known, because `φ_0 → 1` and `Σ_0 = σ_v²`. The functions `φ` and `α` 
 ## References
 
 * [A. S. Kyle, *Continuous Auctions and Insider Trading*][Kyle1985], Theorem 3, equations (4.8) to
-  (4.11), for the limits, and Theorem 4 with equations (5.6) to (5.11) for the convergence and `φ`.
+  (4.11), for the limits, Theorem 4 for the convergence, and equations (5.6) to (5.11) for `φ`. His
+  own proof of the convergence is in equations (5.12) to (5.17).
 
 ## Tags
 
@@ -227,10 +228,11 @@ private lemma alpha_mem_Icc (h : c.IsSolution σ_v σ_u Δt) (hv : 0 < σ_v) (hu
 end IsSolution
 
 /-- **Kyle's coefficients tend to those of the continuous equilibrium** (Kyle 1985, Theorem 4,
-without `δ`). Let the `N i` auctions have positive lengths with sum `1`, none longer than `m i → 0`,
-and let auction `n i` start at a time that tends to `t < 1`. Then the price impact tends to
-`σ_v / σ_u`, the error variance to `(1 - t) σ_v²`, the trading intensity to `σ_u / (σ_v (1 - t))`
-and the quadratic coefficient of the value function to `σ_u / (2 σ_v)`. -/
+without `δ` and without uniformity up to `t = 1`). Let the `N i` auctions have positive lengths with
+sum `1`, none longer than `m i → 0`, and let auction `n i` start at a time that tends to `t < 1`.
+Then the price impact tends to `σ_v / σ_u`, the error variance to `(1 - t) σ_v²`, the trading
+intensity to `σ_u / (σ_v (1 - t))` and the quadratic coefficient of the value function to
+`σ_u / (2 σ_v)`. -/
 theorem tendsto_of_mesh {ι : Type*} {l : Filter ι} {N : ι → ℕ} {c : ∀ i, KyleCoefficients (N i)}
     {Δt : ∀ i, Fin (N i) → ℝ} {m : ι → ℝ} {t : ℝ} (hv : 0 < σ_v) (hu : 0 < σ_u)
     (hc : ∀ i, (c i).IsSolution σ_v σ_u (Δt i)) (hΔ : ∀ i n, 0 < Δt i n)

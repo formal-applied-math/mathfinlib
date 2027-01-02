@@ -4485,8 +4485,9 @@ uniqueness among all Borel rules.
 The worked example `ThreeAuctionInsider.lean` computes the orders, the informed share of the order
 flow and the price impact in three auctions.
 
-The text of Kyle's paper was not available to us; the equations were compared with Çetin and Larsen
-(arXiv 2307.09392), Theorem 2.1. They have equal lengths, an equivalent pair of equations for `λ` and
+The equations were compared with Çetin and Larsen (arXiv 2307.09392), Theorem 2.1, because the text
+of Kyle's paper was not available at the time. The paper has since been read for the next entry: its
+section 5 names Theorem 2 as the sequential equilibrium. They have equal lengths, an equivalent pair of equations for `λ` and
 `Σ`, the condition `λ_n α_n < 1`, no equation for `δ`, and an insider who sees the past noise orders.
 
 Not proved: uniqueness for rules that are not affine in the current order flow, the continuous-time

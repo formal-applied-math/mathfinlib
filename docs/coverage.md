@@ -11867,15 +11867,17 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`. Corpus: 1742 �
 
 - `mf-constrained-portfolio-auxiliary-market`
   (`MathFinLib/Choice/Portfolio/ConstrainedAuxiliaryMarket.lean`) is Remark 8.1 and
-  Proposition 8.3 of Cvitanić and Karatzas (1992), without consumption. Fractions of wealth in a
-  set `K` have at most the wealth of the same fractions in the auxiliary market, which has the rate
-  `ρ + δ(v)` and the drifts `b + v + δ(v)`. The ratio of the two wealths is
-  `exp(∫ (δ(v) + ⟪π, v⟫) ds)` (`IsFractionWealth.ae_forall_auxiliary_eq`,
-  `IsFractionWealth.ae_forall_le_auxiliary`).
+  Proposition 8.3 of Cvitanić and Karatzas (1992), without consumption. Let
+  `δ(v) = sup_{p ∈ K} (−⟪p, v⟫)` (`constraintSupport`). Fractions of wealth in a set `K` have at most
+  the wealth of the same fractions in the auxiliary market, which has the rate `ρ + δ(v)` and the
+  drifts `b + v + δ(v)`. The ratio of the two wealths is `exp(∫ (δ(v) + ⟪π, v⟫) ds)`
+  (`IsFractionWealth.ae_forall_auxiliary_eq`, `IsFractionWealth.ae_forall_le_auxiliary`).
 - Fractions with `δ(v) + ⟪π₀, v⟫ = 0` have the same wealth in both markets
-  (`isFractionWealth_auxiliary_iff`). If they have at least the expected utility of a constrained
-  `π` in the auxiliary market, they have at least that of `π` in the original one, for every
-  utility that is nondecreasing on `(0, ∞)` (`IsFractionWealth.integral_utility_le_of_auxiliary`).
+  (`isFractionWealth_auxiliary_iff`). If they are in `K` and optimal in the auxiliary market, they
+  are optimal for the constrained problem, for every utility that is nondecreasing on `(0, ∞)`
+  (`isGreatest_integral_utility_of_auxiliary`).
+- For one stock with constant coefficients the wealth of a constant fraction is
+  `MertonPortfolio.fractionWealth` (`isFractionWealth_merton`).
 - Not proved: that a suitable `v` exists, and, for the logarithm, that the pointwise minimiser of
   `2δ(v) + |σ⁻¹(b − ρ + v)|²` is one. `thm:constrained-auxiliary-market` stays on the frontier with
   the entry in its `core` list.

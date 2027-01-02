@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3155 MathFinLib constants, 30 upstream). Citations
+corpus (3154 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -541,17 +541,13 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ConditionalLaws.rightValue
 
-/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.IsFractionWealth.ae_forall_auxiliary_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.isFractionWealth_auxiliary_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ConstrainedAuxiliaryMarket.IsFractionWealth.ae_forall_auxiliary_eq
+#print axioms MathFinLib.ConstrainedAuxiliaryMarket.isFractionWealth_auxiliary_iff
 
-/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.IsFractionWealth.ae_forall_le_auxiliary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.isGreatest_integral_utility_of_auxiliary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ConstrainedAuxiliaryMarket.IsFractionWealth.ae_forall_le_auxiliary
-
-/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.IsFractionWealth.integral_utility_le_of_auxiliary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ConstrainedAuxiliaryMarket.IsFractionWealth.integral_utility_le_of_auxiliary
+#print axioms MathFinLib.ConstrainedAuxiliaryMarket.isGreatest_integral_utility_of_auxiliary
 
 /-- info: 'MathFinLib.ContinuousMarket.Admissible' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

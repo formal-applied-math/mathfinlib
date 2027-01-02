@@ -35,6 +35,10 @@ that a barrier strategy attains it, is proved in
 ## Main definitions
 
 * `BrownianDividendModel`: the drift, the volatility and the discount rate.
+* `BrownianDividendModel.freeSurplus`, `BrownianDividendModel.Strategy.surplus`: the surplus
+  before and after dividends.
+* `BrownianDividendModel.IsAdmissiblePath`: a payment does not exceed the surplus, and nothing is
+  paid after ruin.
 * `BrownianDividendModel.Strategy`: dividend strategies adapted to a filtration.
 * `BrownianDividendModel.Strategy.value`: the expected discounted dividends of a strategy.
 * `BrownianDividendModel.value`: the supremum over all strategies.
@@ -53,7 +57,7 @@ that a barrier strategy attains it, is proved in
 
 * [K. Lindensjö and F. Lindskog, *Optimal dividends and capital injection under dividend
   restrictions*][LindensjoLindskog2020], Theorem 3.1 and (2.5), (3.2), (3.3), without a restriction
-  on the payments
+  on the payments. The paper leaves implicit that a payment does not exceed the surplus.
 * [M. Jeanblanc-Picqué and A. N. Shiryaev, *Optimization of the flow of
   dividends*][JeanblancShiryaev1995]
 * [S. E. Shreve, J. P. Lehoczky and D. P. Gaver, *Optimal consumption for general diffusions with
@@ -135,20 +139,19 @@ theorem barrier_pos : 0 < M.barrier := by
     (roots_sum_product M.two_mul_discount_div_pos.le).1
   nlinarith
 
+/-- The denominator `r₁e^{r₁b*} - r₂e^{r₂b*}`. -/
+noncomputable def innerDenom : ℝ :=
+  M.posRoot * Real.exp (M.posRoot * M.barrier) - M.negRoot * Real.exp (M.negRoot * M.barrier)
+
 /-- The function `F(x) = (e^{r₁x} - e^{r₂x}) / (r₁e^{r₁b*} - r₂e^{r₂b*})`, which is the value below
 the barrier. -/
 noncomputable def innerValue (x : ℝ) : ℝ :=
-  (Real.exp (M.posRoot * x) - Real.exp (M.negRoot * x))
-    / (M.posRoot * Real.exp (M.posRoot * M.barrier) - M.negRoot * Real.exp (M.negRoot * M.barrier))
+  (Real.exp (M.posRoot * x) - Real.exp (M.negRoot * x)) / M.innerDenom
 
 /-- The closed form of the value: `(e^{r₁x} - e^{r₂x}) / (r₁e^{r₁b*} - r₂e^{r₂b*})` up to the
 barrier `b*`, and `μ/α + x - b*` above it. -/
 noncomputable def barrierValue (x : ℝ) : ℝ :=
   if x ≤ M.barrier then M.innerValue x else M.drift / M.discount + x - M.barrier
-
-/-- The denominator `r₁e^{r₁b*} - r₂e^{r₂b*}`. -/
-noncomputable def innerDenom : ℝ :=
-  M.posRoot * Real.exp (M.posRoot * M.barrier) - M.negRoot * Real.exp (M.negRoot * M.barrier)
 
 lemma innerDenom_pos : 0 < M.innerDenom := by
   have h1 := mul_pos M.posRoot_pos (Real.exp_pos (M.posRoot * M.barrier))
@@ -176,7 +179,7 @@ lemma innerValue_barrier : M.innerValue M.barrier = M.drift / M.discount := by
   have h := M.sq_root_mul_exp_barrier
   have h1 := M.posRoot_eq
   have h2 := M.negRoot_eq
-  rw [innerValue, ← innerDenom, div_eq_div_iff hd.ne' M.discount_pos.ne', innerDenom]
+  rw [innerValue, div_eq_div_iff hd.ne' M.discount_pos.ne', innerDenom]
   generalize Real.exp (M.posRoot * M.barrier) = E₁ at h ⊢
   generalize Real.exp (M.negRoot * M.barrier) = E₂ at h ⊢
   linear_combination (-E₁) * h1 + E₂ * h2 + M.vol ^ 2 / 2 * h

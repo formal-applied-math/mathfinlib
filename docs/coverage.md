@@ -4541,7 +4541,7 @@ corpus goes from 1742 to 1743 entries, 1707 of them `full`.
 - **The problem.** The surplus is `x + μt + σW_t − D_t` with `x ≥ 0` and `μ, σ > 0`, and dividends are
   discounted at the rate `α > 0`. `W` has continuous paths and is a Brownian motion for a given
   filtration, which needs no further property. The dividends `D` are adapted, nondecreasing and
-  right-continuous. They never exceed the surplus, and nothing is paid after the surplus is negative.
+  right-continuous. No payment exceeds the surplus, and nothing is paid after the surplus is negative.
   Lumps are allowed at any time.
 - **No strategy is worth more than the formula** (`BrownianDividendModel.Strategy.value_le`). With the
   roots `r₂ < 0 < r₁` of `σ²r²/2 + μr = α` and `b* = log(r₂²/r₁²)/(r₁ − r₂)` it is

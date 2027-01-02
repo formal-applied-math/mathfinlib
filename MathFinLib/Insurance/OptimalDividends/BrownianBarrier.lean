@@ -137,7 +137,7 @@ private lemma exists_abs_le : ∃ K, 0 ≤ K ∧ ∀ y x, |x| ≤ y →
   have e1 : Real.exp (M.posRoot * x) ≤ E := Real.exp_le_exp.2 (by nlinarith)
   have e2 : Real.exp (M.negRoot * x) ≤ E := Real.exp_le_exp.2 (by nlinarith)
   have hF : |M.innerValue x| ≤ 1 / M.innerDenom * E := by
-    rw [innerValue, ← innerDenom, abs_div, abs_of_pos hd, one_div, ← div_eq_inv_mul]
+    rw [innerValue, abs_div, abs_of_pos hd, one_div, ← div_eq_inv_mul]
     refine div_le_div_of_nonneg_right (abs_le.2 ⟨?_, ?_⟩) hd.le
     · linarith [Real.exp_pos (M.posRoot * x)]
     · linarith [Real.exp_pos (M.negRoot * x)]
@@ -897,8 +897,8 @@ noncomputable def excess (x : ℝ) (W : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (�
   runMax (fun s ↦ M.barrier - M.freeSurplus x (W · ω) s) t
 
 variable (M) in
-/-- The first time at which the surplus after the payments `excess` is at most `0`. It is `0` then,
-if `x ≥ 0` and the path is continuous and starts at `0`. -/
+/-- The first time at which the surplus after the payments `excess` is at most `0`. The surplus
+is then exactly `0`, if `x ≥ 0` and the path is continuous and starts at `0`. -/
 noncomputable def emptyTime (x : ℝ) (W : ℝ≥0 → Ω → ℝ) : Ω → WithTop ℝ≥0 :=
   hittingAfter (fun t ω ↦ M.freeSurplus x (W · ω) t - M.excess x W t ω) (Iic 0) 0
 

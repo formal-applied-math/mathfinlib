@@ -30,6 +30,7 @@ of their price increments), so the transform is real-valued. The scalar theorem 
 
 * `martingaleTransform_real`: for `F = ℝ` the transform is `∑_{k<n} A_{k+1} * (M_{k+1} − M_k)`.
 * `martingaleTransform_succ`: a new period contributes its holding paired with the price increment.
+* `martingaleTransform_smul_add_smul`: the transform is linear in the strategy.
 * `integral_inner_sub_eq_zero`: a bounded `𝓖 s`-measurable weight `φ` against a martingale
   increment has zero mean, `∫ ⟪φ, N t − N s⟫ dμ = 0` for `s ≤ t`.
 * `stronglyAdapted_martingaleTransform`: the transform of an adapted sequence is adapted.

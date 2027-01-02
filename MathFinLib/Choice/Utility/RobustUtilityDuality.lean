@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Choice.Utility.UtilityDuality
 public import MathFinLib.Pricing.FTAP.SuperhedgingPolar
-import MathFinLib.Probability.Analysis.ConvexCombinationLimit
+public import MathFinLib.Probability.Analysis.ConvexCombinationLimit
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
@@ -64,8 +64,6 @@ functional is `E[Z V(y h / Z)]`, and this is jointly convex in `(Z, h)`.
 * `isPriorSet_singleton`, `robustUtilityValue_singleton`, `robustDualValue_singleton`: one prior.
 * `IsUtilityDualPair.of_absolutelyContinuous`, `IsUtilityDualPair.of_equivalent`: a dual pair for
   `P` gives a dual pair for each finite `Q ≪ P`; if `Q` is equivalent to `P`, with the same `C`.
-* `exists_convexHull_prodMk_tendsto_ae_of_integral_le`: convex combinations of the tails of two
-  sequences, with the same weights, that converge almost everywhere.
 
 ## References
 
@@ -369,42 +367,6 @@ private theorem IsDensitySet.mix {𝒵 : Set (Ω → ℝ)} (h𝒵 : IsDensitySet
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       field_simp
       ring
-
-/-- **Convergent convex combinations of two sequences at once.** Let `f n` and `g n` be nonnegative
-random variables with bounded integrals, for a finite measure. Then there are convex combinations of
-the pairs `(f n, g n), (f (n + 1), g (n + 1)), …`, with the same weights for `f` and `g`, both parts
-of which converge almost everywhere. This is the case of one sequence, on the sum of two copies of
-the space. -/
-theorem exists_convexHull_prodMk_tendsto_ae_of_integral_le [IsFiniteMeasure P] {f g : ℕ → Ω → ℝ}
-    {b c : ℝ} (hf0 : ∀ n, 0 ≤ᵐ[P] f n) (hg0 : ∀ n, 0 ≤ᵐ[P] g n) (hf : ∀ n, Integrable (f n) P)
-    (hg : ∀ n, Integrable (g n) P) (hfb : ∀ n, ∫ ω, f n ω ∂P ≤ b) (hgc : ∀ n, ∫ ω, g n ω ∂P ≤ c) :
-    ∃ (F G : ℕ → Ω → ℝ) (V W : Ω → ℝ),
-      (∀ n, (F n, G n) ∈ convexHull ℝ (range fun m ↦ (f (n + m), g (n + m)))) ∧
-      (∀ᵐ ω ∂P, Tendsto (fun n ↦ F n ω) atTop (𝓝 (V ω))) ∧
-        ∀ᵐ ω ∂P, Tendsto (fun n ↦ G n ω) atTop (𝓝 (W ω)) := by
-  have hl : MeasurableEmbedding (Sum.inl : Ω → Ω ⊕ Ω) :=
-    ⟨Sum.inl_injective, measurable_inl, fun _ hs ↦ hs.inl_image⟩
-  have hr : MeasurableEmbedding (Sum.inr : Ω → Ω ⊕ Ω) :=
-    ⟨Sum.inr_injective, measurable_inr, fun _ hs ↦ hs.inr_image⟩
-  have hi (n) : Integrable (Sum.elim (f n) (g n)) (P.map Sum.inl) ∧
-      Integrable (Sum.elim (f n) (g n)) (P.map Sum.inr) :=
-    ⟨hl.integrable_map_iff.2 (hf n), hr.integrable_map_iff.2 (hg n)⟩
-  obtain ⟨k, W, hk, -, -, hlim⟩ := exists_convexHull_tendsto_ae_of_integral_le
-    (μ := P.map Sum.inl + P.map Sum.inr) (f := fun n ↦ Sum.elim (f n) (g n)) (C := b + c)
-    (fun n ↦ ae_add_measure_iff.2 ⟨hl.ae_map_iff.2 (hf0 n), hr.ae_map_iff.2 (hg0 n)⟩)
-    (fun n ↦ (hi n).1.add_measure (hi n).2)
-    (fun n ↦ by
-      rw [integral_add_measure (hi n).1 (hi n).2, hl.integral_map, hr.integral_map]
-      exact add_le_add (hfb n) (hgc n))
-  have hlim' := ae_add_measure_iff.1 hlim
-  refine ⟨fun n ↦ k n ∘ Sum.inl, fun n ↦ k n ∘ Sum.inr, W ∘ Sum.inl, W ∘ Sum.inr, fun n ↦ ?_,
-    hl.ae_map_iff.1 hlim'.1, hr.ae_map_iff.1 hlim'.2⟩
-  have hc : Convex ℝ {k : Ω ⊕ Ω → ℝ | (k ∘ Sum.inl, k ∘ Sum.inr) ∈
-      convexHull ℝ (range fun m ↦ (f (n + m), g (n + m)))} :=
-    fun _ hk _ hl _ _ hs ht hst ↦ convex_convexHull ℝ _ hk hl hs ht hst
-  refine convexHull_min ?_ hc (hk n)
-  rintro _ ⟨m, rfl⟩
-  exact subset_convexHull ℝ _ ⟨m, rfl⟩
 
 /-! ### The bounded robust dual problem -/
 

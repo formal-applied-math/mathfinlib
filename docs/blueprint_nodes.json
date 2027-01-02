@@ -7897,7 +7897,7 @@
   "For a martingale $M$ and a bounded predictable $A$ on a finite measure\n  space, $(A \\cdot M)_n = \\sum_{k<n} \\langle A_{k+1}, M_{k+1} - M_k \\rangle$ is a martingale:\n  the discrete stochastic integral, and the gains process of a trading strategy.",
   "name": "MathFinLib.martingaleTransform_isMartingale",
   "module": "MathFinLib.Probability.Discrete.MartingaleTransform",
-  "line": 198,
+  "line": 199,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:martingale-transform",

@@ -32,8 +32,10 @@ Fatou's lemma keep the limit of `g` finite.
 * `integral_sq_exp_neg_half_sub`: the convexity defect of `g ↦ ∫ exp (-g)` at a midpoint.
 * `exists_convexHull_tendsto_ae_of_integral_le`: convex combinations of the tails that converge
   almost surely to a finite nonnegative limit.
-* `exists_convexHull_tendsto_ae_of_integral_abs_le`: the same for a sequence bounded in `L¹`, of any
-  sign.
+* `MathFinLib.exists_convexHull_prodMk_tendsto_ae_of_integral_le`: convex combinations of the
+  tails of two nonnegative sequences, with the same weights, that converge almost everywhere.
+* `exists_convexHull_tendsto_ae_of_integral_abs_le`: convex combinations of the tails of a
+  sequence bounded in `L¹`, of any sign, that converge almost surely.
 
 ## References
 
@@ -210,41 +212,69 @@ theorem exists_convexHull_tendsto_ae_of_integral_le [IsFiniteMeasure μ] {f : �
   · filter_upwards [hW, ae_all_iff.2 fun k ↦ (hg₀D (s k)).1] with ω h1 h2
     exact ge_of_tendsto' h1 h2
 
+/-- **Convergent convex combinations of two sequences at once.** Let `f n` and `g n` be nonnegative
+random variables with bounded integrals, for a finite measure. Then there are convex combinations of
+the pairs `(f n, g n), (f (n + 1), g (n + 1)), …`, with the same weights for `f` and `g`, both parts
+of which converge almost everywhere. This is the case of one sequence, on the sum of two copies of
+the space. -/
+theorem _root_.MathFinLib.exists_convexHull_prodMk_tendsto_ae_of_integral_le [IsFiniteMeasure μ]
+    {f g : ℕ → Ω → ℝ} {b c : ℝ} (hf0 : ∀ n, 0 ≤ᵐ[μ] f n) (hg0 : ∀ n, 0 ≤ᵐ[μ] g n)
+    (hf : ∀ n, Integrable (f n) μ) (hg : ∀ n, Integrable (g n) μ)
+    (hfb : ∀ n, ∫ ω, f n ω ∂μ ≤ b) (hgc : ∀ n, ∫ ω, g n ω ∂μ ≤ c) :
+    ∃ (F G : ℕ → Ω → ℝ) (V W : Ω → ℝ),
+      (∀ n, (F n, G n) ∈ convexHull ℝ (range fun m ↦ (f (n + m), g (n + m)))) ∧
+      (∀ᵐ ω ∂μ, Tendsto (fun n ↦ F n ω) atTop (𝓝 (V ω))) ∧
+        ∀ᵐ ω ∂μ, Tendsto (fun n ↦ G n ω) atTop (𝓝 (W ω)) := by
+  have hl : MeasurableEmbedding (Sum.inl : Ω → Ω ⊕ Ω) :=
+    ⟨Sum.inl_injective, measurable_inl, fun _ hs ↦ hs.inl_image⟩
+  have hr : MeasurableEmbedding (Sum.inr : Ω → Ω ⊕ Ω) :=
+    ⟨Sum.inr_injective, measurable_inr, fun _ hs ↦ hs.inr_image⟩
+  have hi (n) : Integrable (Sum.elim (f n) (g n)) (μ.map Sum.inl) ∧
+      Integrable (Sum.elim (f n) (g n)) (μ.map Sum.inr) :=
+    ⟨hl.integrable_map_iff.2 (hf n), hr.integrable_map_iff.2 (hg n)⟩
+  obtain ⟨k, W, hk, -, -, hlim⟩ := exists_convexHull_tendsto_ae_of_integral_le
+    (μ := μ.map Sum.inl + μ.map Sum.inr) (f := fun n ↦ Sum.elim (f n) (g n)) (C := b + c)
+    (fun n ↦ ae_add_measure_iff.2 ⟨hl.ae_map_iff.2 (hf0 n), hr.ae_map_iff.2 (hg0 n)⟩)
+    (fun n ↦ (hi n).1.add_measure (hi n).2)
+    (fun n ↦ by
+      rw [integral_add_measure (hi n).1 (hi n).2, hl.integral_map, hr.integral_map]
+      exact add_le_add (hfb n) (hgc n))
+  have hlim' := ae_add_measure_iff.1 hlim
+  refine ⟨fun n ↦ k n ∘ Sum.inl, fun n ↦ k n ∘ Sum.inr, W ∘ Sum.inl, W ∘ Sum.inr, fun n ↦ ?_,
+    hl.ae_map_iff.1 hlim'.1, hr.ae_map_iff.1 hlim'.2⟩
+  have hc : Convex ℝ {k : Ω ⊕ Ω → ℝ | (k ∘ Sum.inl, k ∘ Sum.inr) ∈
+      convexHull ℝ (range fun m ↦ (f (n + m), g (n + m)))} :=
+    fun _ hk _ hl _ _ hs ht hst ↦ convex_convexHull ℝ _ hk hl hs ht hst
+  refine convexHull_min ?_ hc (hk n)
+  rintro _ ⟨m, rfl⟩
+  exact subset_convexHull ℝ _ ⟨m, rfl⟩
+
 /-- **Convex combinations of a sequence bounded in `L¹`, with an almost sure limit.** Let `f n` be
 integrable functions on a finite measure space with `∫ |f n| ≤ C` for all `n`. Then there are
 convex combinations `g n` of `f n, f (n + 1), …` that converge almost surely to a finite limit.
-Convergence of the integrals is not claimed. The theorem for nonnegative functions is applied to the
-positive and negative parts at once, as one function on two copies of the space. -/
+Convergence of the integrals is not claimed. This is the theorem for two nonnegative sequences, the
+positive and the negative parts. -/
 theorem exists_convexHull_tendsto_ae_of_integral_abs_le [IsFiniteMeasure μ]
     {f : ℕ → Ω → ℝ} {C : ℝ} (hf : ∀ n, Integrable (f n) μ) (hC : ∀ n, ∫ ω, |f n ω| ∂μ ≤ C) :
     ∃ (g : ℕ → Ω → ℝ) (W : Ω → ℝ), (∀ n, g n ∈ convexHull ℝ (range fun m ↦ f (n + m))) ∧
       ∀ᵐ ω ∂μ, Tendsto (fun n ↦ g n ω) atTop (𝓝 (W ω)) := by
-  have hl : MeasurableEmbedding (Sum.inl : Ω → Ω ⊕ Ω) :=
-    ⟨Sum.inl_injective, measurable_inl, fun _ hs ↦ measurableSet_inl_image.2 hs⟩
-  have hr : MeasurableEmbedding (Sum.inr : Ω → Ω ⊕ Ω) :=
-    ⟨Sum.inr_injective, measurable_inr, fun _ hs ↦ measurableSet_inr_image.2 hs⟩
-  let ν : Measure (Ω ⊕ Ω) := μ.map Sum.inl + μ.map Sum.inr
-  let k (n : ℕ) : Ω ⊕ Ω → ℝ := Sum.elim (fun ω ↦ max (f n ω) 0) fun ω ↦ max (-f n ω) 0
-  have hkl (n : ℕ) : Integrable (k n) (μ.map Sum.inl) := hl.integrable_map_iff.2 (hf n).pos_part
-  have hkr (n : ℕ) : Integrable (k n) (μ.map Sum.inr) := hr.integrable_map_iff.2 (hf n).neg_part
-  obtain ⟨g, W, hg, -, -, hlim⟩ := exists_convexHull_tendsto_ae_of_integral_le (μ := ν) (f := k)
-    (C := C) (fun n ↦ ae_of_all _ (by rintro (ω | ω) <;> exact le_max_right _ _))
-    (fun n ↦ (hkl n).add_measure (hkr n)) fun n ↦ by
-      rw [integral_add_measure (hkl n) (hkr n), hl.integral_map, hr.integral_map]
-      refine (integral_add (hf n).pos_part (hf n).neg_part).symm.trans_le
-        ((integral_congr_ae (ae_of_all _ fun ω ↦ ?_)).trans_le (hC n))
-      rcases le_total 0 (f n ω) with h | h <;> simp [h, abs_of_nonneg, abs_of_nonpos]
-  -- the difference of the two copies sends combinations of the parts to combinations of `f`
-  let L : (Ω ⊕ Ω → ℝ) →ₗ[ℝ] (Ω → ℝ) :=
-    LinearMap.funLeft ℝ ℝ Sum.inl - LinearMap.funLeft ℝ ℝ Sum.inr
-  have hL (n : ℕ) : L (k n) = f n := funext fun ω ↦ by
-    rcases le_total 0 (f n ω) with h | h <;> simp [L, k, LinearMap.funLeft_apply, h]
-  refine ⟨fun n ↦ L (g n), fun ω ↦ W (.inl ω) - W (.inr ω), fun n ↦ ?_, ?_⟩
-  · have := mem_image_of_mem L (hg n)
-    rwa [L.image_convexHull, ← range_comp, funext (f := L ∘ _) fun m ↦ hL (n + m)] at this
-  · obtain ⟨h₁, h₂⟩ := ae_add_measure_iff.1 hlim
-    filter_upwards [ae_of_ae_map hl.measurable.aemeasurable h₁,
-      ae_of_ae_map hr.measurable.aemeasurable h₂] with ω h h'
-    exact h.sub h'
+  obtain ⟨F, G, V, W, hFG, hF, hG⟩ :=
+    MathFinLib.exists_convexHull_prodMk_tendsto_ae_of_integral_le (b := C) (c := C)
+      (fun n ↦ ae_of_all _ fun ω ↦ le_max_right (f n ω) 0)
+      (fun n ↦ ae_of_all _ fun ω ↦ le_max_right (-f n ω) 0)
+      (fun n ↦ (hf n).pos_part) (fun n ↦ (hf n).neg_part)
+      (fun n ↦ (integral_mono (hf n).pos_part (hf n).abs fun ω ↦
+        max_le (le_abs_self _) (abs_nonneg _)).trans (hC n))
+      (fun n ↦ (integral_mono (hf n).neg_part (hf n).abs fun ω ↦
+        max_le (neg_le_abs _) (abs_nonneg _)).trans (hC n))
+  refine ⟨fun n ↦ F n - G n, fun ω ↦ V ω - W ω, fun n ↦ ?_, ?_⟩
+  · have h := mem_image_of_mem (LinearMap.fst ℝ (Ω → ℝ) (Ω → ℝ) - LinearMap.snd ℝ (Ω → ℝ) (Ω → ℝ))
+      (hFG n)
+    rw [LinearMap.image_convexHull, ← range_comp] at h
+    convert h using 4 with m
+    · ext ω
+      rcases le_total 0 (f (n + m) ω) with h | h <;> simp [h]
+    · rfl
+  · filter_upwards [hF, hG] with ω h h' using h.sub h'
 
 end MeasureTheory

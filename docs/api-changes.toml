@@ -4263,3 +4263,9 @@ module = "MathFinLib.Choice.Portfolio.BlackLitterman"
 dependency = "MathFinLib.Probability.Gaussian.BivariateGaussian"
 base = "b8baf06df4258250657bc293a5fc4018d06b901b"
 reason = "The posterior mean now follows from `MathFinLib.Probability.Gaussian.GaussianRegression`. Import `MathFinLib.Probability.Gaussian.BivariateGaussian` for the bivariate formula."
+
+[[declaration]]
+name = "MathFinLib.exists_convexHull_prodMk_tendsto_ae_of_integral_le"
+before = ["MathFinLib.Choice.Utility.RobustUtilityDuality", "axiom", "12796195164443499640", "umbrella"]
+after = ["MathFinLib.Probability.Analysis.ConvexCombinationLimit", "axiom", "8755026585950883673", "umbrella"]
+reason = "The theorem moves to the module of the one-sequence case, which the old module re-exports. The implicit measure is now named `μ`: replace `(P := …)` by `(μ := …)`."

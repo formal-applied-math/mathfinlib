@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, axknxla
+Authors: Raphael Coelho, axknxla, Yang Ye
 -/
 module
 
@@ -27,15 +27,15 @@ coupon bond is worth `∑ cᵢ P(0, tᵢ)` with
   `vasicekBondPrice_affine`);
 * Hull–White with continuous forcing `θ`: the same `B`, and `A` carrying `θ`
   (`value_fixedFlows_hullWhite`, from `HullWhite.bondPrice_affine`);
-* two-piece GSR, for payment dates after the volatility switch `T*`:
-  `P(0, t) = exp(−M(t) + V(t)/2)` with the GSR variance (`value_fixedFlows_gsr`, from
-  `gsrBondPrice_eq`).
+* GSR, with a bounded measurable volatility: `P(0, t) = exp(−M(t) + V(t)/2)` with the GSR variance
+  (`value_fixedFlows_gsr`, from `gsrBondPrice_eq`), in closed form when the volatility is constant
+  on pieces (`value_fixedFlows_gsr_steps`).
 
 In each, the measure is read as the pricing measure: no change of measure is built, as in the
 bond-price theorems the instances consume. Contracts whose cash flows depend on the rate, such as
 a floating leg paying the rate it observes, are not covered by these closed forms: valuing one
 needs the bond prices `P(t, T)` at `t > 0`, the conditional expectation `bondPrice`
-(`Models/Rates/Caplet.lean`). For the Vasicek, Hull–White and two-piece GSR models they are in
+(`Models/Rates/Caplet.lean`). For the Vasicek, Hull–White and GSR models they are in
 closed form (`bondPrice_vasicek`, `bondPrice_hullWhite`, `bondPrice_gsr`,
 `Models/Rates/VasicekBond.lean`, `Models/Rates/HullWhiteBond.lean`,
 `Models/Rates/GSRBond.lean`), and the bond put and caplet follow
@@ -47,7 +47,8 @@ closed form (`bondPrice_vasicek`, `bondPrice_hullWhite`, `bondPrice_gsr`,
 
 ## Main results
 
-* `value_fixedFlows_vasicek`, `value_fixedFlows_hullWhite`, `value_fixedFlows_gsr`.
+* `value_fixedFlows_vasicek`, `value_fixedFlows_hullWhite`, `value_fixedFlows_gsr`,
+  `value_fixedFlows_gsr_steps`.
 * `pathPV_shortRateDiscount_add`: discounting a terminal claim at an integrated rate `R + Λ` is
   discounting it at `R`, times `e^{−Λ}` at the maturity.
 
@@ -149,20 +150,28 @@ theorem value_fixedFlows_hullWhite (hB : IsPreBrownianReal B μ) {θ : ℝ → �
     (fun i _ ↦ HullWhite.bondPrice_affine hB θ κ σ r₀ hθ hκ (t i))
     fun _ _ ↦ (mul_pos (Real.exp_pos _) (Real.exp_pos _)).ne'
 
-/-- **A coupon bond in the two-piece GSR model**: with volatility `σ₁` before `T*` and `σ₂`
-after, the schedule paying `cᵢ` at dates `tᵢ ≥ T*` is worth `∑ exp(−M(tᵢ) + V(tᵢ)/2) cᵢ`, with
-`M` the Vasicek integrated mean and `V = gsrBondV` (`gsrBondPrice_eq`), with `μ` read as the
-pricing measure. -/
-theorem value_fixedFlows_gsr (hB : IsPreBrownianReal B μ) (r₀ θ σ1 σ2 : ℝ) {κ : ℝ}
-    (hκ : 0 < κ) (Tstar : ℝ≥0) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ)
-    (ht : ∀ i < n, Tstar ≤ t i) :
+/-- **A coupon bond in the GSR model**: with a bounded measurable volatility `σ` and `κ ≠ 0`, the
+schedule paying `cᵢ` at `tᵢ` is worth `∑ exp(−M(tᵢ) + V(tᵢ)/2) cᵢ`, with `M` the Vasicek integrated
+mean and `V(t) = ∫₀ᵗ (σ g_t)²` (`gsrBondPrice_eq`), with `μ` read as the pricing measure. -/
+theorem value_fixedFlows_gsr (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ} (hκ : κ ≠ 0)
+    (σ : GsrVol) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) :
     (fixedFlows t c n : Contract ι).value μ
-        (shortRateDiscount (gsrIntegratedRate hB r₀ θ σ1 σ2 hκ Tstar)) X
-      = ∑ i ∈ Finset.range n, Real.exp (-(vasicekIntegratedMean r₀ θ κ (t i))
-          + gsrBondV κ σ1 σ2 (Tstar : ℝ) (t i) / 2) * c i :=
-  value_fixedFlows_of_zeroCurve_eq (P := fun s ↦ Real.exp (-(vasicekIntegratedMean r₀ θ κ s)
-      + gsrBondV κ σ1 σ2 (Tstar : ℝ) s / 2)) X t c n
-    (fun i hi ↦ gsrBondPrice_eq hB r₀ θ σ1 σ2 hκ Tstar (t i) (ht i hi))
-    fun _ _ ↦ (Real.exp_pos _).ne'
+        (shortRateDiscount (gsrIntegratedRate hB r₀ θ κ σ)) X
+      = ∑ i ∈ Finset.range n,
+          Real.exp (-vasicekIntegratedMean r₀ θ κ (t i) + gsrBondV κ σ 0 (t i) / 2) * c i :=
+  value_fixedFlows_of_zeroCurve_eq
+    (P := fun s ↦ Real.exp (-vasicekIntegratedMean r₀ θ κ s + gsrBondV κ σ 0 s / 2)) X t c n
+    (fun i _ ↦ gsrBondPrice_eq hB r₀ θ hκ σ (t i)) fun _ _ ↦ (Real.exp_pos _).ne'
+
+/-- **A coupon bond in the GSR model with a volatility constant on `n` pieces**:
+`value_fixedFlows_gsr` with the variance in closed form (`gsrBondV_steps`), for `κ ≠ 0`. -/
+theorem value_fixedFlows_gsr_steps (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ} (hκ : κ ≠ 0)
+    {σ ts : List ℝ} (hspec : GsrVolSpec σ ts) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ)
+    (n : ℕ) :
+    (fixedFlows t c n : Contract ι).value μ
+        (shortRateDiscount (gsrIntegratedRate hB r₀ θ κ (.steps σ ts))) X
+      = ∑ i ∈ Finset.range n, Real.exp (-vasicekIntegratedMean r₀ θ κ (t i)
+          + stepVariance (vasicekIntegratedKernelSqAntideriv κ (t i)) (t i) 0 σ ts / 2) * c i := by
+  simp only [value_fixedFlows_gsr hB r₀ θ hκ, gsrBondV_steps hκ hspec (t _).coe_nonneg]
 
 end MathFinLib.Contracts

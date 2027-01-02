@@ -92,6 +92,32 @@ measure, the measurability of `B` or a horizon: `Rates.gaussRatePath θ κ σ r�
 | `ReflectedOU.integralProcess_covariance`, `integralProcess_clock` | `ReflectedOU.covariance_expWienerIntegral`, `expWienerIntegral_clock` |
 | `ReflectedOU.continuous_expKernel`, `hasDerivAt_expKernel`, `kernelRestrict_kernelLp` | The same names in `WienerByParts`. |
 
+## The Gaussian short rate with a time-dependent volatility
+
+The GSR model is stated once, for a bounded measurable volatility `σ : GsrVol`. A volatility constant
+on pieces is `.steps σ ts`, and the two-piece one of v3.1.0 is `.steps [σ1, σ2] [Tstar]`.
+
+| Earlier API | Current API |
+|---|---|
+| `gsrSigma σ1 σ2 Tstar` | `gsrSigma [σ1, σ2] [Tstar]` |
+| `gsrIntegratedRate hB r₀ θ σ1 σ2 hκ Tstar`, `gsrShortRate hB r₀ θ σ1 σ2 hκ Tstar` | `gsrIntegratedRate hB r₀ θ κ (.steps [σ1, σ2] [Tstar])`, and the same for `gsrShortRate`. |
+| `gsrKernel`, `gsrKernelLp`, `gsrShortKernel`, `gsrShortKernelLp` with `σ1 σ2 Tstar` | The same names with `σ : GsrVol` first, and without the sign of the mean reversion. |
+| `gsrBondV κ σ1 σ2 Tstar T`, `gsrBondVIoc κ σ1 σ2 Tstar a T`, `gsrShortRateV κ σ1 σ2 Tstar t` | `gsrBondV κ σ 0 T`, `gsrBondV κ σ a T` and `gsrShortRateV κ σ 0 t`, which are integrals. `gsrBondV_steps` and `gsrShortRateV_steps` give the closed forms. |
+| `gsrKernel_integral_sq_eq`, `gsrKernel_integral_sq_Ioc_eq`, `gsrShortKernel_integral_sq_eq` | `gsrBondV_steps`, `gsrShortRateV_steps` |
+| `gsrBondA θ κ σ1 σ2 Tstar t T` | `gsrBondA θ κ σ t T` |
+| `gsrBondPrice_eq`, `gsrBondPrice_condExp`, `bondPrice_gsr`, `value_fixedFlows_gsr`, `price_fixedFlows_gsr` | The same names for `σ : GsrVol` and `κ ≠ 0`. The breakpoint may lie after the maturity. |
+| `gsrIntegratedRate_hasLaw_gaussian`, `gsrShortRate_hasLaw_gaussian`, `kernelRestrict_gsrKernelLp`, `integral_sq_gsrKernelLp_Ioc` | The same names for `σ : GsrVol`. |
+| `gsrShortRate_hasLaw_forwardMeasure`, `gsrShortRateN_hasLaw_forwardMeasure`, with an inner product of two kernels in the mean | `gsrShortRate_hasLaw_forwardMeasure`, with the same covariance written as an integral. |
+| `value_bondPut_gsr`, `value_caplet_gsr` with `σ1 ≠ 0`, `σ2 ≠ 0` | The same names with `0 < gsrShortRateV κ σ 0 T₀`, from `gsrShortRateV_pos` or `gsrShortRateV_steps_pos`. The discount factor is a variable `D` with `hD : D = …`; pass `rfl`. |
+| `gsrBondV_self`, `gsrShortRateV_self`, `gsrIntegratedRate_self_ae`, `zeroCurve_gsr_self`, `value_bondPut_gsr_self` | `gsrBondV_eq_vasicek`, `gsrShortRateV_eq_vasicek`, `gsrIntegratedRate_ae_eq_vasicek`, `zeroCurve_gsr_eq_vasicek`, `value_bondPut_gsr_eq_vasicek`, for a constant volatility. The two variances now ask for `κ ≠ 0` and a time in `ℝ≥0`. In the put the two discount factors are variables with `hD : D = …` and `hD' : D' = …`; pass `rfl` for each. |
+| `gsrShortRateV_pos` with `σ1 ≠ 0`, `σ2 ≠ 0` and `0 ≤ Tstar` | The same name, for a volatility that never vanishes and a window `(a, t]` with `a < t`. |
+| `gsrSigma_measurable`, `gsrKernel_memLp`, `gsrShortKernel_memLp`, `gsrKernelLp_coeFn`, `gsrShortKernelLp_coeFn` | The same names, with the arguments of the definitions above. |
+| `gsrSigmaN σ ts`, `gsrSigmaN_measurable`, `abs_gsrSigmaN_le`, `integral_sq_gsrSigmaN_mul` | The same names without `N`. |
+| The other definitions and laws of `Models.Rates.GSRPiecewiseVolN`, such as `gsrShortRateN σ ts`, `gsrBondPriceN_eq` and `bondPrice_gsrN` | The names without `N`, at the volatility `.steps σ ts`. |
+| `gsrBondVN κ T a σ ts`, `gsrShortRateVN κ t a σ ts`, `gsrKernelN_integral_sq_Ioc_eq`, `gsrShortKernelN_integral_sq_eq` | `gsrBondV_steps` and `gsrShortRateV_steps`, which give the variances as `stepVariance` at the two antiderivatives. |
+| `gsrBondVN_one`, `gsrShortRateVN_pos`, `value_bondPut_gsrN` | `gsrBondV_eq_vasicek`, `gsrShortRateV_steps_pos`, `value_bondPut_gsr_steps` |
+| The lemmas `gsrSigmaN_two`, `gsrBondVN_two` and the like, and `gsrBondVIoc_zero` | Removed. The two-piece model is `.steps [σ1, σ2] [Tstar]` by definition, and `gsrBondV` takes the window. |
+
 ## No arbitrage in one period
 
 The theorem for finitely many assets is now a case of the one on optimal portfolios in

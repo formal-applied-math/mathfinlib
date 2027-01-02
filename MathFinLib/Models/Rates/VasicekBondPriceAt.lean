@@ -139,8 +139,8 @@ and deterministic part `M_T`, given the information `𝓕_t`,
 almost surely, as soon as the kernel seen from `t` splits as `f|_{(0,t]} = f' + b·h` (`hf`), the
 remainder has variance `v = ∫_t^T f²` (`hv`), and the deterministic parts satisfy
 `M_t − M_T = −c − b·m` (`hM`). The constant-volatility models are the instances
-`f = σ·g_T` (`condExp_exp_neg_integratedRate`); the piecewise-volatility GSR model is another
-(`Models/Rates/GSRBondPriceAt.lean`). -/
+`f = σ·g_T` (`condExp_exp_neg_integratedRate`); the GSR model, with a time-dependent
+volatility, is another (`Models/Rates/GSRBondPriceAt.lean`). -/
 theorem condExp_exp_neg_wienerIntegralLp [IsProbabilityMeasure μ]
     (hB : IsMeasurablePathPreBrownian B μ) {t T : ℝ≥0} (htT : t ≤ T)
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) T)))

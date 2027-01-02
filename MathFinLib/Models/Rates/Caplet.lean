@@ -47,7 +47,7 @@ Lognormality of `L` under the forward measure is a hypothesis here. It does not 
 Gaussian short-rate models (a remark, not a theorem here): the bond `P` is lognormal
 (`bondPrice_vasicek`, `bondPrice_hullWhite`), so `L = (1/P − 1)/δ` is a shifted lognormal. There
 the caplet is priced through the bond put, as a Black put on the lognormal bond
-(`Models/Rates/Jamshidian.lean`), in the Vasicek, Hull–White and two-piece GSR models. CMS
+(`Models/Rates/Jamshidian.lean`), in the Vasicek, Hull–White and GSR models. CMS
 rates and swaptions are in `Models/Rates/CMSContract.lean`: a swap rate is a ratio of bond-price
 sums,
 which `Payoff` cannot express, so it is an observed underlying tied to the bond prices by a model

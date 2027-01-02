@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3152 MathFinLib constants, 30 upstream). Citations
+corpus (3159 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -1421,9 +1421,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.value_bondPut_gsr
 
-/-- info: 'MathFinLib.Contracts.value_bondPut_gsr_self' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.Contracts.value_bondPut_gsr_eq_vasicek' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Contracts.value_bondPut_gsr_self
+#print axioms MathFinLib.Contracts.value_bondPut_gsr_eq_vasicek
 
 /-- info: 'MathFinLib.Contracts.value_bondPut_hullWhite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1533,9 +1533,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.value_fixedFlows_eq_zeroCurve
 
-/-- info: 'MathFinLib.Contracts.value_fixedFlows_gsr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.Contracts.value_fixedFlows_gsr_steps' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Contracts.value_fixedFlows_gsr
+#print axioms MathFinLib.Contracts.value_fixedFlows_gsr_steps
 
 /-- info: 'MathFinLib.Contracts.value_fixedFlows_hjm_flat' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -8621,6 +8621,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gsDividendSensitivity
 
+/-- info: 'MathFinLib.gsrBondA' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.gsrBondA
+
 /-- info: 'MathFinLib.gsrBondPrice_condExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gsrBondPrice_condExp
@@ -8629,9 +8633,29 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gsrBondPrice_eq
 
-/-- info: 'MathFinLib.gsrShortRateN_hasLaw_forwardMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.gsrBondV_steps' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.gsrShortRateN_hasLaw_forwardMeasure
+#print axioms MathFinLib.gsrBondV_steps
+
+/-- info: 'MathFinLib.gsrShortRateV' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.gsrShortRateV
+
+/-- info: 'MathFinLib.gsrShortRateV_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.gsrShortRateV_pos
+
+/-- info: 'MathFinLib.gsrShortRateV_steps' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.gsrShortRateV_steps
+
+/-- info: 'MathFinLib.gsrShortRate_hasLaw_forwardMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.gsrShortRate_hasLaw_forwardMeasure
+
+/-- info: 'MathFinLib.gsrSigma_mem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.gsrSigma_mem
 
 /-- info: 'MathFinLib.hasCovariationAlong_iteratedIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -11452,6 +11476,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.stdDevPrinciple_not_monotone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.stdDevPrinciple_not_monotone
+
+/-- info: 'MathFinLib.stepVariance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.stepVariance
 
 /-- info: 'MathFinLib.stochInt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

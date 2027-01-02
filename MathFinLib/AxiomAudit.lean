@@ -10722,23 +10722,37 @@ proof uses Osgood's lemma and Dynkin's formula for a bounded Itô process. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.exists_solutionMap_unitBall_neg_mul
 
-/-! ### The n-piece GSR volatility: the forward-measure law (2026-12-14) -/
+/-! ### One GSR short rate with a time-dependent volatility: bond, coupon bond, put and caplet -/
 
-/-- info: 'MathFinLib.gsrShortRateN_hasLaw_forwardMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.gsrShortRate_hasLaw_forwardMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.gsrShortRateN_hasLaw_forwardMeasure
+#print axioms MathFinLib.gsrShortRate_hasLaw_forwardMeasure
 
-/-- info: 'MathFinLib.gsrBondPriceN_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.gsrBondPrice_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.gsrBondPriceN_eq
+#print axioms MathFinLib.gsrBondPrice_eq
 
-/-- info: 'MathFinLib.Contracts.bondPrice_gsrN' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.Contracts.bondPrice_gsr' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Contracts.bondPrice_gsrN
+#print axioms MathFinLib.Contracts.bondPrice_gsr
 
-/-- info: 'MathFinLib.Contracts.value_bondPut_gsrN' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.Contracts.value_fixedFlows_gsr_steps' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Contracts.value_bondPut_gsrN
+#print axioms MathFinLib.Contracts.value_fixedFlows_gsr_steps
+
+/-- info: 'MathFinLib.Contracts.value_bondPut_gsr_steps' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.value_bondPut_gsr_steps
+
+/-- info: 'MathFinLib.Contracts.value_caplet_gsr_steps' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.value_caplet_gsr_steps
 
 /-! ### Geometric Brownian motion as the strong solution (#604)
 

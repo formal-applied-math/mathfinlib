@@ -17,7 +17,7 @@ For a bank account `exp(M + c₂·∫₀ˢ g dB)` whose exponent is a Wiener int
 so the `S`-forward measure `forwardMeasure μ (exp(M + c₂∫g dB))` (`Pricing/ForwardMeasure`) is
 a probability measure. Under it a Wiener-represented rate `m + c₁·∫₀ˢ f dB` keeps its variance and
 its mean shifts by minus its covariance with the account's exponent, `c₁c₂⟪f, g⟫`: the Gaussian
-facts behind the bond put in the Hull–White and two-piece GSR models.
+facts behind the bond put in the Hull–White and GSR models.
 
 ## Main results
 

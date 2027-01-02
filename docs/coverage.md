@@ -35,6 +35,8 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 - The protocol computes the growth by the binomial expansion up to the cubic term (§4.1). For a fixed
   `ΔT` the error is `O(x⁴)` as `VR → 0` (`variableBorrowIndexStep_sub_binomial_isBigO`).
 
+Both statements hold for every real `T_year` and describe the index only for `T_year > 0`.
+
 The corpus goes from 1742 to 1743 entries. Not proved: a bound on the error at a given rate and loan
 duration, the sign of the error (the whitepaper's "slight underpayment"), and the effect of integer
 rounding.

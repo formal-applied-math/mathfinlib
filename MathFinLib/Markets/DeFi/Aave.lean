@@ -253,7 +253,8 @@ noncomputable def variableBorrowIndexStep (VR ΔT Tyear : ℝ) : ℝ :=
 
 /-- **Per-second compounding never exceeds continuous compounding.** Over `ΔT ≥ 0` seconds, with
 `VR / Tyear ≥ −1`, the variable borrow index grows by at most
-`1 / zcbPrice VR 0 (ΔT / Tyear) = exp (VR · ΔT / Tyear)`. -/
+`1 / zcbPrice VR 0 (ΔT / Tyear) = exp (VR · ΔT / Tyear)`. The inequality holds for every real
+`Tyear`; it is about the index for `Tyear > 0`. -/
 theorem variableBorrowIndexStep_le_inv_zcbPrice {VR ΔT Tyear : ℝ} (h : -1 ≤ VR / Tyear)
     (hΔT : 0 ≤ ΔT) :
     variableBorrowIndexStep VR ΔT Tyear ≤ (zcbPrice VR 0 (ΔT / Tyear))⁻¹ := by
@@ -265,7 +266,8 @@ theorem variableBorrowIndexStep_le_inv_zcbPrice {VR ΔT Tyear : ℝ} (h : -1 ≤
 rate.** The whitepaper (§4.1, Implementation of the pow function) replaces `(1 + x) ^ α` by
 `1 + αx + ½α(α−1)x² + ⅙α(α−1)(α−2)x³`. At `x = VR / Tyear` and a fixed elapsed time `α = ΔT`, the
 difference from the exact growth `variableBorrowIndexStep VR ΔT Tyear` is `O((VR / Tyear)⁴)` as
-`VR → 0`. The constant depends on `ΔT` and is not given. -/
+`VR → 0`. The constant depends on `ΔT` and is not given. The statement holds for every real `Tyear`;
+it is about the index for `Tyear > 0`. -/
 theorem variableBorrowIndexStep_sub_binomial_isBigO (ΔT Tyear : ℝ) :
     (fun VR ↦ variableBorrowIndexStep VR ΔT Tyear
         - (1 + ΔT * (VR / Tyear) + 1 / 2 * ΔT * (ΔT - 1) * (VR / Tyear) ^ 2
@@ -276,15 +278,13 @@ theorem variableBorrowIndexStep_sub_binomial_isBigO (ΔT Tyear : ℝ) :
   refine ((Real.one_add_rpow_hasFPowerSeriesAt_zero (a := ΔT)).isBigO_sub_partialSum_pow 4
     |>.comp_tendsto hx).congr (fun VR ↦ ?_) fun VR ↦ ?_
   · have h2 : Ring.choose ΔT 2 = 1 / 2 * ΔT * (ΔT - 1) := by
-      simp [Ring.choose_eq_smul, descPochhammer_succ_right, Polynomial.smeval_mul,
-        Polynomial.smeval_sub, Polynomial.smeval_X, Polynomial.smeval_one]
-      ring
-    have hc : Polynomial.smeval (2 : Polynomial ℤ) ΔT = 2 := by
-      simpa using Polynomial.smeval_natCast (R := ℤ) (x := ΔT) 2
+      have h := Ring.choose_smul_choose ΔT (n := 2) (k := 1) (by norm_num)
+      norm_num [Nat.choose] at h
+      linarith
     have h3 : Ring.choose ΔT 3 = 1 / 6 * ΔT * (ΔT - 1) * (ΔT - 2) := by
-      simp [Ring.choose_eq_smul, descPochhammer_succ_right, Polynomial.smeval_mul,
-        Polynomial.smeval_sub, Polynomial.smeval_X, Polynomial.smeval_one, hc, Nat.factorial]
-      ring
+      have h := Ring.choose_smul_choose ΔT (n := 3) (k := 2) (by norm_num)
+      norm_num [Nat.choose, h2] at h
+      linarith
     simp [-FormalMultilinearSeries.apply_eq_prod_smul_coeff, variableBorrowIndexStep,
       FormalMultilinearSeries.partialSum, Finset.sum_range_succ, binomialSeries_apply, h2, h3]
   · simp [(by decide : Even 4).pow_abs]

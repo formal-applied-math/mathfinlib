@@ -4485,10 +4485,10 @@ uniqueness among all Borel rules.
 The worked example `ThreeAuctionInsider.lean` computes the orders, the informed share of the order
 flow and the price impact in three auctions.
 
-The text of Kyle's paper was not available for this entry; the equations were compared with Çetin and
-Larsen (arXiv 2307.09392), Theorem 2.1. They have equal lengths, an equivalent pair of equations for
-`λ` and `Σ`, the condition `λ_n α_n < 1`, no equation for `δ`, and an insider who sees the past noise
-orders. The paper has since been read for the next entry. It names Theorem 2 as the sequential
+The text of Kyle's paper was not available for this entry; the equations were compared with Çetin
+and Larsen (arXiv 2307.09392), Theorem 2.1. They have equal lengths, an equivalent pair of equations
+for `λ` and `Σ`, the condition `λ_n α_n < 1`, no equation for `δ`, and an insider who sees the past
+noise orders. The paper has since been read for the next entry. It names Theorem 2 as the sequential
 equilibrium.
 
 Not proved: uniqueness for rules that are not affine in the current order flow, the continuous-time
@@ -4496,8 +4496,8 @@ model, other laws, and several insiders. The limit of many auctions is the next 
 
 ### Kyle's auctions in the limit of continuous trading (2027-01-02)
 
-One `full` entry in benchmarks/market_microstructure.json, `mf-kyle-continuous-limit` (corpus 1742 to
-1743, full 1706 to 1707). Module `MathFinLib/Markets/Microstructure/KyleContinuousLimit.lean`,
+One `full` entry in benchmarks/market_microstructure.json, `mf-kyle-continuous-limit` (corpus 1742
+to 1743, full 1706 to 1707). Module `MathFinLib/Markets/Microstructure/KyleContinuousLimit.lean`,
 blueprint node `thm:kyle-continuous-limit`.
 
 The auctions have arbitrary positive lengths with sum `1`, and the longest length tends to `0`. At

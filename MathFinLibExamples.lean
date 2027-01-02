@@ -469,7 +469,7 @@ Each application states what the library supplies and what it does not.
   forward-start call when only calls are quoted, and two hedges with one strike.
 * `Applications.FractionalPrice`: a price whose moves persist, a fractional Brownian motion with
   Hurst parameter 0.7, has a free lunch with vanishing risk and no local pricing law.
-* `Applications.FrequentAuctions`: one auction a day against many, with a trader who knows the value.
+* `Applications.FrequentAuctions`: one auction a day against many, when one trader knows the value.
   Frequent auctions double the price impact, and at midday they have revealed as much as the single
   auction.
 * `Applications.FundedDividendHedge`: the holdings that fund a two-date dividend stream with a

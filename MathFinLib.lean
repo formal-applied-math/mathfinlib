@@ -84,6 +84,7 @@ public import MathFinLib.Probability.Laws.AdaptedWasserstein
 public import MathFinLib.Probability.Laws.ClampedKernel
 public import MathFinLib.Probability.Laws.ConvolutionPower
 public import MathFinLib.Probability.Laws.EquilibriumLaw
+public import MathFinLib.Probability.Laws.FirstJumpEquation
 public import MathFinLib.Probability.Laws.KeyRenewal
 public import MathFinLib.Probability.Laws.LindebergCLT
 public import MathFinLib.Probability.Laws.LinearGrowth
@@ -2028,6 +2029,7 @@ public import MathFinLib.Insurance.CramerLundbergProcess
 public import MathFinLib.Insurance.PoissonRuin
 public import MathFinLib.Insurance.CramerAsymptotics
 public import MathFinLib.Insurance.PollaczekKhinchine
+public import MathFinLib.Insurance.TimeOfRuin
 public import MathFinLib.Insurance.RatingSurvival
 public import MathFinLib.Insurance.CompensatedClaims
 -- Dividends of several insurers until ruin, and a free boundary on which waiting is optimal

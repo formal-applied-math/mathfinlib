@@ -606,14 +606,6 @@ area = "statistics"
 # ---- Insurance risk: ruin
 
 [[node]]
-label = "thm:time-of-ruin-transform"
-title = "The Laplace transform and the mean of the time of ruin"
-statement = "Let positive claims Y of mean μ and law F arrive at the times of a Poisson process of rate λ against a premium rate c, and let T be the time of ruin. For δ ≥ 0 the function φ(u) = E_u[exp(−δT); T < ∞] solves c φ'(u) − (λ + δ) φ(u) + λ ∫_{[0,u]} φ(u − y) F(dy) + λ P(Y > u) = 0 for u > 0, with the right derivative. If c > λμ and E[Y²] is finite, then without initial reserve c E₀[T; T < ∞] = ∫₀^∞ ψ(u) du = λ E[Y²] / (2(c − λμ)), where ψ is the ruin probability."
-uses = ["thm:ruin-geometric-sum"]
-area = "risk/insurance"
-family = "insurance"
-
-[[node]]
 label = "thm:ruin-diffusion-approximation"
 title = "The diffusion approximation of the ruin probability, with a rate"
 statement = "Let ψ_n be the ruin probability for claims Y/√n arriving at the times of a Poisson process of rate nλ, with premium rate (1 + θ/√n) √n λ E[Y] for some θ > 0, and put γ = 2θ E[Y]/E[Y²]. If for some m the numbers E[(Y − d)² exp(γ(Y − d)/√m) | Y > d] are bounded over all d ≥ 0 with P(Y > d) > 0, then there is C with |ψ_n(x) − exp(−γx)| ≤ C/√n for every x ≥ 0 and all large n. The limit exp(−γx) is the ruin probability of a Brownian motion with drift."

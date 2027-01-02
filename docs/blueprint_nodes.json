@@ -12123,7 +12123,7 @@
   "Let claims $X_i\\ge 0$, i.i.d. with mean $\\mu>0$ and independent of the count\n  path, arrive at the times of a Poisson process of rate $\\lambda>0$ against a premium rate\n  $c>\\lambda\\mu$, put $\\rho=\\lambda\\mu/c$ and let $B_0$ have density $P(X_0>x)/\\mu$ on\n  $(0,\\infty)$. For $u\\ge 0$ the ruin probability $\\psi$ satisfies\n  $$1-\\psi(u)=(1-\\rho)\\sum_{n\\ge 0}\\rho^n B_0^{*n}([0,u]).$$\n  Also $c\\,\\psi(u)=\\lambda\\int_0^u\\psi(u-y)P(X_0>y)\\,dy+\\lambda\\int_u^\\infty P(X_0>y)\\,dy$, and\n  $\\psi$ is the only measurable solution of this equation that is bounded on bounded\n  intervals.",
   "name": "MathFinLib.IsPoissonProcess.survival_hasSum_convPow",
   "module": "MathFinLib.Insurance.PollaczekKhinchine",
-  "line": 355,
+  "line": 289,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ruin-geometric-sum",
@@ -16524,4 +16524,21 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:vasicek-kalman-filter",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/VasicekKalman.lean"}]
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/VasicekKalman.lean"},
+ {"uses":
+  ["thm:ruin-geometric-sum",
+   "def:poisson-process",
+   "thm:poisson-interarrival-iid",
+   "def:covariance",
+   "def:arrival-count"],
+  "title": "The Laplace transform and the mean of the time of ruin",
+  "text":
+  "Let claims $X_i\\ge 0$, i.i.d. of law $F$ and independent of the count path,\n  arrive at the times of a Poisson process of rate $\\lambda>0$ against a premium rate $c>0$, and let\n  $T$ be the time of ruin. For $\\delta\\ge 0$ the function\n  $\\varphi(u)=\\mathbb E_u[e^{-\\delta T};T<\\infty]$ solves\n  $$c\\,\\varphi'(u)-(\\lambda+\\delta)\\varphi(u)+\\lambda\\int_{[0,u]}\\varphi(u-y)\\,F(dy)\n    +\\lambda P(X_0>u)=0$$\n  at every $u\\ge 0$, with the right derivative. If the claims have mean $\\mu>0$ and a finite second\n  moment and $c>\\lambda\\mu$, then\n  $$c\\,\\mathbb E_0[T;T<\\infty]=\\int_0^\\infty\\psi(u)\\,du\n    =\\frac{\\lambda\\,\\mathbb E[X_0^2]}{2(c-\\lambda\\mu)},$$\n  where $\\psi$ is the ruin probability.",
+  "name": "MathFinLib.IsPoissonProcess.premium_mul_integral_ruinTime",
+  "module": "MathFinLib.Insurance.TimeOfRuin",
+  "line": 581,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:time-of-ruin-transform",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/TimeOfRuin.lean"}]

@@ -56,6 +56,7 @@ import MathFinLib.Models.Jumps.JumpDiffusionLevy
 import MathFinLib.Models.Jumps.JumpDiffusionPrice
 import MathFinLib.Insurance.PoissonRuin
 import MathFinLib.Insurance.CramerAsymptotics
+import MathFinLib.Insurance.TimeOfRuin
 import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
 import MathFinLib.Insurance.CompensatedClaims
 import MathFinLib.Models.BlackScholes.PDE
@@ -7202,6 +7203,22 @@ attribute [blueprint "thm:ruin-geometric-sum"
   $\psi$ is the only measurable solution of this equation that is bounded on bounded
   intervals. -/)]
   MathFinLib.IsPoissonProcess.survival_hasSum_convPow
+
+attribute [blueprint "thm:time-of-ruin-transform"
+  (title := "The Laplace transform and the mean of the time of ruin")
+  (uses := ["thm:ruin-geometric-sum"])
+  (statement := /-- Let claims $X_i\ge 0$, i.i.d. of law $F$ and independent of the count path,
+  arrive at the times of a Poisson process of rate $\lambda>0$ against a premium rate $c>0$, and let
+  $T$ be the time of ruin. For $\delta\ge 0$ the function
+  $\varphi(u)=\mathbb E_u[e^{-\delta T};T<\infty]$ solves
+  $$c\,\varphi'(u)-(\lambda+\delta)\varphi(u)+\lambda\int_{[0,u]}\varphi(u-y)\,F(dy)
+    +\lambda P(X_0>u)=0$$
+  at every $u\ge 0$, with the right derivative. If the claims have mean $\mu>0$ and a finite second
+  moment and $c>\lambda\mu$, then
+  $$c\,\mathbb E_0[T;T<\infty]=\int_0^\infty\psi(u)\,du
+    =\frac{\lambda\,\mathbb E[X_0^2]}{2(c-\lambda\mu)},$$
+  where $\psi$ is the ruin probability. -/)]
+  MathFinLib.IsPoissonProcess.premium_mul_integral_ruinTime
 
 attribute [blueprint "thm:key-renewal-density"
   (title := "The key renewal theorem for a law with a density")

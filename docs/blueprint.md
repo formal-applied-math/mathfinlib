@@ -647,6 +647,7 @@ graph TD
   studentTTailDependence["The Student-t copula has tail dependence"]:::proved
   sviSigmaZeroCertificate["Convexity of the SVI call including the zero-scale slice"]:::proved
   tangentPortfolioEfficient["Tangent portfolio"]:::proved
+  timeOfRuinTransform["The Laplace transform and the mean of the time of ruin"]:::proved
   valuationEquivalence["Termwise equivalence of subjective and risk-neutral valuation"]:::proved
   weakTransportDuality["Existence and duality for weak optimal transport"]:::proved
   worstCaseVarCompleteMixability["The worst-case value at risk of a sum with completely mixable tails"]:::proved
@@ -1337,7 +1338,6 @@ graph TD
     ruinRiskyInvestment["Ruin when the reserve is in a risky asset"]:::frontier
     scaleFunctionExit["Exit from an interval and ruin through the scale function"]:::frontier
     subexponentialRuin["Ruin with subexponential claims"]:::frontier
-    timeOfRuinTransform["The Laplace transform and the mean of the time of ruin"]:::frontier
   end
   subgraph frontier_riskLawInvariant["⏳ frontier · Risk · Value at risk and expected shortfall"]
     distortionRiskmetric["Distortion riskmetrics (signed Choquet integrals)"]:::frontier
@@ -3106,6 +3106,11 @@ graph TD
   sviPolynomialSignCertificate --> sviSigmaZeroCertificate
   covariance --> tangentPortfolioEfficient
   markowitzLagrangian --> tangentPortfolioEfficient
+  arrivalCount --> timeOfRuinTransform
+  covariance --> timeOfRuinTransform
+  poissonProcess --> timeOfRuinTransform
+  poissonInterarrivalIid --> timeOfRuinTransform
+  ruinGeometricSum --> timeOfRuinTransform
   dcfDiscountDenominator --> valuationEquivalence
   gordonGrowthTransversality --> valuationEquivalence
   upperSemianalytic --> weakTransportDuality
@@ -8237,7 +8242,6 @@ graph TD
   markovPathLaw --> timeInconsistentStopping
   forwardPerformance --> timeMonotoneForwardPerformance
   itoFormulaC2 --> timeMonotoneForwardPerformance
-  ruinGeometricSum --> timeOfRuinTransform
   almgrenChrissContinuous --> tradeCrowdingMeanField
   finiteHorizonConsumptionWithCosts --> transactionCostBoundaryComparativeStatics
   proportionalCostMarket --> transactionCostDuality
@@ -8891,6 +8895,7 @@ graph TD
 | `thm:student-t-tail-dependence` The Student-t copula has tail dependence | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astudent-t-tail-dependence%22%20in%3Abody) |
 | `thm:svi-sigma-zero-certificate` Convexity of the SVI call including the zero-scale slice | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-sigma-zero-certificate%22%20in%3Abody) |
 | `thm:tangent-portfolio-efficient` Tangent portfolio | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atangent-portfolio-efficient%22%20in%3Abody) |
+| `thm:time-of-ruin-transform` The Laplace transform and the mean of the time of ruin | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-of-ruin-transform%22%20in%3Abody) |
 | `thm:valuation-equivalence` Termwise equivalence of subjective and risk-neutral valuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avaluation-equivalence%22%20in%3Abody) |
 | `thm:weak-transport-duality` Existence and duality for weak optimal transport | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aweak-transport-duality%22%20in%3Abody) |
 | `thm:worst-case-var-complete-mixability` The worst-case value at risk of a sum with completely mixable tails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aworst-case-var-complete-mixability%22%20in%3Abody) |
@@ -9756,7 +9761,6 @@ graph TD
 | `thm:time-inconsistent-equilibrium` Relaxed equilibria under time inconsistency | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-inconsistent-equilibrium%22%20in%3Abody) |
 | `thm:time-inconsistent-stopping` Stopping with decreasing impatience has a best equilibrium | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-inconsistent-stopping%22%20in%3Abody) |
 | `thm:time-monotone-forward-performance` Time-monotone forward performance built from a measure | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-monotone-forward-performance%22%20in%3Abody) |
-| `thm:time-of-ruin-transform` The Laplace transform and the mean of the time of ruin | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-of-ruin-transform%22%20in%3Abody) |
 | `thm:trade-crowding-mean-field` A mean field game of liquidation: the equilibrium of a crowd of traders | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atrade-crowding-mean-field%22%20in%3Abody) |
 | `thm:transaction-cost-boundary-comparative-statics` Cost monotonicity of trading boundaries with consumption | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atransaction-cost-boundary-comparative-statics%22%20in%3Abody) |
 | `thm:transaction-cost-duality` Utility duality under proportional transaction costs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atransaction-cost-duality%22%20in%3Abody) |

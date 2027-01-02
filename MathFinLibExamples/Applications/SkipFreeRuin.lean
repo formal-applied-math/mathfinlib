@@ -1,0 +1,167 @@
+/-
+Copyright (c) 2026 Yang Ye. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Yang Ye
+-/
+module
+
+public import MathFinLib
+
+/-!
+# Ruin one unit at a time
+
+An insurer starts with `u` units of capital, a natural number. Its period results are i.i.d.
+integers that are at least `−1`, integrable and not almost surely zero, so it loses at most one unit
+in a period. At ruin the surplus is then exactly `−1`, and the conditional mean in the exact ruin
+probability is known: if `R > 0` satisfies `𝔼[e^{−R Y₀}] = 1`, the insurer is ruined with
+probability `e^{−R(u+1)}`.
+
+The concrete case is a gain of one unit with probability `p` and a loss of one unit with probability
+`q = 1 − p`, on the coin-flip space `coinFlipMeasure`. For `1/2 < p < 1` the ruin probability is the
+gambler's `(q/p)^{u+1}`, where Lundberg's bound gives `(q/p)^u`. For `p ≤ 1/2` ruin is certain.
+
+## Main results
+
+* `MathFinLib.Examples.ruin_eq_of_loss_le_one`: the ruin probability `e^{−R(u+1)}`.
+* `MathFinLib.Examples.gamblersRuin_eq`: the ruin probability `(q/p)^{u+1}` for unit steps.
+* `MathFinLib.Examples.ae_gamblersRuin`: certain ruin for unit steps and `p ≤ 1/2`.
+
+## References
+
+* [S. Asmussen and H. Albrecher, *Ruin Probabilities*][AsmussenAlbrecher2010]
+
+## Tags
+
+ruin probability, gambler's ruin, skip-free random walk, adjustment coefficient, MSC 91G05,
+MSC 60G50, JEL G22
+-/
+
+@[expose] public section
+
+namespace MathFinLib.Examples
+
+open MeasureTheory ProbabilityTheory MathFinLib Set
+open scoped NNReal
+
+/-- **Ruin with losses of at most one unit.** Let the period results be i.i.d. integers that are at
+least `−1`, integrable and not almost surely zero, and let `R > 0` satisfy `𝔼[e^{−R Y₀}] = 1`. From
+`u` units of capital, ruin has probability `e^{−R(u+1)}`. -/
+theorem ruin_eq_of_loss_le_one {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {Y : ℕ → Ω → ℝ} (hY : ∀ k, Measurable (Y k)) (hindep : iIndepFun Y P)
+    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hint : Integrable (Y 0) P)
+    (hne : ¬ Y 0 =ᵐ[P] 0) (hstep : ∀ k ω, ∃ z : ℤ, -1 ≤ z ∧ Y k ω = z) {R : ℝ} (hR : 0 < R)
+    (hadj : mgf (Y 0) P (-R) = 1) (u : ℕ) :
+    P.real {ω | ∃ n, surplus u Y n ω < 0} = Real.exp (-R * (u + 1)) := by
+  have hint' (n : ℕ) (ω : Ω) : ∃ z : ℤ, surplus u Y n ω = z := by
+    choose z _ hz using fun k ↦ hstep k ω
+    exact ⟨u + ∑ k ∈ Finset.range n, z k, by simp [surplus, hz]⟩
+  have hruin (ω : Ω) (h : ∃ n, surplus u Y n ω < 0) :
+      stoppedValue (surplus u Y) (hittingAfter (surplus u Y) (Iio 0) 0) ω = -1 := by
+    obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.1
+      (by simpa [hittingAfter_eq_top_iff] using h :
+        hittingAfter (surplus u Y) (Iio 0) 0 ω ≠ ⊤)
+    have hneg : surplus u Y n ω < 0 := by
+      have := hittingAfter_mem_set (u := surplus u Y) (s := Iio 0) (n := 0) (ω := ω)
+        (by simpa using h)
+      rwa [← hn] at this
+    rw [stoppedValue, ← hn]
+    change surplus u Y n ω = -1
+    cases n with
+    | zero => exact absurd hneg (by simp [surplus])
+    | succ n =>
+      have hpos : 0 ≤ surplus u Y n ω := not_lt.1 <|
+        notMem_of_lt_hittingAfter (hn ▸ WithTop.coe_lt_coe.2 n.lt_succ_self) n.zero_le
+      have hs : surplus u Y (n + 1) ω = surplus u Y n ω + Y n ω := by
+        simp only [surplus, Finset.sum_range_succ]; ring
+      obtain ⟨a, ha⟩ := hint' n ω
+      obtain ⟨z, hz, hYz⟩ := hstep n ω
+      rw [hs, ha, hYz] at hneg ⊢
+      rw [ha] at hpos
+      norm_cast at hneg hpos ⊢
+      omega
+  have hA : MeasurableSet {ω | ∃ n, surplus u Y n ω < 0} := by
+    rw [ofPred_exists]
+    exact .iUnion fun n ↦ measurableSet_lt (by unfold surplus; fun_prop) measurable_const
+  have h := setIntegral_exp_neg_ruin_surplus (u := u) hY hindep hident hR hadj
+    ((tendsto_surplus_atTop hindep hident hint hne hR hadj u).mono fun _ h _ ↦ h)
+  rw [setIntegral_congr_fun (g := fun _ ↦ Real.exp R) hA fun ω hω ↦ by
+      simp only [hruin ω hω, mul_neg_one, neg_neg], setIntegral_const, smul_eq_mul] at h
+  rw [show -R * ((u : ℝ) + 1) = -R * u + -R by ring, Real.exp_add, ← h, mul_assoc, ← Real.exp_add,
+    add_neg_cancel, Real.exp_zero, mul_one]
+
+/-- The result of period `k`: one unit gained or one unit lost. -/
+def unitStep (k : ℕ) (ω : ℕ → Bool) : ℝ := walkStep (ω k)
+
+section Coin
+
+variable {p : ℝ≥0}
+
+private lemma measurable_unitStep (k : ℕ) : Measurable (unitStep k) :=
+  (measurable_of_finite fun b : Bool ↦ (walkStep b : ℝ)).comp (measurable_pi_apply k)
+
+private lemma integrable_unitStep {P : Measure (ℕ → Bool)} [IsFiniteMeasure P] :
+    Integrable (unitStep 0) P :=
+  .of_bound (measurable_unitStep 0).aestronglyMeasurable 1
+    (ae_of_all _ fun ω ↦ by cases h : ω 0 <;> simp [unitStep, walkStep, h])
+
+private lemma unitStep_ne_zero {P : Measure (ℕ → Bool)} [IsProbabilityMeasure P] :
+    ¬ unitStep 0 =ᵐ[P] 0 := fun h ↦ by
+  obtain ⟨ω, hω⟩ := h.exists
+  cases h : ω 0 <;> simp [unitStep, walkStep, h] at hω
+
+private lemma iIndepFun_unitStep (hp : p ≤ 1) : iIndepFun unitStep (coinFlipMeasure p hp) :=
+  iIndepFun_infinitePi (X := fun _ (b : Bool) ↦ (walkStep b : ℝ))
+    fun _ ↦ measurable_of_finite _
+
+private lemma identDistrib_unitStep (hp : p ≤ 1) (k : ℕ) :
+    IdentDistrib (unitStep k) (unitStep 0) (coinFlipMeasure p hp) (coinFlipMeasure p hp) :=
+  (identDistrib_eval_infinitePi (coinMeasure p hp) k 0).comp
+    (measurable_of_finite fun b : Bool ↦ (walkStep b : ℝ))
+
+private lemma integral_comp_eval (hp : p ≤ 1) (f : Bool → ℝ) :
+    ∫ ω, f (ω 0) ∂coinFlipMeasure p hp = p * f true + (1 - p) * f false := by
+  have h := measurePreserving_eval_infinitePi (fun _ : ℕ ↦ coinMeasure p hp) 0
+  have hi := integral_map h.aemeasurable (measurable_of_finite f).aestronglyMeasurable
+  rw [h.map_eq, coinMeasure, integral_bernoulliMeasure] at hi
+  exact hi.symm
+
+/-- **The gambler's ruin probability.** Each period gains one unit with probability `p`, where
+`1/2 < p < 1`, and loses one unit otherwise, independently. From `u` units of capital, ruin has
+probability `((1 − p)/p)^{u+1}`. -/
+theorem gamblersRuin_eq (hp : 1 / 2 < p) (hp1 : p < 1) (u : ℕ) :
+    (coinFlipMeasure p hp1.le).real {ω | ∃ n, surplus u unitStep n ω < 0}
+      = ((1 - p : ℝ) / p) ^ (u + 1) := by
+  have hp' : (1 / 2 : ℝ) < p := by exact_mod_cast hp
+  have hp0 : (0 : ℝ) < p := by linarith
+  have hq : (0 : ℝ) < 1 - p := sub_pos.2 (by exact_mod_cast hp1)
+  have hR : 0 < Real.log (p / (1 - p)) := Real.log_pos ((one_lt_div hq).2 (by linarith))
+  have hadj : mgf (unitStep 0) (coinFlipMeasure p hp1.le) (-Real.log (p / (1 - p))) = 1 := by
+    refine (integral_comp_eval hp1.le fun b ↦
+      Real.exp (-Real.log (p / (1 - p)) * walkStep b)).trans ?_
+    simp only [walkStep, ite_true, Bool.false_eq_true, ite_false, Int.cast_one, Int.cast_neg,
+      mul_one, mul_neg, neg_neg, Real.exp_neg]
+    rw [Real.exp_log (div_pos hp0 hq)]
+    field_simp
+    ring
+  rw [ruin_eq_of_loss_le_one measurable_unitStep (iIndepFun_unitStep _) (identDistrib_unitStep _)
+    integrable_unitStep unitStep_ne_zero (fun k ω ↦ ?_) hR hadj, neg_mul, mul_comm, ← mul_neg,
+    ← Real.log_inv, inv_div]
+  · rw [← Real.exp_log (div_pos hq hp0), ← Real.exp_nat_mul, Real.exp_log (div_pos hq hp0)]
+    push_cast
+    rfl
+  · exact ⟨walkStep (ω k), by cases ω k <;> simp [walkStep], rfl⟩
+
+/-- **Certain ruin in a game that is fair or worse.** If each period gains one unit with probability
+`p ≤ 1/2` and loses one unit otherwise, independently, ruin is certain from every capital. -/
+theorem ae_gamblersRuin (hp1 : p ≤ 1) (hp : p ≤ 1 / 2) (u : ℝ) :
+    ∀ᵐ ω ∂coinFlipMeasure p hp1, ∃ n, surplus u unitStep n ω < 0 := by
+  have hp' : (p : ℝ) ≤ 1 / 2 := by exact_mod_cast hp
+  refine ae_exists_surplus_neg measurable_unitStep (iIndepFun_unitStep _) (identDistrib_unitStep _)
+    integrable_unitStep ?_ unitStep_ne_zero u
+  refine (integral_comp_eval hp1 fun b ↦ walkStep b).trans_le ?_
+  norm_num [walkStep]
+  linarith
+
+end Coin
+
+end MathFinLib.Examples

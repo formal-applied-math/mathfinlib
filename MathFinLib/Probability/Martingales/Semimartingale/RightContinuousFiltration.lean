@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -345,10 +345,7 @@ theorem isSigmaMartingale_rightCont_iff [IsFiniteMeasure P] [𝓕.IsComplete P]
     have hJ' := hI'.isIntegralOperator_stochInt
     have hNc := hJ.cadlag φ hφ (hb h0 hc)
     have hM' : Martingale (stochInt 𝓕 P X φ) 𝓕₊ P :=
-      (isMartingaleAfter_zero_iff (S := fun _ : Unit ↦ stochInt 𝓕 P X φ) fun _ r ↦
-        (hM.stronglyAdapted r).mono (𝓕.le_rightCont r)).1
-        (((isMartingaleAfter_zero_iff fun _ ↦ hM.stronglyAdapted).2 fun _ ↦ hM).rightCont
-          (fun _ ↦ hM.stronglyAdapted) fun _ ω ↦ (hNc ω).isRightContinuous) ()
+      hM.rightCont fun ω ↦ (hNc ω).isRightContinuous
     exact ⟨hI', _, φ, hJ', hφ.mono hle, h0, hc, isLocalMartingale_congr_ae
       (Martingale.IsLocalMartingale hM' hNc) (hJ'.adapted φ (hφ.mono hle) (hb h0 hc))
       (hJ'.cadlag φ (hφ.mono hle) (hb h0 hc))

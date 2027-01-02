@@ -1017,6 +1017,29 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The exact ruin probability, and certain ruin (2027-01-02)
+
+Entries `mf-exact-ruin-probability` and `mf-certain-ruin` (`benchmarks/actuarial.json`, both
+`full`), modules `MathFinLib/Insurance/ExactRuinProbability.lean`,
+`MathFinLib/Probability/Martingales/ExponentialPassage.lean` and
+`MathFinLib/Probability/Laws/FirstStepEquation.lean`.
+
+* `measureReal_exists_neg_eq_div`: for a right-continuous surplus `X` from `u` with a martingale
+  `e^{−γX}`, `γ > 0`, that tends to infinity on almost every path without ruin,
+  `P(ruin) = e^{−γu} / E[e^{−γX_τ} | ruin]`, and this is positive.
+  `measureReal_ruin_surplus_eq_div` is the case of a random walk with i.i.d. steps and
+  `E[e^{−RY₀}] = 1`, `R > 0`.
+* `ae_exists_surplus_neg`: a random walk with i.i.d. integrable steps of mean at most zero, not
+  almost surely zero, goes below zero almost surely, from every start. `ae_exists_add_sub_neg` is the case of a
+  process with independent stationary increments.
+
+`MathFinLibExamples/Applications/SkipFreeRuin.lean` computes the conditional mean for i.i.d.
+integer steps of at least `−1` that are integrable and not almost surely zero, with
+`E[e^{−RY₀}] = 1` and `R > 0`: the ruin probability is `e^{−R(u+1)}`. For unit steps it is the
+gambler's `(q/p)^{u+1}` if `1/2 < p < 1`, and one if `p ≤ 1/2`. Not proved: the existence of the
+adjustment coefficient, and the law of the surplus at ruin in general. Ruin is a negative surplus;
+the source counts a surplus of zero too. Corpus: 1742 to 1744 entries, 1706 to 1708 `full`.
+
 ### The price of a jump diffusion has a density (2026-12-31)
 
 `mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a
@@ -3740,8 +3763,9 @@ Two `full` entries in benchmarks/actuarial.json, `mf-exponential-ruin-bound` and
 
 Differences from Spielmann (arXiv 1709.10295), Theorem 1 (B) and (D) and Proposition 1: the paper treats
 Lévy processes, and `JumpDiffusionProcess` has finitely many jumps in bounded time. It fixes the laws of
-the increments and not the paths, so right-continuity is a hypothesis. Not proved: the exact value
-of the ruin probability, that ruin is certain or impossible in the remaining cases, a surplus whose
+the increments and not the paths, so right-continuity is a hypothesis. The exact value
+of the ruin probability and certain ruin are in the section of 2027-01-02. Not proved: that ruin is
+impossible in the remaining case, a surplus whose
 population changes with time, interest and reinsurance, and that a sum built from a Poisson process is
 a `JumpDiffusionProcess`.
 

@@ -2020,6 +2020,11 @@ public import MathFinLib.Insurance.EsscherPremium
 -- random-walk surplus, and the Cramér–Lundberg adjustment equation of the embedded walk
 public import MathFinLib.Insurance.Lundberg
 public import MathFinLib.Insurance.CramerLundberg
+-- An exponential martingale at its first passage below zero, and the first-step equation
+public import MathFinLib.Probability.Martingales.ExponentialPassage
+public import MathFinLib.Probability.Laws.FirstStepEquation
+-- The exact ruin probability, and certain ruin when the mean gain is at most zero
+public import MathFinLib.Insurance.ExactRuinProbability
 -- The first two Lundberg moments of the aggregate claims
 public import MathFinLib.Insurance.AggregateClaims
 -- Ruin of the continuous-time surplus process, the compensated claims process, the Lundberg

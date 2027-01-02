@@ -194,6 +194,7 @@ import MathFinLib.Insurance.SurvivalForce
 import MathFinLib.Insurance.SurvivalRelations
 import MathFinLib.Insurance.LifeExpectancy
 import MathFinLib.Insurance.Lundberg
+import MathFinLib.Insurance.ExactRuinProbability
 import MathFinLib.Insurance.PolicyReserve
 import MathFinLib.Insurance.PanjerRecursion
 import MathFinLib.Markets.DeFi.LPContract
@@ -7152,6 +7153,34 @@ attribute [blueprint "thm:exponential-ruin-bound"
   inequality for a random walk is its discrete case, and the bound for Poisson claims is a case in
   continuous time. -/)]
   MathFinLib.measure_exists_neg_le_exp
+
+attribute [blueprint "thm:exact-ruin-probability"
+  (title := "The exact ruin probability")
+  (statement := /-- Let the steps $Y_k$ of the surplus $U$ with initial capital $u$ be i.i.d. and
+  let $\gamma>0$ satisfy $\mathbb E[e^{-\gamma Y_0}]=1$. Let $\tau$ be the first period after which
+  $U<0$, and let $U$ tend to infinity on almost every path without ruin; for integrable steps that
+  are not almost surely zero it does (`MathFinLib.tendsto_surplus_atTop`). Then ruin has the
+  positive probability
+  $$P(\tau<\infty)=\frac{e^{-\gamma u}}{\mathbb E[e^{-\gamma U_\tau}\mid\tau<\infty]}.$$
+  The same holds for a right-continuous process $X$ with a martingale $e^{-\gamma X}$, $\gamma>0$,
+  that starts at $u$ and tends to infinity on almost every path without ruin, with $\tau$ the
+  infimum of the times at which $X<0$
+  (`MathFinLib.measureReal_exists_neg_eq_div`). -/)]
+  MathFinLib.measureReal_ruin_surplus_eq_div
+
+attribute [blueprint "def:surplus"
+  (title := "The surplus of an insurer after each period")
+  (statement := /-- The surplus after $n$ periods is $U_n=u+\sum_{k<n}Y_k$, where $u$ is the initial
+  capital and $Y_k$ is the result of period $k$. -/)]
+  MathFinLib.surplus
+
+attribute [blueprint "thm:certain-ruin"
+  (title := "When ruin is certain")
+  (statement := /-- Let the steps of a random walk be i.i.d. and integrable, with mean at most zero
+  and not almost surely zero. From every start $u$ the walk is almost surely negative at some time.
+  The same holds for a process with independent stationary increments
+  (`MathFinLib.ae_exists_add_sub_neg`). -/)]
+  MathFinLib.ae_exists_surplus_neg
 
 attribute [blueprint "thm:embedded-ruin-bound"
   (title := "Lundberg's inequality for the embedded walk")

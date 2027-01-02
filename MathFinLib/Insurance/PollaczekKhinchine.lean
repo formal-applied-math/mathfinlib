@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -9,6 +9,7 @@ public import MathFinLib.Insurance.PoissonRuin
 import MathFinLib.Probability.Analysis.IndepFreezing
 public import MathFinLib.Probability.Laws.EquilibriumLaw
 public import MathFinLib.Probability.Laws.ExponentialClock
+import MathFinLib.Probability.Laws.FirstStepEquation
 public import MathFinLib.Probability.Laws.ProductShift
 public import MathFinLib.Probability.Laws.RenewalEquation
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -227,12 +228,8 @@ theorem cramerLundberg_embedded_survival_renewal {T X : ℕ → Ω → ℝ} {lam
       lt_div_iff₀ hlam, mul_comm]
     exact hnet
   have hbelow : ∀ᵐ ω ∂P, ∃ m : ℕ, ∀ n, 0 ≤ surplus m Y n ω := by
-    filter_upwards [strong_law_ae_real Y hYi (fun i j hij ↦ hindep.indepFun hij) hident]
-      with ω hω
-    have htend : Tendsto (fun n : ℕ ↦ ∑ i ∈ Finset.range n, Y i ω) atTop atTop := by
-      refine (Tendsto.pos_mul_atTop hmean hω tendsto_natCast_atTop_atTop).congr' ?_
-      filter_upwards [eventually_ne_atTop 0] with n hn
-      rw [div_mul_cancel₀ _ (Nat.cast_ne_zero.2 hn)]
+    filter_upwards [tendsto_sum_range_atTop (fun i j hij ↦ hindep.indepFun hij) hident hYi hmean]
+      with ω htend
     obtain ⟨b, hb⟩ := bddBelow_range_of_tendsto_atTop_atTop htend
     obtain ⟨m, hm⟩ := exists_nat_ge (-b)
     exact ⟨m, fun n ↦ by

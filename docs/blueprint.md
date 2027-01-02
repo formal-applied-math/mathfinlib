@@ -170,6 +170,7 @@ graph TD
   stoppingRule["Bounded stopping rule"]:::proved
   studentT["The Student-t law"]:::proved
   superReplication["Super-replication on finitely many states"]:::proved
+  surplus["The surplus of an insurer after each period"]:::proved
   survivalFunction["Survival function"]:::proved
   survivalProbability["Survival probability of a life aged x"]:::proved
   systemicRiskSet["Systemic risk as a set of capital vectors"]:::proved
@@ -262,6 +263,7 @@ graph TD
   bsPde["The Black–Scholes formula solves the Black–Scholes equation"]:::proved
   cashDrawdownControl["Cash reduces relative drawdown in numéraire units"]:::proved
   cdsParSpread["CDS value and par spread"]:::proved
+  certainRuin["When ruin is certain"]:::proved
   cirBondPde["The CIR bond price solves the CIR term-structure equation"]:::proved
   claytonIsCopula["The Clayton function is a copula"]:::proved
   cmlRiskFreeMix["A unique risky and risk-free blend at each Capital Market Line volatility"]:::proved
@@ -294,6 +296,7 @@ graph TD
   empiricalUpsideCapture["Upside capture uses the signed portfolio return on benchmark up days"]:::proved
   entropicRiskCertaintyEquivalent["Entropic risk is the certainty equivalent of exponential utility"]:::proved
   equicorrelationPsd["Admissible equicorrelation"]:::proved
+  exactRuinProbability["The exact ruin probability"]:::proved
   expMomentAgree["When the two exponential-moment indices agree"]:::proved
   expectedUtilityAxioms["Expected utility satisfies independence and continuity"]:::proved
   expectedUtilityIntegral["Expected utility is the integral against the lottery"]:::proved
@@ -1323,7 +1326,6 @@ graph TD
     dividendValueViscosity["The value of the dividend problem as the smallest supersolution"]:::frontier
     dualDividendBarrierOptimality["Barrier strategies with a surplus-dependent cost in the dual model"]:::frontier
     entropicRiskSharing["Entropic agents share risk in proportion to their tolerance"]:::frontier
-    exactRuinProbability["The exact ruin probability, and when ruin is certain"]:::frontier
     excessOfLossOptimal["Excess of loss is the optimal dynamic reinsurance for exponential utility"]:::frontier
     leastRuinDiffusion["The least ruin probability of a controlled diffusion"]:::frontier
     leastRuinInvestment["The least ruin probability of an insurer who invests"]:::frontier
@@ -1678,6 +1680,7 @@ graph TD
   market --> cashDrawdownControl
   contract --> cdsParSpread
   contractValue --> cdsParSpread
+  surplus --> certainRuin
   affineBondPde --> cirBondPde
   cirBondLoadings --> cirBondPde
   claytonCopula --> claytonIsCopula
@@ -1750,6 +1753,7 @@ graph TD
   entropicRisk --> entropicRiskCertaintyEquivalent
   expectedUtility --> entropicRiskCertaintyEquivalent
   equicorrelationMatrix --> equicorrelationPsd
+  martingale --> exactRuinProbability
   expMomentIndex --> expMomentAgree
   expectedUtility --> expectedUtilityAxioms
   expectedUtility --> expectedUtilityIntegral
@@ -2113,6 +2117,7 @@ graph TD
   covariance --> cramerRuinAsymptotics
   lundbergAdjustmentCoefficient --> cramerRuinAsymptotics
   poissonProcess --> cramerRuinAsymptotics
+  surplus --> cramerRuinAsymptotics
   keyRenewalDensity --> cramerRuinAsymptotics
   poissonInterarrivalIid --> cramerRuinAsymptotics
   mertonDefaultProbability --> creditPortfolioIsMerton
@@ -2494,11 +2499,13 @@ graph TD
   upperSemianalytic --> robustDynamicProgrammingStep
   analyticSelection --> robustDynamicProgrammingStep
   entropicRisk --> ruinBoundEntropic
+  surplus --> ruinBoundEntropic
   entropicRiskCertaintyEquivalent --> ruinBoundEntropic
   exponentialRuinBound --> ruinBoundEntropic
   arrivalCount --> ruinGeometricSum
   covariance --> ruinGeometricSum
   poissonProcess --> ruinGeometricSum
+  surplus --> ruinGeometricSum
   poissonInterarrivalIid --> ruinGeometricSum
   covariance --> saccrEffectiveNotionalVariance
   portfolioVariance --> saccrEffectiveNotionalVariance
@@ -2763,6 +2770,7 @@ graph TD
   martingaleTransform --> dmwFtap
   entropicRisk --> embeddedRuinBound
   lundbergAdjustmentCoefficient --> embeddedRuinBound
+  surplus --> embeddedRuinBound
   ruinBoundEntropic --> embeddedRuinBound
   glivenkoCantelli --> empiricalCdfStrongLaw
   entropicRisk --> entropicLeastPenalty
@@ -3510,6 +3518,7 @@ graph TD
   krepsYan --> lowerBoundedPriceInterval
   arrivalCount --> lundbergRuinBound
   lundbergAdjustmentCoefficient --> lundbergRuinBound
+  surplus --> lundbergRuinBound
   embeddedRuinBound --> lundbergRuinBound
   brownianFamily --> malliavinItoDuality
   brownianMotion --> malliavinItoDuality
@@ -7603,8 +7612,6 @@ graph TD
   burkholderDavisGundy --> eulerMaruyamaRates
   feynmanKacVariableCoefficient --> eulerMaruyamaRates
   sdeFlowDerivative --> eulerMaruyamaRates
-  exponentialRuinBound --> exactRuinProbability
-  cramerLundbergClaims --> exactRuinProbability
   poissonRandomMeasure --> excessOfLossOptimal
   itoLevyFormula --> excessOfLossOptimal
   compoundPoissonMgf --> excessOfLossOptimal
@@ -8414,6 +8421,7 @@ graph TD
 | `def:stopping-rule` Bounded stopping rule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astopping-rule%22%20in%3Abody) |
 | `def:student-t` The Student-t law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astudent-t%22%20in%3Abody) |
 | `def:super-replication` Super-replication on finitely many states | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asuper-replication%22%20in%3Abody) |
+| `def:surplus` The surplus of an insurer after each period | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asurplus%22%20in%3Abody) |
 | `def:survival-function` Survival function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asurvival-function%22%20in%3Abody) |
 | `def:survival-probability` Survival probability of a life aged x | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asurvival-probability%22%20in%3Abody) |
 | `def:systemic-risk-set` Systemic risk as a set of capital vectors | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asystemic-risk-set%22%20in%3Abody) |
@@ -8506,6 +8514,7 @@ graph TD
 | `thm:bs-pde` The Black–Scholes formula solves the Black–Scholes equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-pde%22%20in%3Abody) |
 | `thm:cash-drawdown-control` Cash reduces relative drawdown in numéraire units | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acash-drawdown-control%22%20in%3Abody) |
 | `thm:cds-par-spread` CDS value and par spread | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acds-par-spread%22%20in%3Abody) |
+| `thm:certain-ruin` When ruin is certain | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acertain-ruin%22%20in%3Abody) |
 | `thm:cir-bond-pde` The CIR bond price solves the CIR term-structure equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-bond-pde%22%20in%3Abody) |
 | `thm:clayton-is-copula` The Clayton function is a copula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aclayton-is-copula%22%20in%3Abody) |
 | `thm:cml-risk-free-mix` A unique risky and risk-free blend at each Capital Market Line volatility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acml-risk-free-mix%22%20in%3Abody) |
@@ -8538,6 +8547,7 @@ graph TD
 | `thm:empirical-upside-capture` Upside capture uses the signed portfolio return on benchmark up days | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aempirical-upside-capture%22%20in%3Abody) |
 | `thm:entropic-risk-certainty-equivalent` Entropic risk is the certainty equivalent of exponential utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aentropic-risk-certainty-equivalent%22%20in%3Abody) |
 | `thm:equicorrelation-psd` Admissible equicorrelation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aequicorrelation-psd%22%20in%3Abody) |
+| `thm:exact-ruin-probability` The exact ruin probability | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexact-ruin-probability%22%20in%3Abody) |
 | `thm:exp-moment-agree` When the two exponential-moment indices agree | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexp-moment-agree%22%20in%3Abody) |
 | `thm:expected-utility-axioms` Expected utility satisfies independence and continuity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-utility-axioms%22%20in%3Abody) |
 | `thm:expected-utility-integral` Expected utility is the integral against the lottery | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-utility-integral%22%20in%3Abody) |
@@ -9449,7 +9459,6 @@ graph TD
 | `thm:epstein-zin-utility` Existence and uniqueness of Epstein–Zin utility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aepstein-zin-utility%22%20in%3Abody) |
 | `thm:euler-maruyama-rates` Strong and weak rates of the Euler-Maruyama scheme | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aeuler-maruyama-rates%22%20in%3Abody) |
 | `thm:exact-credibility` Exact credibility for exponential families (Jewell) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexact-credibility%22%20in%3Abody) |
-| `thm:exact-ruin-probability` The exact ruin probability, and when ruin is certain | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexact-ruin-probability%22%20in%3Abody) |
 | `thm:excess-of-loss-optimal` Excess of loss is the optimal dynamic reinsurance for exponential utility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexcess-of-loss-optimal%22%20in%3Abody) |
 | `thm:exchangeable-na-joint-mix` Exchangeable negatively associated joint mixes | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexchangeable-na-joint-mix%22%20in%3Abody) |
 | `thm:execution-general-book-shape` Optimal execution in a resilient order book of any shape | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexecution-general-book-shape%22%20in%3Abody) |

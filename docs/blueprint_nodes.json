@@ -408,6 +408,7 @@
    "def:lundberg-adjustment-coefficient",
    "thm:key-renewal-density",
    "thm:poisson-interarrival-iid",
+   "def:surplus",
    "def:covariance",
    "def:arrival-count"],
   "title": "The exact exponential decay of the ruin probability (Cramér)",
@@ -5092,7 +5093,8 @@
  {"uses":
   ["thm:embedded-ruin-bound",
    "def:lundberg-adjustment-coefficient",
-   "def:arrival-count"],
+   "def:arrival-count",
+   "def:surplus"],
   "title": "Lundberg ruin bound",
   "text":
   "Under the embedded bound's hypotheses on the i.i.d. gaps, first\n  exponential waiting time, first claim and positive adjustment root, suppose also\n  $X_i,T_i\\ge 0$ and $n\\le N_t$ exactly when $\\sum_{k<n}T_k\\le t$. The probability that\n  $u+ct-\\sum_{i<N_t}X_i$ is negative at some $t\\ge 0$ is at most $e^{-Ru}$.",
@@ -6325,6 +6327,7 @@
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/AdjustedContinuation.lean"},
  {"uses":
   ["def:lundberg-adjustment-coefficient",
+   "def:surplus",
    "def:entropic-risk",
    "thm:ruin-bound-entropic"],
   "title": "Lundberg's inequality for the embedded walk",
@@ -9327,7 +9330,8 @@
  {"uses":
   ["def:entropic-risk",
    "thm:exponential-ruin-bound",
-   "thm:entropic-risk-certainty-equivalent"],
+   "thm:entropic-risk-certainty-equivalent",
+   "def:surplus"],
   "title": "Ruin bound at nonpositive entropic risk",
   "text":
   "For an i.i.d. surplus walk and $R>0$ with $e^{-RY_0}$ integrable, if the\n  entropic risk of the loss $-Y_0$ at aversion $R$ is at most $0$ then\n  $P(\\text{ruin})\\le e^{-Ru}$.",
@@ -12116,6 +12120,7 @@
  {"uses":
   ["def:poisson-process",
    "thm:poisson-interarrival-iid",
+   "def:surplus",
    "def:covariance",
    "def:arrival-count"],
   "title": "The largest loss is a geometric sum (Pollaczek–Khinchine)",
@@ -12129,6 +12134,42 @@
   "label": "thm:ruin-geometric-sum",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PollaczekKhinchine.lean"},
+ {"uses": ["def:martingale"],
+  "title": "The exact ruin probability",
+  "text":
+  "Let a surplus $X$ start at $u$ and have right-continuous paths, and let\n  $\\tau$ be the infimum of the times at which $X<0$. Suppose that $e^{-\\gamma X}$ is a martingale\n  for some $\\gamma>0$ and that $X$ tends to infinity on almost every path without ruin. Then ruin\n  has the positive probability\n  $$P(\\tau<\\infty)=\\frac{e^{-\\gamma u}}{\\mathbb E[e^{-\\gamma X_\\tau}\\mid\\tau<\\infty]}.$$\n  The same holds for a random walk with i.i.d. integrable steps $Y_k$ that are not almost surely\n  zero, if $\\mathbb E[e^{-\\gamma Y_0}]=1$\n  (`MathFinLib.measureReal_ruin_surplus_eq_div`, `MathFinLib.tendsto_surplus_atTop`).",
+  "name": "MathFinLib.measureReal_exists_neg_eq_div",
+  "module": "MathFinLib.Probability.Martingales.ExponentialPassage",
+  "line": 241,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:exact-ruin-probability",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/ExponentialPassage.lean"},
+ {"uses": [],
+  "title": "The surplus of an insurer after each period",
+  "text":
+  "The surplus after $n$ periods is $U_n=u+\\sum_{k<n}Y_k$, where $u$ is the initial\n  capital and $Y_k$ is the result of period $k$.",
+  "name": "MathFinLib.surplus",
+  "module": "MathFinLib.Insurance.Lundberg",
+  "line": 170,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:surplus",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/Lundberg.lean"},
+ {"uses": ["def:surplus"],
+  "title": "When ruin is certain",
+  "text":
+  "Let the steps of a random walk be i.i.d. and integrable, with mean at most zero\n  and not almost surely zero. From every start $u$ the walk is almost surely negative at some time.\n  The same holds for a process with independent stationary increments\n  (`MathFinLib.ae_exists_add_sub_neg`).",
+  "name": "MathFinLib.ae_exists_surplus_neg",
+  "module": "MathFinLib.Insurance.ExactRuinProbability",
+  "line": 141,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:certain-ruin",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/ExactRuinProbability.lean"},
  {"uses": ["def:market", "def:pricing-measure", "thm:one-date-market"],
   "title": "Trinomial lattice step as a pricing measure",
   "text":

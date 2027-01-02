@@ -1020,11 +1020,13 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 ### The exact ruin probability, and certain ruin (2027-01-02)
 
 Entries `mf-exact-ruin-probability` and `mf-certain-ruin` (`benchmarks/actuarial.json`, both
-`full`), module `MathFinLib/Insurance/ExactRuinProbability.lean`.
+`full`), modules `MathFinLib/Insurance/ExactRuinProbability.lean`,
+`MathFinLib/Probability/Martingales/ExponentialPassage.lean` and
+`MathFinLib/Probability/Laws/FirstStepEquation.lean`.
 
-* `measureReal_ruin_eq_div`: for a right-continuous surplus `X` from `u` with a martingale
+* `measureReal_exists_neg_eq_div`: for a right-continuous surplus `X` from `u` with a martingale
   `e^{−γX}`, `γ > 0`, that tends to infinity on almost every path without ruin,
-  `P(ruin) = e^{−γu} / E[e^{−γX_τ} | ruin]` if ruin has positive probability.
+  `P(ruin) = e^{−γu} / E[e^{−γX_τ} | ruin]`, and this is positive.
   `measureReal_ruin_surplus_eq_div` is the case of a random walk.
 * `ae_exists_surplus_neg`: a random walk with i.i.d. integrable steps of mean at most zero, not
   almost surely zero, goes below zero from every start. `ae_exists_add_sub_neg` is the case of a

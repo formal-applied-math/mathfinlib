@@ -195,6 +195,7 @@ import MathFinLib.Insurance.SurvivalRelations
 import MathFinLib.Insurance.LifeExpectancy
 import MathFinLib.Insurance.Lundberg
 import MathFinLib.Insurance.ExactRuinProbability
+import MathFinLib.Probability.Martingales.ExponentialPassage
 import MathFinLib.Insurance.PolicyReserve
 import MathFinLib.Insurance.PanjerRecursion
 import MathFinLib.Markets.DeFi.LPContract
@@ -7156,15 +7157,21 @@ attribute [blueprint "thm:exponential-ruin-bound"
 
 attribute [blueprint "thm:exact-ruin-probability"
   (title := "The exact ruin probability")
-  (uses := ["thm:exponential-ruin-bound"])
-  (statement := /-- Let a surplus $X$ start at $u$ and have right-continuous paths, and let $\tau$ be
-  the infimum of the times at which $X<0$. Suppose that $e^{-\gamma X}$ is a martingale for some
-  $\gamma>0$, that $X$ tends to infinity on almost every path without ruin, and that ruin has
-  positive probability. Then
+  (statement := /-- Let a surplus $X$ start at $u$ and have right-continuous paths, and let
+  $\tau$ be the infimum of the times at which $X<0$. Suppose that $e^{-\gamma X}$ is a martingale
+  for some $\gamma>0$ and that $X$ tends to infinity on almost every path without ruin. Then ruin
+  has the positive probability
   $$P(\tau<\infty)=\frac{e^{-\gamma u}}{\mathbb E[e^{-\gamma X_\tau}\mid\tau<\infty]}.$$
-  The same holds for a random walk with i.i.d. steps $Y_k$ and $\mathbb E[e^{-\gamma Y_0}]=1$
-  (`MathFinLib.measureReal_ruin_surplus_eq_div`). -/)]
-  MathFinLib.measureReal_ruin_eq_div
+  The same holds for a random walk with i.i.d. integrable steps $Y_k$ that are not almost surely
+  zero, if $\mathbb E[e^{-\gamma Y_0}]=1$
+  (`MathFinLib.measureReal_ruin_surplus_eq_div`, `MathFinLib.tendsto_surplus_atTop`). -/)]
+  MathFinLib.measureReal_exists_neg_eq_div
+
+attribute [blueprint "def:surplus"
+  (title := "The surplus of an insurer after each period")
+  (statement := /-- The surplus after $n$ periods is $U_n=u+\sum_{k<n}Y_k$, where $u$ is the initial
+  capital and $Y_k$ is the result of period $k$. -/)]
+  MathFinLib.surplus
 
 attribute [blueprint "thm:certain-ruin"
   (title := "When ruin is certain")

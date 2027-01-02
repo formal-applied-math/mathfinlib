@@ -34,8 +34,8 @@ one complex linear equation, `φ_s = φ_0 + ∫₀ˢ (ibξ - vξ²/2) φ_r dr`. 
 `ρ s = ρ 0 ∗ N(bs, vs)`.
 
 Conversely, for `v ≥ 0`, `s ↦ μ ∗ N(bs, vs)` is a flow when `μ` has a first moment. The moment is
-needed because `x ↦ x` is a test function: with `b ≠ 0`, `v ≥ 0` and `T > 0` no flow on `[0, T]` starts from a law
-without one.
+needed because `x ↦ x` is a test function: with `b ≠ 0`, `v ≥ 0` and `T > 0` no flow
+on `[0, T]` starts from a law without one.
 
 ## Main definitions
 

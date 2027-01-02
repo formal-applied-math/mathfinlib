@@ -654,6 +654,7 @@ import MathFinLib.Markets.DeFi.LossVersusRebalancing
 import MathFinLib.Probability.Discrete.WaldIdentity
 import MathFinLib.Probability.Brownian.SDE.VolterraExponentialMixture
 import MathFinLib.Probability.Brownian.SDE.OUHermiteExpansion
+import MathFinLib.Probability.Jumps.OrderBookQueues
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -6182,6 +6183,18 @@ attribute [blueprint "thm:conditional-expectation-pricing-measure"
   \mathcal G_n]$ (`gmQuote_isPricingMeasure`), and the one-period Kyle market maker's price is the
   conditional expectation of the value given the order flow (`kyleMarket_isPricingMeasure`). -/)]
   MathFinLib.Execution.isPricingMeasure_toMarket_condExp
+
+attribute [blueprint "thm:order-book-up-move"
+  (title := "The probability that the next price move is up (Cont-de Larrard)")
+  (uses := ["def:poisson-process", "thm:poisson-process-from-waiting-times"])
+  (statement := /-- Let limit orders and removals (market orders and cancellations) arrive at the
+  best bid and at the best ask as four independent Poisson processes of one rate $\lambda > 0$, and
+  let the price move up when the ask queue empties first. From $n \ge 1$ orders at the bid and $p$
+  at the ask, the probability of an up move is
+  $\frac1\pi\int_0^\pi \bigl(2 - \cos t - \sqrt{(2-\cos t)^2 - 1}\bigr)^p\,
+  \frac{\sin(nt)\cos(t/2)}{\sin(t/2)}\,dt$. It does not depend on $\lambda$. The simple
+  random walk on $\mathbb Z^2$ has the same probability (`orderBookUpProb_eq_integral`). -/)]
+  MathFinLib.measureReal_emptiesFirst_queueSize
 
 attribute [blueprint "thm:kyle-equilibrium"
   (title := "Kyle single-period equilibrium")

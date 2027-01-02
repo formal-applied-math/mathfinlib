@@ -455,6 +455,33 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof in MathFinLib/Markets/Microstructure/KylePropagator.lean. The equilibrium is kyleEquilibrium_exists (its strategy formula and flow identity are dropped from the conclusion; the pricing rule has slope τ/(2σ) > 0); the constant kernel G ≡ λ has propagator matrix λ·(all ones), with quadratic form λ(∑ xᵢ)², positive semidefinite for λ ≥ 0, so noPriceManipulation_iff_posSemidef (MathFinLib/Markets/Execution/PropagatorNoManipulation.lean) gives the conclusion (noPriceManipulation_const_iff). SCOPE: Kyle's one-period equilibrium slope λ, read as a constant (permanent) propagator kernel, gives a manipulation-free kernel. The identification of Kyle's impact with a propagator is an interpretation, not a theorem; the model with several auctions (mf-kyle-sequential), whose slope depends on the auction and is not proved to be this kernel, is not covered. The model is the one-period Gaussian Kyle model with the laws given as hypotheses."
       }
+    },
+    {
+      "id": "mf-order-book-up-move",
+      "name": "The Probability That the Next Price Move Is Up (Cont-de Larrard)",
+      "domain": "mathematical_finance",
+      "description": "Let limit orders and removals (market orders and cancellations together) arrive at the best bid and at the best ask as four independent Poisson processes of one rate r > 0, each order of size one. From n ≥ 1 orders at the bid and p ≥ 0 at the ask, the probability that the ask queue is empty before the bid queue is, so that the next price move is up, is (1/π) ∫₀^π (2 − cos t − √((2 − cos t)² − 1))^p sin(nt) cos(t/2)/sin(t/2) dt. It does not depend on r.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Jumps.OrderBookQueues\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem order_book_up_move {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {r : ℝ≥0}\n    {N : Fin 4 → ℝ≥0 → Ω → ℕ} (hN : ∀ i, IsPoissonProcess (N i) r μ) (hr : 0 < r)\n    (hind : iIndepFun (fun i ω t ↦ N i t ω) μ) {n : ℕ} (hn : n ≠ 0) (p : ℕ) :\n    μ.real {ω | ∃ t : ℝ≥0, (p : ℤ) + N 2 t ω - N 3 t ω = 0 ∧\n        ∀ s < t, (n : ℤ) + N 0 s ω - N 1 s ω ≠ 0 ∧ (p : ℤ) + N 2 s ω - N 3 s ω ≠ 0}\n      = 1 / Real.pi * ∫ t in (0 : ℝ)..Real.pi,\n          (2 - Real.cos t - √((2 - Real.cos t) ^ 2 - 1)) ^ p\n            * (Real.sin (n * t) * Real.cos (t / 2) / Real.sin (t / 2)) :=\n  measureReal_emptiesFirst_queueSize hN hr hind hn p\n"
+      },
+      "metadata": {
+        "chapter": 16,
+        "reference": "Cont and de Larrard, Price dynamics in a Markovian limit order market (SIAM Journal on Financial Mathematics 2013), Proposition 2",
+        "citations": [
+          {
+            "key": "ContDeLarrard2013",
+            "locator": "Proposition 2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFinLib/Probability/Jumps/OrderBookQueues.lean and MathFinLib/Probability/Discrete/OrderBookUpMove.lean. The streams N 0 and N 1 are the limit orders and the removals at the bid, N 2 and N 3 those at the ask; a queue is its initial size plus the arrivals minus the removals. The price moves up if the ask queue is 0 at some time before which neither queue was 0. The probability for the four processes is proved equal to that of the simple random walk on Z², and the walk's probability to the integral. The first step uses four streams of the same joint law, split off one Poisson process by independent uniform marks; it does not state the law of the jump chain of the given processes. SCOPE: the balanced book, in which the four rates are equal, and the next price move only. Orders have size one, and a removal in the paper is a market order or a cancellation, here one stream of the total rate. What the price and the queues do after the move (the new queue sizes) is not modelled.",
+        "provenance": {
+          "source": "model-assisted",
+          "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "First version of the walk drafted by ZCode/GLM-5.3-flash; the statements and proofs as they stand by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

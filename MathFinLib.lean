@@ -2046,6 +2046,9 @@ public import MathFinLib.Markets.Execution.ObizhaevaWang
 public import MathFinLib.Markets.Microstructure.MarketMakingRiccati
 public import MathFinLib.Markets.Microstructure.MatrixMarketMakingRiccati
 public import MathFinLib.Markets.Microstructure.MarketMakingConnections
+-- the probability that the next price move is up, for Poisson order flow (Cont and de Larrard)
+public import MathFinLib.Probability.Discrete.OrderBookUpMove
+public import MathFinLib.Probability.Jumps.OrderBookQueues
 -- Phase 38: Constant-product AMM (adapted from Pusceddu-Bartoletti FMBC 2024)
 public import MathFinLib.Markets.DeFi.ConstantProductAMM
 -- Constant-mean (Balancer) AMM: the weighted-product invariant generalizing the pool above

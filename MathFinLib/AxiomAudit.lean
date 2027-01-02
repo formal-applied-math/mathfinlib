@@ -13527,4 +13527,16 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.familyGirsanovMeasure_of_unique
 
+/-! ### The next price move of an order book (2027-01-02) -/
+
+/-- info: 'MathFinLib.measureReal_emptiesFirst_queueSize' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measureReal_emptiesFirst_queueSize
+
+/-- info: 'MathFinLib.orderBookUpProb_eq_integral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.orderBookUpProb_eq_integral
+
 end MathFinLib.AxiomAudit

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, axknxla
+Authors: Raphael Coelho, axknxla, Yang Ye
 -/
 module
 
@@ -66,6 +66,8 @@ process at each time.
   `MathFinLib.IsPoissonProcess.integral_compoundSum`:
   at a fixed time `t`, i.i.d. claims independent of the count `N_t` give a compound Poisson sum of
   intensity `λ t`, so `𝔼[∑_{i < N_t} Xᵢ] = λ t 𝔼[X₀]` (Wald's identity along the process).
+* `MathFinLib.exists_isLeast_eq_of_rightContinuous`: a right-continuous path in a discrete space has
+  a first time at each of its values.
 * `MathFinLib.exists_le_eq_of_le_nat`: a counting path with jumps of size one takes every value.
 * `MathFinLib.hasSum_sum_Ico_leftLim`, `MathFinLib.hasProd_prod_Ico_leftLim`: a sum or product over
   the counts is one over the jump times.
@@ -100,17 +102,28 @@ theorem _root_.Monotone.eventually_eq_leftLim_nat (hn : Monotone n) (s : ℝ≥0
   have h := hn.tendsto_leftLim s
   rwa [nhds_discrete, tendsto_pure] at h
 
-/-- To the right of a time a right-continuous path with values in `ℕ` is constant. -/
-theorem eventually_eq_of_continuousWithinAt_nat {s : ℝ≥0} (hr : ContinuousWithinAt n (Ici s) s) :
-    ∀ᶠ r in 𝓝[≥] s, n r = n s := by
+/-- To the right of a time a right-continuous path with values in a discrete space is constant. -/
+theorem eventually_eq_of_continuousWithinAt_discrete {α : Type*} [TopologicalSpace α]
+    [DiscreteTopology α] {f : ℝ≥0 → α} {s : ℝ≥0} (hr : ContinuousWithinAt f (Ici s) s) :
+    ∀ᶠ r in 𝓝[≥] s, f r = f s := by
   have h := hr.tendsto
   rwa [nhds_discrete, tendsto_pure] at h
+
+/-- A right-continuous path with values in a discrete space has a first time at each of its
+values. -/
+theorem exists_isLeast_eq_of_rightContinuous {α : Type*} [TopologicalSpace α] [DiscreteTopology α]
+    {f : ℝ≥0 → α} (hf : ∀ t, ContinuousWithinAt f (Ici t) t) (q : ℝ≥0) :
+    ∃ t, IsLeast {s | f s = f q} t := by
+  obtain ⟨u, htu, hu⟩ := (mem_nhdsGE_iff_exists_Ico_subset' (lt_add_one _)).1
+    (eventually_eq_of_continuousWithinAt_discrete (hf (sInf {s | f s = f q})))
+  obtain ⟨s, hs, hsu⟩ := exists_lt_of_csInf_lt (s := {s | f s = f q}) ⟨q, rfl⟩ htu
+  exact ⟨_, (hu ⟨csInf_le' hs, hsu⟩).symm.trans hs, fun _ ↦ csInf_le'⟩
 
 /-- A function of a nondecreasing right-continuous path with values in `ℕ` is càdlàg. -/
 theorem isCadlag_comp_nat (hn : Monotone n) (hr : ∀ t, ContinuousWithinAt n (Ici t) t)
     (g : ℕ → E) : IsCadlag fun t ↦ g (n t) where
   isRightContinuous t := (tendsto_const_nhds.congr' <|
-    ((eventually_eq_of_continuousWithinAt_nat (hr t)).filter_mono
+    ((eventually_eq_of_continuousWithinAt_discrete (hr t)).filter_mono
       (nhdsWithin_mono _ Ioi_subset_Ici_self)).mono fun _ h ↦ (congrArg g h).symm)
   tendsto_nhdsLT t := ⟨g (leftLim n t), tendsto_const_nhds.congr' <|
     (hn.eventually_eq_leftLim_nat t).mono fun _ h ↦ (congrArg g h).symm⟩
@@ -141,7 +154,7 @@ theorem exists_le_eq_of_le_nat (hn : Monotone n) (hr : ∀ t, ContinuousWithinAt
       have := h1 (sInf S)
       lia
   · obtain ⟨u, hu, h2⟩ := (mem_nhdsGE_iff_exists_Ico_subset' (lt_add_one (sInf S))).1
-      (eventually_eq_of_continuousWithinAt_nat (hr (sInf S)))
+      (eventually_eq_of_continuousWithinAt_discrete (hr (sInf S)))
     obtain ⟨r, hr, h3⟩ := exists_lt_of_csInf_lt hS hu
     exact (show k ≤ n r from hr).trans_eq (h2 ⟨csInf_le' hr, h3⟩)
 
@@ -162,7 +175,7 @@ theorem hasProd_prod_Ico_leftLim {M : Type*} [CommMonoid M] [TopologicalSpace M]
   have hle {i : ℕ} {s : ℝ≥0} (h : i < n s) : T i ≤ s := csInf_le (OrderBot.bddBelow _) h
   have hT {i : ℕ} {s : ℝ≥0} (h : i < n s) : i < n (T i) := by
     obtain ⟨u, hu, hsub⟩ := mem_nhdsGE_iff_exists_Ico_subset.1
-      (eventually_eq_of_continuousWithinAt_nat (hr (T i)))
+      (eventually_eq_of_continuousWithinAt_discrete (hr (T i)))
     obtain ⟨r, hr1, hr2⟩ := exists_lt_of_csInf_lt ⟨s, h⟩ hu
     exact (show i < n r from hr1).trans_eq (hsub ⟨hle hr1, hr2⟩)
   have key {i : ℕ} {s : ℝ≥0} (hs : 0 < s) (hi : i < n t) :

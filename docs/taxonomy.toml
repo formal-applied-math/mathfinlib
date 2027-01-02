@@ -600,7 +600,11 @@ key = "mechanisms"
 title = "Market mechanisms"
 blurb = "order books, automated market makers, lending protocols"
 hue = "--fam-mechanisms"
-modules = ["MathFinLib.Markets"]
+modules = [
+  "MathFinLib.Markets",
+  "MathFinLib.Probability.Discrete.OrderBookUpMove",
+  "MathFinLib.Probability.Jumps.OrderBookQueues",
+]
 
 [[family]]
 key = "model-free"

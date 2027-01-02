@@ -144,7 +144,7 @@ theorem exists_isPoissonProcess_of_indepIncrements (hm : ∀ t, Measurable (N t)
         (μ := μ) (F := fun t ω ↦ (0 : ℝ) ^ N t ω) (f := fun _ ↦ 1) (fun _ ↦ 1)
         (.of_forall hsm) (.of_forall fun t ↦ ae_of_all _ (hle t)) (integrable_const _)
         (ae_of_all _ fun ω ↦ tendsto_const_nhds.congr' <|
-          ((eventually_eq_of_continuousWithinAt_nat (hrc ω 0)).filter_mono
+          ((eventually_eq_of_continuousWithinAt_discrete (hrc ω 0)).filter_mono
             (nhdsWithin_mono _ Ioi_subset_Ici_self)).mono fun t ht ↦ by simp [ht, h0])
       simpa using hlim
   have hderiv {z : ℂ} (hz : ‖z‖ ≤ 1) :

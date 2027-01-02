@@ -69,11 +69,11 @@ condition above (`mul_decayRate_le_iff`).
 ## What it does not supply
 
 The best policy in the case `2 m K > δ σ²`. If the rate may fall, it is known to pay nothing while
-the surplus is below a threshold and the full rate above it. If the rate may never fall, the best
-rate is a nondecreasing function of the running maximum of the surplus (Guan and Xu, Theorem 3.5).
-Neither is shown here. The dividends have a rate, so a
-payment of a lump sum is not a policy here, and the owners cannot put money in. The mean and the
-volatility of the earnings are constant.
+the surplus is below a threshold and the full rate above it. If the rate may never fall and
+`0 < K ≤ m`, the best rate is a nondecreasing function of the running maximum of the surplus (Guan
+and Xu, Theorem 3.5). Neither is shown here. The dividends have a rate, so a payment of a lump sum
+is not a policy here, and the owners cannot put money in. The mean and the volatility of the
+earnings are constant.
 
 The numbers are illustrative.
 

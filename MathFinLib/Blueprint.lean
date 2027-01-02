@@ -56,6 +56,7 @@ import MathFinLib.Models.Jumps.JumpDiffusionLevy
 import MathFinLib.Models.Jumps.JumpDiffusionPrice
 import MathFinLib.Insurance.PoissonRuin
 import MathFinLib.Insurance.CramerAsymptotics
+import MathFinLib.Insurance.TimeOfRuin
 import MathFinLib.Insurance.OptimalDividends.ExponentialClaims
 import MathFinLib.Insurance.CompensatedClaims
 import MathFinLib.Models.BlackScholes.PDE
@@ -89,6 +90,7 @@ import MathFinLib.Probability.Dependence.MarshallOlkin
 import MathFinLib.Models.Rates.KeyRateDuration
 import MathFinLib.Models.BlackScholes.DeltaHedge
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
+import MathFinLib.Probability.Brownian.Girsanov.NovikovContinuousDensity
 import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
 import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 import MathFinLib.Pricing.Girsanov
@@ -398,6 +400,7 @@ import MathFinLib.Risk.PortfolioOptimization
 import MathFinLib.Risk.SemistaticExponentialHedging
 import MathFinLib.Risk.SemistaticSuperhedging
 import MathFinLib.Risk.SemistaticExercise
+import MathFinLib.Risk.NondominatedAmericanDuality
 import MathFinLib.Pricing.StatePrices
 import MathFinLib.Risk.GaussianRiskMarkowitz
 import MathFinLib.Risk.HedgedExpectedShortfall
@@ -508,6 +511,7 @@ import MathFinLib.Probability.Filtering.ZakaiUniqueness
 import MathFinLib.Probability.Analysis.SeparatedLimits
 import MathFinLib.Models.ModelFree.AdaptedHedging
 import MathFinLib.Models.ModelFree.SemistaticDuality
+import MathFinLib.Pricing.FTAP.NondominatedFiniteHorizon
 import MathFinLib.Pricing.FTAP.NondominatedSemistatic
 import MathFinLib.Pricing.FixedCashCollateral
 import MathFinLib.Pricing.RobustAmericanSuperhedge
@@ -517,6 +521,7 @@ import MathFinLib.Choice.Performance.RatiosExtended
 import MathFinLib.Choice.Performance.RelativeDrawdown
 import MathFinLib.Markets.Microstructure.MarketMakingConnections
 import MathFinLib.Models.StochVol.RoughHeston
+import MathFinLib.Models.StochVol.RoughVarianceExistence
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate
 import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
@@ -1141,6 +1146,18 @@ attribute [blueprint "thm:novikov-density-martingale"
   the Doléans density $Z$ of $-\theta$ satisfies $\mathbb{E}[Z_t\mid\mathcal{F}_s]=Z_s$
   almost surely for each deterministic pair $s\le t\le T$. -/)]
   MathFinLib.novikovDensity_condExp_ae_eq
+
+attribute [blueprint "thm:novikov-density-process"
+  (title := "The continuous density process under Novikov's condition")
+  (statement := /-- Let $B$ be a Brownian motion for $\mathbb F$ with continuous paths, and $\theta$
+  predictable with almost surely finite energy on $(0,T]$ and
+  $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds)<\infty$. The measure $Q$ with the density
+  $\exp(-\int_0^T\theta\,dB-\tfrac12\int_0^T\theta^2\,ds)$ is a probability measure equivalent to
+  $P$. On $\mathbb F$ augmented by the null events its density process has a version with positive
+  continuous paths, started at one and constant after $T$. At each $t\le T$ it equals
+  $\exp(-\int_0^t\theta\,dB-\tfrac12\int_0^t\theta^2\,ds)$ almost surely. The filtration need not be
+  right-continuous. -/)]
+  MathFinLib.exists_isDensityProcess_of_novikov
 
 attribute [blueprint "thm:girsanov-continuous-emm"
   (title := "Girsanov EMM from the Itô tower")
@@ -2732,7 +2749,9 @@ attribute [blueprint "thm:second-ftap-converse"
   real inner product space, no arbitrage and completeness hold exactly when the equivalent
   martingale measures induce a unique law on $\mathcal F_T$. The underlying probability
   space can be infinite. The price need not be integrable under the reference measure.
-  Uniqueness yields a bounded predictable strategy for every measurable terminal claim. -/)]
+  Uniqueness yields a bounded predictable strategy for every measurable terminal claim. With $d$
+  traded risks, $\mathcal F_T$ is then generated, up to null events, by at most $(d+1)^T$ disjoint
+  events of positive probability (`exists_partition_of_existsUnique_isEMM`). -/)]
   MathFinLib.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM
 
 attribute [blueprint "thm:grid-replication"
@@ -7096,6 +7115,22 @@ attribute [blueprint "thm:ruin-geometric-sum"
   intervals. -/)]
   MathFinLib.IsPoissonProcess.survival_hasSum_convPow
 
+attribute [blueprint "thm:time-of-ruin-transform"
+  (title := "The Laplace transform and the mean of the time of ruin")
+  (uses := ["thm:ruin-geometric-sum"])
+  (statement := /-- Let claims $X_i\ge 0$, i.i.d. of law $F$ and independent of the count path,
+  arrive at the times of a Poisson process of rate $\lambda>0$ against a premium rate $c>0$, and let
+  $T$ be the time of ruin. For $\delta\ge 0$ the function
+  $\varphi(u)=\mathbb E_u[e^{-\delta T};T<\infty]$ solves
+  $$c\,\varphi'(u)-(\lambda+\delta)\varphi(u)+\lambda\int_{[0,u]}\varphi(u-y)\,F(dy)
+    +\lambda P(X_0>u)=0$$
+  at every $u\ge 0$, with the right derivative. If the claims have mean $\mu>0$ and a finite second
+  moment and $c>\lambda\mu$, then
+  $$c\,\mathbb E_0[T;T<\infty]=\int_0^\infty\psi(u)\,du
+    =\frac{\lambda\,\mathbb E[X_0^2]}{2(c-\lambda\mu)},$$
+  where $\psi$ is the ruin probability. -/)]
+  MathFinLib.IsPoissonProcess.premium_mul_integral_ruinTime
+
 attribute [blueprint "thm:key-renewal-density"
   (title := "The key renewal theorem for a law with a density")
   (statement := /-- Let $F$ be a probability law on $[0,\infty)$ with a density and a finite mean
@@ -10084,6 +10119,31 @@ attribute [blueprint "thm:nondominated-one-period-semistatic"
   calibrated pricing law integrating the claim values it at most at $x$. -/)]
   MathFinLib.Nondominated.superhedges_iff_forall_integral_le
 
+attribute [blueprint "thm:nondominated-finite-horizon-duality"
+  (title := "Superhedging over finitely many dates without a dominating law")
+  (statement := /-- Let the states be standard Borel and let the laws allowed at each history form a
+  nonempty set, directed under absolute continuity, with an analytic graph; convex sets are
+  directed. The priors are the products of allowed laws. If no strategy is an arbitrage across the
+  priors, a capital $x$ superhedges a bounded upper semianalytic claim under every prior, with
+  universally measurable holdings, exactly when the claim has expectation at most $x$ under every
+  product of conditional laws that centre the increments and are dominated by allowed laws. These
+  products are not shown to be all the martingale laws dominated by a prior, and the claim is
+  bounded, so this is part of the duality of Bouchard and Nutz
+  (`thm:robust-ftap-nondominated`). -/)]
+  MathFinLib.Nondominated.pathSuperhedges_iff_forall_integral_le
+
+attribute [blueprint "thm:nondominated-semistatic-exercise-duality"
+  (title := "American superhedging with static quotes without a dominating law")
+  (statement := /-- In the same market let finitely many bounded net payoffs be quoted at zero and
+  held statically, with no semistatic arbitrage, and let an American claim pay a bounded upper
+  semianalytic amount that depends on the exercise date, settled at the last date. Enlarge the state
+  at each date by a mark that says whether the claim is exercised. The least capital of a hedge with
+  one static position that learns of exercise only when it happens is attained, and equals the
+  supremum of the expected exercised claim over the calibrated pricing laws of the enlarged market.
+  The supremum need not be attained. Equality with the supremum over all calibrated martingale laws,
+  and unbounded claims, are not proved. -/)]
+  MathFinLib.Nondominated.isLeast_american_capital
+
 attribute [blueprint "thm:exercise-product-polarity"
   (title := "Quasi-sure exercise events are tested section by section")
   (statement := /-- Enlarge the state space by the exercise date and take all probability laws
@@ -10125,6 +10185,19 @@ attribute [blueprint "thm:fractional-volterra-variance-mean"
   first absolute moment bound, taking expectations removes the stochastic integral and gives
   a deterministic Volterra mean equation with the same fractional kernel. -/)]
   MathFinLib.Heston.IsRoughHestonState.mean_variance_volterra
+
+attribute [blueprint "thm:rough-heston-variance-existence"
+  (title := "Weak existence of the rough Heston variance")
+  (statement := /-- For $0 < H < \tfrac12$, $\kappa\theta \ge 0$, $v_0 \ge 0$ and a horizon $T$ there
+  are a probability space, a Brownian motion $W$ and a continuous adapted $V$ with
+  $V_t = v_0 + \int_0^t K(t-s)\,\kappa(\theta - V_s)\,ds + \int_0^t K(t-s)\,\xi\sqrt{V_s}\,dW_s$
+  on $[0,T]$, $K(t) = t^{H-1/2}/\Gamma(H+\tfrac12)$. Almost surely $V$ is nonnegative at all times,
+  and its fourth moments are bounded. Cutting the coefficients off near zero makes them Lipschitz;
+  the laws of those solutions are tight, and a limit law solves the martingale problem that gives
+  the equation back. Uniqueness is not proved, and there is no log-price: this is the
+  one-dimensional rough case of `thm:stochastic-volterra-existence` and the first step of
+  `thm:rough-heston-cf`. -/)]
+  MathFinLib.Heston.exists_isVolterraSolution_roughVariance
 
 attribute [blueprint "thm:rough-heston-novikov-stock"
   (title := "The carry-adjusted rough Heston stock is a martingale under Novikov's condition")

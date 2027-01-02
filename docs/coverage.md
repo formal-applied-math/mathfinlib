@@ -42,8 +42,8 @@ the surplus is used up, with `σ ≠ 0` and the discount rate `r > 0`. The rate 
 - The condition is equivalent to `Kγ/r ≤ 1`, which says that the derivative of the value at zero is
   at most one (`mul_decayRate_le_iff`).
 - In a complete filtration, for every admissible rate and every finite horizon, the surplus at the
-  start and the gains of some predictable strategy in the earnings of the firm cover the dividends
-  paid so far at each time up to the horizon
+  start and the gains of some predictable strategy in the earnings of the firm almost surely cover
+  the dividends paid so far at each time up to the horizon
   (`financesConsumption_dividends`, in the sense of `FinancesConsumption`).
 
 The problem without the promise was a part of the worked example

@@ -32,8 +32,8 @@ out.
 
 The dividends are consumption that the firm finances, in the sense of `FinancesConsumption`: in a
 complete filtration, for every admissible rate and every finite horizon, the surplus at the start
-and the gains of some predictable strategy in the earnings of the firm cover the dividends paid so
-far at every time up to the horizon.
+and the gains of some predictable strategy in the earnings of the firm almost surely cover the
+dividends paid so far at every time up to the horizon.
 
 Not proved: the optimal rate if `2 m K > δ σ²`. In the source it is then a nondecreasing function of
 the running maximum of the surplus if the rate may not fall (Theorem 3.5).
@@ -377,9 +377,9 @@ theorem isGreatest_dividends_of_monotone (hB : IsFilteredPreBrownian B ℱ μ)
 
 /-- **The dividends are financed by the firm.** Let the filtration be complete. Under every
 admissible dividend rate there is a predictable trading strategy in the earnings `m t + σ B_t` of
-the firm such that, at each time `t ≤ T`, the dividends paid so far and before the closure are at
-most the surplus `x` at the start plus its gains. In the proof the strategy holds the earnings until
-the firm is closed. -/
+the firm such that, almost surely, at each time `t ≤ T` the dividends paid so far and before the
+closure are at most the surplus `x` at the start plus its gains. In the proof the strategy holds the
+earnings until the firm is closed. -/
 theorem financesConsumption_dividends [ℱ.IsComplete μ] (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) {a : ℝ≥0 → Ω → Icc (0 : ℝ) K} {X : Unit → ℝ≥0 → Ω → ℝ}
     (ha : (dividendProblem m σ K).IsPerpetualControl (.singleton hB) 0 (fun _ ↦ x) a X) (T : ℝ≥0) :

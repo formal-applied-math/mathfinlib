@@ -16536,7 +16536,7 @@
   "Let claims $X_i\\ge 0$, i.i.d. of law $F$ and independent of the count path,\n  arrive at the times of a Poisson process of rate $\\lambda>0$ against a premium rate $c>0$, and let\n  $T$ be the time of ruin. For $\\delta\\ge 0$ the function\n  $\\varphi(u)=\\mathbb E_u[e^{-\\delta T};T<\\infty]$ solves\n  $$c\\,\\varphi'(u)-(\\lambda+\\delta)\\varphi(u)+\\lambda\\int_{[0,u]}\\varphi(u-y)\\,F(dy)\n    +\\lambda P(X_0>u)=0$$\n  at every $u\\ge 0$, with the right derivative. If the claims have mean $\\mu>0$ and a finite second\n  moment and $c>\\lambda\\mu$, then\n  $$c\\,\\mathbb E_0[T;T<\\infty]=\\int_0^\\infty\\psi(u)\\,du\n    =\\frac{\\lambda\\,\\mathbb E[X_0^2]}{2(c-\\lambda\\mu)},$$\n  where $\\psi$ is the ruin probability.",
   "name": "MathFinLib.IsPoissonProcess.premium_mul_integral_ruinTime",
   "module": "MathFinLib.Insurance.TimeOfRuin",
-  "line": 595,
+  "line": 581,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:time-of-ruin-transform",

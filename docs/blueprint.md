@@ -302,7 +302,7 @@ graph TD
   forwardMeasure["Forward measure"]:::proved
   frechetHoeffding["Fréchet–Hoeffding bounds"]:::proved
   futuresBasisConvergence["Contango, backwardation and basis convergence"]:::proved
-  garleanuPedersen["Trading on predictable returns: a fixed step towards the aim (Gârleanu-Pedersen)"]:::proved
+  garleanuPedersen["Trading on predictable returns: a fixed fraction towards the aim (Gârleanu-Pedersen)"]:::proved
   gaussianQuantile["Gaussian quantile function"]:::proved
   gaussianRegression["The normal equations give the Gaussian conditional expectation"]:::proved
   gpdDomainOfAttraction["Maxima of generalized Pareto losses"]:::proved
@@ -8547,7 +8547,7 @@ graph TD
 | `thm:forward-measure` Forward measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aforward-measure%22%20in%3Abody) |
 | `thm:frechet-hoeffding` Fréchet–Hoeffding bounds | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afrechet-hoeffding%22%20in%3Abody) |
 | `thm:futures-basis-convergence` Contango, backwardation and basis convergence | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afutures-basis-convergence%22%20in%3Abody) |
-| `thm:garleanu-pedersen` Trading on predictable returns: a fixed step towards the aim (Gârleanu-Pedersen) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agarleanu-pedersen%22%20in%3Abody) |
+| `thm:garleanu-pedersen` Trading on predictable returns: a fixed fraction towards the aim (Gârleanu-Pedersen) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agarleanu-pedersen%22%20in%3Abody) |
 | `thm:gaussian-quantile` Gaussian quantile function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agaussian-quantile%22%20in%3Abody) |
 | `thm:gaussian-regression` The normal equations give the Gaussian conditional expectation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agaussian-regression%22%20in%3Abody) |
 | `thm:gpd-domain-of-attraction` Maxima of generalized Pareto losses | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agpd-domain-of-attraction%22%20in%3Abody) |

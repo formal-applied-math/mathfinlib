@@ -1024,8 +1024,9 @@ Entry `mf-garleanu-pedersen` (`benchmarks/market_microstructure.json`, status `f
 positive definite noise covariance `Σ`, the factors revert by `Φ` with `(I − Φ)ⁿ → 0`, and a trade
 costs `(λ/2) Δx' Σ Δx`, with `0 < ρ < 1` and `γ, λ > 0`. The policy that trades the fraction `a/λ`
 of the way to the aim portfolio `(γΣ)⁻¹ B (I + (a/γ)Φ)⁻¹ f t` at every date is admissible and
-optimal among adapted positions with `E Σ (1−ρ)ᵗ |x t|² < ∞`, and every optimum equals it almost
-surely at every date (`PredictableReturns.IsShocks.isMaxOn_objective_iff`). The loss of any other
+maximises `E Σ [(1−ρ)ᵗ⁺¹ (x t · r (t+1) − (γ/2) (x t)' Σ (x t)) − (1−ρ)ᵗ (λ/2) Δx' Σ Δx]` among adapted
+positions with `E Σ (1−ρ)ᵗ |x t|² < ∞`, and every optimum equals it almost surely at every date
+(`PredictableReturns.IsShocks.isMaxOn_objective_iff`). The loss of any other
 admissible position is an explicit sum of squares
 (`PredictableReturns.IsShocks.objective_sub_objective`). The shocks are square integrable with
 conditional mean zero, the noise covariance is constant, and the factor shocks are observed and have

@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
 public import MathFinLib.Models.Rates.VasicekBondPrice
+public import MathFinLib.Probability.Analysis.ExponentialDiscount
 
 /-!
 # The Gaussian short rate with a time-dependent volatility (GSR)
@@ -295,18 +296,25 @@ lemma gsrKernelLp_coeFn (σ : GsrVol) (κ : ℝ) (T : ℝ≥0) :
     gsrKernelLp σ κ T =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) T)] gsrKernel σ κ T :=
   (gsrKernel_memLp σ κ T).coeFn_toLp
 
-/-- **The variance of the integrated rate over a window `(a, T]`**: `∫ₐᵀ (σ(u) g_T(u))² du`. From
-`a = 0` it is the variance of `∫₀ᵀ r`, and from `a = t` that of the part of it not known at `t`. -/
+/-- **The variance of the integrated rate over a window `(a, T]`**: `∫ₐᵀ (σ(u) g_T(u))² du`, with
+`g_T(u) = ∫₀^{T−u} e^{−κs} ds` written without a division by `κ`. From `a = 0` it is the variance of
+`∫₀ᵀ r`, and from `a = t` that of the part of it not known at `t`. -/
 noncomputable def gsrBondV (κ : ℝ) (σ : GsrVol) (a T : ℝ) : ℝ :=
-  ∫ u in Set.Ioc a T, gsrKernel σ κ T u ^ 2
+  ∫ u in Set.Ioc a T, (σ u * ∫ s in (0 : ℝ)..T - u, Real.exp (-(κ * s))) ^ 2
+
+/-- For `κ ≠ 0` the variance of the integrated rate is the integral of the squared GSR kernel. -/
+lemma gsrBondV_eq_integral_gsrKernel_sq {κ : ℝ} (hκ : κ ≠ 0) (σ : GsrVol) (a T : ℝ) :
+    gsrBondV κ σ a T = ∫ u in Set.Ioc a T, gsrKernel σ κ T u ^ 2 := by
+  simp only [gsrBondV, gsrKernel, vasicekIntegratedKernel, intervalIntegral_exp_neg_mul hκ]
 
 /-- **The variance of the integrated rate in closed form, for a volatility constant on pieces**:
 `stepVariance` at the antiderivative `vasicekIntegratedKernelSqAntideriv κ T` of `g_T²`. -/
 theorem gsrBondV_steps {κ : ℝ} (hκ : κ ≠ 0) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts) {a T : ℝ}
     (haT : a ≤ T) : gsrBondV κ (.steps σ ts) a T
       = stepVariance (vasicekIntegratedKernelSqAntideriv κ T) T a σ ts :=
-  integral_sq_gsrSigma_mul (continuous_vasicekIntegratedKernel κ T)
-    (fun x y ↦ integral_vasicekIntegratedKernel_sq_eq_sub κ T x y hκ) hspec.len haT
+  (gsrBondV_eq_integral_gsrKernel_sq hκ _ a T).trans <|
+    integral_sq_gsrSigma_mul (continuous_vasicekIntegratedKernel κ T)
+      (fun x y ↦ integral_vasicekIntegratedKernel_sq_eq_sub κ T x y hκ) hspec.len haT
 
 /-! ### The integrated short rate and the bond price -/
 
@@ -321,29 +329,28 @@ noncomputable def gsrIntegratedRate (hB : IsPreBrownianReal B μ) (r₀ θ κ : 
   vasicekIntegratedMean r₀ θ κ T + wienerIntegralLp B hB T (gsrKernelLp σ κ T) ω
 
 /-- **The GSR integrated short rate is Gaussian**, for `κ ≠ 0`: `N(M(T), ∫₀ᵀ (σ g_T)²)`, with `M`
-the Vasicek mean. The proof does not use `κ ≠ 0`. It is there because at `κ = 0` the division in `g_T`
-and `M` gives `0`, and `gsrIntegratedRate` is then not the integral of a short rate. -/
+the Vasicek mean. At `κ = 0` the kernel of `gsrIntegratedRate` is a division by zero. -/
 theorem gsrIntegratedRate_hasLaw_gaussian [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
-    (r₀ θ : ℝ) {κ : ℝ} (_hκ : κ ≠ 0) (σ : GsrVol) (T : ℝ≥0) :
+    (r₀ θ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (σ : GsrVol) (T : ℝ≥0) :
     HasLaw (gsrIntegratedRate hB r₀ θ κ σ T)
       (gaussianReal (vasicekIntegratedMean r₀ θ κ T) (gsrBondV κ σ 0 T).toNNReal) μ := by
   have h := gaussianReal_const_add (wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB T
     (gsrKernelLp σ κ T) (gsrKernel_memLp σ κ T).integral_sq_toLp) (vasicekIntegratedMean r₀ θ κ T)
-  rwa [zero_add] at h
+  rwa [zero_add, ← gsrBondV_eq_integral_gsrKernel_sq hκ] at h
 
 /-- **The GSR zero-coupon bond price**, for `κ ≠ 0`: the exponential moment
 `𝔼_μ[exp(−∫₀ᵀ r_s ds)] = exp(−M(T) + ∫₀ᵀ (σ g_T)² / 2)`, which is `P(0, T)` when `μ` is read as the
 pricing measure. It is the Wiener bond-price lemma `integral_exp_neg_add_mul_wienerIntegralLp` at
-the GSR kernel. As in `gsrIntegratedRate_hasLaw_gaussian`, `κ ≠ 0` is what makes the left side a
-bond price. -/
+the GSR kernel. -/
 theorem gsrBondPrice_eq [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ}
-    (_hκ : κ ≠ 0) (σ : GsrVol) (T : ℝ≥0) :
+    (hκ : κ ≠ 0) (σ : GsrVol) (T : ℝ≥0) :
     ∫ ω, Real.exp (-gsrIntegratedRate hB r₀ θ κ σ T ω) ∂μ
       = Real.exp (-vasicekIntegratedMean r₀ θ κ T + gsrBondV κ σ 0 T / 2) := by
   have h := integral_exp_neg_add_mul_wienerIntegralLp hB T (vasicekIntegratedMean r₀ θ κ T) 1
     (gsrKernelLp σ κ T)
   simp only [one_mul, one_pow] at h
-  rwa [gsrKernelLp, (gsrKernel_memLp σ κ T).integral_sq_toLp] at h
+  rwa [gsrKernelLp, (gsrKernel_memLp σ κ T).integral_sq_toLp,
+    ← gsrBondV_eq_integral_gsrKernel_sq hκ] at h
 
 /-! ### A constant volatility: GSR is Vasicek -/
 
@@ -351,7 +358,7 @@ theorem gsrBondPrice_eq [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ) 
 when `σ ≡ s`. -/
 theorem gsrBondV_eq_vasicek {κ : ℝ} (hκ : κ ≠ 0) {σ : GsrVol} {s : ℝ} (hσ : ∀ u, σ u = s)
     (T : ℝ≥0) : gsrBondV κ σ 0 T = s ^ 2 * vasicekBondV κ T := by
-  simp only [gsrBondV, gsrKernel, hσ, mul_pow, integral_const_mul,
+  simp only [gsrBondV_eq_integral_gsrKernel_sq hκ, gsrKernel, hσ, mul_pow, integral_const_mul,
     vasicekIntegratedKernel_integral_sq hκ]
 
 /-- **GSR at a constant volatility is Vasicek**: when `σ ≡ s` the GSR kernel is `s` times the

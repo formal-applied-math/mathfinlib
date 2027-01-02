@@ -106,7 +106,8 @@ on pieces is `.steps σ ts`, and the two-piece one of v3.1.0 is `.steps [σ1, σ
 | `gsrKernel_integral_sq_eq`, `gsrKernel_integral_sq_Ioc_eq`, `gsrShortKernel_integral_sq_eq` | `gsrBondV_steps`, `gsrShortRateV_steps` |
 | `gsrBondA θ κ σ1 σ2 Tstar t T` | `gsrBondA θ κ σ t T` |
 | `gsrBondPrice_eq`, `gsrBondPrice_condExp`, `bondPrice_gsr`, `value_fixedFlows_gsr`, `price_fixedFlows_gsr` | The same names for `σ : GsrVol` and `κ ≠ 0`. The breakpoint may lie after the maturity. |
-| `gsrIntegratedRate_hasLaw_gaussian`, `gsrShortRate_hasLaw_gaussian`, `gsrShortRate_hasLaw_forwardMeasure`, `kernelRestrict_gsrKernelLp`, `integral_sq_gsrKernelLp_Ioc` | The same names for `σ : GsrVol`. |
+| `gsrIntegratedRate_hasLaw_gaussian`, `gsrShortRate_hasLaw_gaussian`, `kernelRestrict_gsrKernelLp`, `integral_sq_gsrKernelLp_Ioc` | The same names for `σ : GsrVol`. |
+| `gsrShortRate_hasLaw_forwardMeasure`, `gsrShortRateN_hasLaw_forwardMeasure`, with an inner product of two kernels in the mean | `gsrShortRate_hasLaw_forwardMeasure`, with the same covariance written as an integral. |
 | `value_bondPut_gsr`, `value_caplet_gsr` with `σ1 ≠ 0`, `σ2 ≠ 0` | The same names with `0 < gsrShortRateV κ σ 0 T₀`, from `gsrShortRateV_pos` or `gsrShortRateV_steps_pos`. The discount factor is a variable `D` with `hD : D = …`; pass `rfl`. |
 | `gsrBondV_self`, `gsrShortRateV_self`, `gsrIntegratedRate_self_ae`, `zeroCurve_gsr_self`, `value_bondPut_gsr_self` | `gsrBondV_eq_vasicek`, `gsrShortRateV_eq_vasicek`, `gsrIntegratedRate_ae_eq_vasicek`, `zeroCurve_gsr_eq_vasicek`, `value_bondPut_gsr_eq_vasicek`, for a constant volatility. |
 | Names ending in `N` of `Models.Rates.GSRPiecewiseVolN`, such as `gsrShortRateN` and `value_bondPut_gsrN` | The names without `N`, at `.steps σ ts`. `gsrBondVN κ T a σ ts` and `gsrShortRateVN κ t a σ ts` are `stepVariance` at the two antiderivatives. For `gsrBondVN_one` use `gsrBondV_eq_vasicek`. |

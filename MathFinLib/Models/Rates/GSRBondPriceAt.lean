@@ -132,9 +132,10 @@ lemma kernelRestrict_gsrKernelLp {κ : ℝ} (hκ : κ ≠ 0) (σ : GsrVol) {t T 
 
 /-- **The variance of the remainder**: `∫_t^T (σ g_T)(u)² du = gsrBondV κ σ t T`, for the `L²`
 representative of the kernel. -/
-lemma integral_sq_gsrKernelLp_Ioc (σ : GsrVol) (κ : ℝ) (t T : ℝ≥0) :
-    ∫ s in Set.Ioc (t : ℝ) T, gsrKernelLp σ κ T s ^ 2 = gsrBondV κ σ t T :=
-  integral_congr_ae <| ((gsrKernelLp_coeFn σ κ T).filter_mono (ae_mono
+lemma integral_sq_gsrKernelLp_Ioc (σ : GsrVol) {κ : ℝ} (hκ : κ ≠ 0) (t T : ℝ≥0) :
+    ∫ s in Set.Ioc (t : ℝ) T, gsrKernelLp σ κ T s ^ 2 = gsrBondV κ σ t T := by
+  rw [gsrBondV_eq_integral_gsrKernel_sq hκ]
+  exact integral_congr_ae <| ((gsrKernelLp_coeFn σ κ T).filter_mono (ae_mono
     (Measure.restrict_mono (Set.Ioc_subset_Ioc_left t.coe_nonneg) le_rfl))).mono
       fun _ hu ↦ congrArg (· ^ 2) hu
 
@@ -164,7 +165,7 @@ theorem gsrBondPrice_condExp [IsProbabilityMeasure μ] (hB : IsMeasurablePathPre
             * gsrShortRate hB.toIsPreBrownianReal r₀ θ κ σ t ω))) := by
   have key := condExp_exp_neg_wienerIntegralLp hB htT (gsrKernelLp σ κ T)
     (gsrKernelLp σ κ t) (gsrShortKernelLp σ κ t) (kernelRestrict_gsrKernelLp hκ σ htT)
-    (integral_sq_gsrKernelLp_Ioc σ κ t T) (vasicekIntegratedMean_sub r₀ θ hκ htT)
+    (integral_sq_gsrKernelLp_Ioc σ hκ t T) (vasicekIntegratedMean_sub r₀ θ hκ htT)
   rw [NNReal.coe_sub htT] at key
   simp only [gsrIntegratedRate, gsrShortRate, gsrBondA]
   exact key
@@ -243,24 +244,33 @@ theorem gsrShortRate_hasLaw_gaussian [IsProbabilityMeasure μ] (hB : IsPreBrowni
     (vasicekSDEMean r₀ θ κ t)
   rwa [zero_add] at h
 
+/-- The covariance of the short rate `r_t` with its integral `∫₀ᵗ r`, as an integral. -/
+private lemma inner_gsrShortKernelLp_gsrKernelLp {κ : ℝ} (hκ : κ ≠ 0) (σ : GsrVol) (t : ℝ≥0) :
+    ⟪gsrShortKernelLp σ κ t, gsrKernelLp σ κ t⟫_ℝ = ∫ u in Set.Ioc (0 : ℝ) t,
+      σ u ^ 2 * Real.exp (-(κ * (t - u))) * ∫ s in (0 : ℝ)..t - u, Real.exp (-(κ * s)) := by
+  rw [inner_eq_integral_mul]
+  refine integral_congr_ae ?_
+  filter_upwards [gsrShortKernelLp_coeFn σ κ t, gsrKernelLp_coeFn σ κ t] with u h₁ h₂
+  rw [h₁, h₂, gsrShortKernel, gsrKernel, vasicekIntegratedKernel, ouKernel,
+    intervalIntegral_exp_neg_mul hκ]
+  ring
+
 /-- **The GSR short rate under the `t`-forward measure**, for `κ ≠ 0`. With the forward measure of
-the bank account `exp(∫₀ᵗ r)` (`gsrIntegratedRate`), `r_t` stays Gaussian with the same variance and
-its mean shifted by minus the covariance with `∫₀ᵗ r` (`hasLaw_forwardMeasure_wienerIntegralLp`):
-
-  `r_t ~ N(m_t − ⟪σ(·)e^{−κ(t−·)}, σ(·)g_t⟫, gsrShortRateV κ σ 0 t)`   under `Q^t`.
-
-As in `gsrIntegratedRate_hasLaw_gaussian`, `κ ≠ 0` is what makes `exp(∫₀ᵗ r)` the bank account. -/
+the bank account `exp(∫₀ᵗ r)` (`gsrIntegratedRate`), `r_t` stays Gaussian with the same variance
+`gsrShortRateV κ σ 0 t`, and its mean moves by minus the covariance of `r_t` with `∫₀ᵗ r`, which is
+`∫₀ᵗ σ(u)² e^{−κ(t−u)} g_t(u) du` (`hasLaw_forwardMeasure_wienerIntegralLp`). -/
 theorem gsrShortRate_hasLaw_forwardMeasure [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
-    (r₀ θ : ℝ) {κ : ℝ} (_hκ : κ ≠ 0) (σ : GsrVol) (t : ℝ≥0) :
+    (r₀ θ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (σ : GsrVol) (t : ℝ≥0) :
     HasLaw (gsrShortRate hB r₀ θ κ σ t)
-      (gaussianReal (vasicekSDEMean r₀ θ κ t - ⟪gsrShortKernelLp σ κ t, gsrKernelLp σ κ t⟫_ℝ)
+      (gaussianReal (vasicekSDEMean r₀ θ κ t - ∫ u in Set.Ioc (0 : ℝ) t,
+          σ u ^ 2 * Real.exp (-(κ * (t - u))) * ∫ s in (0 : ℝ)..t - u, Real.exp (-(κ * s)))
         (gsrShortRateV κ σ 0 t).toNNReal)
       (forwardMeasure μ fun ω ↦ Real.exp (gsrIntegratedRate hB r₀ θ κ σ t ω)) := by
   have h := hasLaw_forwardMeasure_wienerIntegralLp hB t (vasicekSDEMean r₀ θ κ t)
     (vasicekIntegratedMean r₀ θ κ t) 1 1 (vasicekSDEMean r₀ θ κ t)
     (gsrShortKernelLp σ κ t) (gsrKernelLp σ κ t)
     (by simp only [one_mul]; exact gsrShortRate_hasLaw_gaussian hB r₀ θ κ σ t)
-  simp only [one_mul, mul_one] at h
+  simp only [one_mul, mul_one, inner_gsrShortKernelLp_gsrKernelLp hκ] at h
   exact h
 
 end MathFinLib

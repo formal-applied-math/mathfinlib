@@ -44,7 +44,8 @@ and for `δ₀ ≥ 0` the rate is nonnegative so the price is at most one (`qgBo
 In the slice `δ = 0` the domination that the Feynman–Kac formula asks for is elementary: the rate is
 at least `δ₀`, and the exponent `A + Cx²` is at most `A`, because `C ≤ 0`. For `δ ≠ 0` there is also
 a linear loading `B`, which solves `B' = (2σ²C − κ)B − δ`, and the exponent `A + Bx + Cx²` is no
-longer at most `A`. That case is not derived here.
+longer at most `A`. A state that reverts to a nonzero level brings in such a loading too. These
+cases, and `q < 0`, are not derived here.
 
 The state equation `dX = −κX dt + σ dB` has the explicit solution
 `gaussRatePath (fun _ ↦ 0) κ σ x₀ B` (`isScalarSDESolution_gaussRatePath_zero_forcing`), which

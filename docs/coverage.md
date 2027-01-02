@@ -613,7 +613,7 @@ supply some of the ingredients. They do not change the scope of the checked entr
 
 | Corpus entry | What a complete proof still needs |
 |---|---|
-| `mf-quadratic-gaussian-bond-price` | The linear term `δX` of the rate: its loading `B`, with `B' = 2σ²BC − κB − δ`, and an integrable bound of the discounted `exp(A + Bx + Cx²)` for the Feynman–Kac formula. Several factors, with a matrix Riccati equation. |
+| `mf-quadratic-gaussian-bond-price` | The linear term `δX` of the rate: its loading `B`, with `B' = 2σ²BC − κB − δ`, and an integrable bound of the discounted `exp(A + Bx + Cx²)` for the Feynman–Kac formula. A state that reverts to a nonzero level, which also needs `B`. The case `q < 0`. Several factors, with a matrix Riccati equation. |
 | `mc-thm-1.4.25` | Existence and uniqueness of the invariant probability for a countable irreducible positive recurrent chain. The current proof uses finiteness. |
 | `mc-thm-1.4.32` | Almost-sure ergodic convergence for the countable positive recurrent chain. The entry gives mean-square convergence on a finite space. |
 | `mc-thm-1.4.40` | Aperiodic convergence on a countable space without the uniform contraction supplied by a finite positive matrix power. |
@@ -1027,16 +1027,17 @@ Let `dX = −κX dt + σ dB` on `[0, T]` from a constant `x₀`, for a Brownian 
 filtration `ℱ` with continuous paths, and let the rate be `r = qX² + δ₀` with `q ≥ 0` and
 `κ² + 2σ²q > 0`. The quadratic loading is the CIR rate loading at mean reversion `2κ` and volatility
 `2σ√q`, times `−q`. It solves `C' = 2σ²C² − 2κC − q`, `C(0) = 0` (`hasDerivAt_qgBondC`, from
-`hasDerivAt_cirBondB`) and is nonpositive at every maturity `τ ≥ 0` (`qgBondC_nonpos`). The level loading solves `A' = σ²C − δ₀`,
-`A(0) = 0` (`hasDerivAt_qgBondA`); for `κ, σ ≠ 0` and `q > 0` it is a CIR level loading less `δ₀τ`
-(`qgBondA_eq_cirBondA`). For `t ≤ T` the Feynman–Kac formula gives, almost surely,
-`𝔼[exp(−∫₀ᵀ r) | ℱ_t] = exp(−∫₀ᵗ r) · exp(A(T − t) + C(T − t) X_t²)` (`qgBondPrice_condExp`), the
-price `exp(A(T) + C(T) x₀²)` at time zero (`qgBondPrice_eq`), and a price of at most one for
-`δ₀ ≥ 0` (`qgBondPrice_le_one`). In the market of this short rate the zero-coupon bond has that
-price (`price_zeroCouponBond_qg`). The equation of `X` has a solution
+`hasDerivAt_cirBondB`) and is nonpositive at every maturity `τ ≥ 0` (`qgBondC_nonpos`). The level
+loading solves `A' = σ²C − δ₀`, `A(0) = 0` (`hasDerivAt_qgBondA`); for `κ, σ ≠ 0` and `q > 0` it is
+a CIR level loading less `δ₀τ` (`qgBondA_eq_cirBondA`). For `t ≤ T` the Feynman–Kac formula gives,
+almost surely, `𝔼[exp(−∫₀ᵀ r) | ℱ_t] = exp(−∫₀ᵗ r) · exp(A(T − t) + C(T − t) X_t²)`
+(`qgBondPrice_condExp`), the price `exp(A(T) + C(T) x₀²)` at time zero (`qgBondPrice_eq`), and a
+price of at most one for `δ₀ ≥ 0` (`qgBondPrice_le_one`). In the market of this short rate the
+zero-coupon bond has that price (`price_zeroCouponBond_qg`). The equation of `X` has a solution
 (`isScalarSDESolution_gaussRatePath_zero_forcing`).
 
-Not proved: the price when the rate has a linear term `δX`, and the model with several factors.
+Not proved: the price when the rate has a linear term `δX` or the state reverts to a nonzero level,
+the case `q < 0`, and the model with several factors.
 
 ### The price of a jump diffusion has a density (2026-12-31)
 

@@ -15,7 +15,8 @@ public import Mathlib.Analysis.Analytic.Binomial
 Adapted from the Aave v2 whitepaper (Aave, "Aave Protocol V2", 2020,
 <https://github.com/aave/protocol-v2/blob/master/aave-v2-whitepaper.pdf>),
 §5 ("Formal Definitions"), which states the kinked borrow-rate model and the
-health factor; the liquidity-index recurrence is §3.1 ("aTokens").
+health factor; the liquidity-index recurrence is §3.1 ("aTokens"), the variable borrow index is
+§3.3 ("Variable Debt") and its binomial approximation is §4.1.
 
 ## Main definitions
 
@@ -59,12 +60,12 @@ health factor; the liquidity-index recurrence is §3.1 ("aTokens").
   equal update intervals, that power tends to `1 / zcbPrice (R·U) 0 (T/Tyear)` — continuous
   compounding at the liquidity rate, the library's zero-coupon bond
   (`Models/Rates/PeriodicCompounding.lean`). Time-varying rates are not covered by the limit.
-* `variableBorrowIndexStep_le_inv_zcbPrice`: over `ΔT ≥ 0` seconds, with `VR / Tyear ≥ −1`, the
-  variable borrow index (§3.3) grows by at most `1 / zcbPrice VR 0 (ΔT / Tyear)`, continuous
+* `variableBorrowIndexStep_le_inv_zcbPrice`: over `ΔT ≥ 0` seconds, with `Tyear > 0` and
+  `VR / Tyear ≥ −1`, the variable borrow index (§3.3) grows by at most `1 / zcbPrice VR 0 (ΔT / Tyear)`, continuous
   compounding at the variable borrow rate.
 * `variableBorrowIndexStep_sub_binomial_isBigO`: the protocol computes that growth by the binomial
   expansion up to the cubic term (§4.1); for a fixed `ΔT` the error is `O((VR / Tyear)⁴)` as
-  `VR → 0`. The constant is not given.
+  `VR → 0`. The constant is not given. Integer rounding in the contract is not modelled.
 * `stableRateUpdate`, `stableRateUpdate_mem_interval`: the weighted-average new
   stable rate, shown to lie in `[SRprev, SRnew]` when the new borrower's rate is
   at least the pool's prior average, the prior stable debt is nonnegative and
@@ -262,12 +263,12 @@ theorem variableBorrowIndexStep_le_inv_zcbPrice {VR ΔT Tyear : ℝ} (h : -1 ≤
     neg_neg, show VR * (ΔT / Tyear) = VR / Tyear * ΔT by ring, Real.exp_mul]
   exact Real.rpow_le_rpow (by linarith) (by linarith [Real.add_one_le_exp (VR / Tyear)]) hΔT
 
-/-- **The error of the protocol's binomial approximation is of fourth order in the per-second
-rate.** The whitepaper (§4.1, Implementation of the pow function) replaces `(1 + x) ^ α` by
+/-- **The error of the protocol's binomial approximation is at most of fourth order in the
+per-second rate.** The whitepaper (§4.1, Implementation of the pow function) replaces `(1 + x) ^ α` by
 `1 + αx + ½α(α−1)x² + ⅙α(α−1)(α−2)x³`. At `x = VR / Tyear` and a fixed elapsed time `α = ΔT`, the
 difference from the exact growth `variableBorrowIndexStep VR ΔT Tyear` is `O((VR / Tyear)⁴)` as
 `VR → 0`. The constant depends on `ΔT` and is not given. The statement holds for every real `Tyear`;
-it is about the index for `Tyear > 0`. -/
+it is about the index for `Tyear > 0`. Integer rounding in the contract is not modelled. -/
 theorem variableBorrowIndexStep_sub_binomial_isBigO (ΔT Tyear : ℝ) :
     (fun VR ↦ variableBorrowIndexStep VR ΔT Tyear
         - (1 + ΔT * (VR / Tyear) + 1 / 2 * ΔT * (ΔT - 1) * (VR / Tyear) ^ 2

@@ -26,7 +26,9 @@ theorem is carried to continuous time. The probability depends only on the joint
 streams, because the paths are right-continuous and the event can be read off at the times of a
 countable dense set. Four independent Poisson processes of rate `λ` have the joint law of the four
 streams which i.i.d. uniform marks split off one Poisson process of rate `4λ`. For these the two
-queues are the walk, read at the number of orders up to `t`, and that number takes every value.
+queues are the walk, read at the number of orders up to `t`, and that number takes every value. The
+paper reads the walk at a Poisson process of rate `2λ`, which is the rate of one queue. The
+probability does not depend on this rate.
 
 ## Main definitions
 

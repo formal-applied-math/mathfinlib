@@ -3909,4 +3909,4 @@ reason = "Use Mathlib's ODE.hasDerivWithinAt_picard_Icc, which gives the derivat
 name = "MathFinLib.charFun_eq_cos_add_sin_mul_I"
 before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "223883210997161168", "umbrella"]
 after = []
-reason = "The characteristic function is used as it stands. Use Mathlib's charFun_apply_real with Complex.exp_mul_I for its real and imaginary parts."
+reason = "The case of the real line of MathFinLib.charFun_eq_cos_add_sin, which stays. Use that lemma; cosInner_apply and sinInner_apply unfold its integrands."

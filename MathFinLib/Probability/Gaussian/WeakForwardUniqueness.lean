@@ -254,15 +254,6 @@ private lemma continuous_endpoint (b v : ℝ) :
     Continuous fun q : ℝ × ℝ × ℝ ↦ endpoint b v q.1 q.2 := by
   unfold endpoint; fun_prop
 
-private lemma gaussianReal_linear_time_eq_map (hv : 0 ≤ v) {s : ℝ} (hs : 0 ≤ s) :
-    gaussianReal (b * s) (v * s).toNNReal
-      = (gaussianReal 0 1).map fun z ↦ b * s + √v * √s * z := by
-  refine Eq.trans ?_ (hasLaw_const_add_mul_of_stdNormal HasLaw.id (b * s) (√v * √s)).map_eq.symm
-  congr 1
-  refine NNReal.eq ((Real.coe_toNNReal _ (mul_nonneg hv hs)).trans ?_)
-  change v * s = (√v * √s) ^ 2
-  rw [mul_pow, Real.sq_sqrt hv, Real.sq_sqrt hs]
-
 private lemma integral_conv_eq (hv : 0 ≤ v) {s : ℝ} (hs : 0 ≤ s) {g : ℝ → ℝ}
     (hg : Continuous g) :
     ∫ y, g y ∂(μ ∗ gaussianReal (b * s) (v * s).toNNReal)
@@ -270,24 +261,30 @@ private lemma integral_conv_eq (hv : 0 ≤ v) {s : ℝ} (hs : 0 ≤ s) {g : ℝ 
   have hm : Measurable fun z ↦ b * s + √v * √s * z := by fun_prop
   have h := Measure.map_prod_map μ (gaussianReal 0 1) measurable_id hm
   rw [Measure.map_id] at h
-  rw [gaussianReal_linear_time_eq_map hv hs, Measure.conv, h,
+  have hlaw : gaussianReal (b * s) (v * s).toNNReal
+      = (gaussianReal 0 1).map fun z ↦ b * s + √v * √s * z := by
+    refine Eq.trans ?_ (hasLaw_const_add_mul_of_stdNormal HasLaw.id (b * s) (√v * √s)).map_eq.symm
+    congr 1
+    refine NNReal.eq ((Real.coe_toNNReal _ (mul_nonneg hv hs)).trans ?_)
+    change v * s = (√v * √s) ^ 2
+    rw [mul_pow, Real.sq_sqrt hv, Real.sq_sqrt hs]
+  rw [hlaw, Measure.conv, h,
     Measure.map_map (by fun_prop) (by fun_prop), integral_map (by fun_prop) hg.aestronglyMeasurable]
   rfl
 
 variable [IsProbabilityMeasure μ]
 
-private lemma integrable_linear_growth (hμ : Integrable id μ) (c₀ c₁ c₂ : ℝ) :
-    Integrable (fun p : ℝ × ℝ ↦ c₀ + c₁ * |p.1| + c₂ * |p.2|) (μ.prod (gaussianReal 0 1)) := by
+/-- A test function with bounded derivative has one integrable bound along the endpoints for all
+times in `[0, S]`. -/
+private lemma exists_integrable_bound_comp_endpoint (hμ : Integrable id μ) {g g' : ℝ → ℝ} {C : ℝ}
+    (h1 : ∀ x, HasDerivAt g (g' x) x) (hb1 : ∀ x, |g' x| ≤ C) (S : ℝ) :
+    ∃ G : ℝ × ℝ → ℝ, Integrable G (μ.prod (gaussianReal 0 1)) ∧
+      ∀ s ∈ Set.Icc 0 S, ∀ p, |g (endpoint b v s p)| ≤ G p := by
   have hz : Integrable (fun z : ℝ ↦ z) (gaussianReal 0 1) :=
     (memLp_id_gaussianReal 1).integrable le_rfl
-  exact ((integrable_const c₀).add ((hμ.comp_fst _).abs.const_mul c₁)).add
-    ((hz.comp_snd μ).abs.const_mul c₂)
-
-/-- A test function with derivative bounded by `C` grows at most linearly along the endpoints,
-uniformly for times in `[0, S]`. -/
-private lemma abs_comp_endpoint_le {g g' : ℝ → ℝ} {C : ℝ} (h1 : ∀ x, HasDerivAt g (g' x) x)
-    (hb1 : ∀ x, |g' x| ≤ C) {s S : ℝ} (hs : s ∈ Set.Icc 0 S) (p : ℝ × ℝ) :
-    |g (endpoint b v s p)| ≤ |g 0| + C * (|b| * S) + C * |p.1| + C * (√v * √S) * |p.2| := by
+  refine ⟨fun p ↦ |g 0| + C * (|b| * S) + C * |p.1| + C * (√v * √S) * |p.2|,
+    ((integrable_const _).add ((hμ.comp_fst _).abs.const_mul C)).add
+      ((hz.comp_snd μ).abs.const_mul _), fun s hs p ↦ ?_⟩
   have hC : 0 ≤ C := (abs_nonneg _).trans (hb1 0)
   have hlip := convex_univ.norm_image_sub_le_of_norm_hasDerivWithin_le
     (fun x _ ↦ (h1 x).hasDerivWithinAt) (fun x _ ↦ hb1 x) (Set.mem_univ 0)
@@ -332,22 +329,23 @@ private lemma hasDerivAt_integral_comp_endpoint (hv : 0 ≤ v) (hμ : Integrable
     ring
   have hbd (p : ℝ × ℝ) {r : ℝ} (hr : s / 2 < r) :
       ‖g' (endpoint b v r p) * (b + √v / (2 * √r) * p.2)‖
-        ≤ C1 * |b| + 0 * |p.1| + C1 * (√v / (2 * √(s / 2))) * |p.2| := by
-    rw [Real.norm_eq_abs, abs_mul, zero_mul, add_zero, mul_assoc, ← mul_add]
+        ≤ C1 * |b| + C1 * (√v / (2 * √(s / 2))) * |p.2| := by
+    rw [Real.norm_eq_abs, abs_mul, mul_assoc, ← mul_add]
     refine mul_le_mul (hb1 _) ((abs_add_le _ _).trans (add_le_add_right ?_ _)) (abs_nonneg _) hC1
     rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ √v / (2 * √r))]
     have : 0 < √(s / 2) := Real.sqrt_pos.2 (half_pos hs)
     gcongr
+  obtain ⟨G, hG, hgG⟩ := exists_integrable_bound_comp_endpoint (b := b) (v := v) hμ h1 hb1 s
   have key := (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (μ := μ.prod (gaussianReal 0 1)) (Ioi_mem_nhds (half_lt_self hs))
     (F := fun r p ↦ g (endpoint b v r p))
     (F' := fun r p ↦ g' (endpoint b v r p) * (b + √v / (2 * √r) * p.2))
-    (bound := fun p ↦ C1 * |b| + 0 * |p.1| + C1 * (√v / (2 * √(s / 2))) * |p.2|)
+    (bound := fun p ↦ C1 * |b| + C1 * (√v / (2 * √(s / 2))) * |p.2|)
     (.of_forall fun r ↦ (hg.comp (he r)).aestronglyMeasurable)
-    ((integrable_linear_growth hμ _ _ _).mono' (hg.comp (he s)).aestronglyMeasurable
-      (ae_of_all _ (abs_comp_endpoint_le h1 hb1 ⟨hs.le, le_rfl⟩)))
+    (hG.mono' (hg.comp (he s)).aestronglyMeasurable (ae_of_all _ (hgG s ⟨hs.le, le_rfl⟩)))
     ((hg'.comp (he s)).mul (by fun_prop)).aestronglyMeasurable
-    (ae_of_all _ fun p r hr ↦ hbd p hr) (integrable_linear_growth hμ _ _ _)
+    (ae_of_all _ fun p r hr ↦ hbd p hr)
+    ((integrable_const _).add ((hz.comp_snd μ).abs.const_mul _))
     (ae_of_all _ fun p r hr ↦ (h1 _).comp r (hd ((half_pos hs).trans hr) p))).2
   refine key.congr_deriv ?_
   have hi' : Integrable (fun p ↦ g' (endpoint b v s p)) (μ.prod (gaussianReal 0 1)) :=
@@ -417,13 +415,13 @@ theorem isWeakForwardFlow_const_iff {b v T : ℝ} (hv : 0 ≤ v) {ρ : ℝ → M
     rw [Set.uIoc_of_le hs.1.le] at hr
     simp only [hW, integral_mul_const, hpair hg' hr, hpair hg'' hr]
     ring
+  obtain ⟨M, hM, hgM⟩ := exists_integrable_bound_comp_endpoint (b := b) (v := v) h0 h1 hb1 s
   have hcont : ContinuousOn
       (fun r ↦ ∫ p, g (endpoint b v r p) ∂((ρ 0).prod (gaussianReal 0 1))) (Set.Icc 0 s) :=
     continuousOn_of_dominated
       (fun r _ ↦ (hg.comp ((continuous_endpoint b v).comp
         (Continuous.prodMk_right r))).aestronglyMeasurable)
-      (fun r hr ↦ ae_of_all _ (abs_comp_endpoint_le h1 hb1 hr))
-      (integrable_linear_growth h0 _ _ _)
+      (fun r hr ↦ ae_of_all _ (hgM r hr)) hM
       (ae_of_all _ fun p ↦ (hg.comp ((continuous_endpoint b v).comp
         (Continuous.prodMk_left p))).continuousOn)
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hs.1.le hcont

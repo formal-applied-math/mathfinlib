@@ -6192,8 +6192,8 @@ attribute [blueprint "thm:order-book-up-move"
   let the price move up when the ask queue empties first. From $n \ge 1$ orders at the bid and $p$
   at the ask, the probability of an up move is
   $\frac1\pi\int_0^\pi \bigl(2 - \cos t - \sqrt{(2-\cos t)^2 - 1}\bigr)^p\,
-  \frac{\sin(nt)\cos(t/2)}{\sin(t/2)}\,dt$. It does not depend on $\lambda$. For the walk of the two
-  queues at the times of the orders this is `orderBookUpProb_eq_integral`. -/)]
+  \frac{\sin(nt)\cos(t/2)}{\sin(t/2)}\,dt$. It does not depend on $\lambda$. The simple
+  random walk on $\mathbb Z^2$ has the same probability (`orderBookUpProb_eq_integral`). -/)]
   MathFinLib.measureReal_emptiesFirst_queueSize
 
 attribute [blueprint "thm:kyle-equilibrium"

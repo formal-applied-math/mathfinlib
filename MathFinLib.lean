@@ -106,8 +106,6 @@ public import MathFinLib.Probability.Jumps.PoissonMarks
 public import MathFinLib.Probability.Jumps.PoissonWaitingTimes
 -- the converse direction: stationary independent increments and P(N_h ≥ 2) = o(h) force the law
 public import MathFinLib.Probability.Jumps.PoissonCharacterization
-public import MathFinLib.Probability.Discrete.OrderBookUpMove
-public import MathFinLib.Probability.Jumps.OrderBookQueues
 -- Poisson probability generating function E[x^N] = e^{r(x−1)} (absent from
 -- Mathlib); the engine behind Merton-mixture compensation identities
 public import MathFinLib.Probability.Jumps.PoissonPgf
@@ -2048,6 +2046,9 @@ public import MathFinLib.Markets.Execution.ObizhaevaWang
 public import MathFinLib.Markets.Microstructure.MarketMakingRiccati
 public import MathFinLib.Markets.Microstructure.MatrixMarketMakingRiccati
 public import MathFinLib.Markets.Microstructure.MarketMakingConnections
+-- the probability that the next price move is up, for Poisson order flow (Cont and de Larrard)
+public import MathFinLib.Probability.Discrete.OrderBookUpMove
+public import MathFinLib.Probability.Jumps.OrderBookQueues
 -- Phase 38: Constant-product AMM (adapted from Pusceddu-Bartoletti FMBC 2024)
 public import MathFinLib.Markets.DeFi.ConstantProductAMM
 -- Constant-mean (Balancer) AMM: the weighted-product invariant generalizing the pool above

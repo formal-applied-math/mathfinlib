@@ -18,16 +18,16 @@ The walk starts from `(n, p)`, and the next price move is up if the ask queue, t
 coordinate, is empty before the bid queue is. This module proves that the probability of this is
 `(1/π) ∫₀^π (2 - cos t - √((2 - cos t)² - 1))^p sin(nt) cos(t/2) / sin(t/2) dt`.
 
-Both sides are harmonic for the walk at `n, p ≥ 1`, are `1` on the axis `p = 0` and `0` on the axis
-`n = 0`. The probability is harmonic by the decomposition at the first step. For the integral, the
+Both sides are harmonic for the walk at `n, p ≥ 1`, are `1` at `p = 0`, `n ≥ 1` and `0` at `n = 0`,
+`p ≥ 1`. The probability is harmonic by the decomposition at the first step. For the integral, the
 base `ρ` of the power satisfies `ρ² + 1 = (4 - 2 cos t) ρ`, and
 `sin((n+1)t) + sin((n-1)t) = 2 cos t sin(nt)`. The probability is at most `1`, and the integral is
 at most a constant times `√n`. A harmonic function which vanishes on both axes and grows no faster
 than this is `0`: the function `ε n p` is harmonic too, and is larger on the far sides of a large
 square, so by the maximum principle it is larger inside the square, for every `ε > 0`.
 
-That the walk is the one which order flow in continuous time induces is
-`Probability/Jumps/OrderBookQueues`.
+`Probability/Jumps/OrderBookQueues` proves that the probability is the same for orders which arrive
+in continuous time as four independent Poisson processes of one rate.
 
 ## Main definitions
 
@@ -331,11 +331,12 @@ private lemma exists_abs_orderBookUpIntegral_le :
 /-- **A maximum principle in the quarter plane**: a function which is harmonic for the simple random
 walk inside the quarter plane, vanishes on the two axes and is at most `C (1 + √n)` at `(n, p)` is
 nowhere positive. -/
-theorem nonpos_of_harmonic_quarterPlane {D : ℕ → ℕ → ℝ} {C : ℝ} (hC : 0 ≤ C)
+theorem nonpos_of_harmonic_quarterPlane {D : ℕ → ℕ → ℝ} {C : ℝ}
     (harm : ∀ n p, D (n + 2) (p + 1) + D n (p + 1) + D (n + 1) (p + 2) + D (n + 1) p
       = 4 * D (n + 1) (p + 1))
     (h1 : ∀ p, D 0 p = 0) (h2 : ∀ n, D n 0 = 0) (hD : ∀ n p, D n p ≤ C * (1 + √n)) (n p : ℕ) :
     D n p ≤ 0 := by
+  have hC : 0 ≤ C := by simpa [h1] using hD 0 0
   by_contra! hpos
   -- below the value at `(n, p)` there is a multiple of the harmonic function `n p`
   set ε := D n p / (n * p + 1)
@@ -457,9 +458,9 @@ theorem orderBookUpProb_eq_integral {n : ℕ} (hn : n ≠ 0) (p : ℕ) :
       rw [hDs]
       refine (abs_sub _ _).trans ?_
       nlinarith [hCle (n + 1) p, mul_nonneg hC h0]
-  have hle := nonpos_of_harmonic_quarterPlane (by positivity) harm hD0 hax
+  have hle := nonpos_of_harmonic_quarterPlane harm hD0 hax
     (fun n p ↦ (le_abs_self _).trans (hbound n p)) n p
-  have hge := nonpos_of_harmonic_quarterPlane (D := fun n p ↦ -D n p) (by positivity)
+  have hge := nonpos_of_harmonic_quarterPlane (D := fun n p ↦ -D n p)
     (fun n p ↦ by linarith [harm n p]) (fun p ↦ by simp [hD0]) (fun n ↦ by simp [hax])
     (fun n p ↦ (neg_le_abs _).trans (hbound n p)) n p
   simp only [D, ite_eq_right hn] at hle hge

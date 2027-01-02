@@ -21,7 +21,7 @@ up if the ask queue empties first. From `n` orders at the bid and `p` at the ask
 this is
 `(1/π) ∫₀^π (2 - cos t - √((2 - cos t)² - 1))^p sin(nt) cos(t/2) / sin(t/2) dt`.
 
-The embedded walk of the two queues is treated in `Probability/Discrete/OrderBookUpMove`. Here the
+The random walk of the two queues is treated in `Probability/Discrete/OrderBookUpMove`. Here the
 theorem is carried to continuous time. The probability depends only on the joint law of the four
 streams, because the paths are right-continuous and the event can be read off at the times of a
 countable dense set. Four independent Poisson processes of rate `λ` have the joint law of the four

@@ -10041,7 +10041,7 @@
    "def:arrival-count"],
   "title": "The probability that the next price move is up (Cont-de Larrard)",
   "text":
-  "Let limit orders and removals (market orders and cancellations) arrive at the\n  best bid and at the best ask as four independent Poisson processes of one rate $\\lambda > 0$, and\n  let the price move up when the ask queue empties first. From $n \\ge 1$ orders at the bid and $p$\n  at the ask, the probability of an up move is\n  $\\frac1\\pi\\int_0^\\pi \\bigl(2 - \\cos t - \\sqrt{(2-\\cos t)^2 - 1}\\bigr)^p\\,\n  \\frac{\\sin(nt)\\cos(t/2)}{\\sin(t/2)}\\,dt$. It does not depend on $\\lambda$. For the walk of the two\n  queues at the times of the orders this is `orderBookUpProb_eq_integral`.",
+  "Let limit orders and removals (market orders and cancellations) arrive at the\n  best bid and at the best ask as four independent Poisson processes of one rate $\\lambda > 0$, and\n  let the price move up when the ask queue empties first. From $n \\ge 1$ orders at the bid and $p$\n  at the ask, the probability of an up move is\n  $\\frac1\\pi\\int_0^\\pi \\bigl(2 - \\cos t - \\sqrt{(2-\\cos t)^2 - 1}\\bigr)^p\\,\n  \\frac{\\sin(nt)\\cos(t/2)}{\\sin(t/2)}\\,dt$. It does not depend on $\\lambda$. The simple\n  random walk on $\\mathbb Z^2$ has the same probability (`orderBookUpProb_eq_integral`).",
   "name": "MathFinLib.measureReal_emptiesFirst_queueSize",
   "module": "MathFinLib.Probability.Jumps.OrderBookQueues",
   "line": 257,

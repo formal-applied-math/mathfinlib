@@ -81,7 +81,9 @@ variable {Ω F : Type*} {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℕ mΩ} {
 
 /-- The strategy `φ` is **optimal** for the utility `u` and the capital `x` up to the horizon `T`:
 its positions are predictable, and its terminal wealth has a finite expected utility, which is the
-largest among the predictable strategies with finite expected utility. -/
+largest among the predictable strategies with finite expected utility. For a utility bounded above
+the strategies left out have expected utility `-∞`. For any other utility this can be weaker than
+optimality, since a strategy with expected utility `+∞` is left out as well. -/
 structure IsOptimalStrategy (𝓕 : Filtration ℕ mΩ) (P : Measure Ω) (S : ℕ → Ω → F) (T : ℕ)
     (u : ℝ → ℝ) (x : ℝ) (φ : ℕ → Ω → F) : Prop where
   predictable : ∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1))

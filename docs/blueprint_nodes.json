@@ -16537,7 +16537,7 @@
   "Let a market with finitely many assets and dates on any probability space have\n  no arbitrage, and let $u$ be a concave utility on the real line, bounded above. It need not be\n  monotone or strictly concave. From every initial capital some predictable strategy has the largest\n  expected utility of terminal wealth. The prices need not be integrable and the positions need not\n  be bounded. Strategies whose expected utility is $-\\infty$ are included in the comparison\n  (`isOptimalStrategy_iff_lintegral`).",
   "name": "MathFinLib.exists_isOptimalStrategy",
   "module": "MathFinLib.Choice.Utility.DiscreteUtilityMaximisation",
-  "line": 237,
+  "line": 239,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:discrete-utility-maximisation",

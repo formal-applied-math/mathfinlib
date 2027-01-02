@@ -89,6 +89,7 @@ import MathFinLib.Probability.Dependence.MarshallOlkin
 import MathFinLib.Models.Rates.KeyRateDuration
 import MathFinLib.Models.BlackScholes.DeltaHedge
 import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
+import MathFinLib.Probability.Brownian.Girsanov.NovikovContinuousDensity
 import MathFinLib.Probability.Brownian.Girsanov.NovikovDensityMartingale
 import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 import MathFinLib.Pricing.Girsanov
@@ -159,7 +160,7 @@ import MathFinLib.Choice.Portfolio.Markowitz
 import MathFinLib.Choice.Portfolio.BehaviouralWellPosedness
 import MathFinLib.Risk.ThinRiskSharing
 import MathFinLib.Choice.Portfolio.CAPM
-import MathFinLib.Insurance.BuhlmannCredibility
+import MathFinLib.Insurance.CredibilityModel
 import MathFinLib.Insurance.SplitCredibility
 import MathFinLib.Insurance.ChainLadder
 import MathFinLib.Choice.Utility.StatePriceDensity
@@ -297,6 +298,14 @@ import MathFinLib.Models.StochVol.Bates
 import MathFinLib.Pricing.ContinuousMarket
 import MathFinLib.Pricing.ContinuousSelfFinancing
 import MathFinLib.Pricing.SelfFinancingNumeraire
+import MathFinLib.Choice.Portfolio.LogOptimalNumeraire
+import MathFinLib.Models.BlackScholes.QuantoGrounding
+import MathFinLib.Models.Rates.VasicekKalman
+import MathFinLib.Probability.Filtering.KalmanFilter
+import MathFinLib.Pricing.FTAP.Continuous.FractionalPrice
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaHalfLine
+import MathFinLib.Probability.Gaussian.FractionalBrownianMotion
+import MathFinLib.Probability.Gaussian.GaussianRegression
 import MathFinLib.Pricing.Duality.ConvexDuality
 import MathFinLib.Pricing.DynamicValue
 import MathFinLib.Pricing.DynamicValueNumeraire
@@ -398,6 +407,7 @@ import MathFinLib.Risk.PortfolioOptimization
 import MathFinLib.Risk.SemistaticExponentialHedging
 import MathFinLib.Risk.SemistaticSuperhedging
 import MathFinLib.Risk.SemistaticExercise
+import MathFinLib.Risk.NondominatedAmericanDuality
 import MathFinLib.Pricing.StatePrices
 import MathFinLib.Risk.GaussianRiskMarkowitz
 import MathFinLib.Risk.HedgedExpectedShortfall
@@ -508,6 +518,7 @@ import MathFinLib.Probability.Filtering.ZakaiUniqueness
 import MathFinLib.Probability.Analysis.SeparatedLimits
 import MathFinLib.Models.ModelFree.AdaptedHedging
 import MathFinLib.Models.ModelFree.SemistaticDuality
+import MathFinLib.Pricing.FTAP.NondominatedFiniteHorizon
 import MathFinLib.Pricing.FTAP.NondominatedSemistatic
 import MathFinLib.Pricing.FixedCashCollateral
 import MathFinLib.Pricing.RobustAmericanSuperhedge
@@ -517,6 +528,7 @@ import MathFinLib.Choice.Performance.RatiosExtended
 import MathFinLib.Choice.Performance.RelativeDrawdown
 import MathFinLib.Markets.Microstructure.MarketMakingConnections
 import MathFinLib.Models.StochVol.RoughHeston
+import MathFinLib.Models.StochVol.RoughVarianceExistence
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.ModelFree.SpxVix.QuoteCertificate
 import MathFinLib.Models.ModelFree.SpxVix.QuoteRobustness
@@ -1106,6 +1118,17 @@ attribute [blueprint "thm:ito-formula-c2"
   are `thm:ito-formula-predictable-coefficients`. -/)]
   MathFinLib.FilteredIto.ito_formula_brownian_localItoMod
 
+attribute [blueprint "thm:ito-integral-horizon-free"
+  (title := "The Itô integral of a continuous integrand on every horizon at once")
+  (uses := ["def:ito-integral-clm", "thm:ito-formula-c2"])
+  (statement := /-- Let the Brownian motions have continuous paths and the filtration contain the
+  null sets at time zero. For predictable $\sigma^j$ with almost surely continuous paths there is
+  one continuous local martingale $M$ on $[0,\infty)$ with $dM=\sum_j\sigma^j\,dB^j$ on every
+  $[0,T]$, and Itô's formula holds on $[0,\infty)$ for $X=x+\int a\,ds+M$, with $x$ known at time
+  zero and $a$ predictable and integrable on every horizon, for $f\in C^{1,2}$ on an open set that
+  $(t,X_t)$ almost surely never leaves. -/)]
+  MathFinLib.HasItoDifferential.exists_isLocalMartingale_ito_of_ae_continuous
+
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")
   (uses := ["thm:martingale-representation-vector"])
@@ -1141,6 +1164,18 @@ attribute [blueprint "thm:novikov-density-martingale"
   the Doléans density $Z$ of $-\theta$ satisfies $\mathbb{E}[Z_t\mid\mathcal{F}_s]=Z_s$
   almost surely for each deterministic pair $s\le t\le T$. -/)]
   MathFinLib.novikovDensity_condExp_ae_eq
+
+attribute [blueprint "thm:novikov-density-process"
+  (title := "The continuous density process under Novikov's condition")
+  (statement := /-- Let $B$ be a Brownian motion for $\mathbb F$ with continuous paths, and $\theta$
+  predictable with almost surely finite energy on $(0,T]$ and
+  $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds)<\infty$. The measure $Q$ with the density
+  $\exp(-\int_0^T\theta\,dB-\tfrac12\int_0^T\theta^2\,ds)$ is a probability measure equivalent to
+  $P$. On $\mathbb F$ augmented by the null events its density process has a version with positive
+  continuous paths, started at one and constant after $T$. At each $t\le T$ it equals
+  $\exp(-\int_0^t\theta\,dB-\tfrac12\int_0^t\theta^2\,ds)$ almost surely. The filtration need not be
+  right-continuous. -/)]
+  MathFinLib.exists_isDensityProcess_of_novikov
 
 attribute [blueprint "thm:girsanov-continuous-emm"
   (title := "Girsanov EMM from the Itô tower")
@@ -2732,7 +2767,9 @@ attribute [blueprint "thm:second-ftap-converse"
   real inner product space, no arbitrage and completeness hold exactly when the equivalent
   martingale measures induce a unique law on $\mathcal F_T$. The underlying probability
   space can be infinite. The price need not be integrable under the reference measure.
-  Uniqueness yields a bounded predictable strategy for every measurable terminal claim. -/)]
+  Uniqueness yields a bounded predictable strategy for every measurable terminal claim. With $d$
+  traded risks, $\mathcal F_T$ is then generated, up to null events, by at most $(d+1)^T$ disjoint
+  events of positive probability (`exists_partition_of_existsUnique_isEMM`). -/)]
   MathFinLib.noArbitrage_and_isCompleteMarket_iff_existsUnique_trim_isEMM
 
 attribute [blueprint "thm:grid-replication"
@@ -3595,6 +3632,18 @@ attribute [blueprint "thm:asian-one-fixing"
   positive spot and volatility. -/)]
   MathFinLib.Contracts.BlackScholes.averageStrike_price_one_fixing
 
+attribute [blueprint "thm:asian-conditioning-bound"
+  (title := "Conditional variance of the average-strike payoff difference")
+  (uses := ["thm:asian-price-bounds"])
+  (statement := /-- For the Black–Scholes discrete average-strike call with positive spot
+  and volatility, fixings up to $T$ and at least one before $T$, write $X = S_T - A$, with
+  signed weights $u_k$, forwards $F_k = S e^{r t_k}$ and conditional rates $c_k$ on the
+  standardized Brownian contrast $Z$. Twice the gap between the price and the Gaussian
+  conditioning lower bound is at most the discounted square root of
+  $E[\mathrm{Var}(X \mid Z)] = \sum_{i,j} u_i u_j F_i F_j
+  (e^{\sigma^2 \min(t_i,t_j)} - e^{c_i c_j})$. -/)]
+  MathFinLib.Contracts.BlackScholes.averageStrike_price_condVar_bound
+
 attribute [blueprint "thm:implied-vol-existence"
   (title := "Implied volatility for every arbitrage-free price")
   (statement := /-- For $S, K, T > 0$, every call price $C$ in the open no-arbitrage range
@@ -4045,19 +4094,23 @@ attribute [blueprint "def:black-scholes-law"
 
 attribute [blueprint "def:quanto-forward"
   (title := "The quanto forward")
-  (statement := /-- $S_0\,e^{(r_d - \rho\sigma_S\sigma_{FX})T}$: the forward of a foreign asset paid
-  in domestic currency at a fixed exchange rate, when the foreign rate equals the domestic rate
-  $r_d$, with the drift correction for the correlation $\rho$ between the asset and the exchange rate. -/)]
+  (statement := /-- $S_0\,e^{(r_f - \rho\sigma_S\sigma_{FX})T}$: the forward of a foreign asset paid
+  in domestic currency at a fixed exchange rate. Here $r_f$ is the foreign interest rate, equal to
+  the domestic one in a model with one rate, and $\rho$ is the correlation between the asset and the
+  exchange rate. -/)]
   MathFinLib.quantoForward
 
 attribute [blueprint "thm:quanto-call"
   (title := "The quanto call is Black on the quanto forward")
-  (statement := /-- Let $Z_S$ and $Z_\perp$ be independent standard normals, $S_T$ the
-  Black--Scholes price driven by $Z_S$, and weight outcomes by the density of the exchange rate,
-  whose noise has correlation $\rho$ with $Z_S$. Foreign and domestic rates are both $r_d$. The
-  discounted weighted mean of $(S_T - K)^+$ is Black's formula on the quanto forward at the
-  volatility $\sigma_S$; the volatility of the exchange rate enters only through the forward. -/)]
-  MathFinLib.quantoOption_eq_blackOnQuantoForward
+  (statement := /-- Two independent Brownian motions drive a foreign stock $S$, with spot
+  $S_0 > 0$ and volatility $\sigma_S > 0$, and an exchange rate with nonzero spot, volatility
+  $\sigma_X \ne 0$ and correlation $\rho$ with the stock, $\rho^2 < 1$. The domestic rate is $r_d$,
+  the foreign rate $r_f$. The Girsanov measure of the market price of risk with horizon $H$ prices
+  this market (`isPricingMeasure_pricingMeasure`). Under it the claim paying $(S_T - K)^+$ in
+  domestic currency at $0 < T \le H$, with $K > 0$, is worth
+  $e^{-r_d T}(F\,\Phi(d_1) - K\,\Phi(d_2))$, where $F = S_0 e^{(r_f - \rho\sigma_S\sigma_X)T}$,
+  $d_1 = (\log(F/K) + \sigma_S^2 T/2)/(\sigma_S\sqrt T)$ and $d_2 = d_1 - \sigma_S\sqrt T$. -/)]
+  MathFinLib.QuantoParameters.price_quantoCall
 
 -- ===== valuation/volatility: Volatility =====
 
@@ -4545,6 +4598,25 @@ attribute [blueprint "thm:vasicek-market"
   market uses $\mathcal{F}_t$-measurable representatives of the Wiener integrals, and uniqueness
   of the pricing measure is not proved. -/)]
   MathFinLib.Rates.isPricingMeasure_vasicekMarket
+
+attribute [blueprint "thm:kalman-filter"
+  (title := "The Kalman filter is a conditional law")
+  (uses := ["def:covariance"])
+  (statement := /-- Let $x_{t+1} = c + \Phi x_t + w_t$ and $y_t = a + Bx_{t+1} + v_t$ in finite
+  dimensions, with $x_0 \sim N(m_0, P_0)$, $w_t \sim N(0, Q)$, $v_t \sim N(0, R)$ independent,
+  $P_0$, $Q$ positive semidefinite and $R$ positive definite. Then the law of $x_t$ given
+  $y_0, \dots, y_{t-1}$ is normal with the mean and the covariance of the Kalman recursion. -/)]
+  MathFinLib.StateSpaceModel.IsSolution.hasCondDistrib_state
+
+attribute [blueprint "thm:vasicek-kalman-filter"
+  (title := "Filtering the Vasicek short rate from noisy yields")
+  (uses := ["thm:kalman-filter", "thm:vasicek-short-rate-law", "thm:vasicek-market"])
+  (statement := /-- Let the Vasicek short rate, $\kappa > 0$, start at a constant, on continuous
+  Brownian paths, and let the zero yields of finitely many maturities be quoted at the times
+  $(k+1)\Delta$ with independent $N(0, R)$ errors, $R$ positive definite, independent of the path.
+  Then the law of $r_{t\Delta}$ given the first $t$ quotes is normal with the mean and the
+  covariance of the Kalman recursion. -/)]
+  MathFinLib.Rates.hasCondDistrib_shortRate_of_yields
 
 attribute [blueprint "thm:vasicek-price-solves-pde"
   (title := "The Vasicek market price solves the Vasicek PDE")
@@ -5537,12 +5609,22 @@ attribute [blueprint "thm:equicorrelated-gaussian-es-minimum"
   $\alpha\in(0,1)$. -/)]
   MathFinLib.isMinOn_expectedShortfall_equal_weight_equicorrelated
 
+attribute [blueprint "thm:gaussian-regression"
+  (title := "The normal equations give the Gaussian conditional expectation")
+  (statement := /-- Let $X,Y_1,\dots,Y_n$ be jointly Gaussian and let $b$ solve the normal equations
+  $\mathrm{Cov}(X,Y_i)=\sum_j b_j\,\mathrm{Cov}(Y_j,Y_i)$. Then
+  $\mathbb E[X\mid Y_1,\dots,Y_n]=\mathbb E X+\sum_j b_j(Y_j-\mathbb E Y_j)$ almost surely: the best
+  affine predictor is the best predictor. The covariance matrix of the $Y_i$ may be singular. For one
+  $Y$ the coefficient is $\mathrm{Cov}(X,Y)/\mathrm{Var}\,Y$. -/)]
+  MathFinLib.condExp_eq_of_normal_equations
+
 attribute [blueprint "def:latent-mixture"
   (title := "Claims that are independent given a risk parameter")
-  (statement := /-- The law on $\Theta \times \Xi^n$ with the weight $p(\theta)\prod_i w_\theta(x_i)$:
-  the parameter $\Theta$ has the weights $p$, and given $\Theta = \theta$ the $n$ observations are
-  independent with the weights $w_\theta$. Both $\Theta$ and $\Xi$ are finite. -/)]
-  MathFinLib.mixtureLaw
+  (statement := /-- The law $\pi(d\theta)\prod_i\kappa_\theta(dx_i)$ on $\Theta \times \Xi^n$, for a
+  probability measure $\pi$ and a Markov kernel $\kappa$: the parameter $\Theta$ has the law $\pi$,
+  and given $\Theta = \theta$ the $n$ observations are independent with the law $\kappa_\theta$.
+  Both $\Theta$ and $\Xi$ are arbitrary measurable spaces. -/)]
+  MathFinLib.claimsLaw
 
 attribute [blueprint "def:split-loss"
   (title := "The excess loss of a claim")
@@ -5562,16 +5644,17 @@ attribute [blueprint "thm:split-loss-correlation"
 
 attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
-  (statement := /-- In the finite latent mixture, with observations $X_1,\dots,X_n$ iid given a latent
-  parameter $\Theta$, hypothetical mean $m(\Theta)$ with variance $a\ne0$, expected process
-  variance $s^2$ and $\kappa=s^2/a$: the credibility premium $\mu+Z(\bar X-\mu)$ with
-  $Z=n/(n+\kappa)$ (the regression coefficient $\mathrm{Cov}(m,\bar X)/\mathrm{Var}\,\bar X$) has the
-  least mean squared error, as a predictor of $m(\Theta)$, among all affine functions of the sample
-  mean $\bar X$. The model is Sharpe's single-index model, with $m(\Theta)$ the factor and
-  $X_i-m(\Theta)$ the shocks, and $\mathrm{Var}\,\bar X=a+s^2/n$ is its equal-weight portfolio
-  variance. Finite alphabet and finite parameter set only; companion results show the credibility
-  factor lies in $[0,1]$ and $n/(n+\kappa)\to1$. -/)]
-  MathFinLib.buhlmann_mse_le
+  (statement := /-- Let the claims $X_1,\dots,X_n$, $n\ge1$, be independent given a parameter
+  $\Theta$, with a common conditional law and a finite second moment. Let the hypothetical mean
+  $m(\Theta)$ have mean $\mu$ and variance $a\ne0$, let $s^2$ be the expected process variance, and
+  let $Z=na/(na+s^2)=n/(n+s^2/a)$, which is the regression coefficient
+  $\mathrm{Cov}(m(\Theta),\bar X)/\mathrm{Var}\,\bar X$. Then the credibility premium
+  $\mu+Z(\bar X-\mu)$ has the least mean squared error, as a predictor of $m(\Theta)$, among all
+  affine functions of the sample mean $\bar X$. The model is Sharpe's single-index model, with
+  $m(\Theta)$ the factor and $X_i-m(\Theta)$ the shocks, and $\mathrm{Var}\,\bar X=a+s^2/n$ is its
+  equal-weight portfolio variance. The spaces of parameters and claims are arbitrary measurable
+  spaces. -/)]
+  MathFinLib.credibilityPremium_mse_le
 
 attribute [blueprint "thm:mack-chain-ladder"
   (title := "Mack's model: the chain-ladder predictions are a martingale")
@@ -5771,7 +5854,7 @@ attribute [blueprint "thm:log-optimal-numeraire-one-period"
   every state, so $E_P[S_k(T)/W] = S_k(0)/w_0$ for every asset $k$
   (`integral_div_logOptimal_mul`): prices
   deflated by that wealth are $P$-martingales over the one period. The continuous-time
-  statement is `thm:log-optimal-numeraire`. -/)]
+  statement is \ref{thm:log-optimal-numeraire}. -/)]
   MathFinLib.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal
 
 attribute [blueprint "thm:expected-utility-integral"
@@ -5855,6 +5938,30 @@ attribute [blueprint "thm:finite-dynamic-log-numeraire"
   MathFinLib.martingale_div_dynamicLogOptimal
 -- ===== choice/equilibrium: Equilibrium =====
 
+attribute [blueprint "thm:log-optimal-numeraire"
+  (title := "Log-optimal portfolio is the numéraire in continuous time")
+  (statement := /-- Let finitely many Brownian motions have continuous paths and let the filtration
+  contain the null sets at time zero. In an Itô market with interest rate $\rho$ let $\theta$ be a
+  market price of risk, and let $N>0$ solve $dN=N((\rho+|\theta|^2)\,dt+\theta\cdot dB)$ on $[0,T]$.
+  A nonnegative self-financing wealth divided by $N$ is a local martingale and, if its initial value
+  is integrable, a supermartingale (`ContinuousMarket.exists_supermartingale_wealth_div`). Let
+  $\theta$ and the volatilities be predictable and bounded. Then a price $S$ divided by $N$ is a
+  martingale when $S_0/N_0$ is integrable (`ContinuousMarket.exists_martingale_asset_div`). Let
+  moreover $\beta$ be the bank account, $\beta_0\ne0$, $\beta$ and the prices adapted, and $S_0/\beta_0$
+  integrable for every price. Then the measure with density $(\beta_T/N_T)/(\beta_0/N_0)$ is an
+  equivalent martingale measure: every $S/\beta$ is a martingale on $[0,T]$ under it. When $\theta$
+  is a predictable combination of the volatilities, and the account and the prices are predictable
+  without zeros, $N$ is the wealth of a self-financing portfolio
+  (`LogOptimalNumeraire.isSelfFinancingPortfolio_numeraire`). Its expected logarithm at $T$ is the
+  greatest among the nonnegative self-financing wealths that start from $N_0$, are positive at $T$
+  and have an integrable logarithm there, if its own logarithm is integrable
+  (`LogOptimalNumeraire.integral_log_wealth_le`). In the Black–Scholes market $N$ is the wealth of
+  the constant fraction $(m-r)/\sigma^2$, and the account and the stock divided by it are martingales
+  (`LogOptimalNumeraire.martingale_bank_div_fractionWealth`,
+  `LogOptimalNumeraire.martingale_stock_div_fractionWealth`). Finitely many dates and states are
+  \ref{thm:finite-dynamic-log-numeraire}. -/)]
+  MathFinLib.ContinuousMarket.isEMM_asset_div_bank
+
 attribute [blueprint "thm:capm-equilibrium"
   (title := "CAPM from market clearing")
   (statement := /-- Mean--variance investors with risk tolerances $t_k>0$ and a common
@@ -5916,8 +6023,8 @@ attribute [blueprint "thm:kelly-criterion"
   (`kelly_n_periods_deriv_at_kelly`). With $\log x \le x - 1$ the condition gives the global
   form, Kelly's inequality: $f^*$ maximises $g$ among the fractions with positive wealth in both
   states (`kelly_log_le`). In continuous time with constant coefficients the best fraction for the
-  logarithm is in \ref{thm:merton-adapted-strategies}. That its wealth is a numéraire is not proved
-  (`thm:log-optimal-numeraire`). -/)]
+  logarithm is in \ref{thm:merton-adapted-strategies}. Prices in units of its wealth are
+  martingales (\ref{thm:log-optimal-numeraire}). -/)]
   MathFinLib.kellyGrowth_deriv_at_kelly
 
 attribute [blueprint "thm:kelly-fixed-fraction-horizon"
@@ -8761,6 +8868,26 @@ attribute [blueprint "thm:bichteler-dellacherie"
   supermartingale. -/)]
   MathFinLib.isSemimartingale_iff_bounded_in_probability
 
+attribute [blueprint "def:fractional-brownian-motion"
+  (title := "Fractional Brownian motion")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- A fractional Brownian motion with Hurst parameter $H$ is a centred Gaussian
+  process $B^H$ with almost surely continuous paths and
+  $E[B^H_sB^H_t]=(s^{2H}+t^{2H}-|t-s|^{2H})/2$. It exists for $0<H<1$
+  (`exists_isFractionalBrownianMotion`) and starts at $0$. For $H=1/2$ it is Brownian motion
+  (`isFractionalBrownianMotion_half_iff`). -/)]
+  MathFinLib.IsFractionalBrownianMotion
+
+attribute [blueprint "thm:fbm-not-semimartingale"
+  (title := "Fractional Brownian motion with H ≠ 1/2 as a price gives a free lunch")
+  (uses := ["def:fractional-brownian-motion", "def:nflvr", "thm:bichteler-dellacherie"])
+  (statement := /-- Let $0<H<1$, $H\ne1/2$. A fractional Brownian motion is a semimartingale for no
+  filtration (`IsFractionalBrownianMotion.not_isSemimartingale`). A market whose prices in units of
+  the numéraire are continuous on $[0,T]$, $T>0$, one of them such a process, has a free lunch with
+  vanishing risk on $[0,T]$ for elementary trades and their admissible limits, without trading
+  costs. -/)]
+  MathFinLib.Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion
+
 attribute [blueprint "def:compensator"
   (title := "Predictable compensator")
   (uses := ["def:local-martingale"])
@@ -10084,6 +10211,31 @@ attribute [blueprint "thm:nondominated-one-period-semistatic"
   calibrated pricing law integrating the claim values it at most at $x$. -/)]
   MathFinLib.Nondominated.superhedges_iff_forall_integral_le
 
+attribute [blueprint "thm:nondominated-finite-horizon-duality"
+  (title := "Superhedging over finitely many dates without a dominating law")
+  (statement := /-- Let the states be standard Borel and let the laws allowed at each history form a
+  nonempty set, directed under absolute continuity, with an analytic graph; convex sets are
+  directed. The priors are the products of allowed laws. If no strategy is an arbitrage across the
+  priors, a capital $x$ superhedges a bounded upper semianalytic claim under every prior, with
+  universally measurable holdings, exactly when the claim has expectation at most $x$ under every
+  product of conditional laws that centre the increments and are dominated by allowed laws. These
+  products are not shown to be all the martingale laws dominated by a prior, and the claim is
+  bounded, so this is part of the duality of Bouchard and Nutz
+  (`thm:robust-ftap-nondominated`). -/)]
+  MathFinLib.Nondominated.pathSuperhedges_iff_forall_integral_le
+
+attribute [blueprint "thm:nondominated-semistatic-exercise-duality"
+  (title := "American superhedging with static quotes without a dominating law")
+  (statement := /-- In the same market let finitely many bounded net payoffs be quoted at zero and
+  held statically, with no semistatic arbitrage, and let an American claim pay a bounded upper
+  semianalytic amount that depends on the exercise date, settled at the last date. Enlarge the state
+  at each date by a mark that says whether the claim is exercised. The least capital of a hedge with
+  one static position that learns of exercise only when it happens is attained, and equals the
+  supremum of the expected exercised claim over the calibrated pricing laws of the enlarged market.
+  The supremum need not be attained. Equality with the supremum over all calibrated martingale laws,
+  and unbounded claims, are not proved. -/)]
+  MathFinLib.Nondominated.isLeast_american_capital
+
 attribute [blueprint "thm:exercise-product-polarity"
   (title := "Quasi-sure exercise events are tested section by section")
   (statement := /-- Enlarge the state space by the exercise date and take all probability laws
@@ -10125,6 +10277,19 @@ attribute [blueprint "thm:fractional-volterra-variance-mean"
   first absolute moment bound, taking expectations removes the stochastic integral and gives
   a deterministic Volterra mean equation with the same fractional kernel. -/)]
   MathFinLib.Heston.IsRoughHestonState.mean_variance_volterra
+
+attribute [blueprint "thm:rough-heston-variance-existence"
+  (title := "Weak existence of the rough Heston variance")
+  (statement := /-- For $0 < H < \tfrac12$, $\kappa\theta \ge 0$, $v_0 \ge 0$ and a horizon $T$ there
+  are a probability space, a Brownian motion $W$ and a continuous adapted $V$ with
+  $V_t = v_0 + \int_0^t K(t-s)\,\kappa(\theta - V_s)\,ds + \int_0^t K(t-s)\,\xi\sqrt{V_s}\,dW_s$
+  on $[0,T]$, $K(t) = t^{H-1/2}/\Gamma(H+\tfrac12)$. Almost surely $V$ is nonnegative at all times,
+  and its fourth moments are bounded. Cutting the coefficients off near zero makes them Lipschitz;
+  the laws of those solutions are tight, and a limit law solves the martingale problem that gives
+  the equation back. Uniqueness is not proved, and there is no log-price: this is the
+  one-dimensional rough case of `thm:stochastic-volterra-existence` and the first step of
+  `thm:rough-heston-cf`. -/)]
+  MathFinLib.Heston.exists_isVolterraSolution_roughVariance
 
 attribute [blueprint "thm:rough-heston-novikov-stock"
   (title := "The carry-adjusted rough Heston stock is a martingale under Novikov's condition")

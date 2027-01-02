@@ -11,9 +11,10 @@ public import MathFinLib
 # Ruin one unit at a time
 
 An insurer starts with `u` units of capital, a natural number. Its period results are i.i.d.
-integers that are at least `−1`, so it loses at most one unit in a period. At ruin the surplus is
-then exactly `−1`, and the conditional mean in the exact ruin probability is known: if `R > 0`
-satisfies `𝔼[e^{−R Y₀}] = 1`, the insurer is ruined with probability `e^{−R(u+1)}`.
+integers that are at least `−1`, integrable and not almost surely zero, so it loses at most one unit
+in a period. At ruin the surplus is then exactly `−1`, and the conditional mean in the exact ruin
+probability is known: if `R > 0` satisfies `𝔼[e^{−R Y₀}] = 1`, the insurer is ruined with
+probability `e^{−R(u+1)}`.
 
 The concrete case is a gain of one unit with probability `p` and a loss of one unit with probability
 `q = 1 − p`, on the product space of the periods. For `1/2 < p < 1` the ruin probability is the

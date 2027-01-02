@@ -1027,16 +1027,18 @@ Entries `mf-exact-ruin-probability` and `mf-certain-ruin` (`benchmarks/actuarial
 * `measureReal_exists_neg_eq_div`: for a right-continuous surplus `X` from `u` with a martingale
   `e^{−γX}`, `γ > 0`, that tends to infinity on almost every path without ruin,
   `P(ruin) = e^{−γu} / E[e^{−γX_τ} | ruin]`, and this is positive.
-  `measureReal_ruin_surplus_eq_div` is the case of a random walk.
+  `measureReal_ruin_surplus_eq_div` is the case of a random walk with i.i.d. steps and
+  `E[e^{−RY₀}] = 1`, `R > 0`.
 * `ae_exists_surplus_neg`: a random walk with i.i.d. integrable steps of mean at most zero, not
   almost surely zero, goes below zero from every start. `ae_exists_add_sub_neg` is the case of a
   process with independent stationary increments.
 
-`MathFinLibExamples/Applications/SkipFreeRuin.lean` computes the conditional mean for integer steps
-of at least `−1`, where the ruin probability is `e^{−R(u+1)}`. Not proved: the existence of the
+`MathFinLibExamples/Applications/SkipFreeRuin.lean` computes the conditional mean for i.i.d.
+integer steps of at least `−1` that are integrable and not almost surely zero, with
+`E[e^{−RY₀}] = 1` and `R > 0`: the ruin probability is `e^{−R(u+1)}`. For unit steps it is the
+gambler's `(q/p)^{u+1}` if `1/2 < p < 1`, and one if `p ≤ 1/2`. Not proved: the existence of the
 adjustment coefficient, and the law of the surplus at ruin in general. Ruin is a negative surplus;
-the source counts a surplus of zero too. Corpus: 1742 to 1744 entries,
-1706 to 1708 `full`.
+the source counts a surplus of zero too. Corpus: 1742 to 1744 entries, 1706 to 1708 `full`.
 
 ### The price of a jump diffusion has a density (2026-12-31)
 

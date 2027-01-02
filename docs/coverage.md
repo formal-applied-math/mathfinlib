@@ -29,10 +29,11 @@ Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conc
 One `full` entry, `mf-complete-market-optimal-wealth`, tagged `thm:complete-market-optimal-wealth`,
 module `MathFinLib/Choice/Portfolio/MartingaleMethod.lean`. A bank account and as many stocks as
 Brownian motions have an invertible volatility matrix, on the filtration of the Brownian motions
-with the null sets added. Let `H` be the state-price density and `U` an Inada utility with inverse
-marginal utility `I`. For every capital `x > 0` the budget equation `E[H_T I(yH_T)] = x` has exactly
-one solution `y > 0` (`existsUnique_integral_mul_inverseMarginal_eq`), a self-financing portfolio
-from `x` with nonnegative wealth replicates `I(yH_T)`
+with the null sets added. The bank account and the prices have no zeros, and these, the volatilities
+and the market price of risk are predictable. Let `H` be the state-price density and `U` an Inada
+utility with inverse marginal utility `I`. For every capital `x > 0` the budget equation `E[H_T
+I(yH_T)] = x` has exactly one solution `y > 0` (`existsUnique_integral_mul_inverseMarginal_eq`), a
+self-financing portfolio from `x` with nonnegative wealth replicates `I(yH_T)`
 (`exists_isNonnegativePortfolio_of_integrable`), and no other has a larger expected utility
 (`IsNonnegativePortfolio.integral_mul_le`, `erealIntegral_extendedUtility_le`). The expected utility
 takes values in `[-∞, ∞]`. `H` exists for a rate integrable and a market price of risk square

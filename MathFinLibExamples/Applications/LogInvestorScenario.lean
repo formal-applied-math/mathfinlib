@@ -15,7 +15,7 @@ time `T`, in any way that keeps the wealth nonnegative. How well can the investo
 market price of risk `θ = (m - r) / σ` the best expected utility is `log x + (r + θ² / 2) T`, and a
 self-financing portfolio attains it.
 
-This is the martingale method (`MartingaleMethod.exists_optimal_terminal_wealth`) in the one case
+This is the martingale method (`MartingaleMethod.exists_optimal_terminal_wealth`) in a case
 where everything is explicit. The state-price density is `H_T = exp(-(r + θ² / 2) T - θ W_T)`, the
 inverse marginal utility of `log` is `1 / y`, so the budget equation reads `1 / y = x` and the
 optimal terminal wealth is `x / H_T`.

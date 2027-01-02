@@ -16,9 +16,10 @@ public import MathFinLib.Probability.Brownian.LocalMartingaleRepresentation
 
 An investor with an Inada utility `U` and the capital `x > 0` trades a bank account and as many
 stocks as there are Brownian motions, and wants the largest expected utility of the wealth at `T`.
-The prices are Itô processes on the Brownian filtration with the null sets added, and the volatility
-matrix is invertible. Let `H` be the state-price density and `I` the inverse of `U'`. The
-martingale method turns the choice of a strategy into the choice of a terminal wealth:
+The prices are Itô processes without zeros on the Brownian filtration with the null sets added, the
+volatility matrix is invertible, and the prices, the volatilities and the market price of risk are
+predictable. Let `H` be the state-price density and `I` the inverse of `U'`. The martingale method
+turns the choice of a strategy into the choice of a terminal wealth:
 
 * every self-financing wealth `V ≥ 0` from `x` satisfies `E[H_T V_T] ≤ x`, since `H V` is a
   supermartingale;
@@ -30,10 +31,10 @@ martingale method turns the choice of a strategy into the choice of a terminal w
 Everything is done under the physical measure: no equivalent martingale measure is used, and the
 state-price density need not come from one. Its reciprocal is the wealth `N` of
 `LogOptimalNumeraire.exists_numeraire` (`IsStatePriceDensity.hasItoDifferential_inv`), and `H V` is
-the wealth in units of `N`. The coefficients need not be bounded, as long as `H`
-exists, which `exists_isStatePriceDensity` gives for a rate integrable in time and a market price of
-risk square integrable in time. Two hypotheses join `U` and `H_T`: `H_T I(y H_T)` and `U(I(y H_T))`
-are integrable for every `y > 0`. The first is the usual assumption (Jin, Xu and Zhou, (2.2)), and
+the wealth in units of `N`. The coefficients need not be bounded, as long as `H` exists, which
+`exists_isStatePriceDensity` gives for a rate integrable in time and a market price of risk square
+integrable in time. Two hypotheses join `U` and `H_T`: `H_T I(y H_T)` and `U(I(y H_T))` are
+integrable for every `y > 0`. The first is the usual assumption (Jin, Xu and Zhou, (2.2)), and
 without it the budget equation can fail to have a solution (Section 2 there). The second keeps the
 expected utility of the optimal wealth finite; Jin, Xu and Zhou ask it only at the solution `y`.
 
@@ -269,7 +270,8 @@ variable {S a : J → ℝ≥0 → Ω → ℝ} {σ : J → J → ℝ≥0 → Ω �
   (hH : IsStatePriceDensity hB T ρ θ H)
 include hβ hS hθ hH
 
-/-- **The budget constraint.** The terminal wealth `V_T` of a self-financing portfolio with
+/-- **The budget constraint.** Let the filtration contain the null sets, and let `θ` be a market
+price of risk of the stocks. The terminal wealth `V_T` of a self-financing portfolio with
 nonnegative wealth from `x` satisfies `E[H_T V_T] ≤ x`: the process `H V` is a supermartingale. -/
 theorem IsNonnegativePortfolio.integral_mul_le
     (hφ : IsNonnegativePortfolio hB T (fun k : Option J ↦ k.elim β S) x φ) :
@@ -323,10 +325,11 @@ variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabil
 include hBc hβ hβp hβ0 hS hSp hS0 hσp hdet hθp hθ hH
 
 /-- **Replication from the cost under the state-price density.** Let the volatility matrix be
-invertible at almost every time and path, and let the filtration be that of the Brownian motions
-with the null sets added. Every claim `F ≥ 0` known at `T` with `H_T F` integrable is the terminal
-wealth of a self-financing portfolio with nonnegative wealth from `E[H_T F]`. At every
-`t ≤ T` its wealth `V` satisfies `H_t V_t = E[H_T F | ℱ_t]`. -/
+invertible at almost every time and path, let the bank account and the stock prices have no zeros,
+and let these, the volatilities and the market price of risk be predictable for the filtration of
+the Brownian motions with the null sets added. Every claim `F ≥ 0` known at `T` with `H_T F`
+integrable is the terminal wealth of a self-financing portfolio with nonnegative wealth from
+`E[H_T F]`. At every `t ≤ T` its wealth `V` satisfies `H_t V_t = E[H_T F | ℱ_t]`. -/
 theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀ᵐ ω ∂μ, 0 ≤ F ω)
     (hFm : AEStronglyMeasurable[nullAugmentation (jointNatFiltration hBm) μ T] F μ)
     (hF : Integrable (fun ω ↦ H T ω * F ω) μ) :
@@ -392,14 +395,13 @@ theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀�
     let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
     exists_measurable_sum_mul_eq_iff (A := fun z : ℝ≥0 × Ω ↦ Matrix.of fun i j ↦ σ i j z.1 z.2)
       (b := fun j z ↦ e j z.1 z.2) (fun i j ↦ (hσp i j).measurable) fun j ↦ (hep j).measurable
-  -- `π i` is the amount held in asset `i`
-  let π (i : J) (s : ℝ≥0) (ω : Ω) : ℝ := Δ' i (s, ω)
-  have hπp (i : J) : IsStronglyPredictable ℱ (π i) := (hΔm i).stronglyMeasurable
-  have hπ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, ∀ j, ∑ i, π i s ω * σ i j s ω = e j s ω :=
-    hdet.mono fun ω h1 ↦ h1.mono fun s hs ↦ (hΔ (s, ω) hs fun i ↦ π i s ω).2 fun _ ↦ rfl
-  let Δ (i : J) (s : ℝ≥0) (ω : Ω) : ℝ := π i s ω / S i s ω
-  have hΔp (i : J) : IsStronglyPredictable ℱ (Δ i) := (hπp i).div (hSp i)
-  have hΔS (i : J) (s : ℝ≥0) (ω : Ω) : Δ i s ω * S i s ω = π i s ω :=
+  let amount (i : J) (s : ℝ≥0) (ω : Ω) : ℝ := Δ' i (s, ω)
+  have hamount (i : J) : IsStronglyPredictable ℱ (amount i) := (hΔm i).stronglyMeasurable
+  have hπ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, ∀ j, ∑ i, amount i s ω * σ i j s ω = e j s ω :=
+    hdet.mono fun ω h1 ↦ h1.mono fun s hs ↦ (hΔ (s, ω) hs fun i ↦ amount i s ω).2 fun _ ↦ rfl
+  let Δ (i : J) (s : ℝ≥0) (ω : Ω) : ℝ := amount i s ω / S i s ω
+  have hΔp (i : J) : IsStronglyPredictable ℱ (Δ i) := (hamount i).div (hSp i)
+  have hΔS (i : J) (s : ℝ≥0) (ω : Ω) : Δ i s ω * S i s ω = amount i s ω :=
     div_mul_cancel₀ _ (hS0 i s ω)
   let φ : Option J → ℝ≥0 → Ω → ℝ :=
     fun k ↦ k.elim (fun t ω ↦ (V t ω - ∑ i, Δ i t ω * S i t ω) / β t ω) Δ
@@ -413,7 +415,7 @@ theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀�
         (Finset.stronglyMeasurable_fun_sum _ fun i _ ↦ (hΔp i).mul (hSp i))).div hβp
     · filter_upwards [hπ, ae_all_iff.2 hθ] with ω h1 h2
       filter_upwards [h1, ae_all_iff.2 h2] with s h3 h4
-      have h5 : ∑ j, e j s ω * θ j s ω = ∑ i, π i s ω * (a i s ω - ρ s ω) := by
+      have h5 : ∑ j, e j s ω * θ j s ω = ∑ i, amount i s ω * (a i s ω - ρ s ω) := by
         simp only [← h3, ← h4, Finset.sum_mul, Finset.mul_sum]
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
@@ -444,9 +446,10 @@ theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀�
 /-- **The martingale method in a complete market.** The bank account `β` has the rate `ρ`. There are
 as many stocks as Brownian motions, with `dSⁱ = Sⁱ (aⁱ dt + ∑ⱼ σⁱʲ dBʲ)`, a volatility matrix that
 is invertible at almost every time and path, and the market price of risk `θ`. Information is the
-filtration of the Brownian motions with the null sets added. Let `H` be the state-price density and
-let `U` be an Inada utility with inverse marginal utility `I`, such that `H_T I(yH_T)` and
-`U(I(yH_T))` are integrable for every `y > 0`. For every capital `x > 0`:
+filtration of the Brownian motions with the null sets added; the bank account and the prices have no
+zeros, and these, `σ` and `θ` are predictable. Let `H` be the state-price density and let `U` be an
+Inada utility with inverse marginal utility `I`, such that `H_T I(yH_T)` and `U(I(yH_T))` are
+integrable for every `y > 0`. For every capital `x > 0`:
 
 * exactly one `y > 0` satisfies `E[H_T I(yH_T)] = x`;
 * some self-financing portfolio from `x` with nonnegative wealth has the terminal wealth `I(yH_T)`,

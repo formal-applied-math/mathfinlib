@@ -1506,7 +1506,11 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Coefficients constant in time and state, one dimension, v ≥ 0 (v = 0 is the translation by bs). The first moment of the initial law is used only from the convolution to the equation: the class of test functions contains x ↦ x, and its Bochner integral against a law without a first moment would be the junk value 0. The library also proves that a flow with b ≠ 0, v ≥ 0 and T > 0 has an initial law with a first moment (IsWeakForwardFlow.integrable_id), and that the convolution form of a flow needs no moment (IsWeakForwardFlow.eq_conv_gaussianReal); neither is part of this entry. Nothing is said about ρ_s at times outside [0, T] beyond being probability measures, and no process with these laws is constructed."
+        "formalization_scope": "Full formal proof. Coefficients constant in time and state, one dimension, v ≥ 0 (v = 0 is the translation by bs). The first moment of the initial law is used only from the convolution to the equation: the class of test functions contains x ↦ x, and its Bochner integral against a law without a first moment would be the junk value 0. The library also proves that a flow with b ≠ 0, v ≥ 0 and T > 0 has an initial law with a first moment (IsWeakForwardFlow.integrable_id), and that the convolution form of a flow needs no moment (IsWeakForwardFlow.eq_conv_gaussianReal); neither is part of this entry. Nothing is said about ρ_s at times outside [0, T] beyond being probability measures, and no process with these laws is constructed.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {

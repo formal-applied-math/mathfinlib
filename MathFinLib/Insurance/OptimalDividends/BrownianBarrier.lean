@@ -25,7 +25,7 @@ The filtration is any one for which `W` is a Brownian motion, so the strategies 
 besides the surplus. No completeness or right-continuity is asked of it.
 
 **The proof** uses no stochastic integral. Let `V` be the formula and `F ≥ V` the function that is
-`V` below the barrier and continues it there analytically.
+`V` up to the barrier and its analytic continuation above it.
 
 * `e^{-αt + rY_t}` is a martingale for both roots `r`, where `Y_t = x + μt + σW_t`. So `e^{-αt}F` of
   the surplus without payments is a martingale, and `e^{-αt}V` of it is a supermartingale: above the

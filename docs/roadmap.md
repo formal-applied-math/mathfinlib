@@ -114,7 +114,7 @@ An arrow means that the second result is proved with the first.
 * The exact ruin probability: `thm:ruin-geometric-sum` → `thm:cramer-ruin-asymptotics` and, for
   heavy tails, `thm:subexponential-ruin`.
 * Scale functions: `def:scale-function` → `thm:scale-function-exit` → `thm:dividend-barrier-levy`.
-* Dividends: `thm:dividend-barrier-brownian` → `thm:dividend-capital-injection`.
+* Dividends: `thm:dividend-barrier-brownian` → `thm:dividend-capital-injection`, the first one proved.
 * Contracts and risk sharing: `thm:deductible-optimal`, `thm:pareto-risk-sharing`.
 
 **Portfolio choice over time.** Starts from Merton's problem without consumption and the verification

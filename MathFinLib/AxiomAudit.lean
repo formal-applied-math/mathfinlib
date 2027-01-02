@@ -10630,6 +10630,11 @@ depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.BrownianDividendModel.value_eq
 
+/-- info: 'MathFinLib.BrownianDividendModel.value_eq_iSup_account' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.BrownianDividendModel.value_eq_iSup_account
+
 /-- info: 'MathFinLib.BrownianDividendModel.surplus_barrierStrategy_mem_Icc' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

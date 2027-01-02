@@ -19,7 +19,7 @@ How much should be paid out today, and what is the company worth to its owners?
 **The answer.** Keep `100 · (log 4)/3`, about 46.2 million, and pay out the rest, about 53.8
 million, today. From then on pay exactly what keeps the capital at or below 46.2 million. The
 company is then worth `100 · (3/2 - (log 4)/3)`, about 103.8 million. No policy is worth more,
-whatever information on the past it uses (`policy_optimal`, `payment_today`).
+even if it uses the whole past of the Brownian motion (`policy_optimal`, `payment_today`).
 
 The amount to keep does not depend on the capital the company has today. With 46.2 million of
 capital the company is worth 50 million, as much as its average earnings paid for ever, `2/0.04`.

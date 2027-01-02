@@ -9,6 +9,7 @@ public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Brownian.SDE.LpEstimate
 public import MathFinLib.Probability.Brownian.SDE.OUSpectral
 public import MathFinLib.Probability.Brownian.SDE.SquareRootDiffusion
+public import MathFinLib.Probability.Gaussian.WeakForwardUniqueness
 public import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -155,22 +156,6 @@ private theorem memLp_of_lintegral_runningSup_pow_ne_top
   simp only [ENNReal.toReal_natCast, ENNReal.rpow_natCast]
   exact (lintegral_mono fun ω ↦ pow_le_pow_left₀ (zero_le ..)
     (enorm_le_runningSup (fun s ↦ Y s ω) hs) _).trans_lt h.lt_top
-
-/-- A function that is `m 0` plus the integral of a continuous `g` on `[0, T]` has `g` as its right
-derivative. -/
-private theorem hasDerivWithinAt_of_eq_add_integral {m g : ℝ → ℝ} {T : ℝ}
-    (hg : ContinuousOn g (Icc 0 T)) (heq : ∀ u ∈ Icc 0 T, m u = m 0 + ∫ x in (0)..u, g x)
-    {s : ℝ} (hs : s ∈ Ico 0 T) : HasDerivWithinAt m (g s) (Ici s) s := by
-  have hsI : s ∈ Icc 0 T := Ico_subset_Icc_self hs
-  have hmem : Icc 0 T ∈ 𝓝[>] s := mem_of_superset (Ioo_mem_nhdsGT hs.2) fun x hx ↦
-    ⟨hs.1.trans hx.1.le, hx.2.le⟩
-  have hmemI : Icc 0 T ∈ 𝓝[Ici s] s := mem_of_superset (Ico_mem_nhdsGE hs.2) fun x hx ↦
-    ⟨hs.1.trans hx.1, hx.2.le⟩
-  have hI : HasDerivWithinAt (fun u ↦ ∫ x in (0)..u, g x) (g s) (Ici s) s :=
-    intervalIntegral.integral_hasDerivWithinAt_right
-      ((hg.mono (by rw [uIcc_of_le hs.1]; exact Icc_subset_Icc_right hs.2.le)).intervalIntegrable)
-      ⟨_, hmem, hg.aestronglyMeasurable measurableSet_Icc⟩ ((hg s hsI).mono_of_mem_nhdsWithin hmem)
-  exact (hI.const_add (m 0)).congr_of_eventuallyEq (mem_of_superset hmemI heq) (heq s hsI)
 
 namespace FilteredIto.IsScalarSDESolution
 
@@ -426,7 +411,7 @@ private theorem hasDerivWithinAt_integral_pow (hBc : ∀ j ω, Continuous fun t 
   have hg : ContinuousOn (fun x ↦ (momentMatrix b₀ b₁ c₀ c₁ c₂ n *ᵥ m x) k) (Icc 0 (T : ℝ)) :=
     ((continuous_apply k).comp (Continuous.matrix_mulVec (A := fun _ ↦
       momentMatrix b₀ b₁ c₀ c₁ c₂ n) continuous_const continuous_id)).comp_continuousOn hc
-  exact hasDerivWithinAt_of_eq_add_integral (m := fun u ↦ m u k) hg (fun u hu ↦ heq k hu) hs
+  exact hasDerivWithinAt_of_volterra_primitive (g := fun u ↦ m u k) hg hs.1 hs.2 fun _ hu ↦ heq k hu
 
 /-- **The moments are the matrix exponential.** With affine drift and quadratic squared volatility
 along the path, and a start with a moment of order `max n 2`, the vector `(E X tᵏ)_{k ≤ n}` is
@@ -602,8 +587,8 @@ theorem integral_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     simp only [hm, Real.toNNReal_coe] at key
     simpa only [hm, Real.toNNReal_zero] using key
   have hd : ∀ s ∈ Ico 0 (T : ℝ), HasDerivWithinAt m (κ * θ - κ * m s) (Ici s) s := fun s hs ↦
-    hasDerivWithinAt_of_eq_add_integral (g := fun x ↦ κ * θ - κ * m x)
-      (continuousOn_const.sub (continuousOn_const.mul hc)) (fun u hu ↦ heq hu) hs
+    hasDerivWithinAt_of_volterra_primitive (h := fun x ↦ κ * θ - κ * m x)
+      (continuousOn_const.sub (continuousOn_const.mul hc)) hs.1 hs.2 fun _ hu ↦ heq hu
   have key := constant_of_has_deriv_right_zero (a := 0) (b := (T : ℝ))
     (f := fun s ↦ (m s - θ) * Real.exp (κ * s))
     ((hc.sub continuousOn_const).mul (by fun_prop))

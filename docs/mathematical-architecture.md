@@ -1,10 +1,9 @@
 # The methods
 
-[`organization.md`](organization.md) states the library's structure: one object, a price system
-(positions in a market and the pricing measures that price them), three questions about it
-(valuation, risk, choice), met by three dualities, and the model families as a second axis. The
-source tree follows the layers of [`architecture.md`](architecture.md). This page is about a
-different question: what the proofs are made of.
+[`organization.md`](organization.md) explains how valuation, risk and choice use dated payoffs
+and trading gains, with different dual domains and the model families as a second axis. The
+source tree follows the layers of [`architecture.md`](architecture.md). This page explains what
+the proofs are made of.
 
 Four methods recur across the questions and the families. Each is a piece of mathematics with a
 root in the library, and each does its work in several [cells](glossary.md#cell). A new result
@@ -24,8 +23,9 @@ The fundamental theorem of asset pricing is a separating-hyperplane theorem. The
 attainable gains meets the positive orthant only at zero exactly when a strictly positive
 functional vanishes on the cone, and that functional, normalised, is an equivalent martingale
 measure. The same separation proves the robust representation of a coherent risk measure as a
-supremum of expectations over a set of measures, and bounds the superhedging price by the pricing
-measures.
+supremum of expectations over loss scenarios. Those scenarios need not be equivalent to the
+reference law or assign zero mean to trading gains. The superhedging dual instead imposes the
+market's trading restrictions; a further argument is needed to connect the two.
 
 * Root: `exists_pos_separating_of_cone_disjoint_simplex` and its companion
   `exists_separating_of_not_mem_cone` (`Pricing/Duality/ConvexDuality.lean`).
@@ -37,9 +37,9 @@ measures.
   Superhedging: `emm_le_superReplication` and `exists_pos_price_le_superReplication`
   (`Pricing/SuperhedgingDuality.lean`).
 * Risk: `coherentRisk_isLUB` (`Risk/AcceptanceSet.lean`).
-* Joint of valuation and risk: `superhedgingPrice_isLUB` (`Risk/Superhedging.lean`), the
-  superhedging price of a one-period finite-state market as the supremum of prices over its
-  martingale probability vectors.
+* Joint of valuation and risk: `hedgedRisk_isLUB` (`Risk/HedgedRisk.lean`) restricts the
+  loss-scenario family to laws that annihilate the gain subspace. Its worst-case specialization
+  is finite-state superhedging over martingale probability vectors.
 
 The finite-horizon Dalang–Morton–Willinger theorem
 `noArbitrage_iff_exists_isEMM` covers finite-dimensional prices on a general probability
@@ -62,18 +62,22 @@ For bounded claims attaining the maximum forces price agreement and permits boun
 replication. The application to `Market` uses `price` for discounted payments and `priceAt`
 for their conditional value.
 
-The dual of choice is marginal utility as a state-price density: a portfolio is optimal exactly
-when the measure weighted by marginal utility is an equivalent martingale measure
+One bridge from choice to valuation is the marginal-utility density: in one period with
+trivial initial information and expected utility finite near the candidate, optimality is
+equivalent to the normalized marginal utility defining an equivalent martingale measure
 (`OnePeriodVector.isOptimalPortfolio_iff_isEMM`, `Pricing/FTAP/FTAPOnePeriodVector.lean`).
+The whole-clock utility result uses a different dual domain: deflators and their closed solid
+hull, without assuming an equivalent local pricing law.
 
 ## II. Itô calculus
 
-Every continuous-time model is a process `dX = b dt + σ dB`, and the stochastic integral with
-Itô's formula makes functionals of `X` computable. Girsanov's theorem turns a drift into a change
-of measure, and martingale representation says every square-integrable claim on the Brownian
-filtration is an Itô integral, which is completeness.
+For diffusion models `dX = b dt + σ dB`, the stochastic integral and Itô's formula make
+functionals of `X` computable. This is not the form of every continuous-time model: jumps
+have their own gain terms, and a fractional Volterra state depends on the past through a kernel.
+Girsanov's theorem changes the Brownian drift by changing the measure. Brownian martingale
+representation gives completeness when the tradable volatility can span the hedge integrand.
 
-* The integral: `itoIntegralCLM` (`Probability/Brownian/Ito/Filtered/CommonIntegral.lean`), a
+* The integral: `itoIntegralCLM` (`Probability/Brownian/Ito/Filtered/ItoIntegral.lean`), a
   continuous linear map out of `L²` of the predictable integrands with the Itô isometry, for a
   Brownian motion relative to any filtration. The Brownian filtration is the instance
   `IsPreBrownianReal.isFilteredPreBrownian`.
@@ -83,7 +87,7 @@ filtration is an Itô integral, which is completeness.
   (`Probability/Brownian/Ito/Filtered/ItoDifferential.lean`) for the rules of calculation;
   `Probability/Brownian/Ito/Filtered/BrownianItoLocalMartingale.lean` for functions of Brownian
   motion as a local martingale.
-* Change of measure: `changeOfMeasure_setIntegral_eq`
+* Change of measure: `martingale_min_withDensity_of_ae_martingale`
   (`Probability/Martingales/ChangeOfMeasure.lean`), the Bayes rule for martingales;
   `bs_discounted_isQMartingale` (`Pricing/Girsanov.lean`), the Black–Scholes pricing measure as a
   density tilt; `isBrownianOn_of_expMartingale`
@@ -129,6 +133,10 @@ filtration is an Itô integral, which is completeness.
 * The formula for continuous semimartingales is its case without jumps: `ito_formula_continuous`
   (`Probability/Martingales/Semimartingale/ItoFormulaContinuous.lean`), an equation between
   stochastic integrals, in which no decomposition is chosen.
+* If the jumps come from a random measure of intensity `dt ⊗ ν` and have finite variation, the sum
+  over the jumps in that formula is a compensated integral, which is a local martingale, plus a time
+  integral: `IsItoLevyProcess.ito_levy_formula` (`Probability/Jumps/ItoLevyGenerator.lean`). This gives
+  the generator and its martingale problem (`IsItoLevyProcess.martingale`).
 * The two integrals agree. For a Brownian motion with continuous paths, the Itô integral
   `localItoMod`, built from the isometry, is the integral against the Brownian motion as a
   semimartingale (`IsIntegralOperator.localItoMod_ae_eq`,
@@ -184,13 +192,25 @@ Lipschitz equation are Markov, with a transition law that is a Mathlib kernel
 (`SolvesSDE.condExp_eq`, `transitionKernel`, `Probability/Brownian/SDE/LipschitzMarkov.lean`). So
 when assets and rate are functions of time and state, the price at a date `s` of a contract with
 integrable cash flows that pays at fixed dates and observes from `s` on is a function of the state at `s` (`Pricing/MarkovMarket.lean`).
+If the coefficients of a Lipschitz equation also have bounded continuous derivatives of the orders one
+and two in the state, it has solutions that are continuously differentiable in the starting point on
+every path and twice differentiable in every `Lᵖ`, and the derivatives solve the linearised equations
+(`Probability/Brownian/SDE/FlowSecondDerivative.lean`).
+
+A stochastic Volterra equation, in which the coefficients also depend on the time at which the
+equation is read, has its solution notion in `IsVolterraSolution`
+(`Probability/Brownian/SDE/VolterraEquation.lean`). With the kernel `1`
+and a forcing that is constant in time its solutions are those of the stochastic differential
+equation (`isVolterraSolution_convCoeff_one_iff`). Existence and uniqueness for other kernels are not
+proved.
 
 ## III. Generator and PDE
 
 A price is both a risk-neutral expectation and the solution of a PDE. The bridge is the
 infinitesimal generator: Itô's formula gives the Kolmogorov backward equation, and Feynman–Kac
 identifies the expectation with its solution. In the library the constant-coefficient case is
-proved through the heat kernel.
+proved through the heat kernel, and the case of smooth coefficients and a smooth payoff through the
+derivatives of the solution in its starting point.
 
 * Root: `heatKernel` (`Probability/Gaussian/GaussianKernel.lean`) and its derivative lemmas
   (`Probability/Gaussian/FeynmanKacHeatEquation.lean`).
@@ -206,9 +226,16 @@ that terminal value
 (`HasItoDifferential.condExp_discounted_eq`, `Probability/Brownian/SDE/FeynmanKac.lean`). Diffusions
 with a killing rate, the Heston equation and the exponential-affine transforms
 (`Probability/Brownian/SDE/ExponentialAffine.lean`), with the Cox–Ingersoll–Ross bond price, are cases
-of it. Not proved: that the expectation is a classical solution of the
-equation for general coefficients, and one generator object of which the Black–Scholes PDE, the heat
-equation and the Vasicek PDE are instances.
+of it.
+
+In the other direction the solution is constructed. If `b` and `σ` are continuous with bounded
+continuous derivatives of the orders one and two in the state, and so are the derivatives of the
+payoff, then the expectation, discounted at a constant rate, is a classical solution of the equation
+and the only one of polynomial growth (`IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff`,
+`Probability/Brownian/SDE/FeynmanKacConstruction.lean`). The diffusion matrix may be degenerate. Not
+proved: the same for a payoff with a kink, such as that of a call, or for a rate that depends on the
+state, and one generator object of which the Black–Scholes PDE, the heat equation and the Vasicek PDE
+are instances.
 
 ## IV. Intensities and exponential families
 
@@ -221,7 +248,7 @@ the Esscher transform, a change of measure by an exponential density.
 * Root: `rate_eq_neg_log_deriv`, `survivalFromIntensity` and
   `hasDerivAt_neg_log_survivalFromIntensity`
   (`Probability/Analysis/ExponentialDiscount.lean`).
-* Mortality and credit are the same object: `survivalFunction_eq_hazardSurvival`
+* Mortality and credit are the same object: `survivalFunction_eq_survivalFromIntensity`
   (`Insurance/SurvivalUnification.lean`); the Cox default time `coxDefaultTime` for a deterministic
   intensity (`Models/Credit/Cox.lean`), and `Cox.defaultTime` for a stochastic one
   (`Models/Credit/CoxConstruction.lean`), with the square-root intensity as the instance
@@ -253,7 +280,9 @@ Proved connections:
   numéraire (`changeOfNumeraire`) prices Margrabe's exchange option
   (`Models/BlackScholes/ExchangeOption.lean`); the log-optimal
   portfolio is the numéraire portfolio in the discrete Kelly market
-  (`kellyMarket_numeraire_portfolio`, `Choice/Performance/KellyNumeraire.lean`).
+  (`kellyMarket_numeraire_portfolio`, `Choice/Performance/KellyNumeraire.lean`) and in the
+  Black–Scholes market (`numeraireMeasure_fractionWealth_eq`,
+  `Choice/Portfolio/LogOptimalNumeraire.lean`).
 * II and III. The Black–Scholes PDE is derived from the Feynman–Kac form
   (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`).
 * Discrete and continuous. The binomial price of a call converges to the Black–Scholes price
@@ -273,8 +302,8 @@ Proved connections:
 
 Open connections:
 
-* The continuous numéraire-portfolio theorem (Long, Platen), which needs a state-price-density
-  model.
+* The pricing measure of the log-optimal numéraire in an Itô market whose volatilities or market
+  price of risk are not bounded.
 * A general generator abstraction joining II and III.
 
 The stated and unproved results are the [frontier](glossary.md#frontier) nodes of

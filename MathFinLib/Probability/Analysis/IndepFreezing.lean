@@ -1,12 +1,14 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla, Yang Ye
 -/
 module
 
 public import MathFinLib.Init
+public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Integration
@@ -46,9 +48,9 @@ jump-diffusion prices of `Models/Jumps/JumpDiffusionOptionPrices.lean`).
 
 ## Main results
 
-* `integrable_comp_prodMk_iff_of_indepFun`: `g(X, Y)` is integrable exactly when `g` is
-  integrable against the product of the laws.
-* `integral_comp_prodMk_of_indepFun`: the freezing lemma.
+* `integrable_comp_prodMk_iff_of_indepFun`: for `HasLaw X ν P` and `HasLaw Y μ P`, `g(X, Y)` is
+  integrable exactly when `g` is integrable against `ν × μ`.
+* `integral_comp_prodMk_of_indepFun`: the freezing lemma, `𝔼[g(X, Y)] = ∫ x, ∫ y, g(x, y) dμ dν`.
 * `integrable_prod_map_of_countable`: for a countable-valued `X`, integrability against the
   product of the laws is checked one value of `X` at a time.
 * `integral_comp_prodMk_of_indepFun_of_countable`: the freezing lemma for a countable-valued `X`
@@ -58,12 +60,16 @@ jump-diffusion prices of `Models/Jumps/JumpDiffusionOptionPrices.lean`).
   `c a = 𝔼[F(a, Y)]` are finite and integrable against `ν`, `𝔼[F(X, Y)] = ∫ a, c a ∂ν`. With
   `ν = Poisson(Λ)` this is the Poisson-mixture step.
 * `condExp_comp_prodMk_of_indep`: the conditional freezing lemma (Shreve's independence lemma),
-  `𝔼[g(X, Y) | 𝓜] = G(X)` for `X` measurable for `𝓜` and `Y` independent of `𝓜`.
+  `𝔼[g(X, Y) | 𝓜] = G(X)` for `X` measurable for `𝓜` and `Y` independent of `𝓜`, where
+  `G(x) = ∫ g(x, y) dμ(y)` and `μ` is the law of `Y`.
 * `condExp_mul_of_indep`: `𝔼[X·Y | m] = X·𝔼[Y]` for `X` measurable for `m` and `Y` for a σ-algebra
   independent of `m`.
 * `indepFun_prodMk_of_indepFun_prodMk`: if `X` is independent of `(Y, W)` and `Y` of `W`, then
   `Y` is independent of `(X, W)`. Mutual independence of three variables can be stated with any
   of them split off first.
+* `condExp_eq_condExp_of_indep`: independent information does not change a conditional expectation:
+  `𝔼[X | m] = 𝔼[X | m₁]` for `m₁ ≤ m` and `X` measurable for `m₁ ⊔ m₂`, with `m₂` independent
+  of `m`.
 
 ## References
 
@@ -88,21 +94,25 @@ variable {Ω α β E : Type*} {m mΩ : MeasurableSpace Ω} {mα : MeasurableSpac
   {mβ : MeasurableSpace β} [NormedAddCommGroup E]
   {P : Measure Ω} [IsFiniteMeasure P] {X : Ω → α} {Y : Ω → β}
 
-/-- For independent `X` and `Y`, `g(X, Y)` is integrable exactly when `g` is integrable against
-the product of the laws of `X` and `Y`. -/
-theorem integrable_comp_prodMk_iff_of_indepFun (hXY : X ⟂ᵢ[P] Y) (hX : AEMeasurable X P)
-    (hY : AEMeasurable Y P) {g : α × β → E}
-    (hg : AEStronglyMeasurable g ((P.map X).prod (P.map Y))) :
-    Integrable (fun ω ↦ g (X ω, Y ω)) P ↔ Integrable g ((P.map X).prod (P.map Y)) := by
+/-- For independent `X` and `Y` with laws `ν` and `μ`, `g(X, Y)` is integrable exactly when `g` is
+integrable against the product `ν × μ`. -/
+theorem integrable_comp_prodMk_iff_of_indepFun (hXY : X ⟂ᵢ[P] Y) {ν : Measure α} {μ : Measure β}
+    (hX : HasLaw X ν P) (hY : HasLaw Y μ P) {g : α × β → E}
+    (hg : AEStronglyMeasurable g (ν.prod μ)) :
+    Integrable (fun ω ↦ g (X ω, Y ω)) P ↔ Integrable g (ν.prod μ) := by
+  obtain ⟨hX, rfl⟩ := hX
+  obtain ⟨hY, rfl⟩ := hY
   rw [← hXY.map_prod_eq_prod_map_map hX hY] at hg ⊢
   exact (integrable_map_measure hg (hX.prodMk hY)).symm
 
-/-- **The freezing lemma.** For independent `X` and `Y`, and `g` integrable against the product
-of their laws, `𝔼[g(X, Y)] = ∫ x, 𝔼[g(x, Y)] d(law X)`. -/
-theorem integral_comp_prodMk_of_indepFun [NormedSpace ℝ E] (hXY : X ⟂ᵢ[P] Y)
-    (hX : AEMeasurable X P) (hY : AEMeasurable Y P) {g : α × β → E}
-    (hg : Integrable g ((P.map X).prod (P.map Y))) :
-    ∫ ω, g (X ω, Y ω) ∂P = ∫ x, ∫ ω, g (x, Y ω) ∂P ∂(P.map X) := by
+/-- **The freezing lemma.** For independent `X` and `Y` with laws `ν` and `μ`, and `g` integrable
+against `ν × μ`, `𝔼[g(X, Y)] = ∫ x, ∫ y, g(x, y) dμ(y) dν(x)`. -/
+theorem integral_comp_prodMk_of_indepFun [NormedSpace ℝ E] (hXY : X ⟂ᵢ[P] Y) {ν : Measure α}
+    {μ : Measure β} (hX : HasLaw X ν P) (hY : HasLaw Y μ P) {g : α × β → E}
+    (hg : Integrable g (ν.prod μ)) :
+    ∫ ω, g (X ω, Y ω) ∂P = ∫ x, ∫ y, g (x, y) ∂μ ∂ν := by
+  obtain ⟨hX, rfl⟩ := hX
+  obtain ⟨hY, rfl⟩ := hY
   have hmap := hXY.map_prod_eq_prod_map_map hX hY
   have hgm : AEStronglyMeasurable g (P.map fun ω ↦ (X ω, Y ω)) := by
     rw [hmap]
@@ -110,9 +120,6 @@ theorem integral_comp_prodMk_of_indepFun [NormedSpace ℝ E] (hXY : X ⟂ᵢ[P] 
   calc ∫ ω, g (X ω, Y ω) ∂P = ∫ p, g p ∂(P.map fun ω ↦ (X ω, Y ω)) :=
         (integral_map (hX.prodMk hY) hgm).symm
     _ = ∫ x, ∫ y, g (x, y) ∂(P.map Y) ∂(P.map X) := by rw [hmap, integral_prod g hg]
-    _ = ∫ x, ∫ ω, g (x, Y ω) ∂P ∂(P.map X) := integral_congr_ae <| by
-        filter_upwards [hg.prod_right_ae] with x hx
-        exact integral_map hY hx.aestronglyMeasurable
 
 /-- For a countable-valued `X`, integrability of `g` against the product of the laws is checked
 one value of `X` at a time: each `g(a, Y)` integrable, and `a ↦ 𝔼‖g(a, Y)‖` integrable against
@@ -137,9 +144,11 @@ theorem integral_comp_prodMk_of_indepFun_of_countable [Countable α]
     (hg0 : ∀ p, 0 ≤ g p) (hint : ∀ a, Integrable (fun ω ↦ g (a, Y ω)) P)
     (hint' : Integrable (fun a ↦ ∫ ω, g (a, Y ω) ∂P) (P.map X)) :
     ∫ ω, g (X ω, Y ω) ∂P = ∫ a, ∫ ω, g (a, Y ω) ∂P ∂(P.map X) :=
-  integral_comp_prodMk_of_indepFun hXY hX hY <| integrable_prod_map_of_countable hY hgm hint <|
-    hint'.congr <| ae_of_all _ fun a ↦ integral_congr_ae <| ae_of_all _ fun ω ↦
-      (Real.norm_of_nonneg (hg0 (a, Y ω))).symm
+  (integral_comp_prodMk_of_indepFun hXY ⟨hX, rfl⟩ ⟨hY, rfl⟩ <|
+    integrable_prod_map_of_countable hY hgm hint <|
+      hint'.congr <| ae_of_all _ fun a ↦ integral_congr_ae <| ae_of_all _ fun ω ↦
+        (Real.norm_of_nonneg (hg0 (a, Y ω))).symm).trans <|
+    integral_congr_ae <| ae_of_all _ fun a ↦ integral_map hY (hgm a).aestronglyMeasurable
 
 /-- **Integrating out a countable variable.** For `X` with a countable law `ν`, independent of
 `Y`, and a nonnegative `F`, if each `F(a, Y)` is integrable with expectation `c a` and `c` is
@@ -180,14 +189,16 @@ theorem map_restrict_prodMk_of_indep (hm : m ≤ mΩ) (hX : Measurable[m] X) (hY
 
 /-- **The conditional freezing lemma** (Shreve's independence lemma). If `X` is measurable for a
 σ-algebra `m` and `Y` is independent of `m`, then `𝔼[g(X, Y) | m] = G(X)` almost surely, with
-`G(x) = ∫ g(x, y) d(law Y)(y)`, for `g` strongly measurable and `g(X, Y)` integrable: given `m`,
-`X` is known and `Y` keeps its law. On each event of `m` the joint law of `(X, Y)` is a product
-(`map_restrict_prodMk_of_indep`), so both sides have the same integral over it. -/
+`G(x) = ∫ g(x, y) dμ(y)` for `μ` the law of `Y`, for `g` strongly measurable and `g(X, Y)`
+integrable: given `m`, `X` is known and `Y` keeps its law. On each event of `m` the joint law of
+`(X, Y)` is a product (`map_restrict_prodMk_of_indep`), so both sides have the same
+integral over it. -/
 theorem condExp_comp_prodMk_of_indep [NormedSpace ℝ E] [CompleteSpace E] (hm : m ≤ mΩ)
-    (hX : Measurable[m] X) (hY : AEMeasurable Y P)
+    (hX : Measurable[m] X) {μ : Measure β} (hY : HasLaw Y μ P)
     (hi : Indep (MeasurableSpace.comap Y mβ) m P) {g : α × β → E} (hg : StronglyMeasurable g)
     (hgi : Integrable (fun ω ↦ g (X ω, Y ω)) P) :
-    P[fun ω ↦ g (X ω, Y ω) | m] =ᵐ[P] fun ω ↦ ∫ y, g (X ω, y) ∂(P.map Y) := by
+    P[fun ω ↦ g (X ω, Y ω) | m] =ᵐ[P] fun ω ↦ ∫ y, g (X ω, y) ∂μ := by
+  obtain ⟨hY, rfl⟩ := hY
   have hX' : Measurable X := hX.mono hm le_rfl
   have hG : StronglyMeasurable fun x ↦ ∫ y, g (x, y) ∂(P.map Y) := hg.integral_prod_right'
   -- on each event of `m`, `g` is integrable against the product law
@@ -260,5 +271,95 @@ theorem indepFun_prodMk_of_indepFun_prodMk {γ : Type*} {mγ : MeasurableSpace �
     ← AEMeasurable.map_map_of_aemeasurable hrot.aemeasurable (hX.prodMk (hY.prodMk hW)),
     hXYW.map_prod_eq_prod_map_map hX (hY.prodMk hW), hYW.map_prod_eq_prod_map_map hY hW]
   exact map_prod_prod_rotate _ _ _
+
+/-! ### Independent information and conditional expectations -/
+
+section Indep
+
+variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+
+variable [IsProbabilityMeasure μ]
+
+/-- Let `m₂` be independent of `m`, and let `m₁ ≤ m`. For a variable that is measurable for
+`m₁ ⊔ m₂`, the conditional expectation given `m` is the one given `m₁`. -/
+theorem condExp_eq_condExp_of_indep {m m₁ m₂ : MeasurableSpace Ω} (h₁ : m₁ ≤ m) (hm : m ≤ mΩ)
+    (h₂ : m₂ ≤ mΩ) (hind : Indep m m₂ μ) {X : Ω → ℝ} (hX : AEStronglyMeasurable[m₁ ⊔ m₂] X μ)
+    (hi : Integrable X μ) : μ[X | m] =ᵐ[μ] μ[X | m₁] := by
+  have h₁' := h₁.trans hm
+  refine (ae_eq_condExp_of_forall_setIntegral_eq hm hi (fun _ _ _ ↦ integrable_condExp.integrableOn)
+    (fun A hA _ ↦ ?_) (stronglyMeasurable_condExp.mono h₁).aestronglyMeasurable).symm
+  have hA' := hm A hA
+  let I : Ω → ℝ := A.indicator fun _ ↦ 1
+  have hI : Integrable I μ := (integrable_const 1).indicator hA'
+  have hIm : StronglyMeasurable[m] I := stronglyMeasurable_const.indicator hA
+  have hIb : ∀ᵐ ω ∂μ, ‖I ω‖ ≤ 1 := ae_of_all _ fun ω ↦ by
+    by_cases hω : ω ∈ A <;> simp [I, hω]
+  have hYb : ∀ᵐ ω ∂μ, ‖(μ[I | m₁]) ω‖ ≤ 1 := by
+    simpa only [Real.norm_eq_abs] using ae_bdd_abs_condExp_of_ae_bdd_abs (m := m₁)
+      (by simpa only [Real.norm_eq_abs] using hIb)
+  -- the error `1_A - E[1_A | m₁]` has integral zero over the events of `m₁ ⊔ m₂`
+  let Z : Ω → ℝ := I - μ[I | m₁]
+  have hZi : Integrable Z μ := hI.sub integrable_condExp
+  have hZm : StronglyMeasurable[m] Z := hIm.sub (stronglyMeasurable_condExp.mono h₁)
+  have hZ1 (C : Set Ω) (hC : MeasurableSet[m₁] C) : ∫ ω in C, Z ω ∂μ = 0 := by
+    simp only [Z, Pi.sub_apply]
+    rw [integral_sub hI.integrableOn integrable_condExp.integrableOn,
+      setIntegral_condExp h₁' hI hC, sub_self]
+  have hZ : μ[Z | m₁ ⊔ m₂] =ᵐ[μ] 0 := by
+    refine (ae_eq_condExp_of_forall_setIntegral_eq (sup_le h₁' h₂) hZi
+      (fun _ _ _ ↦ (integrable_zero _ _ _).integrableOn) (fun S hS _ ↦ ?_)
+      aestronglyMeasurable_zero).symm
+    rw [Pi.zero_def, integral_zero, eq_comm]
+    have hgen : m₁ ⊔ m₂ = MeasurableSpace.generateFrom
+        {S | ∃ C D, MeasurableSet[m₁] C ∧ MeasurableSet[m₂] D ∧ S = C ∩ D} := by
+      refine le_antisymm (sup_le (fun C hC ↦ ?_) fun D hD ↦ ?_)
+        (MeasurableSpace.generateFrom_le ?_)
+      · exact .basic _ ⟨C, Set.univ, hC, .univ, (Set.inter_univ C).symm⟩
+      · exact .basic _ ⟨Set.univ, D, .univ, hD, (Set.univ_inter D).symm⟩
+      · rintro _ ⟨C, D, hC, hD, rfl⟩
+        exact MeasurableSet.inter ((le_sup_left : m₁ ≤ m₁ ⊔ m₂) _ hC)
+          ((le_sup_right : m₂ ≤ m₁ ⊔ m₂) _ hD)
+    refine (setIntegral_eq_of_isPiSystem (m0 := mΩ) (sup_le h₁' h₂) hgen ?_ hZi
+      (integrable_zero _ _ _) (by simpa using hZ1 Set.univ .univ) (fun t ht ↦ ?_) hS).trans
+      (by simp)
+    · rintro _ ⟨C, D, hC, hD, rfl⟩ _ ⟨C', D', hC', hD', rfl⟩ _
+      exact ⟨C ∩ C', D ∩ D', hC.inter hC', hD.inter hD', Set.inter_inter_inter_comm _ _ _ _⟩
+    · obtain ⟨C, D, hC, hD, rfl⟩ := ht
+      simp only [Pi.zero_apply, integral_zero]
+      have h1 := condExp_indep_eq hm h₂ (hZm.indicator (h₁ C hC)) hind
+      rw [Set.inter_comm, ← setIntegral_indicator (h₁' C hC), ← setIntegral_condExp h₂
+        (hZi.indicator (h₁' C hC)) hD, setIntegral_congr_ae (h₂ D hD) (h1.mono fun ω h _ ↦ h),
+        integral_indicator (h₁' C hC), hZ1 C hC, integral_zero]
+  have hXI : Integrable (X * I) μ := hi.mul_bdd hI.aestronglyMeasurable hIb
+  have hXY : Integrable (X * μ[I | m₁]) μ :=
+    hi.mul_bdd integrable_condExp.aestronglyMeasurable hYb
+  have hXZ : Integrable (X * Z) μ := by
+    simpa only [Z, mul_sub] using hXI.sub hXY
+  have e1 : ∫ ω, (X * Z) ω ∂μ = 0 := by
+    rw [← integral_condExp (sup_le h₁' h₂)]
+    refine integral_eq_zero_of_ae ?_
+    filter_upwards [condExp_mul_of_aestronglyMeasurable_left hX hXZ hZi, hZ] with ω h1 h2
+    rw [h1, Pi.mul_apply, h2, Pi.zero_apply, mul_zero]
+  have e2 : ∫ ω, (X * μ[I | m₁]) ω ∂μ = ∫ ω, (μ[X | m₁] * μ[I | m₁]) ω ∂μ := by
+    rw [← integral_condExp h₁']
+    exact integral_congr_ae (condExp_mul_of_stronglyMeasurable_right stronglyMeasurable_condExp
+      hXY hi)
+  have hXI' : Integrable (μ[X | m₁] * I) μ :=
+    integrable_condExp.mul_bdd hI.aestronglyMeasurable hIb
+  have e3 : ∫ ω, (μ[X | m₁] * I) ω ∂μ = ∫ ω, (μ[X | m₁] * μ[I | m₁]) ω ∂μ := by
+    rw [← integral_condExp h₁']
+    exact integral_congr_ae (condExp_mul_of_stronglyMeasurable_left stronglyMeasurable_condExp
+      hXI' hI)
+  have e4 (Y : Ω → ℝ) : ∫ ω, (Y * I) ω ∂μ = ∫ ω in A, Y ω ∂μ := by
+    rw [← integral_indicator hA']
+    refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+    by_cases hω : ω ∈ A <;> simp [I, hω]
+  rw [← e4, ← e4, e3, ← e2, ← sub_eq_zero, ← integral_sub hXY hXI, ← neg_eq_zero,
+    ← integral_neg, ← e1]
+  refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+  simp only [Z, Pi.mul_apply, Pi.sub_apply]
+  ring
+
+end Indep
 
 end MathFinLib

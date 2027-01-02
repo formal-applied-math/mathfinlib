@@ -62,7 +62,7 @@ once for any continuous linear map, and each integral is an instance.
   integral is the continuous version of the process of the integrated integrand; and such versions
   exist for every Bochner integrable family `φ` with jointly integrable representatives `ψ`, over a
   Brownian motion with continuous paths and `0 < T`, so the pathwise identity holds with no
-  hypothesis on the versions. The existence goes through `CommonPathCLM.itoPathCLM`, the Itô integral as a
+  hypothesis on the versions. The existence goes through `FilteredIto.itoPathCLM`, the Itô integral as a
   continuous linear map `L²(trim_T) →L Lp C([0,T], ℝ) 2 μ` of norm at most `2` (Doob), and
   `Lp.exists_jointVersion_ae` (`Probability/Analysis/JointVersion.lean`), a jointly measurable
   version of an `Lp`-valued family. Corpus entry `sc-stochastic-fubini-process`.
@@ -139,14 +139,20 @@ once for any continuous linear map, and each integral is an instance.
   self-financing in it (`IsRegular.isSelfFinancing_const`).
   `hoLee_bond_financed` gives the mean and variance of a financed bond position. Corpus entries
   `mf-hjm-bond-market-pricing-measure` and `mf-hjm-holee-bond-financed`.
+* `HJMModel.HasMaturityDeriv.hasItoDifferential_shortRate` (`Models/Rates/HJMShortRate.lean`): the
+  short rate `r_t = f(t,t)`. For coefficients absolutely continuous in the maturity with integrable
+  derivatives (`HJMModel.HasMaturityDeriv`), a Brownian motion with continuous paths and a short
+  rate with continuous paths, `dr = (∂_T f(t,t) + α(t,t)) dt + σ(t,t) dB`, with `α(t,t) = 0` under
+  the drift condition. For Ho–Lee on the curve `r₀ + ∫₀ᵘ θ − σ²u²/2`, `θ` continuous, `f(t,t)` is
+  the short rate of the Ho–Lee model on every path and `HoLee.bondRate` is its integral almost
+  surely. Corpus entries `mf-hjm-short-rate-sde` and `mf-hjm-holee-short-rate`.
 
 ## What is open
 
 * The Lévy instance of stochastic Fubini, through `itoLevyIntegralL2`. No declaration exists yet.
 * The refactor of the integrated-rate step of the Vasicek bond price onto the Wiener instance.
-* The dynamics of the diagonal forward `f(t,t)` for a general model
-  ([#155](https://github.com/formal-applied-math/mathfinlib/issues/155)) and the Musiela
-  parametrization ([#158](https://github.com/formal-applied-math/mathfinlib/issues/158)).
+* The Musiela parametrization
+  ([#158](https://github.com/formal-applied-math/mathfinlib/issues/158)).
 * True martingales when the integrated volatility is not bounded.
 * Several driving Brownian motions, and the change from a physical to a pricing measure.
 
@@ -156,13 +162,13 @@ once for any continuous linear map, and each integral is an instance.
 |---|---|
 | [#138](https://github.com/formal-applied-math/mathfinlib/issues/138) | umbrella |
 | [#144](https://github.com/formal-applied-math/mathfinlib/issues/144) | Stochastic Fubini, Wiener, and the Vasicek refactor |
-| [#145](https://github.com/formal-applied-math/mathfinlib/issues/145) | Stochastic Fubini, Lévy (also unblocks #132, #133) |
+| [#145](https://github.com/formal-applied-math/mathfinlib/issues/145) | Stochastic Fubini, Lévy (also unblocks #133) |
 | [#155](https://github.com/formal-applied-math/mathfinlib/issues/155) | The short rate `f(t,t)` and its equation |
 | [#158](https://github.com/formal-applied-math/mathfinlib/issues/158) | Musiela parametrization |
 
-The Itô-jump consumers of the Lévy instance are
-[#132](https://github.com/formal-applied-math/mathfinlib/issues/132) (the Itô–Lévy formula)
-and [#133](https://github.com/formal-applied-math/mathfinlib/issues/133) (the Merton PIDE).
+The Itô-jump consumer of the Lévy instance is
+[#1582](https://github.com/formal-applied-math/mathfinlib/issues/1582) (the Merton equation from the martingale property). The Itô–Lévy
+formula for jumps of finite variation is proved without it (`IsItoLevyProcess.ito_levy_formula`).
 The model bundle (#139) and the tower-agnostic primitive (#141) are closed.
 
 ## References

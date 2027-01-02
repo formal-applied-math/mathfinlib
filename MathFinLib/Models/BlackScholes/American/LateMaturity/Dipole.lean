@@ -12,7 +12,7 @@ public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Foundat
 
 The dipole `C x exp (v x - v² t - x² / (4 (1 + t)) - (3/2) log (1 + t))` solves the heat equation
 with drift `-2 v` in the variables `(x, t)`. A comparison argument on the half-line `x > 0` puts it
-below any continuous nonnegative supersolution that lies above it at time zero. Applied to the
+below any continuous nonnegative solution that lies above it at time zero. Applied to the
 conjugated deficit of the canonical put relative to the perpetual put, this gives an explicit
 lower bound above the log strike, and a linear lower bound in the distance to the exercise
 boundary in moving coordinates.
@@ -206,9 +206,9 @@ theorem deficit_above_strike {k h m v d : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hm :
   refine dipole_comparison hv (seed_pos v hd) (deficit_continuous hk)
     (fun z s hz hs => deficit_smooth hk (hreg z s hz hs))
     (fun z s hz hs => by rw [← hD]; exact deficit_pde hk hb (hreg z s hz hs))
-    (fun _ _ hs => deficit_nonneg hk hh hm hb hd he hs) ?_ hx ht
+    (fun _ _ _ => deficit_nonneg hk hh hm hb he) ?_ hx ht
   intro y hy
-  rw [deficit_eq, canonicalPrice_initial hk.le, putPayoff,
+  rw [deficit_eq, Real.toNNReal_zero, canonicalPrice_initial hk.le, putPayoff,
     max_eq_right (sub_nonpos.mpr (Real.one_le_exp_iff.mpr hy)), mul_zero,sub_zero]
   unfold dipole
   apply (mul_le_mul_of_nonneg_right
@@ -301,7 +301,7 @@ theorem moving_dipole {k h m v d t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hm : 0 < 
     (η := hopfScale v L (seed v d) t) (lam := 1+2*v) hL htT
     (mul_pos (seed_pos v hd) (Real.exp_pos _)) (by positivity) hu.continuousOn hux hut heq
     (fun _ _ _ _ _ _ => by linarith) (fun x hx hxl => edge x t (by linarith) hxl le_rfl htT)
-    (fun s hs _ => deficit_nonneg hk hh hm hb hd he (ht.le.trans hs))
+    (fun _ _ _ => deficit_nonneg hk hh hm hb he)
     (fun s hs hsT => edge L s (by unfold L at *; linarith) le_rfl hs hsT)
     y (show y ∈ Icc 0 L by unfold y L; change d < b at hdx; constructor <;> linarith)
   simpa only [u, movingLineTransform, one_mul, show t+1-T = b by unfold T; ring,

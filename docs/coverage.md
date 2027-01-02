@@ -11471,28 +11471,10 @@ and a derived Markov-state instance remain open under issue 616.
 
 ### The n-piece GSR volatility: the forward-measure law and the bond put (2026-12-14)
 
-One `full` entry, `mf-gsr-n-piece-forward-measure-short-rate`, in
-`MathFinLib/Models/Rates/GSRPiecewiseVolN.lean`. For a volatility piecewise constant over a
-breakpoint list (`GsrVolSpec`: the `n` pieces pair with `n − 1` strictly increasing breakpoints),
-the n-piece short rate under the `t`-forward measure of the bank account
-`exp(∫₀ᵗ r)` (`gsrShortRateN_hasLaw_forwardMeasure`) stays Gaussian with the same variance
-`gsrShortRateVN κ t 0 σ ts` and the mean shifted by minus the covariance with `∫₀ᵗ r`, through
-`hasLaw_forwardMeasure_wienerIntegralLp` at the n-piece kernels. The same module carries the
-variance integrals as closed forms, both from one induction over the breakpoints
-(`integral_sq_gsrSigmaN_mul`, for any continuous kernel whose square has a known antiderivative;
-`gsrKernelN_integral_sq_Ioc_eq` and `gsrShortKernelN_integral_sq_eq` are its instances), the bond
-price at `0` and at `t` (`gsrBondPriceN_eq`, `bondPrice_gsrN`), and the
-bond put (`value_bondPut_gsrN`, for positive breakpoints and a nonzero first piece). Breakpoints
-beyond the maturity are allowed, so one volatility curve prices the bonds of every maturity. At one
-breakpoint `T*` the n-piece volatility, kernels, variances, integrated rate and short rate are
-proved equal to the two-piece ones of `GSRPiecewiseVol.lean` and `GSRBondPriceAt.lean`. The bond
-variance needs `T* ≤ T` (`gsrBondVN_two`) and the short-rate variance `0 ≤ T*` and `0 ≤ t`
-(`gsrShortRateVN_two`). No such equality is stated for the bond-price coefficient.
-
-Not proved: the piecewise-κ model (mean reversion stays constant). `gsrShortRateN` and
-`gsrIntegratedRateN` are defined by their Wiener representations; that they solve the short-rate
-SDE, and the integral relation between them, are cited, not proved. The corpus counts
-move from 111 to 112 theorems in `benchmarks/interest_rates.json`.
+One `full` entry, `mf-gsr-n-piece-forward-measure-short-rate`: the GSR short rate under the
+`t`-forward measure, for a volatility constant on `n` pieces. The module of its first version is
+gone, and the entry is now read off the general model (see "One Gaussian short rate with a
+time-dependent volatility", 2027-01-02).
 
 ### Martingales import decoupling (2026-12-14)
 
@@ -11880,3 +11862,31 @@ Not proved: the universal portfolios of stochastic portfolio theory, short-time 
 and relative arbitrage from market diversity.
 
 Worked example: [TradingWithoutAModel](../MathFinLibExamples/Applications/TradingWithoutAModel.lean).
+
+### One Gaussian short rate with a time-dependent volatility (2027-01-02)
+
+The library had the GSR model twice, with two volatility pieces and with `n`. One development is
+left, stated for a bounded measurable volatility `σ(t)` (`GsrVol`), in
+`MathFinLib/Models/Rates/GSRPiecewiseVol.lean`, `GSRBondPriceAt.lean` and `GSRBond.lean`.
+
+- The variances are the integrals `∫ (σ g)²` (`gsrBondV`, `gsrShortRateV`). On them stand the laws
+  of the integrated rate and of the short rate (`gsrIntegratedRate_hasLaw_gaussian`,
+  `gsrShortRate_hasLaw_gaussian`, `gsrShortRate_hasLaw_forwardMeasure`), the bond price at `0` and at
+  `t` (`gsrBondPrice_eq`, `bondPrice_gsr`), the coupon bond (`value_fixedFlows_gsr`,
+  `price_fixedFlows_gsr`), the bond put (`value_bondPut_gsr`) and the caplet (`value_caplet_gsr`).
+- `gsrShortRateV_pos_iff`: the put and the caplet need a positive variance, which holds exactly when
+  `σ` does not vanish almost everywhere before the expiry.
+- For a volatility constant on `n` pieces (`GsrVol.steps`) one lemma gives every variance in closed
+  form (`integral_sq_gsrSigma_mul`, with the instances `gsrBondV_steps` and `gsrShortRateV_steps`).
+  `value_fixedFlows_gsr_steps`, `value_bondPut_gsr_steps` and `value_caplet_gsr_steps` are the
+  coupon bond, the put and the caplet in closed form.
+- A constant volatility, so any number of equal pieces, gives the Vasicek model
+  (`gsrIntegratedRate_ae_eq_vasicek`, `value_bondPut_gsr_eq_vasicek`).
+
+The seven entries on two pieces and the one on `n` pieces are instances, with the variance written
+out. The two-piece entries no longer ask for a breakpoint before the maturity or before the payment
+dates. The corpus counts do not change.
+
+Not proved: a time-dependent mean reversion, a time-dependent level together with a time-dependent
+volatility, and that the Wiener representations of the short rate and of its integral solve the
+short-rate equation.

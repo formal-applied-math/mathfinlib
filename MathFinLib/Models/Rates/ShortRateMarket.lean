@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -43,9 +43,7 @@ read as prices (`price_fixedFlows_hullWhite`, `price_fixedFlows_gsr`). The Vasic
   flows
   on the zero curve of the integrated rate.
 * `MathFinLib.Rates.price_fixedFlows_hullWhite`, `MathFinLib.Rates.price_fixedFlows_gsr`: the
-  coupon bond
-  of the Hull–White and two-piece GSR models as a market price (for GSR, with no payment before the
-  breakpoint).
+  coupon bond of the Hull–White and GSR models as a market price.
 
 ## References
 
@@ -183,28 +181,24 @@ theorem price_fixedFlows_hullWhite {θ : ℝ → ℝ} (hθ : Continuous θ) (κ 
     (fun i _ ↦ HullWhite.bondPrice_affine hB.toIsPreBrownianReal θ κ σ r₀ hθ hκ (t i))
     fun _ _ ↦ (mul_pos (Real.exp_pos _) (Real.exp_pos _)).ne'
 
-/-- **A coupon bond in the two-piece GSR model is a market price**: in the market of the GSR short
-rate with volatility `σ₁` before `T*` and `σ₂` after, the schedule paying `cᵢ` at dates `tᵢ ≥ T*` is
-worth `∑ exp(−M(tᵢ) + V(tᵢ)/2) cᵢ` (`Contracts.value_fixedFlows_gsr`, read as a price). -/
-theorem price_fixedFlows_gsr (r₀ θ σ1 σ2 : ℝ) {κ : ℝ} (hκ : 0 < κ) (Tstar : ℝ≥0)
-    (τ : ι → ℝ≥0) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) (ht : ∀ i < n, Tstar ≤ t i) :
+/-- **A coupon bond in the GSR model is a market price**: in the market of the GSR short rate with a
+bounded measurable volatility `σ`, the schedule paying `cᵢ` at `tᵢ` is worth
+`∑ exp(−M(tᵢ) + V(tᵢ)/2) cᵢ` (`Contracts.value_fixedFlows_gsr`, read as a price). -/
+theorem price_fixedFlows_gsr (r₀ θ κ : ℝ) (σ : GsrVol) (τ : ι → ℝ≥0) (t : ℕ → ℝ≥0) (c : ℕ → ℝ)
+    (n : ℕ) :
     (Market.ofShortRate μ (natFiltration hB.measurable)
-        (gsrIntegratedRate hB.toIsPreBrownianReal r₀ θ σ1 σ2 hκ Tstar) τ).price μ (fixedFlows t c n)
-      = ∑ i ∈ Finset.range n, Real.exp (-(vasicekIntegratedMean r₀ θ κ (t i))
-          + gsrBondV κ σ1 σ2 (Tstar : ℝ) (t i) / 2) * c i :=
+        (gsrIntegratedRate hB.toIsPreBrownianReal r₀ θ κ σ) τ).price μ (fixedFlows t c n)
+      = ∑ i ∈ Finset.range n,
+          Real.exp (-vasicekIntegratedMean r₀ θ κ (t i) + gsrBondV κ σ 0 (t i) / 2) * c i :=
   Market.price_fixedFlows_ofShortRate μ (natFiltration hB.measurable) _ τ
-    (fun s ↦ (aestronglyMeasurable_wienerIntegralLp hB
-      (gsrKernelLp hκ σ1 σ2 (Tstar : ℝ) s)).const_add _)
+    (fun s ↦ (aestronglyMeasurable_wienerIntegralLp hB (gsrKernelLp σ κ s)).const_add _)
     (fun s ↦ (integrable_const _).add
-      (integrable_wienerIntegralLp hB.toIsPreBrownianReal (gsrKernelLp hκ σ1 σ2 (Tstar : ℝ) s)))
+      (integrable_wienerIntegralLp hB.toIsPreBrownianReal (gsrKernelLp σ κ s)))
     (by
-      filter_upwards [wienerIntegralLp_zero_ae hB.toIsPreBrownianReal
-        (gsrKernelLp hκ σ1 σ2 (Tstar : ℝ) 0)] with ω hω
-      simp [gsrIntegratedRate, vasicekIntegratedMean, vasicekBondB]
-      exact hω)
-    t c n (P := fun s ↦ Real.exp (-(vasicekIntegratedMean r₀ θ κ s)
-      + gsrBondV κ σ1 σ2 (Tstar : ℝ) s / 2))
-    (fun i hi ↦ gsrBondPrice_eq hB.toIsPreBrownianReal r₀ θ σ1 σ2 hκ Tstar (t i) (ht i hi))
+      filter_upwards [wienerIntegralLp_zero_ae hB.toIsPreBrownianReal (gsrKernelLp σ κ 0)] with ω hω
+      simpa [vasicekIntegratedMean, vasicekBondB] using hω)
+    t c n (P := fun s ↦ Real.exp (-vasicekIntegratedMean r₀ θ κ s + gsrBondV κ σ 0 s / 2))
+    (fun i _ ↦ gsrBondPrice_eq hB.toIsPreBrownianReal r₀ θ κ σ (t i))
     fun _ _ ↦ (Real.exp_pos _).ne'
 
 end MathFinLib.Rates

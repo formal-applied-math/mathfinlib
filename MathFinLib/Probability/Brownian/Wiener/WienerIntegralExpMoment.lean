@@ -21,7 +21,7 @@ in which Gaussian short-rate models use it.
   `𝔼[exp(−(m + c·∫₀ᵀ f dB))] = exp(−m + c²·∫₀ᵀ f²/2)`. A short-rate model whose integrated rate
   has the Wiener representation `m + c·∫₀ᵀ f dB` has `𝔼_μ[exp(−∫r)] = exp(−m + c²∫f²/2)`, its
   zero-coupon bond price when `μ` is read as the pricing measure.
-  The Vasicek (`vasicekBondPrice_eq`), Hull–White (`HullWhite.bondPrice_eq`) and two-piece GSR
+  The Vasicek (`vasicekBondPrice_eq`), Hull–White (`HullWhite.bondPrice_eq`) and GSR
   (`gsrBondPrice_eq`) bond prices are its instances.
 * `integral_exp_mul_exp_neg_wienerIntegralLp`, the covariance identity
   `𝔼[e^{a + c₁∫f dB}·e^{−(b + c₂∫g dB)}]
@@ -176,7 +176,7 @@ theorem integral_exp_mul_wienerIntegralLp (hB : IsPreBrownianReal B μ) (T : ℝ
 
 A short-rate model whose integrated rate has the Wiener representation `m + c·∫₀ᵀ f dB` has
 `𝔼_μ[exp(−∫r)] = exp(−m + c²∫₀ᵀf²/2)`, its bond price when `μ` is read as the pricing measure:
-the Vasicek, Hull–White and two-piece GSR bond prices are its instances. -/
+the Vasicek, Hull–White and GSR bond prices are its instances. -/
 theorem integral_exp_neg_add_mul_wienerIntegralLp (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (m c : ℝ) (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
     ∫ ω, Real.exp (-(m + c * wienerIntegralLp B hB T f ω)) ∂μ

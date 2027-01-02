@@ -35,7 +35,8 @@ of its value at the policy by two sums of squares of the deviation
 (`IsShocks.objective_sub_objective`), and they vanish only when the deviation does.
 
 The paper does not state the square-summability condition on the positions. Here it is part of
-admissibility: it makes the objective an integrable sum.
+admissibility: it makes the objective an integrable sum. The condition `(I - Φ)ⁿ → 0` excludes a
+factor that never reverts, such as the constant factor that the paper allows for a mean return.
 
 ## Main definitions
 
@@ -55,20 +56,20 @@ admissibility: it makes the objective an integrable sum.
 * `PredictableReturns.isUnit_one_add_smul`: `I + (a/γ)Φ` is invertible.
 * `PredictableReturns.aimPosition_eq`: the policy as `x t = x (t-1) + (a/λ)(aim t - x (t-1))`.
 * `PredictableReturns.IsShocks.isAdmissible_aimPosition`: the policy is admissible.
-* `PredictableReturns.IsShocks.hasSum_integral_gain`: the objective of an admissible position is the
-  sum of integrable terms.
+* `PredictableReturns.IsShocks.hasSum_integral_gain`: at an admissible position the sum over the
+  dates converges almost surely and is integrable, and the objective is the sum of the expectations.
 * `PredictableReturns.IsShocks.objective_sub_objective`: the exact cost of a deviation.
 * `PredictableReturns.IsShocks.isMaxOn_objective_iff`: the policy is the unique optimum.
-* `PredictableReturns.IsShocks.tendsto_integral_discountedPayments`: the objective is the present
-  value of the dated payments at the riskless rate `ρ/(1-ρ)`.
+* `PredictableReturns.IsShocks.tendsto_integral_discountedPayments`: the objective is the limit
+  of the expected discounted payments, net of the risk penalty, at the riskless rate `ρ/(1-ρ)`.
 * `PredictableReturns.isShocks_natural`: two independent, independent and identically distributed
   sequences satisfy the assumptions on the shocks.
 
 ## References
 
 * [Gârleanu and Pedersen, *Dynamic Trading with Predictable Returns and Transaction
-  Costs*][GarleanuPedersen2013], §II, Propositions 2 and 4 under Assumption 1, read in the accepted
-  manuscript
+  Costs*][GarleanuPedersen2013], §II, Assumption 1, and §III, the formula of
+  Proposition 2(ii) with the scalar `a`, and Proposition 4(i), read in the accepted manuscript
 
 ## Tags
 
@@ -102,7 +103,7 @@ structure PredictableReturns (ι κ : Type*) [Fintype ι] [Fintype κ] [Decidabl
   /-- The trading cost per unit of risk, `λ`. -/
   lam : ℝ
   /-- The position `x₋₁` held before the first trade. -/
-  x₀ : ι → ℝ
+  xPrev : ι → ℝ
   /-- The factors at date zero. -/
   f₀ : κ → ℝ
   posDef : S.PosDef
@@ -125,9 +126,9 @@ def factor (ε : ℕ → Ω → κ → ℝ) : ℕ → Ω → κ → ℝ
 def excessReturn (u : ℕ → Ω → ι → ℝ) (ε : ℕ → Ω → κ → ℝ) (t : ℕ) (ω : Ω) : ι → ℝ :=
   m.B *ᵥ m.factor ε t ω + u (t + 1) ω
 
-/-- The position held before the trade of date `t`: `x₀` at date zero, then `x (t-1)`. -/
+/-- The position held before the trade of date `t`: `xPrev` at date zero, then `x (t-1)`. -/
 def previous (x : ℕ → Ω → ι → ℝ) : ℕ → Ω → ι → ℝ
-  | 0 => fun _ ↦ m.x₀
+  | 0 => fun _ ↦ m.xPrev
   | t + 1 => x t
 
 /-- The term of date `t` in the objective: the discounted return of the position net of the risk
@@ -149,7 +150,7 @@ noncomputable def objective [MeasurableSpace Ω] (P : Measure Ω) (u : ℕ → �
 previous date, less its risk penalty, less the cost of the trade of this date. -/
 noncomputable def payment (u : ℕ → Ω → ι → ℝ) (ε : ℕ → Ω → κ → ℝ) (x : ℕ → Ω → ι → ℝ) :
     ℕ → Ω → ℝ
-  | 0 => fun ω ↦ -(m.lam / 2 * ((x 0 ω - m.x₀) ⬝ᵥ (m.S *ᵥ (x 0 ω - m.x₀))))
+  | 0 => fun ω ↦ -(m.lam / 2 * ((x 0 ω - m.xPrev) ⬝ᵥ (m.S *ᵥ (x 0 ω - m.xPrev))))
   | t + 1 => fun ω ↦ x t ω ⬝ᵥ m.excessReturn u ε t ω - m.γ / 2 * (x t ω ⬝ᵥ (m.S *ᵥ x t ω)) -
       m.lam / 2 * ((x (t + 1) ω - x t ω) ⬝ᵥ (m.S *ᵥ (x (t + 1) ω - x t ω)))
 
@@ -167,7 +168,7 @@ noncomputable def aim (ε : ℕ → Ω → κ → ℝ) (t : ℕ) (ω : Ω) : ι 
 
 /-- The policy that trades the fraction `a / λ` of the way to the aim portfolio at each date. -/
 noncomputable def aimPosition (ε : ℕ → Ω → κ → ℝ) : ℕ → Ω → ι → ℝ
-  | 0 => fun ω ↦ m.x₀ + (m.a / m.lam) • (m.aim ε 0 ω - m.x₀)
+  | 0 => fun ω ↦ m.xPrev + (m.a / m.lam) • (m.aim ε 0 ω - m.xPrev)
   | t + 1 => fun ω ↦
       aimPosition ε t ω + (m.a / m.lam) • (m.aim ε (t + 1) ω - aimPosition ε t ω)
 
@@ -363,11 +364,27 @@ private lemma DiscountedL1.summable_integral (hb : 0 ≤ b) (hg : DiscountedL1 b
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hb t)]
     exact mul_le_mul_of_nonneg_left abs_integral_le_integral_abs (by positivity)
 
-private lemma DiscountedL1.integrable_tsum (hb : 0 ≤ b) (hg : DiscountedL1 b P g) :
-    HasSum (fun t ↦ b ^ t * ∫ ω, g t ω ∂P) (∫ ω, ∑' t, b ^ t * g t ω ∂P) := by
-  simpa only [integral_const_mul] using hasSum_integral_of_summable_integral_norm
-    (F := fun t ω ↦ b ^ t * g t ω) (fun t ↦ (hg.1 t).const_mul _) (hg.2.congr fun t ↦ by
-      simp only [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hb t), integral_const_mul])
+/-- The discounted sum converges almost surely and is integrable, and its expectation is the sum of
+the expectations. -/
+private lemma DiscountedL1.hasSum_integral (hb : 0 ≤ b) (hg : DiscountedL1 b P g) :
+    HasSum (fun t ↦ ∫ ω, b ^ t * g t ω ∂P) (∫ ω, ∑' t, b ^ t * g t ω ∂P) ∧
+      (∀ᵐ ω ∂P, Summable fun t ↦ b ^ t * g t ω) ∧
+        Integrable (fun ω ↦ ∑' t, b ^ t * g t ω) P := by
+  have hi (t : ℕ) : Integrable (fun ω ↦ b ^ t * g t ω) P := (hg.1 t).const_mul _
+  have hs : Summable fun t ↦ ∫ ω, ‖b ^ t * g t ω‖ ∂P := hg.2.congr fun t ↦ by
+    simp only [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hb t), integral_const_mul]
+  have hlin : ∫⁻ ω, ∑' t, ‖b ^ t * g t ω‖ₑ ∂P ≠ ⊤ := by
+    rw [lintegral_tsum fun t ↦ (hi t).1.eNorm]
+    simp_rw [← ofReal_integral_norm_eq_lintegral_eNorm (hi _)]
+    exact hs.tsum_ofReal_ne_top
+  have hae : ∀ᵐ ω ∂P, Summable fun t ↦ b ^ t * g t ω := by
+    filter_upwards [ae_lt_top' (AEMeasurable.tsum fun t ↦ (hi t).1.eNorm) hlin] with ω hω
+    exact .of_eNorm hω.ne
+  refine ⟨hasSum_integral_of_summable_integral_norm hi hs, hae,
+    aestronglyMeasurable_of_tendsto_ae atTop
+      (fun n ↦ (integrable_finsetSum (range n) fun t _ ↦ hi t).1)
+      (hae.mono fun ω h ↦ h.hasSum.tendsto_sum_nat),
+    (lintegral_mono fun ω ↦ eNorm_tsum_le_tsum_eNorm).trans_lt hlin.lt_top⟩
 
 /-- Second moments that grow at most quadratically in the date are summable after discounting. -/
 private lemma DiscountedL2.of_growth (hb : 0 ≤ b) (hb1 : b < 1) (hg : ∀ t, MemLp (g t) 2 P)
@@ -494,7 +511,7 @@ private lemma discountedL2_previous (hx : ∀ i, DiscountedL2 (1 - m.ρ) P fun t
     DiscountedL2 (1 - m.ρ) P fun t ω ↦ m.previous x t ω i := by
   refine ⟨fun t ↦ ?_, (summable_nat_add_iff 1).1 (((hx i).2.mul_left (1 - m.ρ)).congr fun t ↦ ?_)⟩
   · cases t with
-    | zero => exact memLp_const (m.x₀ i)
+    | zero => exact memLp_const (m.xPrev i)
     | succ t => exact (hx i).1 t
   · simp only [previous]
     ring
@@ -514,7 +531,7 @@ private lemma IsShocks.discountedL2_aimPosition (h : m.IsShocks P ℱ u ε) (i :
   have hmem (t : ℕ) : MemLp (y t) 2 P ∧ MemLp (fun ω ↦ m.aimPosition ε t ω i) 2 P := by
     induction t with
     | zero =>
-      have h0 : MemLp (y 0) 2 P := memLp_const (m.x₀ i)
+      have h0 : MemLp (y 0) 2 P := memLp_const (m.xPrev i)
       refine ⟨h0, ?_⟩
       simp_rw [hstep]
       exact h0.add (((haim.1 0).sub h0).const_mul q)
@@ -541,25 +558,26 @@ private lemma IsShocks.discountedL2_aimPosition (h : m.IsShocks P ℱ u ε) (i :
         (sq_nonneg (y t ω - m.aim ε t ω i))]
     calc A t ≤ (1 - m.ρ) ^ t * _ := mul_le_mul_of_nonneg_left hint (by positivity)
       _ = _ := by rw [hG]; ring
-  have hy0 : ∫ ω, y 0 ω ^ 2 ∂P = m.x₀ i ^ 2 := by simp [y, previous]
+  have hy0 : ∫ ω, y 0 ω ^ 2 ∂P = m.xPrev i ^ 2 := by simp [y, previous]
   have hysucc (t : ℕ) : (1 - m.ρ) ^ (t + 1) * ∫ ω, y (t + 1) ω ^ 2 ∂P = (1 - m.ρ) * A t := by
     simp only [y, previous, hA]
     ring
-  set C := ((1 - q) * m.x₀ i ^ 2 + q * ∑' t, G t) / q with hC
+  set C := ((1 - q) * m.xPrev i ^ 2 + q * ∑' t, G t) / q with hC
   have hC0 : 0 ≤ C := div_nonneg (add_nonneg (mul_nonneg (sub_nonneg.2 hq1.le) (sq_nonneg _))
     (mul_nonneg hq0.le (tsum_nonneg hG0))) hq0.le
   refine summable_of_sum_range_le (c := C) hA0 fun n ↦ ?_
   induction n with
   | zero => simpa using hC0
   | succ n ih =>
-    have h1 : ∑ t ∈ range (n + 1), A t ≤ (1 - q) * (m.x₀ i ^ 2 + (1 - m.ρ) * ∑ t ∈ range n, A t) +
+    have h1 : ∑ t ∈ range (n + 1), A t ≤
+        (1 - q) * (m.xPrev i ^ 2 + (1 - m.ρ) * ∑ t ∈ range n, A t) +
         q * ∑ t ∈ range (n + 1), G t := by
       refine (sum_le_sum fun t _ ↦ hconv t).trans_eq ?_
       rw [sum_add_distrib, ← mul_sum, ← mul_sum, sum_range_succ' (fun t ↦ _ * ∫ ω, y t ω ^ 2 ∂P)]
       simp only [hysucc, pow_zero, one_mul, hy0, ← mul_sum]
       ring
     have h2 : ∑ t ∈ range (n + 1), G t ≤ ∑' t, G t := haim.2.sum_le_tsum _ fun t _ ↦ hG0 t
-    have h3 : q * C = (1 - q) * m.x₀ i ^ 2 + q * ∑' t, G t := mul_div_cancel₀ _ hq0.ne'
+    have h3 : q * C = (1 - q) * m.xPrev i ^ 2 + q * ∑' t, G t := mul_div_cancel₀ _ hq0.ne'
     have h4 : (1 - m.ρ) * ∑ t ∈ range n, A t ≤ C :=
       (mul_le_of_le_one_left (sum_nonneg fun t _ ↦ hA0 t) (sub_le_self _ m.ρ_pos.le)).trans ih
     nlinarith [mul_le_mul_of_nonneg_left h4 (sub_nonneg.2 hq1.le),
@@ -613,7 +631,7 @@ theorem IsShocks.isAdmissible_aimPosition (h : m.IsShocks P ℱ u ε) :
     (Continuous.matrix_mulVec continuous_const continuous_id).measurable.comp (hf t)
   have had (t : ℕ) : Measurable[ℱ t] (m.aimPosition ε t) := by
     induction t with
-    | zero => exact (((haim 0).sub_const m.x₀).const_smul (m.a / m.lam)).const_add m.x₀
+    | zero => exact (((haim 0).sub_const m.xPrev).const_smul (m.a / m.lam)).const_add m.xPrev
     | succ t ih =>
       have ih' := ih.mono (ℱ.mono t.le_succ) le_rfl
       exact ih'.add (((haim (t + 1)).sub ih').const_smul (m.a / m.lam))
@@ -629,37 +647,32 @@ theorem IsShocks.isAdmissible_aimPosition (h : m.IsShocks P ℱ u ε) :
   exact (hL.summable_integral hb.le).tsum_ofReal_ne_top
 
 omit [DecidableEq ι] in
-/-- The term of date `t` is the discount factor times a sequence with summable discounted
-absolute moments, so the infinite sum may be taken inside or outside the expectation. -/
-private lemma IsShocks.hasSum_integral_gain' (h : m.IsShocks P ℱ u ε)
-    (hx : ∀ i, DiscountedL2 (1 - m.ρ) P fun t ω ↦ x t ω i) :
+/-- **The objective is well defined** at an admissible position: each term is integrable, the sum
+over the dates converges almost surely and is integrable, and the expected terms sum to the
+objective. -/
+theorem IsShocks.hasSum_integral_gain (h : m.IsShocks P ℱ u ε) (hx : m.IsAdmissible P ℱ x) :
     HasSum (fun t ↦ ∫ ω, m.gain u ε x t ω ∂P) (m.objective P u ε x) ∧
-      ∀ t, Integrable (m.gain u ε x t) P := by
+      (∀ t, Integrable (m.gain u ε x t) P) ∧
+      (∀ᵐ ω ∂P, Summable fun t ↦ m.gain u ε x t ω) ∧
+        Integrable (fun ω ↦ ∑' t, m.gain u ε x t ω) P := by
   have hb := m.one_sub_pos.le
-  have hΔ (i : ι) := (hx i).sub hb (discountedL2_previous hx i)
+  have hx' := hx.discountedL2
+  have hΔ (i : ι) := (hx' i).sub hb (discountedL2_previous hx' i)
   have hr (i : ι) : DiscountedL2 (1 - m.ρ) P fun t ω ↦ m.excessReturn u ε t ω i :=
     (DiscountedL2.mulVec hb m.B h.discountedL2_factor i).add hb (h.discountedL2_noise i)
-  have hG := ((((DiscountedL2.dotProduct hb hx hr).sub hb ((DiscountedL2.dotProduct hb hx
-    (DiscountedL2.mulVec hb m.S hx)).const_mul (m.γ / 2))).const_mul (1 - m.ρ)).sub hb
+  have hG := ((((DiscountedL2.dotProduct hb hx' hr).sub hb ((DiscountedL2.dotProduct hb hx'
+    (DiscountedL2.mulVec hb m.S hx')).const_mul (m.γ / 2))).const_mul (1 - m.ρ)).sub hb
     ((DiscountedL2.dotProduct hb hΔ (DiscountedL2.mulVec hb m.S hΔ)).const_mul (m.lam / 2)))
   have heq (t : ℕ) (ω : Ω) : m.gain u ε x t ω = (1 - m.ρ) ^ t * ((1 - m.ρ) *
       (x t ω ⬝ᵥ m.excessReturn u ε t ω - m.γ / 2 * (x t ω ⬝ᵥ (m.S *ᵥ x t ω))) -
       m.lam / 2 * ((x t ω - m.previous x t ω) ⬝ᵥ (m.S *ᵥ (x t ω - m.previous x t ω)))) := by
     rw [gain]
     ring
-  refine ⟨?_, fun t ↦ ?_⟩
-  · simp only [objective, heq, integral_const_mul]
-    exact hG.integrable_tsum hb
-  · rw [funext (heq t)]
-    exact (hG.1 t).const_mul _
-
-omit [DecidableEq ι] in
-/-- **The objective is well defined** at an admissible position: each term is integrable and the
-expected terms sum to the expectation of the sum. -/
-theorem IsShocks.hasSum_integral_gain (h : m.IsShocks P ℱ u ε) (hx : m.IsAdmissible P ℱ x) :
-    HasSum (fun t ↦ ∫ ω, m.gain u ε x t ω ∂P) (m.objective P u ε x) ∧
-      ∀ t, Integrable (m.gain u ε x t) P :=
-  h.hasSum_integral_gain' hx.discountedL2
+  obtain ⟨hsum, hae, hint⟩ := hG.hasSum_integral hb
+  simp only [objective, heq]
+  refine ⟨hsum, fun t ↦ ?_, hae, hint⟩
+  rw [funext (heq t)]
+  exact (hG.1 t).const_mul _
 
 /-! ### The gap to the optimal policy -/
 
@@ -846,7 +859,7 @@ theorem IsShocks.objective_sub_objective (h : m.IsShocks P ℱ u ε) (hx : m.IsA
     ((hC' t).const_mul _).sub ((hC' (t + 1)).const_mul _)
   have hHC : Integrable (fun ω ↦ -((1 - m.ρ) ^ t * H t ω) +
       ((1 - m.ρ) ^ t * C t ω - (1 - m.ρ) ^ (t + 1) * C (t + 1) ω)) P := hH₁.add hC₁
-  rw [integral_sub ((h.hasSum_integral_gain hx).2 t) ((h.hasSum_integral_gain hopt).2 t),
+  rw [integral_sub ((h.hasSum_integral_gain hx).2.1 t) ((h.hasSum_integral_gain hopt).2.1 t),
     integral_add hHC (((hZ t).const_mul _).const_mul _), integral_add hH₁ hC₁, integral_neg,
     integral_sub ((hC' t).const_mul _) ((hC' (t + 1)).const_mul _)] at hint
   simp only [integral_const_mul, hZ0, mul_zero] at hint
@@ -855,7 +868,7 @@ theorem IsShocks.objective_sub_objective (h : m.IsShocks P ℱ u ε) (hx : m.IsA
   linear_combination hint
 
 /-- **Gârleanu and Pedersen's optimal policy.** With shocks that satisfy `IsShocks`, the policy
-that starts from `x₀` and trades the fraction `a/λ` of the way to the aim portfolio
+that starts from `xPrev` and trades the fraction `a/λ` of the way to the aim portfolio
 `(γΣ)⁻¹ B (I + (a/γ)Φ)⁻¹ f t` at every date is admissible, and an admissible position maximises the
 objective over the admissible positions if and only if it is this policy, almost surely at every
 date. So the policy is optimal and it is the only optimum. -/
@@ -945,8 +958,8 @@ theorem IsShocks.tendsto_integral_discountedPayments (h : m.IsShocks P ℱ u ε)
   rw [sub_zero] at hlim
   refine hlim.congr fun T ↦ ?_
   simp_rw [hsum]
-  rw [integral_sub (integrable_finsetSum _ fun t _ ↦ hgain.2 t) ((hcost.1 T).const_mul _),
-    integral_finsetSum _ fun t _ ↦ hgain.2 t]
+  rw [integral_sub (integrable_finsetSum _ fun t _ ↦ hgain.2.1 t) ((hcost.1 T).const_mul _),
+    integral_finsetSum _ fun t _ ↦ hgain.2.1 t]
   simp only [integral_const_mul]
 
 end Integrability

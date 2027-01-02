@@ -94,12 +94,12 @@
         "citations": [
           {
             "key": "GarleanuPedersen2013",
-            "locator": "Props. 2 and 4 with Assumption 1"
+            "locator": "Assumption 1, Prop. 2(ii) (formula and scalar a), Prop. 4(i)"
           }
         ],
         "difficulty": "research",
         "formalization_status": "full",
-        "formalization_scope": "Infinite horizon, discrete dates, any finite number of assets and factors, trading cost matrix λΣ only (Assumption 1 of the paper, not a general cost matrix). The factor mean reversion Φ needs only (I − Φ)^n → 0 and need not be symmetric or diagonal. The square-summability of the positions is part of admissibility here; the paper's text does not state it. The module proves the result under weaker assumptions on the shocks (conditional mean zero, constant noise covariance, bounded second moments of ε), the exact loss of any admissible position against the optimum, and that the objective is the limit of expected discounted payments at the riskless rate ρ/(1 − ρ). Not proved: the value function of the paper, persistent price impact, and the continuous-time model.",
+        "formalization_scope": "Infinite horizon, discrete dates, any finite number of assets and factors, trading cost matrix λΣ only (Assumption 1 of the paper, not a general cost matrix). The factor mean reversion Φ needs only (I − Φ)^n → 0 and need not be symmetric or diagonal; this excludes a factor that never reverts, such as the constant factor the paper allows for a mean return. The square-summability of the positions is part of admissibility here; the paper's text does not state it. The module proves the result under weaker assumptions on the shocks (conditional mean zero, constant noise covariance, bounded second moments of ε), the exact loss of any admissible position against the optimum, and that the objective is the limit of expected discounted payments, net of the risk penalty, at the riskless rate ρ/(1 − ρ). Not proved: how the trading rate a/λ and the aim vary with λ and γ (the rest of Props. 2(ii) and 4), the aim as an average of current and expected future Markowitz portfolios (Prop. 3), the paper's value function, persistent price impact, and the continuous-time model.",
         "provenance": {
           "source": "mathfinlib",
           "model": "Claude",

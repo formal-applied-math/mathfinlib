@@ -59,9 +59,9 @@ health factor; the liquidity-index recurrence is §3.1 ("aTokens").
   equal update intervals, that power tends to `1 / zcbPrice (R·U) 0 (T/Tyear)` — continuous
   compounding at the liquidity rate, the library's zero-coupon bond
   (`Models/Rates/PeriodicCompounding.lean`). Time-varying rates are not covered by the limit.
-* `variableBorrowIndexStep_le_inv_zcbPrice`: over `n` whole seconds the variable borrow index
-  (§3.3) grows by at most `1 / zcbPrice VR 0 (n / Tyear)`, continuous compounding at the variable
-  borrow rate.
+* `variableBorrowIndexStep_le_inv_zcbPrice`: over `ΔT ≥ 0` seconds, with `VR / Tyear ≥ −1`, the
+  variable borrow index (§3.3) grows by at most `1 / zcbPrice VR 0 (ΔT / Tyear)`, continuous
+  compounding at the variable borrow rate.
 * `variableBorrowIndexStep_sub_binomial_isBigO`: the protocol computes that growth by the binomial
   expansion up to the cubic term (§4.1); for a fixed `ΔT` the error is `O((VR / Tyear)⁴)` as
   `VR → 0`. The constant is not given.
@@ -250,13 +250,15 @@ second. The exponent is real; the protocol uses whole seconds. -/
 noncomputable def variableBorrowIndexStep (VR ΔT Tyear : ℝ) : ℝ :=
   (1 + VR / Tyear) ^ ΔT
 
-/-- **Per-second compounding never exceeds continuous compounding.** Over `n` whole seconds, with
+/-- **Per-second compounding never exceeds continuous compounding.** Over `ΔT ≥ 0` seconds, with
 `VR / Tyear ≥ −1`, the variable borrow index grows by at most
-`1 / zcbPrice VR 0 (n / Tyear) = exp (VR · n / Tyear)`. -/
-theorem variableBorrowIndexStep_le_inv_zcbPrice {VR Tyear : ℝ} (h : -1 ≤ VR / Tyear) (n : ℕ) :
-    variableBorrowIndexStep VR n Tyear ≤ (zcbPrice VR 0 (n / Tyear))⁻¹ := by
-  rw [variableBorrowIndexStep, Real.rpow_natCast]
-  simpa only [div_eq_mul_inv] using one_add_mul_pow_le_inv_zcbPrice (by rwa [← div_eq_mul_inv]) n
+`1 / zcbPrice VR 0 (ΔT / Tyear) = exp (VR · ΔT / Tyear)`. -/
+theorem variableBorrowIndexStep_le_inv_zcbPrice {VR ΔT Tyear : ℝ} (h : -1 ≤ VR / Tyear)
+    (hΔT : 0 ≤ ΔT) :
+    variableBorrowIndexStep VR ΔT Tyear ≤ (zcbPrice VR 0 (ΔT / Tyear))⁻¹ := by
+  rw [variableBorrowIndexStep, zcbPrice_eq_formula, constantRateFactor, sub_zero, ← Real.exp_neg,
+    neg_neg, show VR * (ΔT / Tyear) = VR / Tyear * ΔT by ring, Real.exp_mul]
+  exact Real.rpow_le_rpow (by linarith) (by linarith [Real.add_one_le_exp (VR / Tyear)]) hΔT
 
 /-- **The error of the protocol's binomial approximation is of fourth order in the per-second
 rate.** The whitepaper (§4.1, Implementation of the pow function) replaces `(1 + x) ^ α` by

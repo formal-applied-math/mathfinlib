@@ -4263,3 +4263,81 @@ module = "MathFinLib.Choice.Portfolio.BlackLitterman"
 dependency = "MathFinLib.Probability.Gaussian.BivariateGaussian"
 base = "b8baf06df4258250657bc293a5fc4018d06b901b"
 reason = "The posterior mean now follows from `MathFinLib.Probability.Gaussian.GaussianRegression`. Import `MathFinLib.Probability.Gaussian.BivariateGaussian` for the bivariate formula."
+
+[[declaration]]
+name = "MathFinLib.hasDerivAt_cos_const_mul"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "9217174994265624193", "umbrella"]
+after = []
+reason = "The cosine and sine tests are replaced by one complex exponential. Use Mathlib's Real.hasDerivAt_cos or Real.hasDerivAt_sin with the chain rule for x ↦ ξ * x."
+
+[[declaration]]
+name = "MathFinLib.hasDerivAt_neg_mul_sin_const_mul"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "12287762861919662349", "umbrella"]
+after = []
+reason = "The cosine and sine tests are replaced by one complex exponential. Use Mathlib's Real.hasDerivAt_cos or Real.hasDerivAt_sin with the chain rule for x ↦ ξ * x."
+
+[[declaration]]
+name = "MathFinLib.hasDerivAt_neg_sq_mul_cos_const_mul"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "2726875744275170420", "umbrella"]
+after = []
+reason = "The cosine and sine tests are replaced by one complex exponential. Use Mathlib's Real.hasDerivAt_cos or Real.hasDerivAt_sin with the chain rule for x ↦ ξ * x."
+
+[[declaration]]
+name = "MathFinLib.hasDerivAt_sin_const_mul"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "15164951776591893538", "umbrella"]
+after = []
+reason = "The cosine and sine tests are replaced by one complex exponential. Use Mathlib's Real.hasDerivAt_cos or Real.hasDerivAt_sin with the chain rule for x ↦ ξ * x."
+
+[[declaration]]
+name = "MathFinLib.hasDerivAt_mul_cos_const_mul"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "6397863645727994097", "umbrella"]
+after = []
+reason = "The cosine and sine tests are replaced by one complex exponential. Use Mathlib's Real.hasDerivAt_cos or Real.hasDerivAt_sin with the chain rule for x ↦ ξ * x."
+
+[[declaration]]
+name = "MathFinLib.hasDerivAt_neg_sq_mul_sin_const_mul"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "13852005318055817974", "umbrella"]
+after = []
+reason = "The cosine and sine tests are replaced by one complex exponential. Use Mathlib's Real.hasDerivAt_cos or Real.hasDerivAt_sin with the chain rule for x ↦ ξ * x."
+
+[[declaration]]
+name = "MathFinLib.abs_cos_derivative_chain_le"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "12801256883950427118", "umbrella"]
+after = []
+reason = "The bounds served the separate cosine and sine tests, which are gone. Use Real.abs_cos_le_one and Real.abs_sin_le_one."
+
+[[declaration]]
+name = "MathFinLib.abs_sin_derivative_chain_le"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "2707415985460445390", "umbrella"]
+after = []
+reason = "The bounds served the separate cosine and sine tests, which are gone. Use Real.abs_cos_le_one and Real.abs_sin_le_one."
+
+[[declaration]]
+name = "MathFinLib.abs_mul_add_mul_sq_le_mul_max"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "4109560327551732556", "umbrella"]
+after = []
+reason = "The bound served the Grönwall estimate of the real pair of pairings. The complex equation is solved directly, so no estimate is needed."
+
+[[declaration]]
+name = "MathFinLib.continuousOn_Icc_of_abs_sub_le_mul_abs_sub"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "12803483330541010493", "umbrella"]
+after = []
+reason = "Use Mathlib's LipschitzOnWith.of_dist_le' followed by LipschitzOnWith.continuousOn."
+
+[[declaration]]
+name = "MathFinLib.hasDerivWithinAt_Ici_of_continuousOn"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "3341016972566763679", "umbrella"]
+after = []
+reason = "Use Mathlib's intervalIntegral.integral_hasDerivWithinAt_right, or ODE.hasDerivWithinAt_picard_Icc for the derivative within [0, T]."
+
+[[declaration]]
+name = "MathFinLib.hasDerivWithinAt_of_volterra_primitive"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "14562995817392423175", "umbrella"]
+after = []
+reason = "Use Mathlib's ODE.hasDerivWithinAt_picard_Icc, which gives the derivative within [0, T] of a solution of an integral equation."
+
+[[declaration]]
+name = "MathFinLib.charFun_eq_cos_add_sin_mul_I"
+before = ["MathFinLib.Probability.Gaussian.WeakForwardUniqueness", "axiom", "223883210997161168", "umbrella"]
+after = []
+reason = "The case of the real line of MathFinLib.charFun_eq_cos_add_sin, which stays. Use that lemma; cosInner_apply and sinInner_apply unfold its integrands."

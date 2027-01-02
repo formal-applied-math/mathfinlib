@@ -92,6 +92,7 @@ public import MathFinLibExamples.Applications.ForcingShiftSpread
 public import MathFinLibExamples.Applications.FlooredRate
 public import MathFinLibExamples.Applications.FloatingDebt
 public import MathFinLibExamples.Applications.ForeignRateParity
+public import MathFinLibExamples.Applications.ForwardEquationCall
 public import MathFinLibExamples.Applications.ForwardRateAgreementSettlement
 public import MathFinLibExamples.Applications.ForwardStartBounds
 public import MathFinLibExamples.Applications.FractionalPrice
@@ -464,6 +465,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.ForeignRateParity`: in the Garman-Kohlhagen family no volatility reproduces an
   illustrative quoted call-less-put, and the euro rate the quote implies is above the deposit rate
   by more than 50 basis points.
+* `Applications.ForwardEquationCall`: laws of the log-price that start at the spot and solve the
+  forward equation with drift `r - σ²/2` and variance `σ²` give the call its Black–Scholes value,
+  whatever model produced them.
 * `Applications.ForwardStartBounds`: the cheapest and the dearest martingale model for a
   forward-start call when only calls are quoted, and two hedges with one strike.
 * `Applications.FractionalPrice`: a price whose moves persist, a fractional Brownian motion with

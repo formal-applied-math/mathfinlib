@@ -1575,6 +1575,16 @@ attribute [blueprint "def:weak-forward-flow"
   to exist. -/)]
   MathFinLib.IsWeakForwardFlow
 
+attribute [blueprint "thm:weak-forward-flow-gaussian"
+  (title := "A constant-coefficient weak forward flow is the initial law convolved with a Gaussian")
+  (statement := /-- Let $v \ge 0$ and let $(\rho_s)$ be probability measures on the line such that
+  $\rho_0$ has a first moment. Then $(\rho_s)$ solves the integrated weak forward equation on
+  $[0,T]$ with constant drift $b$ and constant variance $v$ if and only if $\rho_s = \rho_0 * N(bs,
+  vs)$ for $0 < s \le T$. A flow has this form without the moment
+  (`IsWeakForwardFlow.eq_conv_gaussianReal`); for $b \ne 0$ and $T > 0$ every flow has the moment
+  (`IsWeakForwardFlow.integrable_id`). -/)]
+  MathFinLib.isWeakForwardFlow_const_iff
+
 attribute [blueprint "def:bivariate-normal"
   (title := "The standard bivariate normal law")
   (statement := /-- The law of $(rY + \sqrt{1-r^2}\,X,\,Y)$ for independent standard normal $X, Y$.

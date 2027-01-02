@@ -316,13 +316,6 @@ area = "valuation/term"
 family = "term"
 
 [[node]]
-label = "thm:weak-forward-flow-gaussian"
-title = "A constant-coefficient weak forward flow is the initial law convolved with a Gaussian"
-statement = "A flow of probability measures solving the integrated weak forward equation with constant drift b and constant variance v ≥ 0 on [0, T] is the initial law convolved with N(bs, vs) at every time s. That two such flows with the same initial law coincide is proved (weakForwardUniqueConst); what is left is that the convolution is such a flow."
-ground = "Mathlib: Gronwall's inequality for linear ODEs, uniqueness of a measure from its characteristic function, and Gaussian convolution"
-area = "probability/gaussian"
-
-[[node]]
 label = "thm:finite-difference-scheme"
 title = "Finite-difference schemes for the Black–Scholes equation"
 statement = "On a uniform grid in time and log-price over a bounded interval with the exact values on its boundary, the implicit and Crank–Nicolson schemes for the Black–Scholes equation are stable, and for a solution with four bounded derivatives they converge to it with second order in the log-price step and first (implicit) or second (Crank–Nicolson) order in the time step. A call payoff is not smooth, so its case needs a separate estimate near maturity."

@@ -1017,6 +1017,23 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The forward equation with constant coefficients, solved (2027-01-02)
+
+One `full` entry, `mf-weak-forward-flow-gaussian` (`benchmarks/stochastic_calculus.json`), in
+`MathFinLib/Probability/Gaussian/WeakForwardUniqueness.lean`. Corpus 1742 to 1743.
+
+`isWeakForwardFlow_const_iff`: for `v ≥ 0` and an initial law with a first moment, probability
+measures `ρ_s` solve the weak forward equation with constant drift `b` and variance `v` on `[0, T]`
+if and only if `ρ_s = ρ_0 ∗ N(bs, vs)` on `(0, T]`. The characteristic function solves one complex
+linear equation (`IsWeakForwardFlow.charFun_eq`, for either sign of `v`), and the uniqueness theorem
+`weakForwardUniqueConst` is now a corollary of its solution. `IsWeakForwardFlow.eq_conv_gaussianReal`
+needs no moment, and `IsWeakForwardFlow.integrable_id` shows that a flow with `b ≠ 0`, `v ≥ 0` and
+`T > 0` always has one at time `0`. The application
+[`ForwardEquationCall.lean`](../MathFinLibExamples/Applications/ForwardEquationCall.lean) derives the
+Black–Scholes value of a call from the forward equation of the log-price.
+
+Not proved: coefficients that depend on time or state, and dimension above one.
+
 ### The price of a jump diffusion has a density (2026-12-31)
 
 `mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a

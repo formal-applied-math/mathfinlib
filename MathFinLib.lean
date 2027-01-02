@@ -733,8 +733,8 @@ public import MathFinLib.Probability.Gaussian.NormalRegression
 public import MathFinLib.Probability.Gaussian.NormalSmoothing
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
 public import MathFinLib.Probability.Brownian.Girsanov.WienerIntegralGirsanov
--- Weak uniqueness for the constant-coefficient integrated weak forward equation, via
--- the characteristic-function/Groenwall method
+-- The weak forward equation with constant drift and variance `v ≥ 0`: a solution is the initial
+-- law convolved with a Gaussian
 public import MathFinLib.Probability.Gaussian.WeakForwardUniqueness
 -- The Malliavin derivative: isonormal processes, the closed operator, and Brownian paths
 public import MathFinLib.Probability.Gaussian.IsonormalProcess

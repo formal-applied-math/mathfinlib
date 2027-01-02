@@ -265,10 +265,11 @@ theorem variableBorrowIndexStep_le_inv_zcbPrice {VR ΔT Tyear : ℝ} (h : -1 ≤
 
 /-- **The error of the protocol's binomial approximation is at most of fourth order in the
 per-second rate.** The whitepaper (§4.1, Implementation of the pow function) replaces
-`(1 + x) ^ α` by `1 + αx + ½α(α−1)x² + ⅙α(α−1)(α−2)x³`. At `x = VR / Tyear` and a fixed elapsed time `α = ΔT`, the
-difference from the exact growth `variableBorrowIndexStep VR ΔT Tyear` is `O((VR / Tyear)⁴)` as
-`VR → 0`. The constant depends on `ΔT` and is not given. The statement holds for every real `Tyear`;
-it is about the index for `Tyear > 0`. Integer rounding in the contract is not modelled. -/
+`(1 + x) ^ α` by `1 + αx + ½α(α−1)x² + ⅙α(α−1)(α−2)x³`. At `x = VR / Tyear` and a fixed elapsed
+time `α = ΔT`, the difference from the exact growth `variableBorrowIndexStep VR ΔT Tyear` is
+`O((VR / Tyear)⁴)` as `VR → 0`. The constant depends on `ΔT` and is not given. The statement holds
+for every real `Tyear`; it is about the index for `Tyear > 0`. Integer rounding in the contract is
+not modelled. -/
 theorem variableBorrowIndexStep_sub_binomial_isBigO (ΔT Tyear : ℝ) :
     (fun VR ↦ variableBorrowIndexStep VR ΔT Tyear
         - (1 + ΔT * (VR / Tyear) + 1 / 2 * ΔT * (ΔT - 1) * (VR / Tyear) ^ 2

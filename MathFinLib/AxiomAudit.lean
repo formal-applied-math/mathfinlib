@@ -11763,6 +11763,31 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsWeakForwardFlow
 
+/-- info: 'MathFinLib.IsWeakForwardFlow.charFun_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsWeakForwardFlow.charFun_eq
+
+/-- info: 'MathFinLib.IsWeakForwardFlow.eq_conv_gaussianReal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsWeakForwardFlow.eq_conv_gaussianReal
+
+/-- info: 'MathFinLib.isWeakForwardFlow_const_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isWeakForwardFlow_const_iff
+
+/-- info: 'MathFinLib.isWeakForwardFlow_conv_gaussianReal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isWeakForwardFlow_conv_gaussianReal
+
+/-- info: 'MathFinLib.IsWeakForwardFlow.integrable_id' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsWeakForwardFlow.integrable_id
+
 /-- info: 'MathFinLib.bivariateNormalLaw' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

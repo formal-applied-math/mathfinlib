@@ -1486,6 +1486,30 @@
       }
     },
     {
+      "id": "mf-weak-forward-flow-gaussian",
+      "name": "A Constant-Coefficient Weak Forward Flow Is the Initial Law Convolved with a Gaussian",
+      "description": "Let v ≥ 0 and let ρ_s be probability measures on the line such that ρ_0 has a first moment. They solve the integrated weak forward equation on [0, T] with constant drift b and constant variance v, for every test function with three bounded derivatives, if and only if ρ_s is the convolution of ρ_0 with N(bs, vs) for every s in (0, T].",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Gaussian.WeakForwardUniqueness\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- **The forward equation with constant coefficients, solved.** For `v ≥ 0` and an initial\n    law with a first moment, probability measures `ρ s` solve the integrated weak forward\n    equation with drift `b` and variance `v` on `[0, T]` if and only if\n    `ρ s = ρ 0 ∗ N(bs, vs)` for `s ∈ (0, T]`. Re-export of\n    `MathFinLib.isWeakForwardFlow_const_iff`. -/\ntheorem weak_forward_flow_iff_gaussian_convolution {b v T : ℝ} (hv : 0 ≤ v)\n    {ρ : ℝ → Measure ℝ} (hρ : ∀ s, IsProbabilityMeasure (ρ s))\n    (h0 : Integrable id (ρ 0)) :\n    IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ ↔\n      ∀ s ∈ Set.Ioc (0 : ℝ) T, ρ s = ρ 0 ∗ gaussianReal (b * s) (v * s).toNNReal :=\n  isWeakForwardFlow_const_iff hv hρ h0\n"
+      },
+      "metadata": {
+        "chapter": null,
+        "reference": "The characteristic-function method for the forward equation with constant coefficients (classical): Stroock & Varadhan, Multidimensional Diffusion Processes (Springer, 1979); Karatzas & Shreve, Brownian Motion and Stochastic Calculus, 2nd ed. (Springer, 1991)",
+        "citations": [
+          {
+            "key": "StroockVaradhan1979"
+          },
+          {
+            "key": "KaratzasShreve1991"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Coefficients constant in time and state, one dimension, v ≥ 0 (v = 0 is the translation by bs). The first moment of the initial law is used only from the convolution to the equation: the class of test functions contains x ↦ x, so the Bochner integral of an unbounded test function against a law without a first moment would be the junk value 0. The library also proves that a flow with b ≠ 0, v ≥ 0 and T > 0 has an initial law with a first moment (IsWeakForwardFlow.integrable_id), and that the convolution form of a flow needs no moment (IsWeakForwardFlow.eq_conv_gaussianReal); neither is part of this entry. Nothing is said about ρ_s at times outside [0, T] beyond being probability measures, and no process with these laws is constructed."
+      }
+    },
+    {
       "id": "sc-sde-lipschitz-filtered-exists-unique",
       "name": "Existence and Pathwise Uniqueness for a Lipschitz SDE on a Filtered Space",
       "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates, driven by a finite family B of independent Brownian motions with continuous paths on a filtration ℱ. The coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0, with constants that may depend on T. If ℱ contains the null sets at time zero, then for every random start y that is measurable at time zero there is an adapted process with every path continuous that solves the integral equation on every [0, T] and starts from y almost surely. Any two such processes agree almost surely at all times. No moment of y is assumed.",

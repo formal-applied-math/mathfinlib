@@ -383,6 +383,7 @@ graph TD
   uniswapV3CoveredCall["A concentrated-liquidity position is dominated by a covered call"]:::proved
   varianceVarRiskParity["Variance risk parity and centered component value at risk"]:::proved
   vasicekBondPde["The Vasicek bond price solves the term-structure equation"]:::proved
+  weakForwardFlowGaussian["A constant-coefficient weak forward flow is the initial law convolved with a Gaussian"]:::proved
   willowTreeBrownianCovariance["The willow tree reproduces Brownian covariance"]:::proved
   calibratedMartingaleMeasures["Calibration to a terminal price law"]:::proved
   compensator["Predictable compensator"]:::proved
@@ -1235,7 +1236,6 @@ graph TD
   end
   subgraph frontier_probabilityGaussian["⏳ frontier · Probability · Gaussian analysis"]
     gaussianMixtureProjectionTest["Projection test against a mixture of Gaussians"]:::frontier
-    weakForwardFlowGaussian["A constant-coefficient weak forward flow is the initial law convolved with a Gaussian"]:::frontier
   end
   subgraph frontier_probabilityJumps["⏳ frontier · Probability · Jumps"]
     branchingDensitySpde["Density equation of one-dimensional super-Brownian motion"]:::frontier
@@ -1915,6 +1915,7 @@ graph TD
   riskContribution --> varianceVarRiskParity
   vasicekBondCoefficient --> vasicekBondPde
   affineBondPde --> vasicekBondPde
+  weakForwardFlow --> weakForwardFlowGaussian
   brownianMotion --> willowTreeBrownianCovariance
   covariance --> willowTreeBrownianCovariance
   emm --> calibratedMartingaleMeasures
@@ -8538,6 +8539,7 @@ graph TD
 | `thm:uniswap-v3-covered-call` A concentrated-liquidity position is dominated by a covered call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Auniswap-v3-covered-call%22%20in%3Abody) |
 | `thm:variance-var-risk-parity` Variance risk parity and centered component value at risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-var-risk-parity%22%20in%3Abody) |
 | `thm:vasicek-bond-pde` The Vasicek bond price solves the term-structure equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avasicek-bond-pde%22%20in%3Abody) |
+| `thm:weak-forward-flow-gaussian` A constant-coefficient weak forward flow is the initial law convolved with a Gaussian | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aweak-forward-flow-gaussian%22%20in%3Abody) |
 | `thm:willow-tree-brownian-covariance` The willow tree reproduces Brownian covariance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awillow-tree-brownian-covariance%22%20in%3Abody) |
 | `def:calibrated-martingale-measures` Calibration to a terminal price law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Acalibrated-martingale-measures%22%20in%3Abody) |
 | `def:compensator` Predictable compensator | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Acompensator%22%20in%3Abody) |
@@ -9684,7 +9686,6 @@ graph TD
 | `thm:viability-forces-semimartingale` No arbitrage of the first kind with long-only simple trading forces semimartingale prices | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aviability-forces-semimartingale%22%20in%3Abody) |
 | `thm:vix-future-bounds` VIX futures lie between forward volatility and forward variance | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avix-future-bounds%22%20in%3Abody) |
 | `thm:vwap-optimal-execution` With temporary impact relative to market volume, trading in proportion to volume is optimal | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avwap-optimal-execution%22%20in%3Abody) |
-| `thm:weak-forward-flow-gaussian` A constant-coefficient weak forward flow is the initial law convolved with a Gaussian | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aweak-forward-flow-gaussian%22%20in%3Abody) |
 | `thm:widder-backward-heat` Widder's representation of positive solutions of the backward heat equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awidder-backward-heat%22%20in%3Abody) |
 | `thm:wing-expansion-density-tail` The wing of the smile from the tail of the density | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awing-expansion-density-tail%22%20in%3Abody) |
 | `thm:wishart-laplace-transform` Laplace transform of a Wishart process and its integral | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awishart-laplace-transform%22%20in%3Abody) |

@@ -8,12 +8,13 @@ module
 public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Analysis.ODE.Gronwall
-public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
+public import MathFinLib.Probability.Gaussian.PolynomialStein
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.ODE.PicardLindelof
+public import Mathlib.MeasureTheory.Group.IntegralConvolution
 
 /-!
-# Weak uniqueness for the constant-coefficient forward equation
+# The forward equation with constant coefficients
 
 `IsWeakForwardFlow afn bfn T ρ` says that a flow of probability measures `ρ : ℝ → Measure ℝ`
 solves, on `[0, T]`, the integrated weak forward equation with coefficient functions `afn`,
@@ -26,12 +27,14 @@ value). `MathFinLib.GyongyMimicry.gyongy_mimicry_of_flowUnique` is stated with i
 two processes it compares are such flows, and its hypothesis `hunique` says that there is one flow
 from each start.
 
-`weakForwardUniqueConst` is the constant-coefficient case (`afn ≡ b`, `bfn ≡ v`): two such
-flows with `ρ 0 = η 0` coincide on `(0, T]`. It is the statement `hunique` asks for, proved
-for constant coefficients. The proof pairs both flows against `cos(ξ·)` and `sin(ξ·)`; the
-pairing differences solve a linear system with zero initial value, which Grönwall's
-inequality forces to vanish, so the flows have equal characteristic functions
-(`MeasureTheory.Measure.ext_of_charFun`).
+For constant coefficients (`afn ≡ b`, `bfn ≡ v`) the equation is solved here. Tested against the
+real waves `x ↦ Re (z e^{iξx})`, it says that the characteristic function `φ_s(ξ)` of `ρ s` solves
+one complex linear equation, `φ_s = φ_0 + ∫₀ˢ (ibξ - vξ²/2) φ_r dr`. Hence
+`φ_s = φ_0 exp((ibξ - vξ²/2) s)`, the flow is fixed by its start, and for `v ≥ 0` it is
+`ρ s = ρ 0 ∗ N(bs, vs)`.
+
+Conversely `s ↦ μ ∗ N(bs, vs)` is a flow when `μ` has a first moment. The moment is needed because
+`x ↦ x` is a test function: with `b ≠ 0` no flow starts from a law without one.
 
 ## Main definitions
 
@@ -41,8 +44,15 @@ inequality forces to vanish, so the flows have equal characteristic functions
 
 ## Main results
 
+* `IsWeakForwardFlow.charFun_eq`: the characteristic function of a constant-coefficient flow.
 * `weakForwardUniqueConst`: two flows solving `IsWeakForwardFlow` with the same constant
   coefficients `b` and `v` and the same initial law coincide at every time `s ∈ (0, T]`.
+* `IsWeakForwardFlow.eq_conv_gaussianReal`: for `v ≥ 0`, `ρ s = ρ 0 ∗ N(bs, vs)` on `(0, T]`.
+* `isWeakForwardFlow_const_iff`: for `v ≥ 0` and `ρ 0` with a first moment, `ρ` is a flow if and
+  only if `ρ s = ρ 0 ∗ N(bs, vs)` on `(0, T]`.
+* `isWeakForwardFlow_conv_gaussianReal`: the convolution is a flow that starts from `μ`.
+* `IsWeakForwardFlow.integrable_id`: if `b ≠ 0`, `v ≥ 0` and `T > 0`, the initial law of a flow has
+  a first moment.
 
 ## References
 
@@ -52,14 +62,15 @@ inequality forces to vanish, so the flows have equal characteristic functions
 ## Tags
 
 Fokker–Planck equation, weak forward equation, uniqueness of flows, Gyöngy mimicking,
-characteristic function, Grönwall inequality, MSC 60J60, MSC 60E10, MSC 35K10
+characteristic function, Volterra equation, Gaussian convolution, MSC 60J60, MSC 60E10, MSC 35K10
 -/
 
 @[expose] public section
 
 namespace MathFinLib
 
-open MeasureTheory
+open MeasureTheory ProbabilityTheory
+open Complex (I I_sq)
 
 /-- `ρ` is a flow of probability measures solving, on `[0, T]`, the integrated weak forward
 equation with coefficient functions `afn`, `bfn`, for every test `g` with `HasDerivAt` chain
@@ -97,428 +108,105 @@ private lemma IsWeakForwardFlow.const_identity {b v T : ℝ} {ρ : ℝ → Measu
     funext fun r => by rw [integral_mul_const, integral_mul_const]; ring
   simpa only [hw] using hρ.2 g g' g'' g''' C1 C2 C3 h1 h2 h3 hb1 hb2 hb3 s hs
 
-/-! ### The pairing layer
+/-! ### The Fourier pairing
 
-Against a probability measure, the pairing with a bounded function is bounded
-by the sup bound; the integrated identity then makes every admissible
-pairing Lipschitz-continuous in time. -/
+The test functions are `x ↦ Re (z e^{iξx})`, one for each complex `z`. Differentiation multiplies
+`z` by `iξ`, so the generator `b · (·)' + v/2 · (·)''` multiplies it by `ibξ - vξ²/2`. -/
 
-/-- The increment of an admissible pairing over an interval, both endpoints in
-`[0, T]`: the difference of pairings is the oriented integral of the pairing
-integrand. -/
-private lemma pairing_increment {b v T : ℝ} {ρ : ℝ → Measure ℝ}
-    (hρ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ)
-    {g g' g'' g''' : ℝ → ℝ} {C1 C2 C3 : ℝ}
-    (h1 : ∀ x, HasDerivAt g (g' x) x) (h2 : ∀ x, HasDerivAt g' (g'' x) x)
-    (h3 : ∀ x, HasDerivAt g'' (g''' x) x)
-    (hb1 : ∀ x, |g' x| ≤ C1) (hb2 : ∀ x, |g'' x| ≤ C2)
-    (hb3 : ∀ x, |g''' x| ≤ C3)
-    {s₀ s : ℝ} (hs₀ : s₀ ∈ Set.Icc 0 T) (hs : s ∈ Set.Icc 0 T) :
-    ∫ y, g y ∂(ρ s) - ∫ y, g y ∂(ρ s₀)
-      = ∫ r in s₀..s, (b * ∫ y, g' y ∂(ρ r) + v / 2 * ∫ y, g'' y ∂(ρ r)) := by
-  set w : ℝ → ℝ := fun r => b * ∫ y, g' y ∂(ρ r) + v / 2 * ∫ y, g'' y ∂(ρ r)
-  have ident : ∀ u ∈ Set.Ioc 0 T,
-      ∫ y, g y ∂(ρ u) = ∫ y, g y ∂(ρ 0) + ∫ r in (0)..u, w r ∧
-      IntervalIntegrable w volume 0 u := fun u hu =>
-    hρ.const_identity h1 h2 h3 hb1 hb2 hb3 hu
-  have interior : ∀ {u₁ u₂ : ℝ}, 0 < u₁ → 0 < u₂ → u₁ ≤ T → u₂ ≤ T →
-      ∫ y, g y ∂(ρ u₂) - ∫ y, g y ∂(ρ u₁) = ∫ r in u₁..u₂, w r := by
-    intro u₁ u₂ hu₁ hu₂ hu₁T hu₂T
-    have hI1 := ident u₁ ⟨hu₁, hu₁T⟩
-    have hI2 := ident u₂ ⟨hu₂, hu₂T⟩
-    rcases le_total u₂ u₁ with hle | hle
-    · have hsub : IntervalIntegrable w volume u₂ u₁ := hI1.2.mono_set
-        (Set.uIcc_subset_uIcc (Set.mem_uIcc_of_le (le_of_lt hu₂) hle)
-          (Set.mem_uIcc_of_le (le_of_lt hu₁) le_rfl))
-      have hadd := intervalIntegral.integral_add_adjacent_intervals hI2.2 hsub
-      rw [hI2.1, hI1.1, ← hadd, intervalIntegral.integral_symm u₂ u₁]
-      ring
-    · have hsub : IntervalIntegrable w volume u₁ u₂ := hI2.2.mono_set
-        (Set.uIcc_subset_uIcc (Set.mem_uIcc_of_le (le_of_lt hu₁) hle)
-          (Set.mem_uIcc_of_le (le_of_lt hu₂) le_rfl))
-      have hadd := intervalIntegral.integral_add_adjacent_intervals hI1.2 hsub
-      rw [hI2.1, hI1.1, ← hadd]
-      ring
-  rcases eq_or_lt_of_le hs₀.1 with h0 | h0pos
-  · subst h0
-    rcases eq_or_lt_of_le hs.1 with h1eq | h1pos
-    · subst h1eq; rw [sub_self, intervalIntegral.integral_same]
-    · linarith [(ident s ⟨h1pos, hs.2⟩).1]
-  · rcases eq_or_lt_of_le hs.1 with h1eq | h1pos
-    · subst h1eq
-      have hI1 := ident s₀ ⟨h0pos, hs₀.2⟩
-      have hsym : (∫ r in s₀..(0:ℝ), w r) = -(∫ r in (0)..s₀, w r) :=
-        intervalIntegral.integral_symm 0 s₀
-      rw [hI1.1, hsym]
-      ring
-    · exact interior h0pos h1pos hs₀.2 hs.2
+/-- The real wave `x ↦ Re (z e^{iξx})`. -/
+private noncomputable def wave (ξ : ℝ) (z : ℂ) (x : ℝ) : ℝ := (z * Complex.exp (ξ * x * I)).re
 
-/-- The pairing of an admissible test is Lipschitz in time on `[0, T]`: the
-pairing increment is an interval integral of an integrand bounded by
-`|b| * C1 + |v| / 2 * C2` (via `norm_integral_le_of_norm_le_const` on each of the two pieces). -/
-private lemma abs_pairing_lipschitz {b v T : ℝ} {ρ : ℝ → Measure ℝ}
-    (hρ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ)
-    {g g' g'' g''' : ℝ → ℝ} {C1 C2 C3 : ℝ}
-    (h1 : ∀ x, HasDerivAt g (g' x) x) (h2 : ∀ x, HasDerivAt g' (g'' x) x)
-    (h3 : ∀ x, HasDerivAt g'' (g''' x) x)
-    (hb1 : ∀ x, |g' x| ≤ C1) (hb2 : ∀ x, |g'' x| ≤ C2)
-    (hb3 : ∀ x, |g''' x| ≤ C3)
-    {s₀ s : ℝ} (hs₀ : s₀ ∈ Set.Icc 0 T) (hs : s ∈ Set.Icc 0 T) :
-    |∫ y, g y ∂(ρ s) - ∫ y, g y ∂(ρ s₀)| ≤ (|b| * C1 + |v| / 2 * C2) * |s - s₀| := by
-  rw [pairing_increment hρ h1 h2 h3 hb1 hb2 hb3 hs₀ hs, ← Real.norm_eq_abs]
-  refine intervalIntegral.norm_integral_le_of_norm_le_const (fun r _ => ?_)
-  rw [Real.norm_eq_abs]
-  haveI := hρ.1 r
-  have hb1' : |∫ y, g' y ∂(ρ r)| ≤ C1 := by
-    simpa using norm_integral_le_of_norm_le_const (μ := ρ r) (f := g') (ae_of_all _ hb1)
-  have hb2' : |∫ y, g'' y ∂(ρ r)| ≤ C2 := by
-    simpa using norm_integral_le_of_norm_le_const (μ := ρ r) (f := g'') (ae_of_all _ hb2)
-  calc |b * ∫ y, g' y ∂(ρ r) + v / 2 * ∫ y, g'' y ∂(ρ r)|
-      ≤ |b * ∫ y, g' y ∂(ρ r)| + |v / 2 * ∫ y, g'' y ∂(ρ r)| := abs_add_le _ _
-    _ = |b| * |∫ y, g' y ∂(ρ r)| + |v / 2| * |∫ y, g'' y ∂(ρ r)| := by rw [abs_mul, abs_mul]
-    _ ≤ |b| * C1 + |v| / 2 * C2 := by
-        rw [show |v / 2| = |v| / 2 by rw [abs_div, abs_two]]
-        exact add_le_add (mul_le_mul_of_nonneg_left hb1' (abs_nonneg b))
-          (mul_le_mul_of_nonneg_left hb2' (by positivity))
+private lemma hasDerivAt_wave (ξ : ℝ) (z : ℂ) (x : ℝ) :
+    HasDerivAt (wave ξ z) (wave ξ (I * ξ * z) x) x := by
+  have h : HasDerivAt (fun y : ℝ ↦ (ξ : ℂ) * y * I) (ξ * I) x := by
+    simpa using ((Complex.ofRealCLM.hasDerivAt (x := x)).const_mul (ξ : ℂ)).mul_const I
+  refine (Complex.reCLM.hasFDerivAt.comp_hasDerivAt x (h.cexp.const_mul z)).congr_deriv ?_
+  simp only [wave, Complex.reCLM_apply]
+  congr 1
+  ring
 
-/-- Two flows' pairing differences against the same admissible test are Lipschitz, with
-twice the single-flow constant: the shared triangle-inequality step behind both `hUlip` and
-`hWlip` in `pairing_cos_sin_eq`. -/
-private lemma diff_pairing_lipschitz {b v T : ℝ} {ρ η : ℝ → Measure ℝ}
-    (hρ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ)
-    (hη : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T η)
-    {g g' g'' g''' : ℝ → ℝ} {C1 C2 C3 : ℝ}
-    (h1 : ∀ x, HasDerivAt g (g' x) x) (h2 : ∀ x, HasDerivAt g' (g'' x) x)
-    (h3 : ∀ x, HasDerivAt g'' (g''' x) x)
-    (hb1 : ∀ x, |g' x| ≤ C1) (hb2 : ∀ x, |g'' x| ≤ C2)
-    (hb3 : ∀ x, |g''' x| ≤ C3)
-    {s₀ s : ℝ} (hs₀ : s₀ ∈ Set.Icc (0 : ℝ) T) (hs : s ∈ Set.Icc (0 : ℝ) T) :
-    |((∫ y, g y ∂(ρ s)) - ∫ y, g y ∂(η s)) - ((∫ y, g y ∂(ρ s₀)) - ∫ y, g y ∂(η s₀))|
-      ≤ 2 * (|b| * C1 + |v| / 2 * C2) * |s - s₀| := by
-  have h1' := abs_pairing_lipschitz hρ h1 h2 h3 hb1 hb2 hb3 hs₀ hs
-  have h2' := abs_pairing_lipschitz hη h1 h2 h3 hb1 hb2 hb3 hs₀ hs
-  calc |((∫ y, g y ∂(ρ s)) - ∫ y, g y ∂(η s)) - ((∫ y, g y ∂(ρ s₀)) - ∫ y, g y ∂(η s₀))|
-      = |((∫ y, g y ∂(ρ s)) - ∫ y, g y ∂(ρ s₀)) - ((∫ y, g y ∂(η s)) - ∫ y, g y ∂(η s₀))| := by
-        congr 1; ring
-    _ ≤ |(∫ y, g y ∂(ρ s)) - ∫ y, g y ∂(ρ s₀)| + |(∫ y, g y ∂(η s)) - ∫ y, g y ∂(η s₀)| :=
-        abs_sub _ _
-    _ ≤ (|b| * C1 + |v| / 2 * C2) * |s - s₀| + (|b| * C1 + |v| / 2 * C2) * |s - s₀| :=
-        add_le_add h1' h2'
-    _ = 2 * (|b| * C1 + |v| / 2 * C2) * |s - s₀| := by ring
+private lemma abs_wave_le (ξ : ℝ) (z : ℂ) (x : ℝ) : |wave ξ z x| ≤ ‖z‖ := by
+  refine (Complex.abs_re_le_norm _).trans_eq ?_
+  rw [norm_mul, ← Complex.ofReal_mul, Complex.norm_exp_ofReal_mul_I, mul_one]
 
-/-- A function Lipschitz on `[0, T]` (with a known-nonnegative constant) is continuous
-there: the `ε`-`δ` argument shared by every Lipschitz-from-a-pairing-identity bound in
-this file. -/
-lemma continuousOn_Icc_of_abs_sub_le_mul_abs_sub {f : ℝ → ℝ} {T L : ℝ}
-    (hLip : ∀ s₀ s, s₀ ∈ Set.Icc (0 : ℝ) T → s ∈ Set.Icc (0 : ℝ) T →
-      |f s - f s₀| ≤ L * |s - s₀|) :
-    ContinuousOn f (Set.Icc 0 T) :=
-  (LipschitzOnWith.of_dist_le' (K := L) fun s₀ hs₀ s hs => by
-    simpa [Real.dist_eq, abs_sub_comm] using hLip s₀ s hs₀ hs).continuousOn
+private lemma integral_wave (μ : Measure ℝ) [IsFiniteMeasure μ] (ξ : ℝ) (z : ℂ) :
+    ∫ x, wave ξ z x ∂μ = (z * charFun μ ξ).re := by
+  have hi : Integrable (fun x : ℝ ↦ z * Complex.exp (ξ * x * I)) μ :=
+    .of_bound (by fun_prop) ‖z‖ (ae_of_all _ fun x ↦ by
+      rw [norm_mul, ← Complex.ofReal_mul, Complex.norm_exp_ofReal_mul_I, mul_one])
+  rw [charFun_apply_real, ← integral_const_mul]
+  exact integral_re hi
 
-/-- The generator's linear combination against a frequency, bounded by the sup-norm: the
-shared triangle-inequality step behind both components of `hFbound` in `pairing_cos_sin_eq`
-(the `ℝ × ℝ` Grönwall bound `‖F' x‖ ≤ K * ‖F x‖`). -/
-lemma abs_mul_add_mul_sq_le_mul_max (b v ξ p q : ℝ) :
-    |b * ξ * p + v / 2 * ξ ^ 2 * q| ≤ (|b| * |ξ| + |v| / 2 * ξ ^ 2) * max |p| |q| := by
-  have hp : |p| ≤ max |p| |q| := le_max_left _ _
-  have hq : |q| ≤ max |p| |q| := le_max_right _ _
-  calc |b * ξ * p + v / 2 * ξ ^ 2 * q|
-      ≤ |b * ξ * p| + |v / 2 * ξ ^ 2 * q| := abs_add_le _ _
-    _ = |b| * |ξ| * |p| + |v| / 2 * ξ ^ 2 * |q| := by
-        rw [abs_mul, abs_mul, abs_mul, abs_mul, show |v / 2| = |v| / 2 by rw [abs_div, abs_two],
-          abs_of_nonneg (sq_nonneg ξ)]
-    _ ≤ |b| * |ξ| * max |p| |q| + |v| / 2 * ξ ^ 2 * max |p| |q| :=
-        add_le_add (mul_le_mul_of_nonneg_left hp (by positivity))
-          (mul_le_mul_of_nonneg_left hq (by positivity))
-    _ = (|b| * |ξ| + |v| / 2 * ξ ^ 2) * max |p| |q| := by ring
+/-- The characteristic function of a constant-coefficient flow solves the linear Volterra equation
+`φ_s = φ_0 + ∫₀ˢ (ibξ - vξ²/2) φ_r dr`. -/
+private lemma IsWeakForwardFlow.charFun_volterra {b v T : ℝ} {ρ : ℝ → Measure ℝ}
+    (hρ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ) (ξ : ℝ) {s : ℝ}
+    (hs : s ∈ Set.Ioc 0 T) :
+    charFun (ρ s) ξ = charFun (ρ 0) ξ
+      + ∫ r in (0)..s, (b * ξ * I - v * ξ ^ 2 / 2) * charFun (ρ r) ξ ∧
+    IntervalIntegrable (fun r ↦ (b * ξ * I - v * ξ ^ 2 / 2) * charFun (ρ r) ξ) volume 0 s := by
+  have := hρ.1
+  set F : ℝ → ℂ := fun r ↦ (b * ξ * I - v * ξ ^ 2 / 2) * charFun (ρ r) ξ with hF
+  have key (z : ℂ) : (z * charFun (ρ s) ξ).re = (z * charFun (ρ 0) ξ).re
+      + ∫ r in (0)..s, (z * F r).re ∧ IntervalIntegrable (fun r ↦ (z * F r).re) volume 0 s := by
+    have h := hρ.const_identity (hasDerivAt_wave ξ z) (hasDerivAt_wave ξ _) (hasDerivAt_wave ξ _)
+      (abs_wave_le ξ _) (abs_wave_le ξ _) (abs_wave_le ξ _) hs
+    have hw (r : ℝ) : b * (I * ξ * z * charFun (ρ r) ξ).re
+        + v / 2 * (I * ξ * (I * ξ * z) * charFun (ρ r) ξ).re = (z * F r).re := by
+      rw [← Complex.re_ofReal_mul, ← Complex.re_ofReal_mul, ← Complex.add_re, hF]
+      congr 1
+      push_cast
+      linear_combination (v / 2 * ξ ^ 2 * z * charFun (ρ r) ξ) * I_sq
+    simpa only [integral_wave, hw] using h
+  obtain ⟨hre, hire⟩ := key 1
+  obtain ⟨him, hiim⟩ := key (-I)
+  simp only [one_mul, neg_mul, Complex.neg_re, Complex.I_mul_re, neg_neg] at hre hire him hiim
+  have hint : IntervalIntegrable F volume 0 s := by
+    rw [intervalIntegrable_iff] at hire hiim ⊢
+    exact Integrable.re_im_iff.1 ⟨hire, hiim⟩
+  refine ⟨Complex.ext ?_ ?_, hint⟩
+  · rw [Complex.add_re, hre]
+    exact congrArg _ (Complex.reCLM.intervalIntegral_comp_comm hint)
+  · rw [Complex.add_im, him]
+    exact congrArg _ (Complex.imCLM.intervalIntegral_comp_comm hint)
 
-/-! ### Trigonometric test chains
-
-`cos(ξ·)` and `sin(ξ·)` have constant-coefficient derivative chains: the
-generator `b · (·)' + v/2 · (·)''` maps each to a linear combination of the
-other, with no new functions appearing — the algebraic fact that drives the
-Volterra system in `pairing_cos_sin_eq`. -/
-
-/-- The derivative of `x ↦ cos (ξ * x)` is `-ξ * sin (ξ * x)`. -/
-lemma hasDerivAt_cos_const_mul (ξ x : ℝ) :
-    HasDerivAt (fun x => Real.cos (ξ * x)) (-ξ * Real.sin (ξ * x)) x :=
-  (hasDerivAt_const_mul ξ : HasDerivAt (fun y : ℝ ↦ ξ * y) ξ x).cos.congr_deriv (by ring)
-
-/-- The derivative of `x ↦ -ξ * sin (ξ * x)` is `-ξ ^ 2 * cos (ξ * x)`. -/
-lemma hasDerivAt_neg_mul_sin_const_mul (ξ x : ℝ) :
-    HasDerivAt (fun x => -ξ * Real.sin (ξ * x)) (-ξ ^ 2 * Real.cos (ξ * x)) x :=
-  ((hasDerivAt_const_mul ξ : HasDerivAt (fun y : ℝ ↦ ξ * y) ξ x).sin.const_mul (-ξ)).congr_deriv
-    (by ring)
-
-/-- The derivative of `x ↦ -ξ ^ 2 * cos (ξ * x)` is `ξ ^ 3 * sin (ξ * x)`. -/
-lemma hasDerivAt_neg_sq_mul_cos_const_mul (ξ x : ℝ) :
-    HasDerivAt (fun x => -ξ ^ 2 * Real.cos (ξ * x)) (ξ ^ 3 * Real.sin (ξ * x)) x :=
-  ((hasDerivAt_const_mul ξ : HasDerivAt (fun y : ℝ ↦ ξ * y) ξ x).cos.const_mul
-    (-ξ ^ 2)).congr_deriv (by ring)
-
-/-- The derivative of `x ↦ sin (ξ * x)` is `ξ * cos (ξ * x)`. -/
-lemma hasDerivAt_sin_const_mul (ξ x : ℝ) :
-    HasDerivAt (fun x => Real.sin (ξ * x)) (ξ * Real.cos (ξ * x)) x :=
-  (hasDerivAt_const_mul ξ : HasDerivAt (fun y : ℝ ↦ ξ * y) ξ x).sin.congr_deriv (by ring)
-
-/-- The derivative of `x ↦ ξ * cos (ξ * x)` is `-ξ ^ 2 * sin (ξ * x)`. -/
-lemma hasDerivAt_mul_cos_const_mul (ξ x : ℝ) :
-    HasDerivAt (fun x => ξ * Real.cos (ξ * x)) (-ξ ^ 2 * Real.sin (ξ * x)) x :=
-  ((hasDerivAt_const_mul ξ : HasDerivAt (fun y : ℝ ↦ ξ * y) ξ x).cos.const_mul ξ).congr_deriv
-    (by ring)
-
-/-- The derivative of `x ↦ -ξ ^ 2 * sin (ξ * x)` is `-ξ ^ 3 * cos (ξ * x)`. -/
-lemma hasDerivAt_neg_sq_mul_sin_const_mul (ξ x : ℝ) :
-    HasDerivAt (fun x => -ξ ^ 2 * Real.sin (ξ * x)) (-ξ ^ 3 * Real.cos (ξ * x)) x :=
-  ((hasDerivAt_const_mul ξ : HasDerivAt (fun y : ℝ ↦ ξ * y) ξ x).sin.const_mul
-    (-ξ ^ 2)).congr_deriv (by ring)
-
-/-- The sup bounds for the `cos(ξ·)` derivative chain, bundled: `C1 = |ξ|`, `C2 = ξ²`,
-`C3 = |ξ|³`. -/
-lemma abs_cos_derivative_chain_le (ξ : ℝ) :
-    (∀ y : ℝ, |(-ξ) * Real.sin (ξ * y)| ≤ |ξ|) ∧
-    (∀ y : ℝ, |(-ξ ^ 2) * Real.cos (ξ * y)| ≤ ξ ^ 2) ∧
-    (∀ y : ℝ, |ξ ^ 3 * Real.sin (ξ * y)| ≤ |ξ| ^ 3) := by
-  refine ⟨fun y => ?_, fun y => ?_, fun y => ?_⟩
-  · rw [abs_mul]; simpa using mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _) (abs_nonneg ξ)
-  · rw [abs_mul, abs_neg, abs_of_nonneg (sq_nonneg ξ)]
-    exact (mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (sq_nonneg ξ)).trans_eq (mul_one _)
-  · rw [abs_mul, abs_pow]
-    exact (mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _) (by positivity)).trans_eq (mul_one _)
-
-/-- The sup bounds for the `sin(ξ·)` derivative chain, bundled: same constants as
-`abs_cos_derivative_chain_le`. -/
-lemma abs_sin_derivative_chain_le (ξ : ℝ) :
-    (∀ y : ℝ, |ξ * Real.cos (ξ * y)| ≤ |ξ|) ∧
-    (∀ y : ℝ, |(-ξ ^ 2) * Real.sin (ξ * y)| ≤ ξ ^ 2) ∧
-    (∀ y : ℝ, |(-ξ ^ 3) * Real.cos (ξ * y)| ≤ |ξ| ^ 3) := by
-  refine ⟨fun y => ?_, fun y => ?_, fun y => ?_⟩
-  · rw [abs_mul]; simpa using mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (abs_nonneg ξ)
-  · rw [abs_mul, abs_neg, abs_of_nonneg (sq_nonneg ξ)]
-    exact (mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _) (sq_nonneg ξ)).trans_eq (mul_one _)
-  · rw [abs_mul, abs_neg, abs_pow]
-    exact (mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (by positivity)).trans_eq (mul_one _)
-
-/-! ### Localizing the fundamental theorem of calculus to `[0, T]`
-
-The pairing identity is only known on `[0, T]`; to differentiate a Volterra
-primitive from the right at a point `x ∈ [0, T)` it suffices that the
-integrand be continuous *near `x` within `[0, T]`* — `HasDerivWithinAt` only
-sees the germ of the function within the target set, so continuity on `[0,
-T]` already supplies everything `integral_hasDerivWithinAt_right` needs at
-the one-sided filters `Ici x` / `Ioi x`. -/
-
-/-- The primitive `u ↦ ∫ r in 0..u, h r` of a function continuous on `[0, T]` has right derivative
-`h x` at each `x ∈ [0, T)`. -/
-lemma hasDerivWithinAt_Ici_of_continuousOn {h : ℝ → ℝ} {x T : ℝ}
-    (hcont : ContinuousOn h (Set.Icc 0 T)) (hx0 : 0 ≤ x) (hxT : x < T) :
-    HasDerivWithinAt (fun u => ∫ r in (0 : ℝ)..u, h r) (h x) (Set.Ici x) x := by
-  have hmemx : x ∈ Set.Icc (0 : ℝ) T := ⟨hx0, hxT.le⟩
-  have hmem : Set.Icc (0 : ℝ) T ∈ nhdsWithin x (Set.Ioi x) :=
-    Icc_mem_nhdsGT_of_mem ⟨hx0, hxT⟩
-  have hmeas : StronglyMeasurableAtFilter h (nhdsWithin x (Set.Ioi x)) :=
-    ⟨Set.Icc 0 T, hmem, hcont.aestronglyMeasurable measurableSet_Icc⟩
-  have hb : ContinuousWithinAt h (Set.Ioi x) x := by
-    have h1 : ContinuousWithinAt h (Set.Icc 0 T) x := hcont x hmemx
-    have h2 : ContinuousWithinAt h (Set.Ioi x ∩ Set.Icc 0 T) x :=
-      h1.mono Set.inter_subset_right
-    exact (continuousWithinAt_inter' hmem).mp h2
-  have hintg : IntervalIntegrable h volume 0 x :=
-    ContinuousOn.intervalIntegrable_of_Icc hx0 (hcont.mono (Set.Icc_subset_Icc_right hxT.le))
-  exact intervalIntegral.integral_hasDerivWithinAt_right hintg hmeas hb
-
-/-- A function equal to its own Volterra primitive on `[0, T]` is right-differentiable there,
-with derivative the (continuous) generator value: combines
-`hasDerivWithinAt_Ici_of_continuousOn` (the primitive's own derivative) with the
-`=ᶠ[𝓝[Ici x] x]` transfer from the primitive identity — the shared step behind both
-`hCderiv` and `hSderiv` in `hasDerivWithinAt_cosPairing_sinPairing`. -/
-lemma hasDerivWithinAt_of_volterra_primitive {g h : ℝ → ℝ} {x T : ℝ}
-    (hcont : ContinuousOn h (Set.Icc 0 T)) (hx0 : 0 ≤ x) (hxT : x < T)
-    (hprim : ∀ s ∈ Set.Icc (0 : ℝ) T, g s = g 0 + ∫ r in (0 : ℝ)..s, h r) :
-    HasDerivWithinAt g (h x) (Set.Ici x) x := by
-  have hderiv0 : HasDerivWithinAt (fun u => ∫ r in (0 : ℝ)..u, h r) (h x) (Set.Ici x) x :=
-    hasDerivWithinAt_Ici_of_continuousOn hcont hx0 hxT
-  have heq : g =ᶠ[nhdsWithin x (Set.Ici x)] (fun s => g 0 + ∫ r in (0 : ℝ)..s, h r) :=
-    Filter.eventually_of_mem (Icc_mem_nhdsGE_of_mem ⟨hx0, hxT⟩) hprim
-  exact (hderiv0.const_add (g 0)).congr_of_eventuallyEq_of_mem heq (le_refl x)
-
-/-- An admissible pairing is the Volterra primitive of its generator value, once the
-generator is recognized as a named function `h`: the shared `pairing_increment` + generator
-rewrite step behind both `hCprim` and `hSprim` in `hasDerivWithinAt_cosPairing_sinPairing`. -/
-private lemma pairing_volterra_primitive {b v T : ℝ} {μ : ℝ → Measure ℝ}
-    (hμ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T μ) (hT : 0 < T)
-    {g g' g'' g''' : ℝ → ℝ} {C1 C2 C3 : ℝ}
-    (h1 : ∀ x, HasDerivAt g (g' x) x) (h2 : ∀ x, HasDerivAt g' (g'' x) x)
-    (h3 : ∀ x, HasDerivAt g'' (g''' x) x)
-    (hb1 : ∀ x, |g' x| ≤ C1) (hb2 : ∀ x, |g'' x| ≤ C2)
-    (hb3 : ∀ x, |g''' x| ≤ C3) (h : ℝ → ℝ)
-    (hheq : ∀ r, h r = b * ∫ y, g' y ∂(μ r) + v / 2 * ∫ y, g'' y ∂(μ r)) :
-    ∀ s ∈ Set.Icc (0 : ℝ) T,
-      (∫ y, g y ∂(μ s)) = (∫ y, g y ∂(μ 0)) + ∫ r in (0 : ℝ)..s, h r := by
+/-- **The characteristic function of a constant-coefficient flow.** If `ρ` solves the weak forward
+equation with constant drift `b` and constant variance `v` on `[0, T]`, then
+`φ_s(ξ) = φ_0(ξ) exp((ibξ - vξ²/2) s)` for `s ∈ (0, T]`. The sign of `v` is free. -/
+theorem IsWeakForwardFlow.charFun_eq {b v T : ℝ} {ρ : ℝ → Measure ℝ}
+    (hρ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ) (ξ : ℝ) :
+    ∀ s ∈ Set.Ioc (0 : ℝ) T, charFun (ρ s) ξ
+      = charFun (ρ 0) ξ * Complex.exp ((b * ξ * I - v * ξ ^ 2 / 2) * s) := by
   intro s hs
-  have hinc := pairing_increment hμ h1 h2 h3 hb1 hb2 hb3 (Set.left_mem_Icc.mpr hT.le) hs
-  have hcongr : (∫ r in (0 : ℝ)..s,
-      (b * ∫ y, g' y ∂(μ r) + v / 2 * ∫ y, g'' y ∂(μ r))) = ∫ r in (0 : ℝ)..s, h r :=
-    intervalIntegral.integral_congr fun r _ => (hheq r).symm
-  rw [hcongr] at hinc
-  linarith [hinc]
-
-/-! ### The Volterra system at a fixed frequency -/
-
-/-- For a flow obeying the weak forward equation with constant coefficients,
-the pairings against `cos(ξ·)` and `sin(ξ·)` are right-differentiable on `[0,
-T)`, with derivatives given by the generator applied to the paired
-trigonometric test. -/
-private lemma hasDerivWithinAt_cosPairing_sinPairing {b v T : ℝ} {μ : ℝ → Measure ℝ}
-    (hμ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T μ) (ξ x : ℝ) (hx0 : 0 ≤ x)
-    (hxT : x < T) :
-    HasDerivWithinAt (fun s => ∫ y, Real.cos (ξ * y) ∂(μ s))
-      (-b * ξ * (∫ y, Real.sin (ξ * y) ∂(μ x)) - v / 2 * ξ ^ 2 * (∫ y, Real.cos (ξ * y) ∂(μ x)))
-      (Set.Ici x) x ∧
-    HasDerivWithinAt (fun s => ∫ y, Real.sin (ξ * y) ∂(μ s))
-      (b * ξ * (∫ y, Real.cos (ξ * y) ∂(μ x)) - v / 2 * ξ ^ 2 * (∫ y, Real.sin (ξ * y) ∂(μ x)))
-      (Set.Ici x) x := by
-  have hT : 0 < T := hx0.trans_lt hxT
-  obtain ⟨hb1, hb2, hb3⟩ := abs_cos_derivative_chain_le ξ
-  obtain ⟨hb1', hb2', hb3'⟩ := abs_sin_derivative_chain_le ξ
-  have hCcont : ContinuousOn (fun s => ∫ y, Real.cos (ξ * y) ∂(μ s)) (Set.Icc 0 T) :=
-    continuousOn_Icc_of_abs_sub_le_mul_abs_sub fun s₀ s hs₀ hs =>
-      abs_pairing_lipschitz hμ (hasDerivAt_cos_const_mul ξ) (hasDerivAt_neg_mul_sin_const_mul ξ)
-        (hasDerivAt_neg_sq_mul_cos_const_mul ξ) hb1 hb2 hb3 hs₀ hs
-  have hScont : ContinuousOn (fun s => ∫ y, Real.sin (ξ * y) ∂(μ s)) (Set.Icc 0 T) :=
-    continuousOn_Icc_of_abs_sub_le_mul_abs_sub fun s₀ s hs₀ hs =>
-      abs_pairing_lipschitz hμ (hasDerivAt_sin_const_mul ξ) (hasDerivAt_mul_cos_const_mul ξ)
-        (hasDerivAt_neg_sq_mul_sin_const_mul ξ) hb1' hb2' hb3' hs₀ hs
-  set h : ℝ → ℝ := fun r => -b * ξ * (∫ y, Real.sin (ξ * y) ∂(μ r))
-      - v / 2 * ξ ^ 2 * (∫ y, Real.cos (ξ * y) ∂(μ r)) with hhdef
-  set k : ℝ → ℝ := fun r => b * ξ * (∫ y, Real.cos (ξ * y) ∂(μ r))
-      - v / 2 * ξ ^ 2 * (∫ y, Real.sin (ξ * y) ∂(μ r)) with hkdef
-  have hhcont : ContinuousOn h (Set.Icc 0 T) := by
-    rw [hhdef]; exact (continuousOn_const.mul hScont).sub (continuousOn_const.mul hCcont)
-  have hkcont : ContinuousOn k (Set.Icc 0 T) := by
-    rw [hkdef]; exact (continuousOn_const.mul hCcont).sub (continuousOn_const.mul hScont)
-  have hCprim : ∀ s ∈ Set.Icc (0 : ℝ) T,
-      (∫ y, Real.cos (ξ * y) ∂(μ s)) = (∫ y, Real.cos (ξ * y) ∂(μ 0)) + ∫ r in (0 : ℝ)..s, h r :=
-    pairing_volterra_primitive hμ hT (hasDerivAt_cos_const_mul ξ)
-      (hasDerivAt_neg_mul_sin_const_mul ξ)
-      (hasDerivAt_neg_sq_mul_cos_const_mul ξ) hb1 hb2 hb3 h fun r => by
-        simp only [hhdef, integral_const_mul]; ring
-  have hSprim : ∀ s ∈ Set.Icc (0 : ℝ) T,
-      (∫ y, Real.sin (ξ * y) ∂(μ s)) = (∫ y, Real.sin (ξ * y) ∂(μ 0)) + ∫ r in (0 : ℝ)..s, k r :=
-    pairing_volterra_primitive hμ hT (hasDerivAt_sin_const_mul ξ) (hasDerivAt_mul_cos_const_mul ξ)
-      (hasDerivAt_neg_sq_mul_sin_const_mul ξ) hb1' hb2' hb3' k fun r => by
-        simp only [hkdef, integral_const_mul]; ring
-  have hCderiv : HasDerivWithinAt (fun s => ∫ y, Real.cos (ξ * y) ∂(μ s)) (h x) (Set.Ici x) x :=
-    hasDerivWithinAt_of_volterra_primitive hhcont hx0 hxT hCprim
-  have hSderiv : HasDerivWithinAt (fun s => ∫ y, Real.sin (ξ * y) ∂(μ s)) (k x) (Set.Ici x) x :=
-    hasDerivWithinAt_of_volterra_primitive hkcont hx0 hxT hSprim
-  exact ⟨hCderiv, hSderiv⟩
-
-/-- For a fixed frequency `ξ`, the pairings of `ρ` and `η` against `cos(ξ·)`
-and `sin(ξ·)` agree throughout `[0, T]`, given agreement at `0`. The pairing
-differences solve a linear Volterra system; a Lipschitz bound gives their
-continuity, the one-sided FTC gives their right derivatives, and Grönwall's
-inequality (applied to the `ℝ × ℝ`-valued pair, whose sup-norm bounds the
-derivative by `K` times itself) forces both to vanish. -/
-private lemma pairing_cos_sin_eq {b v T : ℝ} {ρ η : ℝ → Measure ℝ}
-    (hρ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ)
-    (hη : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T η)
-    (hstart : ρ 0 = η 0) (ξ : ℝ) :
-    ∀ s ∈ Set.Icc (0 : ℝ) T,
-      (∫ y, Real.cos (ξ * y) ∂(ρ s) = ∫ y, Real.cos (ξ * y) ∂(η s)) ∧
-      (∫ y, Real.sin (ξ * y) ∂(ρ s) = ∫ y, Real.sin (ξ * y) ∂(η s)) := by
-  obtain ⟨hb1, hb2, hb3⟩ := abs_cos_derivative_chain_le ξ
-  obtain ⟨hb1', hb2', hb3'⟩ := abs_sin_derivative_chain_le ξ
-  set K : ℝ := |b| * |ξ| + |v| / 2 * ξ ^ 2 with hKdef
-  set U : ℝ → ℝ := fun s => (∫ y, Real.cos (ξ * y) ∂(ρ s)) - ∫ y, Real.cos (ξ * y) ∂(η s)
-    with hUdef
-  set W : ℝ → ℝ := fun s => (∫ y, Real.sin (ξ * y) ∂(ρ s)) - ∫ y, Real.sin (ξ * y) ∂(η s)
-    with hWdef
-  have hUlip : ∀ s₀ s, s₀ ∈ Set.Icc (0 : ℝ) T → s ∈ Set.Icc (0 : ℝ) T →
-      |U s - U s₀| ≤ 2 * K * |s - s₀| := by
-    intro s₀ s hs₀ hs
-    have := diff_pairing_lipschitz hρ hη (hasDerivAt_cos_const_mul ξ)
-      (hasDerivAt_neg_mul_sin_const_mul ξ)
-      (hasDerivAt_neg_sq_mul_cos_const_mul ξ) hb1 hb2 hb3 hs₀ hs
-    simpa only [hUdef, hKdef] using this
-  have hWlip : ∀ s₀ s, s₀ ∈ Set.Icc (0 : ℝ) T → s ∈ Set.Icc (0 : ℝ) T →
-      |W s - W s₀| ≤ 2 * K * |s - s₀| := by
-    intro s₀ s hs₀ hs
-    have := diff_pairing_lipschitz hρ hη (hasDerivAt_sin_const_mul ξ)
-      (hasDerivAt_mul_cos_const_mul ξ)
-      (hasDerivAt_neg_sq_mul_sin_const_mul ξ) hb1' hb2' hb3' hs₀ hs
-    simpa only [hWdef, hKdef] using this
-  have hUcont : ContinuousOn U (Set.Icc 0 T) := continuousOn_Icc_of_abs_sub_le_mul_abs_sub hUlip
-  have hWcont : ContinuousOn W (Set.Icc 0 T) := continuousOn_Icc_of_abs_sub_le_mul_abs_sub hWlip
-  set F : ℝ → ℝ × ℝ := fun s => (U s, W s) with hFdef
-  set F' : ℝ → ℝ × ℝ := fun x => (-b * ξ * W x - v / 2 * ξ ^ 2 * U x,
-      b * ξ * U x - v / 2 * ξ ^ 2 * W x) with hF'def
-  have hFcont : ContinuousOn F (Set.Icc 0 T) := hUcont.prodMk hWcont
-  have hFderiv : ∀ x ∈ Set.Ico (0 : ℝ) T, HasDerivWithinAt F (F' x) (Set.Ici x) x := by
-    intro x hx
-    obtain ⟨hx0, hxT⟩ := hx
-    obtain ⟨hCρ, hSρ⟩ := hasDerivWithinAt_cosPairing_sinPairing hρ ξ x hx0 hxT
-    obtain ⟨hCη, hSη⟩ := hasDerivWithinAt_cosPairing_sinPairing hη ξ x hx0 hxT
-    have hU' : HasDerivWithinAt U (-b * ξ * W x - v / 2 * ξ ^ 2 * U x) (Set.Ici x) x := by
-      refine (hCρ.sub hCη).congr_deriv ?_
-      simp only [hUdef, hWdef]
-      ring
-    have hW' : HasDerivWithinAt W (b * ξ * U x - v / 2 * ξ ^ 2 * W x) (Set.Ici x) x := by
-      refine (hSρ.sub hSη).congr_deriv ?_
-      simp only [hUdef, hWdef]
-      ring
-    exact hU'.prodMk hW'
-  have hF0 : F 0 = 0 := by
-    have hU0 : U 0 = 0 := by simp only [hUdef, hstart, sub_self]
-    have hW0 : W 0 = 0 := by simp only [hWdef, hstart, sub_self]
-    simp [hFdef, hU0, hW0]
-  have hFbound : ∀ x ∈ Set.Ico (0 : ℝ) T, ‖F' x‖ ≤ K * ‖F x‖ := by
-    intro x _
-    rw [hF'def, hFdef, Prod.norm_mk, Prod.norm_mk]
-    apply max_le
-    · have heq : (-b * ξ * W x - v / 2 * ξ ^ 2 * U x)
-          = b * ξ * (-W x) + v / 2 * ξ ^ 2 * (-U x) := by ring
-      rw [heq]
-      have hb := abs_mul_add_mul_sq_le_mul_max b v ξ (-W x) (-U x)
-      rwa [abs_neg, abs_neg, max_comm, ← hKdef] at hb
-    · have heq : (b * ξ * U x - v / 2 * ξ ^ 2 * W x) = b * ξ * U x + v / 2 * ξ ^ 2 * (-W x) := by
-        ring
-      rw [heq]
-      have hb := abs_mul_add_mul_sq_le_mul_max b v ξ (U x) (-W x)
-      rwa [abs_neg, ← hKdef] at hb
-  have hFzero := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right hFcont hFderiv hF0 hFbound
-  intro s hs
-  have hz := hFzero s hs
-  rw [hFdef] at hz
-  have hUz : U s = 0 := by have := congrArg Prod.fst hz; simpa using this
-  have hWz : W s = 0 := by have := congrArg Prod.snd hz; simpa using this
-  refine ⟨?_, ?_⟩
-  · have := hUz; rw [hUdef] at this; linarith [this]
-  · have := hWz; rw [hWdef] at this; linarith [this]
-
-/-- The characteristic function of a probability measure, split into its real/imaginary
-`cos`/`sin` pairings: the shared computation behind both sides of `weakForwardUniqueConst`'s
-`charFun` comparison (applied once to `ρ s`, once to `η s`). -/
-lemma charFun_eq_cos_add_sin_mul_I {μ : Measure ℝ} [IsProbabilityMeasure μ] (ξ : ℝ) :
-    charFun μ ξ = ((∫ x, Real.cos (ξ * x) ∂μ : ℝ) : ℂ)
-      + ((∫ x, Real.sin (ξ * x) ∂μ : ℝ) : ℂ) * Complex.I := by
-  have hexp : ∀ x : ℝ, Complex.exp ((ξ : ℂ) * (x : ℂ) * Complex.I)
-      = (Real.cos (ξ * x) : ℂ) + (Real.sin (ξ * x) : ℂ) * Complex.I := by
-    intro x
-    rw [show ((ξ : ℂ) * (x : ℂ)) = ((ξ * x : ℝ) : ℂ) by push_cast; ring]
-    rw [Complex.exp_mul_I, Complex.ofReal_cos, Complex.ofReal_sin]
-  have hint : ∀ g : ℝ → ℝ, Continuous g → (∀ x, |g x| ≤ 1) →
-      Integrable (fun x => (g x : ℂ)) μ := fun g hgc hg =>
-    Integrable.mono' (integrable_const (1 : ℝ))
-      (Complex.continuous_ofReal.comp hgc).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun x => by
-        simp only [Complex.norm_real, Real.norm_eq_abs]; exact hg x)
-  rw [charFun_apply_real]
-  simp_rw [hexp]
-  rw [integral_add (hint _ (by fun_prop) fun x => Real.abs_cos_le_one (ξ * x))
-    ((hint _ (by fun_prop) fun x => Real.abs_sin_le_one (ξ * x)).mul_const Complex.I),
-    integral_mul_const, integral_complex_ofReal, integral_complex_ofReal]
+  set c : ℂ := b * ξ * I - v * ξ ^ 2 / 2
+  set φ : ℝ → ℂ := fun r ↦ charFun (ρ r) ξ
+  have hT : 0 ≤ T := hs.1.le.trans hs.2
+  have hprim : ∀ r ∈ Set.Icc 0 T, φ r = ODE.picard (fun _ y ↦ c * y) 0 (φ 0) φ r := by
+    intro r hr
+    rcases hr.1.eq_or_lt with rfl | h0
+    · simp
+    · exact (hρ.charFun_volterra ξ ⟨h0, hr.2⟩).1
+  have hcont : ContinuousOn φ (Set.Icc 0 T) := by
+    have h := intervalIntegral.continuousOn_primitive_interval'
+      (hρ.charFun_volterra ξ ⟨hs.1.trans_le hs.2, le_rfl⟩).2 Set.left_mem_uIcc
+    rw [Set.uIcc_of_le hT] at h
+    exact (continuousOn_const.add h).congr hprim
+  have hderiv {r : ℝ} (hr : r ∈ Set.Icc 0 T) : HasDerivWithinAt φ (c * φ r) (Set.Icc 0 T) r :=
+    (ODE.hasDerivWithinAt_picard_Icc (f := fun _ y ↦ c * y) (u := Set.univ)
+      (Set.left_mem_Icc.2 hT) (by fun_prop) hcont (fun _ _ ↦ Set.mem_univ _) (φ 0) hr).congr
+      hprim (hprim r hr)
+  have hexp (r : ℝ) :
+      HasDerivAt (fun r : ℝ ↦ Complex.exp (-c * r)) (Complex.exp (-c * r) * -c) r := by
+    simpa using ((Complex.ofRealCLM.hasDerivAt (x := r)).const_mul (-c)).cexp
+  have hconst := constant_of_has_deriv_right_zero (f := fun r ↦ φ r * Complex.exp (-c * r))
+    (hcont.mul (by fun_prop)) (fun r hr ↦ by
+      refine (((hderiv (Set.Ico_subset_Icc_self hr)).mono_of_mem_nhdsWithin
+        (Icc_mem_nhdsGE_of_mem hr)).mul (hexp r).hasDerivWithinAt).congr_deriv ?_
+      ring) s (Set.Ioc_subset_Icc_self hs)
+  simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, mul_one] at hconst
+  change φ s = φ 0 * _
+  rw [← hconst, mul_assoc, ← Complex.exp_add]
+  simp
 
 /-- **Weak uniqueness for the constant-coefficient forward equation.** Two flows solving
 `IsWeakForwardFlow` with the same constant coefficients (`afn ≡ b`, `bfn ≡ v`) and the same
@@ -531,9 +219,254 @@ theorem weakForwardUniqueConst {ρ η : ℝ → Measure ℝ} {b v T : ℝ}
   intro s hs
   have := hρ.1 s
   have := hη.1 s
-  have hsIcc : s ∈ Set.Icc (0 : ℝ) T := ⟨hs.1.le, hs.2⟩
-  refine Measure.ext_of_charFun (funext fun ξ => ?_)
-  obtain ⟨hc, hsi⟩ := pairing_cos_sin_eq hρ hη hstart ξ s hsIcc
-  rw [charFun_eq_cos_add_sin_mul_I, charFun_eq_cos_add_sin_mul_I, hc, hsi]
+  refine Measure.ext_of_charFun (funext fun ξ ↦ ?_)
+  rw [hρ.charFun_eq ξ s hs, hη.charFun_eq ξ s hs, hstart]
+
+/-- **A constant-coefficient weak forward flow is the initial law convolved with a Gaussian**:
+`ρ_s = ρ_0 ∗ N(bs, vs)` for `s ∈ (0, T]`. No moment of `ρ_0` is assumed. -/
+theorem IsWeakForwardFlow.eq_conv_gaussianReal {b v T : ℝ} (hv : 0 ≤ v) {ρ : ℝ → Measure ℝ}
+    (hρ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ) :
+    ∀ s ∈ Set.Ioc (0 : ℝ) T, ρ s = ρ 0 ∗ gaussianReal (b * s) (v * s).toNNReal := by
+  intro s hs
+  have := hρ.1
+  refine Measure.ext_of_charFun (funext fun ξ ↦ ?_)
+  rw [hρ.charFun_eq ξ s hs, charFun_conv, charFun_gaussianReal,
+    Real.coe_toNNReal _ (mul_nonneg hv hs.1.le)]
+  congr 2
+  push_cast
+  ring
+
+/-! ### The Gaussian convolution is a flow
+
+`ρ_0 ∗ N(bs, vs)` is the law of `x + bs + √v √s z` under `ρ_0 ⊗ N(0, 1)`. Its pairing with a test
+function is differentiable in `s > 0`, and Gaussian integration by parts turns the factor
+`√v z / (2√s)` from the chain rule into the second-order term. -/
+
+section Convolution
+
+variable {μ : Measure ℝ} {b v : ℝ}
+
+/-- The point reached at time `s` from `p.1` with the normal draw `p.2`. -/
+private noncomputable def endpoint (b v s : ℝ) (p : ℝ × ℝ) : ℝ := p.1 + (b * s + √v * √s * p.2)
+
+private lemma continuous_endpoint (b v : ℝ) :
+    Continuous fun q : ℝ × ℝ × ℝ ↦ endpoint b v q.1 q.2 := by
+  unfold endpoint; fun_prop
+
+private lemma gaussianReal_eq_map (hv : 0 ≤ v) {s : ℝ} (hs : 0 ≤ s) :
+    gaussianReal (b * s) (v * s).toNNReal
+      = (gaussianReal 0 1).map fun z ↦ b * s + √v * √s * z := by
+  refine Eq.trans ?_ (hasLaw_const_add_mul_of_stdNormal HasLaw.id (b * s) (√v * √s)).map_eq.symm
+  congr 1
+  refine NNReal.eq ((Real.coe_toNNReal _ (mul_nonneg hv hs)).trans ?_)
+  change v * s = (√v * √s) ^ 2
+  rw [mul_pow, Real.sq_sqrt hv, Real.sq_sqrt hs]
+
+private lemma integral_conv_eq [SFinite μ] (hv : 0 ≤ v) {s : ℝ} (hs : 0 ≤ s) {g : ℝ → ℝ}
+    (hg : Continuous g) :
+    ∫ y, g y ∂(μ ∗ gaussianReal (b * s) (v * s).toNNReal)
+      = ∫ p, g (endpoint b v s p) ∂(μ.prod (gaussianReal 0 1)) := by
+  have hm : Measurable fun z ↦ b * s + √v * √s * z := by fun_prop
+  have h := Measure.map_prod_map μ (gaussianReal 0 1) measurable_id hm
+  rw [Measure.map_id] at h
+  rw [gaussianReal_eq_map hv hs, Measure.conv, h, Measure.map_map (by fun_prop) (by fun_prop),
+    integral_map (by fun_prop) hg.aestronglyMeasurable]
+  rfl
+
+variable [IsProbabilityMeasure μ]
+
+private lemma integrable_linear_growth (hμ : Integrable id μ) (c₀ c₁ c₂ : ℝ) :
+    Integrable (fun p : ℝ × ℝ ↦ c₀ + c₁ * |p.1| + c₂ * |p.2|) (μ.prod (gaussianReal 0 1)) := by
+  have hz : Integrable (fun z : ℝ ↦ z) (gaussianReal 0 1) :=
+    (memLp_id_gaussianReal 1).integrable le_rfl
+  exact ((integrable_const c₀).add ((hμ.comp_fst _).abs.const_mul c₁)).add
+    ((hz.comp_snd μ).abs.const_mul c₂)
+
+/-- A test function with derivative bounded by `C` grows at most linearly along the endpoints,
+uniformly for times in `[0, S]`. -/
+private lemma abs_comp_endpoint_le {g g' : ℝ → ℝ} {C : ℝ} (h1 : ∀ x, HasDerivAt g (g' x) x)
+    (hb1 : ∀ x, |g' x| ≤ C) {s S : ℝ} (hs : s ∈ Set.Icc 0 S) (p : ℝ × ℝ) :
+    |g (endpoint b v s p)| ≤ |g 0| + C * (|b| * S) + C * |p.1| + C * (√v * √S) * |p.2| := by
+  have hC : 0 ≤ C := (abs_nonneg _).trans (hb1 0)
+  have hlip := convex_univ.norm_image_sub_le_of_norm_hasDerivWithin_le
+    (fun x _ ↦ (h1 x).hasDerivWithinAt) (fun x _ ↦ hb1 x) (Set.mem_univ 0)
+    (Set.mem_univ (endpoint b v s p))
+  have he : |endpoint b v s p| ≤ |p.1| + (|b| * S + √v * √S * |p.2|) := by
+    refine (abs_add_le _ _).trans (add_le_add_right ((abs_add_le _ _).trans ?_) _)
+    rw [abs_mul, abs_mul, abs_of_nonneg hs.1, abs_of_nonneg (by positivity : 0 ≤ √v * √s)]
+    gcongr <;> exact hs.2
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, sub_zero] at hlip
+  nlinarith [abs_sub_abs_le_abs_sub (g (endpoint b v s p)) (g 0),
+    mul_le_mul_of_nonneg_left he hC]
+
+private lemma continuous_integral_comp_endpoint {g : ℝ → ℝ} (hg : Continuous g) {C : ℝ}
+    (hb : ∀ x, |g x| ≤ C) :
+    Continuous fun s ↦ ∫ p, g (endpoint b v s p) ∂(μ.prod (gaussianReal 0 1)) :=
+  have hc := hg.comp (continuous_endpoint b v)
+  continuous_of_dominated (bound := fun _ ↦ C)
+    (fun s ↦ (hc.comp (Continuous.prodMk_right s)).aestronglyMeasurable)
+    (fun _ ↦ ae_of_all _ fun _ ↦ hb _) (integrable_const C)
+    (ae_of_all _ fun p ↦ hc.comp (Continuous.prodMk_left p))
+
+/-- The pairing of `ρ_0 ∗ N(bs, vs)` with a test function satisfies the forward equation in
+differential form at each `s > 0`. -/
+private lemma hasDerivAt_integral_comp_endpoint (hv : 0 ≤ v) (hμ : Integrable id μ)
+    {g g' g'' : ℝ → ℝ} {C1 C2 : ℝ} (h1 : ∀ x, HasDerivAt g (g' x) x)
+    (h2 : ∀ x, HasDerivAt g' (g'' x) x) (hg'' : Continuous g'')
+    (hb1 : ∀ x, |g' x| ≤ C1) (hb2 : ∀ x, |g'' x| ≤ C2) {s : ℝ} (hs : 0 < s) :
+    HasDerivAt (fun r ↦ ∫ p, g (endpoint b v r p) ∂(μ.prod (gaussianReal 0 1)))
+      (b * ∫ p, g' (endpoint b v s p) ∂(μ.prod (gaussianReal 0 1))
+        + v / 2 * ∫ p, g'' (endpoint b v s p) ∂(μ.prod (gaussianReal 0 1))) s := by
+  have hg : Continuous g := continuous_iff_continuousAt.2 fun x ↦ (h1 x).continuousAt
+  have hg' : Continuous g' := continuous_iff_continuousAt.2 fun x ↦ (h2 x).continuousAt
+  have hC1 : 0 ≤ C1 := (abs_nonneg _).trans (hb1 0)
+  have he (r : ℝ) : Continuous (endpoint b v r) :=
+    (continuous_endpoint b v).comp (Continuous.prodMk_right r)
+  have hz : Integrable (fun z : ℝ ↦ z) (gaussianReal 0 1) :=
+    (memLp_id_gaussianReal 1).integrable le_rfl
+  have hd {r : ℝ} (hr : 0 < r) (p : ℝ × ℝ) :
+      HasDerivAt (fun r ↦ endpoint b v r p) (b + √v / (2 * √r) * p.2) r := by
+    refine ((((hasDerivAt_id r).const_mul b).add
+      (((Real.hasDerivAt_sqrt hr.ne').const_mul √v).mul_const p.2)).const_add p.1).congr_deriv ?_
+    ring
+  have hbd (p : ℝ × ℝ) {r : ℝ} (hr : s / 2 < r) :
+      ‖g' (endpoint b v r p) * (b + √v / (2 * √r) * p.2)‖
+        ≤ C1 * |b| + 0 * |p.1| + C1 * (√v / (2 * √(s / 2))) * |p.2| := by
+    rw [Real.norm_eq_abs, abs_mul, zero_mul, add_zero, mul_assoc, ← mul_add]
+    refine mul_le_mul (hb1 _) ((abs_add_le _ _).trans (add_le_add_right ?_ _)) (abs_nonneg _) hC1
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ √v / (2 * √r))]
+    have : 0 < √(s / 2) := Real.sqrt_pos.2 (half_pos hs)
+    gcongr
+  have key := (hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := μ.prod (gaussianReal 0 1)) (Ioi_mem_nhds (half_lt_self hs))
+    (F := fun r p ↦ g (endpoint b v r p))
+    (F' := fun r p ↦ g' (endpoint b v r p) * (b + √v / (2 * √r) * p.2))
+    (bound := fun p ↦ C1 * |b| + 0 * |p.1| + C1 * (√v / (2 * √(s / 2))) * |p.2|)
+    (.of_forall fun r ↦ (hg.comp (he r)).aestronglyMeasurable)
+    ((integrable_linear_growth hμ _ _ _).mono' (hg.comp (he s)).aestronglyMeasurable
+      (ae_of_all _ (abs_comp_endpoint_le h1 hb1 ⟨hs.le, le_rfl⟩)))
+    ((hg'.comp (he s)).mul (by fun_prop)).aestronglyMeasurable
+    (ae_of_all _ fun p r hr ↦ hbd p hr) (integrable_linear_growth hμ _ _ _)
+    (ae_of_all _ fun p r hr ↦ (h1 _).comp r (hd ((half_pos hs).trans hr) p))).2
+  refine key.congr_deriv ?_
+  have hi' : Integrable (fun p ↦ g' (endpoint b v s p)) (μ.prod (gaussianReal 0 1)) :=
+    .of_bound (hg'.comp (he s)).aestronglyMeasurable C1 (ae_of_all _ fun _ ↦ hb1 _)
+  have hzi : Integrable (fun p : ℝ × ℝ ↦ p.2 * g' (endpoint b v s p))
+      (μ.prod (gaussianReal 0 1)) :=
+    (hz.comp_snd μ).mul_bdd (hg'.comp (he s)).aestronglyMeasurable (ae_of_all _ fun _ ↦ hb1 _)
+  have hi'' : Integrable (fun p ↦ g'' (endpoint b v s p)) (μ.prod (gaussianReal 0 1)) :=
+    .of_bound (hg''.comp (he s)).aestronglyMeasurable C2 (ae_of_all _ fun _ ↦ hb2 _)
+  have stein : ∫ p, p.2 * g' (endpoint b v s p) ∂(μ.prod (gaussianReal 0 1))
+      = √v * √s * ∫ p, g'' (endpoint b v s p) ∂(μ.prod (gaussianReal 0 1)) := by
+    rw [integral_prod _ hzi, integral_prod _ hi'', ← integral_const_mul]
+    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+    have hc (G : ℝ → ℝ) (hG : Continuous G) :
+        Continuous fun z ↦ G (endpoint b v s (x, z)) :=
+      hG.comp ((he s).comp (Continuous.prodMk_right x))
+    have h := integral_sub_mul_gaussianReal (m := 0) (v := 1)
+      (f := fun z ↦ g' (endpoint b v s (x, z)))
+      (f' := fun z ↦ √v * √s * g'' (endpoint b v s (x, z)))
+      (fun z ↦ ((h2 _).comp z (((hasDerivAt_const_mul (√v * √s)).const_add (b * s)).const_add
+        x)).congr_deriv (mul_comm _ _))
+      (.of_bound (hc g' hg').aestronglyMeasurable C1 (ae_of_all _ fun _ ↦ hb1 _))
+      ((Integrable.of_bound (hc g'' hg'').aestronglyMeasurable C2
+        (ae_of_all _ fun _ ↦ hb2 _)).const_mul _)
+      (by simpa only [sub_zero] using
+        hz.mul_bdd (hc g' hg').aestronglyMeasurable (ae_of_all _ fun _ ↦ hb1 _))
+    simpa only [sub_zero, NNReal.coe_one, one_mul, integral_const_mul] using h
+  have hsplit (p : ℝ × ℝ) : g' (endpoint b v s p) * (b + √v / (2 * √s) * p.2)
+      = b * g' (endpoint b v s p) + √v / (2 * √s) * (p.2 * g' (endpoint b v s p)) := by ring
+  simp only [hsplit]
+  rw [integral_add (hi'.const_mul _) (hzi.const_mul _), integral_const_mul, integral_const_mul,
+    stein]
+  have h0 : √s ≠ 0 := (Real.sqrt_pos.2 hs).ne'
+  have hcoef : √v / (2 * √s) * (√v * √s) = v / 2 := by
+    field_simp
+    exact Real.sq_sqrt hv
+  rw [← mul_assoc (√v / (2 * √s)), hcoef]
+
+end Convolution
+
+/-- **A family of probability measures with integrable initial law solves the constant-coefficient
+forward equation exactly when it is the initial law convolved with a Gaussian**: for `v ≥ 0` and
+`∫ |x| dρ_0 < ∞`, `ρ` is a weak forward flow on `[0, T]` with drift `b` and variance `v` if and only
+if `ρ_s = ρ_0 ∗ N(bs, vs)` for every `s ∈ (0, T]`. Only the direction from the convolution to the
+equation uses the first moment; `IsWeakForwardFlow.integrable_id` shows that it cannot be dropped
+when `b ≠ 0`. -/
+theorem isWeakForwardFlow_const_iff {b v T : ℝ} (hv : 0 ≤ v) {ρ : ℝ → Measure ℝ}
+    (hρ : ∀ s, IsProbabilityMeasure (ρ s)) (h0 : Integrable id (ρ 0)) :
+    IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ ↔
+      ∀ s ∈ Set.Ioc (0 : ℝ) T, ρ s = ρ 0 ∗ gaussianReal (b * s) (v * s).toNNReal := by
+  refine ⟨fun h ↦ h.eq_conv_gaussianReal hv, fun h ↦ ⟨hρ, ?_⟩⟩
+  intro g g' g'' g''' C1 C2 C3 h1 h2 h3 hb1 hb2 _ s hs
+  have hg : Continuous g := continuous_iff_continuousAt.2 fun x ↦ (h1 x).continuousAt
+  have hg' : Continuous g' := continuous_iff_continuousAt.2 fun x ↦ (h2 x).continuousAt
+  have hg'' : Continuous g'' := continuous_iff_continuousAt.2 fun x ↦ (h3 x).continuousAt
+  have hpair {G : ℝ → ℝ} (hG : Continuous G) {r : ℝ} (hr : r ∈ Set.Ioc 0 s) :
+      ∫ y, G y ∂(ρ r) = ∫ p, G (endpoint b v r p) ∂((ρ 0).prod (gaussianReal 0 1)) := by
+    rw [h r ⟨hr.1, hr.2.trans hs.2⟩, integral_conv_eq hv hr.1.le hG]
+  set W : ℝ → ℝ := fun r ↦ b * ∫ p, g' (endpoint b v r p) ∂((ρ 0).prod (gaussianReal 0 1))
+    + v / 2 * ∫ p, g'' (endpoint b v r p) ∂((ρ 0).prod (gaussianReal 0 1)) with hW
+  have hWc : Continuous W :=
+    ((continuous_integral_comp_endpoint hg' hb1).const_mul b).add
+      ((continuous_integral_comp_endpoint hg'' hb2).const_mul (v / 2))
+  have hcongr : Set.EqOn W
+      (fun r ↦ (∫ y, g' y * b ∂(ρ r)) + 1 / 2 * ∫ y, g'' y * v ∂(ρ r)) (Set.uIoc 0 s) := by
+    intro r hr
+    rw [Set.uIoc_of_le hs.1.le] at hr
+    simp only [hW, integral_mul_const, hpair hg' hr, hpair hg'' hr]
+    ring
+  have hcont : ContinuousOn
+      (fun r ↦ ∫ p, g (endpoint b v r p) ∂((ρ 0).prod (gaussianReal 0 1))) (Set.Icc 0 s) :=
+    continuousOn_of_dominated
+      (fun r _ ↦ (hg.comp ((continuous_endpoint b v).comp
+        (Continuous.prodMk_right r))).aestronglyMeasurable)
+      (fun r hr ↦ ae_of_all _ (abs_comp_endpoint_le h1 hb1 hr))
+      (integrable_linear_growth h0 _ _ _)
+      (ae_of_all _ fun p ↦ (hg.comp ((continuous_endpoint b v).comp
+        (Continuous.prodMk_left p))).continuousOn)
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hs.1.le hcont
+    (fun r hr ↦ hasDerivAt_integral_comp_endpoint hv h0 h1 h2 hg'' hb1 hb2 hr.1)
+    (hWc.intervalIntegrable 0 s)
+  have hzero : ∫ p, g (endpoint b v 0 p) ∂((ρ 0).prod (gaussianReal 0 1)) = ∫ y, g y ∂(ρ 0) := by
+    simp [endpoint, integral_fun_fst]
+  refine ⟨?_, (hWc.intervalIntegrable 0 s).congr hcongr⟩
+  rw [← intervalIntegral.integral_congr_ae (ae_of_all _ fun _ hr ↦ hcongr hr), hftc, hzero,
+    hpair hg ⟨hs.1, le_rfl⟩]
+  ring
+
+/-- **The convolution is a flow**: for a probability measure `μ` with a first moment and `v ≥ 0`,
+`s ↦ μ ∗ N(bs, vs)` solves the weak forward equation with drift `b` and variance `v` on `[0, T]`,
+and it starts from `μ`. -/
+theorem isWeakForwardFlow_conv_gaussianReal {μ : Measure ℝ} [IsProbabilityMeasure μ]
+    (hμ : Integrable id μ) (b : ℝ) {v : ℝ} (hv : 0 ≤ v) (T : ℝ) :
+    IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T
+      (fun s ↦ μ ∗ gaussianReal (b * s) (v * s).toNNReal) ∧
+    μ ∗ gaussianReal (b * 0) (v * 0).toNNReal = μ := by
+  have h : μ ∗ gaussianReal (b * 0) (v * 0).toNNReal = μ := by simp
+  exact ⟨(isWeakForwardFlow_const_iff hv (fun _ ↦ inferInstance) (by rwa [h])).2
+    fun s _ ↦ by rw [h], h⟩
+
+/-- **The first moment is necessary when the drift is not zero**: a flow on `[0, T]` with `T > 0`,
+drift `b ≠ 0` and variance `v ≥ 0` has an integrable initial law. The function `x ↦ x` is a test
+function, and if `ρ_0` had no first moment then neither would `ρ_T`; both integrals would be `0`
+by convention, and the equation would read `0 = bT`. -/
+theorem IsWeakForwardFlow.integrable_id {b v T : ℝ} (hv : 0 ≤ v) (hb : b ≠ 0) (hT : 0 < T)
+    {ρ : ℝ → Measure ℝ} (hρ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ) :
+    Integrable id (ρ 0) := by
+  have := hρ.1
+  have hTT : T ∈ Set.Ioc 0 T := ⟨hT, le_rfl⟩
+  by_contra h0
+  have hid := (hρ.const_identity (g := id) (g' := fun _ ↦ 1) (g'' := fun _ ↦ 0) (g''' := fun _ ↦ 0)
+    (C1 := 1) (C2 := 0) (C3 := 0) hasDerivAt_id (fun _ ↦ hasDerivAt_const _ _)
+    (fun _ ↦ hasDerivAt_const _ _) (by simp) (by simp) (by simp) hTT).1
+  rw [integral_undef h0] at hid
+  have hmean : ∫ y, id y ∂(ρ T) = b * T := by simpa [mul_comm] using hid
+  have hi : Integrable id (ρ T) :=
+    Integrable.of_integral_ne_zero (by rw [hmean]; exact mul_ne_zero hb hT.ne')
+  rw [hρ.eq_conv_gaussianReal hv T hTT, Measure.conv,
+    integrable_map_measure aestronglyMeasurable_id (by fun_prop)] at hi
+  obtain ⟨z, hz⟩ := hi.prod_left_ae.exists
+  exact h0 ((hz.sub (integrable_const z)).congr (ae_of_all _ fun x ↦ by simp))
 
 end MathFinLib

@@ -302,6 +302,7 @@ graph TD
   forwardMeasure["Forward measure"]:::proved
   frechetHoeffding["Fréchet–Hoeffding bounds"]:::proved
   futuresBasisConvergence["Contango, backwardation and basis convergence"]:::proved
+  garleanuPedersen["Trading on predictable returns: aim in front of the target (Gârleanu-Pedersen)"]:::proved
   gaussianQuantile["Gaussian quantile function"]:::proved
   gaussianRegression["The normal equations give the Gaussian conditional expectation"]:::proved
   gpdDomainOfAttraction["Maxima of generalized Pareto losses"]:::proved
@@ -1126,7 +1127,6 @@ graph TD
     executionTimeVaryingResilience["Optimal execution when price impact and resilience vary in time"]:::frontier
     executionWithPriceDrift["Almgren-Chriss execution when the price has a drift or carries a signal"]:::frontier
     exogenousFlowNoManipulation["With other people's order flow, no manipulation means the price is a martingale"]:::frontier
-    garleanuPedersen["Dynamic trading with predictable returns: aim in front of the target (Gârleanu-Pedersen)"]:::frontier
     glostenMilgromInsiderEquilibrium["The equilibrium with an insider in the continuous-time Glosten-Milgrom model"]:::frontier
     impactGameContinuousTime["In continuous time the impact game has an equilibrium only at one level of the transaction cost"]:::frontier
     impactGameCriticalCost["Critical transaction cost in the two-trader impact game"]:::frontier
@@ -1758,6 +1758,7 @@ graph TD
   changeOfNumeraire --> forwardMeasure
   copula --> frechetHoeffding
   fxForward --> futuresBasisConvergence
+  covariance --> garleanuPedersen
   quantile --> gaussianQuantile
   covariance --> gaussianRegression
   generalizedPareto --> gpdDomainOfAttraction
@@ -8546,6 +8547,7 @@ graph TD
 | `thm:forward-measure` Forward measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aforward-measure%22%20in%3Abody) |
 | `thm:frechet-hoeffding` Fréchet–Hoeffding bounds | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afrechet-hoeffding%22%20in%3Abody) |
 | `thm:futures-basis-convergence` Contango, backwardation and basis convergence | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afutures-basis-convergence%22%20in%3Abody) |
+| `thm:garleanu-pedersen` Trading on predictable returns: aim in front of the target (Gârleanu-Pedersen) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agarleanu-pedersen%22%20in%3Abody) |
 | `thm:gaussian-quantile` Gaussian quantile function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agaussian-quantile%22%20in%3Abody) |
 | `thm:gaussian-regression` The normal equations give the Gaussian conditional expectation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agaussian-regression%22%20in%3Abody) |
 | `thm:gpd-domain-of-attraction` Maxima of generalized Pareto losses | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agpd-domain-of-attraction%22%20in%3Abody) |
@@ -9483,7 +9485,6 @@ graph TD
 | `thm:g-expectation-stopping` Optimal stopping under a nonlinear expectation is a reflected backward equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ag-expectation-stopping%22%20in%3Abody) |
 | `thm:game-option-shortfall-hedge` Existence of shortfall-minimising hedges of game options | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agame-option-shortfall-hedge%22%20in%3Abody) |
 | `thm:garch-stationarity` When GARCH(1,1) is stationary, and how heavy its tails are | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agarch-stationarity%22%20in%3Abody) |
-| `thm:garleanu-pedersen` Dynamic trading with predictable returns: aim in front of the target (Gârleanu-Pedersen) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agarleanu-pedersen%22%20in%3Abody) |
 | `thm:gartner-ellis` The Gärtner–Ellis theorem on the line | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agartner-ellis%22%20in%3Abody) |
 | `thm:gaussian-mixture-projection-test` Projection test against a mixture of Gaussians | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agaussian-mixture-projection-test%22%20in%3Abody) |
 | `thm:gaussian-volatility-exponential-moments` Exponential moments of the log price under superlinear Gaussian volatility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agaussian-volatility-exponential-moments%22%20in%3Abody) |

@@ -7889,7 +7889,7 @@ attribute [blueprint "thm:obizhaeva-wang-grid"
   MathFinLib.Propagator.existsUnique_owSchedule_isMinOn_impactCost
 
 attribute [blueprint "thm:garleanu-pedersen"
-  (title := "Dynamic trading with predictable returns: aim in front of the target")
+  (title := "Trading on predictable returns: aim in front of the target (Gârleanu-Pedersen)")
   (statement := /-- Let excess returns be $Bf_t + u_{t+1}$ with noise covariance $\Sigma$ positive
   definite and factors $f_{t+1} - f_t = -\Phi f_t + \varepsilon_{t+1}$ with $(I - \Phi)^n \to 0$.
   Given $x_{-1}$ and $f_0$, maximise $E\sum_{t\ge0}[(1-\rho)^{t+1}(x_t\cdot r_{t+1} -

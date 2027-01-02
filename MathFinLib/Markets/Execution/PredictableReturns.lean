@@ -743,13 +743,18 @@ private lemma gain_sub_gain (x : ℕ → Ω → ι → ℝ) (t : ℕ) (ω : Ω) 
     hc (m.previous (m.aimPosition ε) t ω) (m.previous x t ω)] at *
   linear_combination (1 - m.ρ) ^ t * hmarg
 
-omit [DecidableEq ι] [DecidableEq κ] in
-/-- A position known at date `t` is uncorrelated with a linear combination of shocks whose
-conditional mean is zero. -/
-private lemma integral_dotProduct_mulVec_eq_zero {n : Type*} [Fintype n] {t : ℕ}
-    {d : Ω → ι → ℝ} {e : Ω → n → ℝ} (A : Matrix ι n ℝ) (hdm : Measurable[ℱ t] d)
-    (hd : ∀ i, MemLp (fun ω ↦ d ω i) 2 P) (he : ∀ j, MemLp (fun ω ↦ e ω j) 2 P)
-    (h0 : ∀ j, P[fun ω ↦ e ω j | ℱ t] =ᵐ[P] 0) : ∫ ω, d ω ⬝ᵥ (A *ᵥ e ω) ∂P = 0 := by
+omit [DecidableEq ι] in
+/-- The difference of two admissible positions is uncorrelated with a linear combination of shocks
+whose conditional mean is zero. -/
+private lemma IsAdmissible.integral_sub_dotProduct_mulVec_eq_zero {y : ℕ → Ω → ι → ℝ}
+    (hx : m.IsAdmissible P ℱ x) (hy : m.IsAdmissible P ℱ y) {n : Type*} [Fintype n] {t : ℕ}
+    {e : Ω → n → ℝ} (A : Matrix ι n ℝ) (he : ∀ j, MemLp (fun ω ↦ e ω j) 2 P)
+    (h0 : ∀ j, P[fun ω ↦ e ω j | ℱ t] =ᵐ[P] 0) :
+    ∫ ω, (x t ω - y t ω) ⬝ᵥ (A *ᵥ e ω) ∂P = 0 := by
+  set d : Ω → ι → ℝ := fun ω ↦ x t ω - y t ω
+  have hdm : Measurable[ℱ t] d := (hx.adapted t).sub (hy.adapted t)
+  have hd (i : ι) : MemLp (fun ω ↦ d ω i) 2 P :=
+    ((hx.discountedL2 i).1 t).sub ((hy.discountedL2 i).1 t)
   have hz (i : ι) (j : n) : ∫ ω, d ω i * e ω j ∂P = 0 := by
     rw [← integral_mul_condExp_of_integrable (W := fun ω ↦ d ω i) (ℱ.le t)
       ((he j).integrable one_le_two)
@@ -759,6 +764,7 @@ private lemma integral_dotProduct_mulVec_eq_zero {n : Type*} [Fintype n] {t : �
     simp [hω]
   have hi (i : ι) (j : n) : Integrable (fun ω ↦ d ω i * (A i j * e ω j)) P :=
     (hd i).integrable_mul ((he j).const_mul _)
+  change ∫ ω, d ω ⬝ᵥ (A *ᵥ e ω) ∂P = 0
   simp only [dotProduct, mulVec, mul_sum]
   rw [integral_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hi i j]
   refine sum_eq_zero fun i _ ↦ ?_
@@ -800,11 +806,9 @@ theorem IsShocks.objective_sub_objective (h : m.IsShocks P ℱ u ε) (hx : m.IsA
       (DiscountedL2.mulVec hb W h.discountedL2_factorShock i)).1 t
   have hZ0 (t : ℕ) : ∫ ω, (x t ω - m.aimPosition ε t ω) ⬝ᵥ
       (u (t + 1) ω + W *ᵥ ε (t + 1) ω) ∂P = 0 := by
-    have hdm : Measurable[ℱ t] fun ω ↦ x t ω - m.aimPosition ε t ω :=
-      (hx.adapted t).sub (hopt.adapted t)
-    have h1 := integral_dotProduct_mulVec_eq_zero (1 : Matrix ι ι ℝ) hdm (fun i ↦ (hd i).1 t)
+    have h1 := hx.integral_sub_dotProduct_mulVec_eq_zero hopt (1 : Matrix ι ι ℝ)
       (h.memLp_noise t) (h.condExp_noise t)
-    have h2 := integral_dotProduct_mulVec_eq_zero W hdm (fun i ↦ (hd i).1 t)
+    have h2 := hx.integral_sub_dotProduct_mulVec_eq_zero hopt W
       (h.memLp_factorShock t) (h.condExp_factorShock t)
     simp only [one_mulVec] at h1
     simp only [dotProduct_add]

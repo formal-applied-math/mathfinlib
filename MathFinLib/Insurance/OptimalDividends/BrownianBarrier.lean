@@ -891,8 +891,8 @@ end Strategy
 open ReflectedProcess Skorokhod
 
 variable (M) in
-/-- The least nondecreasing payments that keep the surplus at or below the barrier,
-`sup_{s ≤ t} (x + μs + σW_s - b*)⁺`. -/
+/-- On a continuous path, the least nondecreasing payments that keep the surplus at or below the
+barrier, `sup_{s ≤ t} (x + μs + σW_s - b*)⁺`. -/
 noncomputable def excess (x : ℝ) (W : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   runMax (fun s ↦ M.barrier - M.freeSurplus x (W · ω) s) t
 

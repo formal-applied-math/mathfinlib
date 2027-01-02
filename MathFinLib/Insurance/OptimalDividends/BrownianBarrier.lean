@@ -41,7 +41,8 @@ besides the surplus. No completeness or right-continuity is asked of it.
 ## Main definitions
 
 * `BrownianDividendModel.excess`: the least payments that keep the surplus at or below the barrier.
-* `BrownianDividendModel.emptyTime`: the first time the surplus after these payments is `0`.
+* `BrownianDividendModel.emptyTime`: the first time the surplus after these payments is at
+  most `0`.
 * `BrownianDividendModel.barrierStrategy`: pay the excess until that time.
 * `BrownianDividendModel.Strategy.account`: the dividends up to a date, reinvested at the discount
   rate.
@@ -896,7 +897,8 @@ noncomputable def excess (x : ℝ) (W : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (�
   runMax (fun s ↦ M.barrier - M.freeSurplus x (W · ω) s) t
 
 variable (M) in
-/-- The first time at which the surplus after the payments `excess` is `0`. -/
+/-- The first time at which the surplus after the payments `excess` is at most `0`. It is `0` then,
+if `x ≥ 0` and the path is continuous and starts at `0`. -/
 noncomputable def emptyTime (x : ℝ) (W : ℝ≥0 → Ω → ℝ) : Ω → WithTop ℝ≥0 :=
   hittingAfter (fun t ω ↦ M.freeSurplus x (W · ω) t - M.excess x W t ω) (Iic 0) 0
 
@@ -1062,7 +1064,8 @@ lemma barrierStrategy_pay (t : ℝ≥0) (ω : Ω) : (barrierStrategy (M := M) hx
     = stoppedProcess (M.excess x W) (M.emptyTime x W) t ω :=
   barrierPay_apply (hWc ω) t
 
-/-- Until the surplus is `0`, the barrier strategy keeps it between `0` and the barrier. -/
+/-- Until the surplus is `0`, the barrier strategy keeps it between `0` and the barrier, on every
+path that starts at `0`. Almost every path of a Brownian motion does. -/
 theorem surplus_barrierStrategy_mem_Icc {t : ℝ≥0} {ω : Ω} (h0 : W 0 ω = 0)
     (ht : t ≤ M.emptyTime x W ω) :
     (barrierStrategy (M := M) hx hWa hWc).surplus t ω ∈ Icc 0 M.barrier := by

@@ -19,7 +19,7 @@ How much should be paid out today, and what is the company worth to its owners?
 **The answer.** Keep `100 · (log 4)/3`, about 46.2 million, and pay out the rest, about 53.8
 million, today. From then on pay exactly what keeps the capital at or below 46.2 million. The
 company is then worth `100 · (3/2 - (log 4)/3)`, about 103.8 million. No policy is worth more,
-whatever information on the past it uses (`isGreatest_value`).
+whatever information on the past it uses (`policy_optimal`, `payment_today`).
 
 The amount to keep does not depend on the capital the company has today. With 46.2 million of
 capital the company is worth 50 million, as much as its average earnings paid for ever, `2/0.04`.
@@ -79,26 +79,30 @@ theorem barrier_mem_Ioo : company.barrier ∈ Ioo 0.462 0.463 := by
   rw [barrier_company, h]
   constructor <;> linarith [Real.log_two_gt_d9, Real.log_two_lt_d9]
 
+/-- The barrier strategy of the company: keep `barrier_company`, pay out the rest. -/
+noncomputable def policy : company.Strategy brownianFiltration brownian 1 :=
+  company.barrierStrategy zero_le_one brownian_filtered.stronglyAdapted continuous_brownian
+
 /-- **The best policy and its value.** Policies may use the whole past of the Brownian motion. -/
-theorem isGreatest_value :
-    IsGreatest
-      (range fun L : company.Strategy brownianFiltration brownian 1 ↦ L.value gaussianLimit)
-      (ENNReal.ofReal (3 / 2 - Real.log 4 / 3)) := by
+theorem policy_optimal : policy.value gaussianLimit = ENNReal.ofReal (3 / 2 - Real.log 4 / 3) ∧
+    ∀ L : company.Strategy brownianFiltration brownian 1,
+      L.value gaussianLimit ≤ policy.value gaussianLimit := by
   have hv : company.barrierValue 1 = 3 / 2 - Real.log 4 / 3 := by
     rw [BrownianDividendModel.barrierValue,
       ite_eq_right (not_le.2 (barrier_mem_Ioo.2.trans (by norm_num))), barrier_company, company]
     ring
   rw [← hv]
-  refine ⟨⟨_, BrownianDividendModel.value_barrierStrategy zero_le_one continuous_brownian
-    brownian_filtered⟩, ?_⟩
-  rintro _ ⟨L, rfl⟩
-  exact L.value_le brownian_filtered continuous_brownian
+  exact BrownianDividendModel.barrierStrategy_optimal zero_le_one continuous_brownian
+    brownian_filtered
 
-/-- **What is paid today**: the capital above the barrier, at least 53.7 million. -/
+/-- **What the best policy pays today**: the capital above the barrier, at least 53.7 million. The
+path starts at `0`, as almost every path does. -/
 theorem payment_today {ω : NNReal → ℝ} (h0 : brownian 0 ω = 0) :
-    company.excess 1 brownian 0 ω = 1 - Real.log 4 / 3 ∧ 0.537 < 1 - Real.log 4 / 3 := by
+    policy.pay ω 0 = 1 - Real.log 4 / 3 ∧ 0.537 < 1 - Real.log 4 / 3 := by
   have h := barrier_mem_Ioo.2
-  rw [BrownianDividendModel.excess_zero (continuous_brownian ω) h0, max_eq_left (by linarith),
+  rw [← NNReal.coe_zero, policy, BrownianDividendModel.barrierStrategy_pay,
+    stoppedProcess_eq_of_le (zero_le : (0 : WithTop NNReal) ≤ _),
+    BrownianDividendModel.excess_zero (continuous_brownian ω) h0, max_eq_left (by linarith),
     barrier_company]
   rw [barrier_company] at h
   exact ⟨rfl, by linarith⟩

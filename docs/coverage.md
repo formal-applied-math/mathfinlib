@@ -39,9 +39,8 @@ The simple random walk of the two queues is in
 `MathFinLib/Probability/Discrete/OrderBookUpMove.lean`. The probability and the integral are both
 harmonic (`orderBookUpProb_harmonic`, `orderBookUpIntegral_harmonic`) and agree on the axes away
 from the corner, and a maximum principle with a bound on the growth gives equality
-(`orderBookUpProb_eq_integral`). Two Poisson processes of one rate have the same law of the path
-(`IsPoissonProcess.map_path_eq` in `MathFinLib/Probability/Jumps/PoissonCharacterization.lean`),
-so the four streams may be split off one Poisson process.
+(`orderBookUpProb_eq_integral`). The law of the path of a Poisson process is determined by its
+rate (`IsArrivalCount.map_path_eq`), so the four streams may be split off one Poisson process.
 
 Not proved: unequal rates, orders of other sizes, and the law of the prices after the first move.
 

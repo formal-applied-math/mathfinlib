@@ -13539,9 +13539,4 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.orderBookUpProb_eq_integral
 
-/-- info: 'MathFinLib.IsPoissonProcess.map_path_eq' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.IsPoissonProcess.map_path_eq
-
 end MathFinLib.AxiomAudit

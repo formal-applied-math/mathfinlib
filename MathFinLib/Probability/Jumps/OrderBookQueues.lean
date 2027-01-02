@@ -6,19 +6,19 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Probability.Discrete.OrderBookUpMove
-public import MathFinLib.Probability.Jumps.PoissonCharacterization
 public import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
 public import MathFinLib.Probability.Jumps.PoissonThinning
+public import MathFinLib.Probability.Jumps.PoissonWaitingTimes
 
 /-!
 # The next price move of an order book with Poisson order flow
 
 In the balanced limit order book of Cont and de Larrard, limit orders arrive at the best bid and
 at the best ask at the rate `λ`, and market orders and cancellations together remove orders from
-each of the two queues at the same rate `λ`. The four streams are independent Poisson processes, so
-until one of them is empty the queues are independent birth and death chains. The next price move is
-up if the ask queue empties first. From `n` orders at the bid and `p` at the ask the probability of
-this is
+each of the two queues at the same rate `λ`. The four streams are independent Poisson processes,
+so until one of the two queues is empty they are independent birth and death chains. The next
+price move is up if the ask queue empties first. From `n` orders at the bid and `p` at the ask the
+probability of this is
 `(1/π) ∫₀^π (2 - cos t - √((2 - cos t)² - 1))^p sin(nt) cos(t/2) / sin(t/2) dt`.
 
 The random walk of the two queues is treated in `Probability/Discrete/OrderBookUpMove`. Here the
@@ -153,17 +153,22 @@ private lemma exists_measurableSet_askFirst (n p : ℕ) :
       |>.comp_continuousWithinAt ((hx _ t).prodMk (hx _ t))
 
 /-- The probability of the event for independent streams is a probability under the product of the
-laws of the paths. -/
+laws of the paths, which are those of the counts of independent exponential waiting times. -/
 private lemma measure_askFirst_eq_pi {N : Fin 4 → ℝ≥0 → Ω → ℕ}
-    (h : ∀ i, IsPoissonProcess (N i) r μ) (hind : iIndepFun (fun i ω t ↦ N i t ω) μ) {n p : ℕ}
-    {S : Set (Fin 4 → ℝ≥0 → ℕ)} (hS : MeasurableSet S)
+    (h : ∀ i, IsPoissonProcess (N i) r μ) (hind : iIndepFun (fun i ω t ↦ N i t ω) μ)
+    (hr : 0 < r) {n p : ℕ} {S : Set (Fin 4 → ℝ≥0 → ℕ)} (hS : MeasurableSet S)
     (hiff : ∀ x : Fin 4 → ℝ≥0 → ℕ, (∀ i t, ContinuousWithinAt (x i) (Ici t) t) →
       (AskFirst n p x ↔ x ∈ S)) :
-    μ {ω | AskFirst n p fun i t ↦ N i t ω} = Measure.pi (fun i ↦ μ.map fun ω t ↦ N i t ω) S := by
+    μ {ω | AskFirst n p fun i t ↦ N i t ω} = Measure.pi (fun _ ↦
+      (Measure.infinitePi fun _ ↦ expMeasure r).map fun x t ↦
+        arrivalCount (fun i (y : ℕ → ℝ) ↦ y i) t x) S := by
   have := hind.isProbabilityMeasure
+  have hpath (i : Fin 4) := ((h i).isArrivalCount hr).map_path_eq ((h i).iIndepFun_interarrival hr)
+    fun k ↦ ⟨(measurable_interarrival (h i) k).aemeasurable, (h i).map_interarrival hr k⟩
   have hm (i : Fin 4) : Measurable fun ω t ↦ N i t ω := measurable_pi_iff.2 (h i).measurable
-  rw [← (iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hm i).aemeasurable).1 hind,
-    Measure.map_apply (measurable_pi_iff.2 hm) hS]
+  have hmap := (iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (hm i).aemeasurable).1 hind
+  simp only [hpath] at hmap
+  rw [← hmap, Measure.map_apply (measurable_pi_iff.2 hm) hS]
   congr 1 with ω
   exact hiff _ fun i ↦ (h i).rightCont ω
 
@@ -172,11 +177,10 @@ independent Poisson processes of one rate. -/
 private lemma measure_askFirst_eq {N : Fin 4 → ℝ≥0 → Ω → ℕ} {N' : Fin 4 → ℝ≥0 → Ω' → ℕ}
     (h : ∀ i, IsPoissonProcess (N i) r μ) (hind : iIndepFun (fun i ω t ↦ N i t ω) μ)
     (h' : ∀ i, IsPoissonProcess (N' i) r μ') (hind' : iIndepFun (fun i ω t ↦ N' i t ω) μ')
-    (n p : ℕ) :
+    (hr : 0 < r) (n p : ℕ) :
     μ {ω | AskFirst n p fun i t ↦ N i t ω} = μ' {ω | AskFirst n p fun i t ↦ N' i t ω} := by
   obtain ⟨S, hS, hiff⟩ := exists_measurableSet_askFirst n p
-  rw [measure_askFirst_eq_pi h hind hS hiff, measure_askFirst_eq_pi h' hind' hS hiff]
-  simp only [fun i ↦ (h i).map_path_eq (h' i)]
+  rw [measure_askFirst_eq_pi h hind hr hS hiff, measure_askFirst_eq_pi h' hind' hr hS hiff]
 
 /-! ### The streams split off one Poisson process -/
 
@@ -286,7 +290,7 @@ theorem measureReal_emptiesFirst_queueSize {N : Fin 4 → ℝ≥0 → Ω → ℕ
     disjoint_singleton.2 (move_injective.ne hij)
   have hmoves : ∀ᵐ z ∂P.prod Q, ∀ j, z.2 j ∈ range move := ae_all_iff.2 fun j ↦
     ae_of_ae_map (hY j).aemeasurable ((hYlaw j).symm ▸ orderBookStepLaw_range_move)
-  have hlaw := measure_askFirst_eq hN hind hthin hthinInd n p
+  have hlaw := measure_askFirst_eq hN hind hthin hthinInd hr n p
   have hwalk : (P.prod Q) {z | AskFirst n p fun i t ↦ marksIn Y {move i} (K t z.1) z}
       = Q {y | orderBookUpEvent ((n : ℤ), (p : ℤ)) y} := by
     rw [← (measurePreserving_snd (μ := P) (ν := Q)).measure_preimage

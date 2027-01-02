@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Probability.Analysis.ExponentialEquation
+public import MathFinLib.Probability.Dependence.PathLaw
 public import MathFinLib.Probability.Jumps.PoissonArrivals
 public import MathFinLib.Probability.Jumps.PoissonPgf
 public import Mathlib.Analysis.Asymptotics.Defs
@@ -41,6 +42,8 @@ hypothesis and is not concluded here; for a Poisson process it holds almost sure
   independent increments and `P(N_h ≥ 2) = o(h)` is a Poisson process of some rate `r ≥ 0`.
 * `MathFinLib.IsPoissonProcess.isLittleO_two_le`: a Poisson process has `P(N_h ≥ 2) = o(h)`.
 * `MathFinLib.exists_isPoissonProcess_iff_indepIncrements`: the equivalence.
+* `MathFinLib.IsPoissonProcess.map_path_eq`: two Poisson processes of the same rate have the same
+  law of the path.
 * `MathFinLib.integral_pow_add_of_indepIncrements`: for a counting process with stationary
   independent increments `E[z ^ N_t]` is multiplicative in `t`.
 * `MathFinLib.norm_integral_pow_sub_le_two_mul`: the first-order expansion of a generating function,
@@ -260,5 +263,31 @@ theorem exists_isPoissonProcess_iff_indepIncrements (hm : ∀ t, Measurable (N t
   simp only [h0, tsub_zero] at h1
   rw [hN.map_increment (le_add_of_nonneg_right zero_le), add_tsub_cancel_left]
   exact h1.symm
+
+private lemma IsPoissonProcess.map_increment_cast {r : ℝ≥0} (h : IsPoissonProcess N r μ) {s t : ℝ≥0}
+    (hst : s ≤ t) : μ.map (fun ω ↦ (N t ω : ℝ) - N s ω)
+      = (poissonMeasure (r * (t - s))).map (Nat.cast : ℕ → ℝ) := by
+  rw [← h.map_increment hst,
+    Measure.map_map measurable_from_top (by exact (h.measurable t).sub (h.measurable s))]
+  congr 1 with ω
+  simp [Nat.cast_sub (h.mono ω hst)]
+
+/-- **The rate determines the law of a Poisson process**: two Poisson processes of the same rate,
+perhaps on different probability spaces, have the same law of the path. -/
+theorem IsPoissonProcess.map_path_eq {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {μ' : Measure Ω'}
+    {r : ℝ≥0} {N : ℝ≥0 → Ω → ℕ} {N' : ℝ≥0 → Ω' → ℕ}
+    (h : IsPoissonProcess N r μ) (h' : IsPoissonProcess N' r μ') :
+    μ.map (fun ω t ↦ N t ω) = μ'.map fun ω t ↦ N' t ω := by
+  have hreal := map_path_eq_of_hasIndepIncrements h.hasIndepIncrements_cast
+    h'.hasIndepIncrements_cast h.measurable_cast h'.measurable_cast
+    (.of_forall fun ω ↦ by simp [h.zero])
+    (.of_forall fun ω ↦ by simp [h'.zero]) fun s t hst ↦
+      (h.map_increment_cast hst).trans (h'.map_increment_cast hst).symm
+  have hfloor : Measurable fun (x : ℝ≥0 → ℝ) t ↦ ⌊x t⌋₊ :=
+    measurable_pi_iff.2 fun t ↦ Nat.measurable_floor.comp (measurable_pi_apply t)
+  have h1 := congrArg (Measure.map fun (x : ℝ≥0 → ℝ) t ↦ ⌊x t⌋₊) hreal
+  rw [Measure.map_map hfloor (measurable_pi_iff.2 h.measurable_cast),
+    Measure.map_map hfloor (measurable_pi_iff.2 h'.measurable_cast)] at h1
+  simpa [Function.comp_def] using h1
 
 end MathFinLib

@@ -9,9 +9,13 @@ public import MathFinLib.Init
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Probability.StrongLaw
 
 /-!
-# The first-step equation of a random walk with mean step at most zero
+# The drift of a random walk, and its first-step equation
+
+A random walk with i.i.d. integrable steps of positive mean tends to infinity almost surely. The
+rest of this file is for a mean step of at most zero.
 
 Let `h v` be the probability that a random walk started at `v` never goes below zero, and let `η` be
 the law of a step. Then `h` is nondecreasing, is zero on the negative half-line, and satisfies the
@@ -26,18 +30,30 @@ step `a`. In the second case `h 0 = 0`, and the equation carries the zeros to in
 
 ## Main results
 
-* `MathFinLib.eq_zero_of_firstStep`: the solution is zero.
+* `MathFinLib.tendsto_sum_range_atTop`: a walk with positive mean step tends to infinity.
+* `MathFinLib.eq_zero_of_firstStep`: for a mean step of at most zero, the solution is zero.
 
 ## Tags
 
 random walk, first-step analysis, renewal equation, harmonic function, MSC 60G50
 -/
 
-public section
+@[expose] public section
 
 namespace MathFinLib
 
-open Filter MeasureTheory Set Topology
+open Filter MeasureTheory ProbabilityTheory Set Topology
+
+/-- **A random walk with positive mean step tends to infinity**, by the strong law of large
+numbers. -/
+theorem tendsto_sum_range_atTop {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {Y : ℕ → Ω → ℝ} (hindep : iIndepFun Y P) (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P)
+    (hint : Integrable (Y 0) P) (hmean : 0 < ∫ ω, Y 0 ω ∂P) :
+    ∀ᵐ ω ∂P, Tendsto (fun n ↦ ∑ k ∈ Finset.range n, Y k ω) atTop atTop := by
+  filter_upwards [strong_law_ae_real Y hint (fun i j hij ↦ hindep.indepFun hij) hident] with ω hω
+  refine (Tendsto.pos_mul_atTop hmean hω tendsto_natCast_atTop_atTop).congr' ?_
+  filter_upwards [eventually_ne_atTop 0] with n hn
+  rw [div_mul_cancel₀ _ (Nat.cast_ne_zero.2 hn)]
 
 /-- **The first-step equation has no bounded nondecreasing solution except zero** when the mean step
 is at most zero. Let the step law `η` have a mean, at most zero, and not be the point mass at zero.

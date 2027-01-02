@@ -33,12 +33,15 @@ increases to the mean over `{τ < ∞}`. At the passage `X_τ ≤ 0`, so the con
 * `MathFinLib.setIntegral_exp_neg_passage`: the identity in continuous time. The filtration need
   not be right-continuous.
 * `MathFinLib.measureReal_exists_neg_eq_div`: the exact ruin probability in continuous time.
+* `MathFinLib.measureReal_pos_and_eq_div_integral_cond`: the probability of an event from
+  an integral over it and a conditional mean.
 * `MathFinLib.stoppedValue_hittingAfter_Iio_nonpos`: `X_τ ≤ 0`.
 
 ## References
 
 * [J. Spielmann, *Classification of the bounds on the probability of ruin for Lévy processes with
-  light-tailed jumps*][Spielmann2017], Proposition 4, for Lévy processes
+  light-tailed jumps*][Spielmann2017], Proposition 4, for Lévy processes. There
+  ruin is a surplus of at most zero; here it is a negative surplus.
 * [S. Asmussen and H. Albrecher, *Ruin Probabilities*][AsmussenAlbrecher2010], for the model of ruin
 
 ## Tags
@@ -56,16 +59,17 @@ open scoped NNReal MeasureTheory.Filtration
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- The integral over an event is its probability times the conditional mean. Both sides are zero if
-the event has probability zero. -/
-theorem setIntegral_eq_measureReal_mul_integral_cond (A : Set Ω) (f : Ω → ℝ) :
-    ∫ ω in A, f ω ∂P = P.real A * ∫ ω, f ω ∂P[|A] := by
-  rw [ProbabilityTheory.cond, integral_smul_measure, ENNReal.toReal_inv, smul_eq_mul]
-  change _ = P.real A * ((P.real A)⁻¹ * _)
-  rcases eq_or_ne (P.real A) 0 with h | h
-  · rw [Measure.restrict_eq_zero.2 ((measureReal_eq_zero_iff (measure_ne_top _ _)).1 h)]
-    simp
-  · rw [mul_inv_cancel_left₀ h]
+/-- If the integral of `f` over an event is `c ≠ 0`, the event has positive probability, and this
+probability is `c` divided by the conditional mean of `f`. -/
+theorem measureReal_pos_and_eq_div_integral_cond {A : Set Ω} {f : Ω → ℝ} {c : ℝ} (hc : c ≠ 0)
+    (h : ∫ ω in A, f ω ∂P = c) : 0 < P.real A ∧ P.real A = c / ∫ ω, f ω ∂P[|A] := by
+  have hA : P.real A ≠ 0 := fun h0 ↦ hc <| by
+    rw [← h, Measure.restrict_eq_zero.2 ((measureReal_eq_zero_iff (measure_ne_top _ _)).1 h0),
+      integral_zero_measure]
+  refine ⟨measureReal_nonneg.lt_of_ne' hA, ?_⟩
+  rw [ProbabilityTheory.cond, integral_smul_measure, h, ENNReal.toReal_inv, smul_eq_mul]
+  change _ = c / ((P.real A)⁻¹ * c)
+  field_simp
 
 section Exact
 
@@ -245,12 +249,12 @@ theorem measureReal_exists_neg_eq_div (hγ : 0 < γ) (h0 : ∀ᵐ ω ∂P, X 0 �
     (hX : Martingale (fun t ω ↦ Real.exp (-γ * X t ω)) 𝓕 P)
     (hc : ∀ ω, IsRightContinuous (X · ω))
     (htop : ∀ᵐ ω ∂P, (∀ t, 0 ≤ X t ω) → Tendsto (X · ω) atTop atTop) :
-    P.real {ω | ∃ t, X t ω < 0} = Real.exp (-γ * u) /
-      ∫ ω, Real.exp (-γ * stoppedValue X (hittingAfter X (Iio 0) 0) ω)
-        ∂P[|{ω | ∃ t, X t ω < 0}] := by
-  have h := setIntegral_exp_neg_passage hγ h0 hX hc htop
-  rw [setIntegral_eq_measureReal_mul_integral_cond] at h
-  exact (eq_div_iff (right_ne_zero_of_mul (h ▸ (Real.exp_pos _).ne'))).2 h
+    0 < P.real {ω | ∃ t, X t ω < 0} ∧
+      P.real {ω | ∃ t, X t ω < 0} = Real.exp (-γ * u) /
+        ∫ ω, Real.exp (-γ * stoppedValue X (hittingAfter X (Iio 0) 0) ω)
+          ∂P[|{ω | ∃ t, X t ω < 0}] :=
+  measureReal_pos_and_eq_div_integral_cond (Real.exp_pos _).ne'
+    (setIntegral_exp_neg_passage hγ h0 hX hc htop)
 
 end Process
 

@@ -54,6 +54,7 @@ the property passes to almost every conditional law.
   a measurable set. With it the graph of the conditional laws is analytic.
 * `IsMartingaleAfter.ae_condExpKernel`: stability under conditioning.
 * `IsMartingaleAfter.bind`: stability under pasting.
+* `MeasureTheory.Martingale.rightCont`: a right-continuous martingale for `𝓕` is one for `𝓕₊`.
 * `MeasureTheory.Martingale.isStrongSupermartingale`: a right-continuous martingale is a strong
   supermartingale for `𝓕₊`.
 

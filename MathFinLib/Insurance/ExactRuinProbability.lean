@@ -10,7 +10,6 @@ public import MathFinLib.Probability.Martingales.ExponentialPassage
 public import Mathlib.Probability.Independence.Process.HasIndepIncrements.Basic
 import MathFinLib.Probability.Laws.FirstStepEquation
 import MathFinLib.Probability.Laws.ProductShift
-import Mathlib.Probability.StrongLaw
 
 /-!
 # The exact ruin probability of a random walk, and when ruin is certain
@@ -44,7 +43,8 @@ process with independent stationary increments contains such a walk.
 
 * [J. Spielmann, *Classification of the bounds on the probability of ruin for Lévy processes with
   light-tailed jumps*][Spielmann2017], Proposition 4 for the exact value and Theorem 1 (A) for
-  certain ruin, both for Lévy processes
+  certain ruin, both for Lévy processes. There ruin is a surplus of at most zero; here
+  it is a negative surplus, which is the smaller event.
 * [S. Asmussen and H. Albrecher, *Ruin Probabilities*][AsmussenAlbrecher2010], for the model
 
 ## Tags
@@ -93,11 +93,8 @@ theorem tendsto_surplus_atTop (hindep : iIndepFun Y P)
     have := Real.add_one_lt_exp (mul_ne_zero (neg_ne_zero.2 hR.ne') hy)
     have hω' : Real.exp (-R * Y 0 ω) - 1 + R * Y 0 ω = 0 := hω
     linarith
-  filter_upwards [strong_law_ae_real Y hint (fun i j hij ↦ hindep.indepFun hij) hident] with ω hω
-  refine tendsto_atTop_add_const_left _ u
-    ((Tendsto.pos_mul_atTop hmean hω tendsto_natCast_atTop_atTop).congr' ?_)
-  filter_upwards [eventually_ne_atTop 0] with n hn
-  rw [div_mul_cancel₀ _ (Nat.cast_ne_zero.2 hn)]
+  filter_upwards [tendsto_sum_range_atTop hindep hident hint hmean] with ω hω
+  exact tendsto_atTop_add_const_left _ u hω
 
 /-- **The exponential martingale at the time of ruin of a random walk.** Let the period results `Yₖ`
 be i.i.d., let `R > 0` satisfy `𝔼[e^{−R Y₀}] = 1`, and let the surplus `Uₙ = u + ∑_{k<n} Yₖ` tend to
@@ -123,12 +120,12 @@ zero, the surplus tends to infinity by `tendsto_surplus_atTop`. -/
 theorem measureReal_ruin_surplus_eq_div (hY : ∀ k, Measurable (Y k)) (hindep : iIndepFun Y P)
     (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hR : 0 < R) (hadj : mgf (Y 0) P (-R) = 1)
     (htop : ∀ᵐ ω ∂P, (∀ n, 0 ≤ surplus u Y n ω) → Tendsto (surplus u Y · ω) atTop atTop) :
-    P.real {ω | ∃ n, surplus u Y n ω < 0} = Real.exp (-R * u) /
-      ∫ ω, Real.exp (-R * stoppedValue (surplus u Y) (hittingAfter (surplus u Y) (Iio 0) 0) ω)
-        ∂P[|{ω | ∃ n, surplus u Y n ω < 0}] := by
-  have h := setIntegral_exp_neg_ruin_surplus hY hindep hident hR hadj htop
-  rw [setIntegral_eq_measureReal_mul_integral_cond] at h
-  exact (eq_div_iff (right_ne_zero_of_mul (h ▸ (Real.exp_pos _).ne'))).2 h
+    0 < P.real {ω | ∃ n, surplus u Y n ω < 0} ∧
+      P.real {ω | ∃ n, surplus u Y n ω < 0} = Real.exp (-R * u) /
+        ∫ ω, Real.exp (-R * stoppedValue (surplus u Y) (hittingAfter (surplus u Y) (Iio 0) 0) ω)
+          ∂P[|{ω | ∃ n, surplus u Y n ω < 0}] :=
+  measureReal_pos_and_eq_div_integral_cond (Real.exp_pos _).ne'
+    (setIntegral_exp_neg_ruin_surplus hY hindep hident hR hadj htop)
 
 end Walk
 

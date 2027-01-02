@@ -20,8 +20,8 @@ time-dependent level is `Models/Rates/HullWhiteCalibration.lean`.
 
 The model is stated once, for a bounded measurable volatility (`GsrVol`). The diffusion part of the
 integrated short rate is the Wiener integral `∫₀ᵀ σ(u) g_T(u) dB_u` of a deterministic kernel, with
-`g_T` the Vasicek integrated kernel, so the integrated rate is Gaussian with variance
-`∫₀ᵀ (σ g_T)²` (`gsrBondV`) and the bond price is its exponential moment.
+`g_T` the Vasicek integrated kernel, so for `κ ≠ 0` the integrated rate is Gaussian with
+variance `∫₀ᵀ (σ g_T)²` (`gsrBondV`) and the bond price is its exponential moment.
 
 Only the closed forms use the pieces. For `n` pieces separated by `n − 1` breakpoints
 (`GsrVol.steps`), the integral of `(σ g)²` over a window is `stepVariance`, for every continuous `g`
@@ -49,11 +49,12 @@ derived here. Everything downstream of the representation is derived.
 * `integral_sq_gsrSigma_mul`: the integral of `(σ g)²` over a window, by induction over the
   breakpoints, and `gsrBondV_steps`, its instance for the integrated rate.
 * `gsrIntegratedRate_hasLaw_gaussian`: the integrated short rate is Gaussian with variance
-  `gsrBondV κ σ 0 T`.
+  `gsrBondV κ σ 0 T`, for `κ ≠ 0`.
 * `gsrBondPrice_eq`: the exponential moment `𝔼_μ[exp(−∫₀ᵀ r_s ds)]`, the zero-coupon bond price when
   `μ` is read as the pricing measure.
 * `gsrBondV_eq_vasicek`, `gsrIntegratedRate_ae_eq_vasicek`: **a constant volatility gives the
-  Vasicek model**. By `gsrSigma_mem` this covers any number of equal pieces.
+  Vasicek model**, for `κ ≠ 0` and `κ > 0` respectively. By `gsrSigma_mem`
+  this covers any number of equal pieces.
 
 ## References
 
@@ -182,8 +183,8 @@ lemma abs_gsrSigma_le (σ ts : List ℝ) (u : ℝ) :
       · exact le_max_left _ _
       · exact le_trans (ih σs) (le_max_right _ _)
 
-/-- Every value of the volatility is one of its pieces. So equal pieces give a constant volatility,
-and nonzero pieces a volatility that never vanishes. -/
+/-- With one piece more than breakpoints, every value of the volatility is one of its pieces. So
+equal pieces give a constant volatility, and nonzero pieces a volatility that never vanishes. -/
 lemma gsrSigma_mem {σ ts : List ℝ} (hlen : σ.length = ts.length + 1) (u : ℝ) :
     gsrSigma σ ts u ∈ σ := by
   induction ts generalizing σ with
@@ -227,8 +228,9 @@ noncomputable def stepVariance (G : ℝ → ℝ) (b : ℝ) : ℝ → List ℝ �
   simp [stepVariance]
 
 /-- **The variance integral, by induction over the breakpoints.** Let `g` be continuous and `G` an
-antiderivative of `g²`. The integral of `(σ g)²` over `(a, b]` is `stepVariance G b a σ ts`. The
-breakpoints may lie anywhere, inside or outside the window. -/
+antiderivative of `g²`. For `a ≤ b` and one piece more than breakpoints, the integral of `(σ g)²`
+over `(a, b]` is `stepVariance G b a σ ts`. The breakpoints may lie anywhere, inside or outside the
+window. -/
 theorem integral_sq_gsrSigma_mul {g G : ℝ → ℝ} (hg : Continuous g)
     (hG : ∀ x y, ∫ u in x..y, g u ^ 2 = G y - G x) {σ ts : List ℝ}
     (hlen : σ.length = ts.length + 1) {a b : ℝ} (ha : a ≤ b) :

@@ -164,7 +164,7 @@ theorem value_fixedFlows_gsr (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ :
     (fun i _ ↦ gsrBondPrice_eq hB r₀ θ hκ σ (t i)) fun _ _ ↦ (Real.exp_pos _).ne'
 
 /-- **A coupon bond in the GSR model with a volatility constant on `n` pieces**:
-`value_fixedFlows_gsr` with the variance in closed form (`gsrBondV_steps`). -/
+`value_fixedFlows_gsr` with the variance in closed form (`gsrBondV_steps`), for `κ ≠ 0`. -/
 theorem value_fixedFlows_gsr_steps (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ} (hκ : κ ≠ 0)
     {σ ts : List ℝ} (hspec : GsrVolSpec σ ts) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ)
     (n : ℕ) :

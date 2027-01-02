@@ -43,11 +43,10 @@ property (`HasBondPrice.integral_discount_mul`), `𝔼^{T₀}[P(T₀, T₁)] = P
   and the coefficient `A(T₀, T₁)` of the bond, which depends on `T₀` and `T₁` separately, never
   enters. `value_bondPut_gsr_steps` has the variance in closed form, for a volatility constant on
   pieces.
-* `value_bondPut_gsr_eq_vasicek` — at a constant volatility the GSR put is the Vasicek put
-  (`zeroCurve_gsr_eq_vasicek`, `gsrShortRateV_eq_vasicek`).
+* `value_bondPut_gsr_eq_vasicek` — at a constant volatility the GSR put is the Vasicek put,
+  for `κ > 0` (`zeroCurve_gsr_eq_vasicek`, `gsrShortRateV_eq_vasicek`).
 * `value_caplet_hullWhite`, `value_caplet_vasicek`, `value_caplet_gsr`, `value_caplet_gsr_steps` —
-  the caplet of
-  `value_caplet_eq_bondPut`, `(1 + δK)` such puts at strike `1/(1 + δK)`.
+  the caplet of `value_caplet_eq_bondPut`, `(1 + δK)` such puts at strike `1/(1 + δK)`.
 
 ## The swaption: Jamshidian's decomposition
 

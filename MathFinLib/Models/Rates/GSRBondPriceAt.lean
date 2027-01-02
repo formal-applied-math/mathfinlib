@@ -16,7 +16,7 @@ public import MathFinLib.Pricing.WienerIntegralForwardMeasure
 volatility `σ(t)`. This file prices it at a later time `t ≤ T`, given the information
 `𝓕_t = σ(B_s : s ≤ t)` of the driving Brownian motion:
 
-  `𝔼[exp(−∫₀ᵀ r) | 𝓕_t] = exp(−∫₀ᵗ r)·A(t, T)·exp(−B(T − t)·r_t)`   almost surely,
+  `𝔼[exp(−∫₀ᵀ r) | 𝓕_t] = exp(−∫₀ᵗ r)·A(t, T)·exp(−B(T − t)·r_t)`   almost surely, for `κ ≠ 0`,
 
 with the Vasicek coefficient `B`, the short rate `r_t = m_t + ∫₀ᵗ σ(u) e^{−κ(t−u)} dB_u`
 (`gsrShortRate`) and `A(t, T) = exp(−θ(τ − B(τ)) + Var_{(t,T]}/2)`, `τ = T − t`, where the
@@ -44,7 +44,8 @@ the GSR kernel: the Vasicek mean identity is unchanged, and the kernel seen from
 * `gsrShortRateV_steps`: the variance in closed form, for a volatility constant on pieces.
 * `gsrShortRateV_pos_iff`, `gsrShortRateV_pos`, `gsrShortRateV_steps_pos`: the variance is positive
   exactly when the volatility does not vanish almost everywhere on the window. Two sufficient
-  conditions follow: a volatility that never vanishes, and pieces of which the first is not zero.
+  conditions follow: on a nonempty window, a volatility that never vanishes; on `(0, t]` with
+  `t > 0`, positive breakpoints and a first piece that is not zero.
 * `gsrShortRateV_eq_vasicek`: at a constant volatility it is the Vasicek variance.
 * `gsrShortRate_hasLaw_gaussian`, `gsrShortRate_hasLaw_forwardMeasure`: the law of `r_t`, under
   the pricing measure and under the `t`-forward measure (the same variance, the mean shifted by

@@ -1915,6 +1915,9 @@ public import MathFinLib.Choice.Portfolio.ContinuousMeanVariance
 
 -- The log-optimal wealth as numéraire: prices and wealths in its units in continuous time
 public import MathFinLib.Choice.Portfolio.LogOptimalNumeraire
+
+-- The martingale method: the optimal terminal wealth of an Inada utility in a complete market
+public import MathFinLib.Choice.Portfolio.MartingaleMethod
 -- Prospect theory: on the boundary of the parameter range the value is infinite, part of MF-OP-051
 public import MathFinLib.Choice.Portfolio.BehaviouralWellPosedness
 -- The thin risk-sharing market has exactly one Nash equilibrium, MF-OP-087

@@ -367,14 +367,6 @@ area = "choice/dynamic"
 family = "diffusions"
 
 [[node]]
-label = "thm:complete-market-optimal-wealth"
-title = "The martingale method: optimal terminal wealth in a complete market"
-statement = "Let one stock and a bank account have bounded predictable coefficients on the natural Brownian filtration, with volatility bounded away from 0, let H_T be the state-price density, and let U be an Inada utility with E[H_T I(yH_T)] and E|U(I(yH_T))| finite for every y > 0. For every initial wealth x > 0 there is one y > 0 with E[H_T I(yH_T)] = x, some self-financing strategy with nonnegative wealth replicates I(yH_T) from x, and its expected utility is the largest among all such strategies from x."
-uses = ["def:utility-conjugate", "thm:admissible-replication", "thm:girsanov-continuous-emm"]
-area = "choice/dynamic"
-family = "diffusions"
-
-[[node]]
 label = "thm:discrete-utility-maximisation"
 title = "Utility maximisation in discrete time on any probability space"
 statement = "Let a market with finitely many assets and dates on any probability space have no arbitrage, and let U on the line be concave, nondecreasing, non-constant and bounded above. From every initial capital some predictable strategy attains the supremum of the expected utility of terminal wealth."

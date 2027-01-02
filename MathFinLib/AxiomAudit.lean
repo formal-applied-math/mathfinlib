@@ -13527,4 +13527,36 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.familyGirsanovMeasure_of_unique
 
+/-! ### The martingale method in a complete market (2027-01-02) -/
+
+/-- info: 'MathFinLib.MartingaleMethod.existsUnique_integral_mul_inverseMarginal_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MartingaleMethod.existsUnique_integral_mul_inverseMarginal_eq
+
+/-- info: 'MathFinLib.MartingaleMethod.erealIntegral_extendedUtility_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MartingaleMethod.erealIntegral_extendedUtility_le
+
+/-- info: 'MathFinLib.MartingaleMethod.IsNonnegativePortfolio.integral_mul_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MartingaleMethod.IsNonnegativePortfolio.integral_mul_le
+
+/-- info: 'MathFinLib.MartingaleMethod.exists_isNonnegativePortfolio_of_integrable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MartingaleMethod.exists_isNonnegativePortfolio_of_integrable
+
+/-- info: 'MathFinLib.MartingaleMethod.exists_isStatePriceDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MartingaleMethod.exists_isStatePriceDensity
+
+/-- info: 'MathFinLib.MartingaleMethod.exists_optimal_terminal_wealth' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MartingaleMethod.exists_optimal_terminal_wealth
+
 end MathFinLib.AxiomAudit

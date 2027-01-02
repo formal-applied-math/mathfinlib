@@ -24,6 +24,27 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## The martingale method in a complete market (2027-01-02)
+
+One `full` entry, `mf-complete-market-optimal-wealth`, tagged `thm:complete-market-optimal-wealth`,
+module `MathFinLib/Choice/Portfolio/MartingaleMethod.lean`. A bank account and as many stocks as
+Brownian motions have an invertible volatility matrix, on the filtration of the Brownian motions
+with the null sets added. Let `H` be the state-price density and `U` an Inada utility with inverse
+marginal utility `I`. For every capital `x > 0` the budget equation `E[H_T I(yH_T)] = x` has exactly
+one solution `y > 0` (`existsUnique_integral_mul_inverseMarginal_eq`), a self-financing portfolio
+from `x` with nonnegative wealth replicates `I(yH_T)`
+(`exists_isNonnegativePortfolio_of_integrable`), and no other has a larger expected utility
+(`IsNonnegativePortfolio.integral_mul_le`, `erealIntegral_extendedUtility_le`). The expected utility
+takes values in `[-∞, ∞]`. `H` exists for a rate integrable and a market price of risk square
+integrable in time (`exists_isStatePriceDensity`).
+
+Assumed, as in the literature: `H_T I(yH_T)` and `U(I(yH_T))` are integrable for every `y > 0`. Not
+proved: conditions on `U` and on the coefficients that give this, a formula for the holdings, the
+uniqueness of the optimal wealth, and consumption before `T`.
+
+Worked example: [LogInvestorScenario](../MathFinLibExamples/Applications/LogInvestorScenario.lean),
+the logarithm in a Black–Scholes market.
+
 ## The log-optimal wealth as numéraire in continuous time (2027-01-01)
 
 Two `full` entries in `benchmarks/portfolio_and_performance.json`, modules

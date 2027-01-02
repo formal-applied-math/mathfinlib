@@ -418,6 +418,7 @@ modules = [
   "MathFinLib.Choice.Utility.ConsumptionBudget",
   "MathFinLib.Choice.Portfolio.LogOptimalNumeraire", "MathFinLib.Choice.Portfolio.MertonPortfolio",
   "MathFinLib.Choice.Portfolio.BehaviouralWellPosedness",
+  "MathFinLib.Choice.Portfolio.MartingaleMethod",
 ]
 subjects = ["MSC 91G10", "MSC 49L20"]
 landmarks = [

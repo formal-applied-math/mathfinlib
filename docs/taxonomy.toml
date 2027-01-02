@@ -239,8 +239,9 @@ landmarks = [
 [[cell]]
 key = "valuation/american"
 title = "American options and optimal stopping"
-blurb = "early exercise as optimal stopping: the Snell envelope in trees, the American put and its free boundary"
+blurb = "early exercise as optimal stopping: the Snell envelope and dual martingales, continuous superhedging, and the American put and its free boundary"
 modules = [
+  "MathFinLib.Pricing.ContinuousExerciseLp", "MathFinLib.Risk.SemistaticExercise",
   "MathFinLib.Models.BlackScholes.American", "MathFinLib.Models.Binomial.American",
   "MathFinLib.Models.Binomial.AmericanMarket", "MathFinLib.Models.Binomial.AmericanPutPremium",
   "MathFinLib.Models.Binomial.AmericanLimit",
@@ -415,7 +416,7 @@ modules = [
   "MathFinLib.Choice.Performance.Kelly", "MathFinLib.Choice.Performance.KellyNumeraire",
   "MathFinLib.Choice.Utility.FiniteLogUtility", "MathFinLib.Choice.Utility.FiniteDynamicUtility",
   "MathFinLib.Choice.Utility.ConsumptionBudget",
-  "MathFinLib.Choice.Portfolio.MertonPortfolio",
+  "MathFinLib.Choice.Portfolio.LogOptimalNumeraire", "MathFinLib.Choice.Portfolio.MertonPortfolio",
   "MathFinLib.Choice.Portfolio.BehaviouralWellPosedness",
 ]
 subjects = ["MSC 91G10", "MSC 49L20"]

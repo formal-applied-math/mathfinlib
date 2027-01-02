@@ -20,6 +20,11 @@ where everything is explicit. The state-price density is `H_T = exp(-(r + θ² /
 inverse marginal utility of `log` is `1 / y`, so the budget equation reads `1 / y = x` and the
 optimal terminal wealth is `x / H_T`.
 
+`MertonPortfolio.isGreatest_integral_log` has the same value, attained by the constant fraction
+`θ / σ`, among the strategies whose terminal wealth is positive with an integrable logarithm. Here
+the competitors are all holdings with nonnegative wealth, those with the expected utility `-∞`
+included.
+
 **Inputs.** Constant coefficients with `σ ≠ 0`, a stock price `S₀ ≠ 0`, the capital `x > 0`, and a
 Brownian motion with continuous paths whose filtration, with the null sets added, is the information
 of the investor. **Limits.** Trading is continuous and free of cost, and only terminal wealth has
@@ -74,7 +79,6 @@ theorem isGreatest_expected_log_wealth (hW : IsFilteredPreBrownian W ℱ μ)
   have hc (c : ℝ) : IsStronglyPredictable
       (ItoLocalMartingale.nullAugmentation (jointNatFiltration fun _ : Unit ↦ hWm) μ)
       fun _ _ ↦ c := stronglyMeasurable_const
-  -- the state-price density is a geometric Brownian motion
   let H := pathAssets 1 (-r) (-θ) W ()
   have hH : IsStatePriceDensity hB.nullAugmentation T (fun _ _ ↦ r) (fun _ _ _ ↦ θ) H := by
     refine ⟨ae_of_all _ fun ω t _ ↦ by simp only [H, pathAssets]; positivity, ?_, hS 1 (-r) (-θ)⟩

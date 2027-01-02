@@ -28,11 +28,14 @@ martingale method turns the choice of a strategy into the choice of a terminal w
   `E[H_T I(y H_T) | ℱ_t]` is a stochastic integral.
 
 Everything is done under the physical measure: no equivalent martingale measure is used, and the
-state-price density need not come from one. The coefficients need not be bounded, as long as `H`
+state-price density need not come from one. Its reciprocal is the wealth `N` of
+`LogOptimalNumeraire.exists_numeraire` (`IsStatePriceDensity.hasItoDifferential_inv`), and `H V` is
+the wealth in units of `N`. The coefficients need not be bounded, as long as `H`
 exists, which `exists_isStatePriceDensity` gives for a rate integrable in time and a market price of
-risk square integrable in time. What is assumed of `U` and `H_T`, as in the references, is that
-`H_T I(y H_T)` and `U(I(y H_T))` are integrable for every `y > 0`. Without the first the budget
-equation can fail to have a solution (Jin, Xu and Zhou, Section 2).
+risk square integrable in time. Two hypotheses join `U` and `H_T`: `H_T I(y H_T)` and `U(I(y H_T))`
+are integrable for every `y > 0`. The first is the usual assumption (Jin, Xu and Zhou, (2.2)), and
+without it the budget equation can fail to have a solution (Section 2 there). The second keeps the
+expected utility of the optimal wealth finite; Jin, Xu and Zhou ask it only at the solution `y`.
 
 ## Main definitions
 
@@ -45,6 +48,9 @@ equation can fail to have a solution (Jin, Xu and Zhou, Section 2).
   one solution.
 * `MartingaleMethod.erealIntegral_extendedUtility_le`: no wealth of at most the same cost has a
   larger expected utility than `I(yZ)`.
+* `MartingaleMethod.exists_isStatePriceDensity`: the state-price density exists, as an exponential.
+* `MartingaleMethod.IsStatePriceDensity.hasItoDifferential_inv`: its reciprocal is the numéraire of
+  the market price of risk.
 * `MartingaleMethod.IsNonnegativePortfolio.integral_mul_le`: the budget constraint.
 * `MartingaleMethod.exists_isNonnegativePortfolio_of_integrable`: replication of a nonnegative claim
   from its cost under the state-price density.
@@ -104,7 +110,6 @@ theorem existsUnique_integral_mul_inverseMarginal_eq [NeZero μ] (hU : IsInadaUt
     obtain ⟨ω, h1, h2⟩ :=
       (h.and ((integral_eq_iff_of_ae_le (hI b hb) (hI a ha) hle).1 he)).exists
     exact h1.ne h2
-  -- domination by the value at a smaller multiplier
   have hdom {a y : ℝ} (ha : 0 < a) (hay : a ≤ y) : ∀ᵐ ω ∂μ,
       ‖Z ω * inverseMarginal U (y * Z ω)‖ ≤ Z ω * inverseMarginal U (a * Z ω) := by
     filter_upwards [hZ] with ω hω
@@ -235,8 +240,10 @@ theorem exists_isStatePriceDensity (hB : IsBrownianFamily B ℱ μ) (hρ : Predi
   exact ⟨L, hLa, hLc, hL0, hL, ae_of_all _ fun _ _ _ ↦ Real.exp_pos _,
     hL0.mono fun ω h ↦ by rw [h, Real.exp_zero], hX⟩
 
-/-- The reciprocal of the state-price density is the numéraire of the market price of risk. -/
-private theorem IsStatePriceDensity.inv (hH : IsStatePriceDensity hB T ρ θ H) :
+/-- **The reciprocal of the state-price density is the numéraire of the market price of risk**:
+`N = 1 / H` satisfies `dN = N ((ρ + ∑ⱼ (θʲ)²) dt + ∑ⱼ θʲ dBʲ)`, the equation of
+`LogOptimalNumeraire.exists_numeraire`. -/
+theorem IsStatePriceDensity.hasItoDifferential_inv (hH : IsStatePriceDensity hB T ρ θ H) :
     HasItoDifferential hB T (fun t ω ↦ (H t ω)⁻¹)
       (fun s ω ↦ (H s ω)⁻¹ * (ρ s ω + ∑ j, θ j s ω ^ 2)) fun j s ω ↦ (H s ω)⁻¹ * θ j s ω := by
   refine (hH.equation.inv hBc h0 (hH.pos.mono fun ω h t ht ↦ (h t ht).ne')).congr
@@ -274,7 +281,7 @@ theorem IsNonnegativePortfolio.integral_mul_le
     rw [h2, h3, inv_one, div_one]
   obtain ⟨Y, -, hY, -, he⟩ := exists_supermartingale_wealth_div (S := fun k : Option J ↦ k.elim β S)
     (a := fun k ↦ k.elim ρ a) (σ := fun k j ↦ k.elim (fun _ _ ↦ 0) fun i ↦ σ i j) hBc h0
-    (hH.inv hBc h0) (Option.forall.2 ⟨hβ.congr (ae_of_all _ fun _ _ _ ↦ rfl)
+    (hH.hasItoDifferential_inv hBc h0) (Option.forall.2 ⟨hβ.congr (ae_of_all _ fun _ _ _ ↦ rfl)
       (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ mul_comm _ _)
       fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ (mul_zero _).symm, hS⟩)
     (Option.forall.2 ⟨ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp, hθ⟩)
@@ -318,13 +325,15 @@ include hBc hβ hβp hβ0 hS hSp hS0 hσp hdet hθp hθ hH
 /-- **Replication from the cost under the state-price density.** Let the volatility matrix be
 invertible at almost every time and path, and let the filtration be that of the Brownian motions
 with the null sets added. Every claim `F ≥ 0` known at `T` with `H_T F` integrable is the terminal
-wealth of a self-financing portfolio with nonnegative wealth from `E[H_T F]`. The wealth is `M / H`
-with the martingale `M_t = E[H_T F | ℱ_t]`. -/
+wealth of a self-financing portfolio with nonnegative wealth from `E[H_T F]`. At every
+`t ≤ T` its wealth `V` satisfies `H_t V_t = E[H_T F | ℱ_t]`. -/
 theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀ᵐ ω ∂μ, 0 ≤ F ω)
     (hFm : AEStronglyMeasurable[nullAugmentation (jointNatFiltration hBm) μ T] F μ)
     (hF : Integrable (fun ω ↦ H T ω * F ω) μ) :
     ∃ φ, IsNonnegativePortfolio hB.nullAugmentation T (fun k : Option J ↦ k.elim β S)
         (∫ ω, H T ω * F ω ∂μ) φ ∧
+      (∀ t ≤ T, (fun ω ↦ H t ω * ∑ k, φ k t ω * (k.elim β S : ℝ≥0 → Ω → ℝ) t ω)
+        =ᵐ[μ] μ[fun ω ↦ H T ω * F ω | nullAugmentation (jointNatFiltration hBm) μ t]) ∧
       (fun ω ↦ ∑ k, φ k T ω * (k.elim β S : ℝ≥0 → Ω → ℝ) T ω) =ᵐ[μ] F := by
   let ℱ := nullAugmentation (jointNatFiltration hBm) μ
   have h0 : nullsAlg mΩ μ ≤ ℱ 0 := le_sup_right
@@ -332,7 +341,6 @@ theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀�
   obtain ⟨Z, hZa, hZc, hZ⟩ := hH.equation.exists_version hBc h0
   have hGm : AEStronglyMeasurable[ℱ T] (fun ω ↦ H T ω * F ω) μ :=
     AEStronglyMeasurable.mul ⟨Z T, hZa T, (hZ.mono fun ω h ↦ (h T le_rfl).symm)⟩ hFm
-  -- the deflated wealth is the conditional mean of the deflated claim
   obtain ⟨N, hN, hNc, hNe⟩ := HasPredictableRepresentation.exists_continuous_martingale_forall
     hrep h0 hBc (martingale_condExp (fun ω ↦ H T ω * F ω) ℱ μ)
   obtain ⟨ψ, hψ, hNd⟩ := HasPredictableRepresentation.exists_hasItoDifferential hrep h0 hBc
@@ -355,7 +363,6 @@ theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀�
     filter_upwards [hy] with ω h
     rw [h, ← h1]
     simp
-  -- the wealth, its exposures to the noise, and the holdings
   let V (t : ℝ≥0) (ω : Ω) : ℝ := N t ω * (Z t ω)⁻¹
   let e (j : J) (s : ℝ≥0) (ω : Ω) : ℝ := V s ω * θ j s ω + (Z s ω)⁻¹ * ψ j s ω
   have hZp : IsStronglyPredictable ℱ Z :=
@@ -367,7 +374,7 @@ theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀�
     (hVp.mul (hθp j)).add (StronglyMeasurable.mul (StronglyMeasurable.inv₀ hZp) (hψ j))
   have hVd : HasItoDifferential hB.nullAugmentation T V
       (fun s ω ↦ ρ s ω * V s ω + ∑ j, e j s ω * θ j s ω) e := by
-    refine ((hNd T).mul hBc h0 (hH.inv hBc h0)).congr
+    refine ((hNd T).mul hBc h0 (hH.hasItoDifferential_inv hBc h0)).congr
       (hZ.mono fun ω h t ht ↦ by simp only [V, h t ht]) ?_ fun j ↦ ?_
     · filter_upwards [hZ] with ω h
       filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
@@ -415,7 +422,7 @@ theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀�
     · filter_upwards [hπ] with ω h1
       filter_upwards [h1] with s h2
       simp only [← mul_assoc, hΔS, h2 j]
-  refine ⟨φ, ⟨hφ, ?_, ?_⟩, ?_⟩
+  refine ⟨φ, ⟨hφ, ?_, ?_⟩, fun t ht ↦ ?_, ?_⟩
   · filter_upwards [hNi, hZ, hH.initial] with ω h1 h2 h3
     rw [hval]
     simp only [V, h1, h2 0 zero_le, h3, inv_one, mul_one]
@@ -423,6 +430,11 @@ theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀�
     rw [hval]
     simp only [V, h2 t ht]
     exact mul_nonneg (h1 t ht) (inv_pos.2 (h3 t ht)).le
+  · filter_upwards [hNe t, hZ, hH.pos] with ω h1 h2 h3
+    rw [hval, ← h1]
+    simp only [V, h2 t ht]
+    have := (h3 t ht).ne'
+    field_simp
   · filter_upwards [hNT, hZ, hH.pos] with ω h1 h2 h3
     rw [hval]
     simp only [V, h1, h2 T le_rfl]
@@ -464,14 +476,18 @@ theorem exists_optimal_terminal_wealth {U : ℝ → ℝ} (hU : IsInadaUtility U)
     hHT hI hx
   have hIpos : ∀ᵐ ω ∂μ, 0 < inverseMarginal U (y * H T ω) :=
     hHT.mono fun ω h ↦ hU.inverseMarginal_pos (mul_pos hy h)
-  have hm : Measurable ((Ioi (0 : ℝ)).piecewise (inverseMarginal U) fun _ ↦ 0) :=
-    hU.continuousOn_inverseMarginal.measurable_piecewise continuousOn_const measurableSet_Ioi
+  have hle := (nullAugmentation (jointNatFiltration hBm) μ).le T
+  have hYm := (hZa T).measurable.const_mul y
+  have hY : ∀ᵐ ω ∂μ.trim hle, 0 < y * Z T ω := by
+    refine ae_iff.2 ((trim_measurableSet_eq hle
+      (measurableSet_lt measurable_const hYm).compl).trans (ae_iff.1 ?_))
+    filter_upwards [hHT, hZT] with ω h1 h2 using mul_pos hy (h2 ▸ h1)
+  obtain ⟨g, hg, hgY⟩ := hU.aemeasurable_inverseMarginal hYm.aemeasurable hY
   have hFm : AEStronglyMeasurable[nullAugmentation (jointNatFiltration hBm) μ T]
-      (fun ω ↦ inverseMarginal U (y * H T ω)) μ := by
-    refine ⟨_, (hm.comp ((hZa T).measurable.const_mul y)).stronglyMeasurable, ?_⟩
-    filter_upwards [hHT, hZT] with ω h1 h2
-    rw [Function.comp_apply, ← h2, piecewise_eq_of_mem _ _ _ (mem_Ioi.2 (mul_pos hy h1))]
-  obtain ⟨φ, hφ, hφT⟩ := exists_isNonnegativePortfolio_of_integrable hB hBc hβ hβp hβ0 hS hSp
+      (fun ω ↦ inverseMarginal U (y * H T ω)) μ :=
+    ⟨g, hg.stronglyMeasurable, (hZT.fun_comp fun h ↦ inverseMarginal U (y * h)).trans
+      (ae_eq_of_ae_eq_trim hgY)⟩
+  obtain ⟨φ, hφ, -, hφT⟩ := exists_isNonnegativePortfolio_of_integrable hB hBc hβ hβp hβ0 hS hSp
     hS0 hσp hdet hθp hθ hH (hIpos.mono fun _ h ↦ h.le) hFm (hI y hy)
   refine ⟨y, hy, hyx, fun z hz h ↦ huniq z ⟨hz, h⟩, φ, hyx ▸ hφ, hφT, ?_, fun φ' hφ' ↦ ?_⟩
   · rw [← erealIntegral_coe (hUI y hy)]

@@ -13554,6 +13554,11 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.MartingaleMethod.exists_isStatePriceDensity
 
+/-- info: 'MathFinLib.MartingaleMethod.IsStatePriceDensity.hasItoDifferential_inv' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MartingaleMethod.IsStatePriceDensity.hasItoDifferential_inv
+
 /-- info: 'MathFinLib.MartingaleMethod.exists_optimal_terminal_wealth' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

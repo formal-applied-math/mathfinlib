@@ -38,7 +38,7 @@ from `x` with nonnegative wealth replicates `I(yH_T)`
 takes values in `[-∞, ∞]`. `H` exists for a rate integrable and a market price of risk square
 integrable in time (`exists_isStatePriceDensity`).
 
-Assumed, as in the literature: `H_T I(yH_T)` and `U(I(yH_T))` are integrable for every `y > 0`. Not
+Assumed: `H_T I(yH_T)` and `U(I(yH_T))` are integrable for every `y > 0`. Not
 proved: conditions on `U` and on the coefficients that give this, a formula for the holdings, the
 uniqueness of the optimal wealth, and consumption before `T`.
 

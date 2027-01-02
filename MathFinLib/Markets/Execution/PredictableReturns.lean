@@ -790,6 +790,23 @@ private lemma IsAdmissible.integral_sub_dotProduct_mulVec_eq_zero {y : ℕ → �
   refine sum_eq_zero fun j _ ↦ ?_
   simp_rw [mul_left_comm _ (A i j), integral_const_mul, hz, mul_zero]
 
+omit [DecidableEq ι] in
+/-- The risk of the difference of two admissible positions, and of its trades, has summable
+discounted first moments. -/
+private lemma IsAdmissible.discountedL1_loss {y : ℕ → Ω → ι → ℝ} (hx : m.IsAdmissible P ℱ x)
+    (hy : m.IsAdmissible P ℱ y) :
+    DiscountedL1 (1 - m.ρ) P fun t ω ↦ (1 - m.ρ) * (m.γ / 2) *
+        ((x t ω - y t ω) ⬝ᵥ (m.S *ᵥ (x t ω - y t ω))) + m.lam / 2 *
+        (((x t ω - y t ω) - (m.previous x t ω - m.previous y t ω)) ⬝ᵥ
+          (m.S *ᵥ ((x t ω - y t ω) - (m.previous x t ω - m.previous y t ω)))) := by
+  have hb := m.one_sub_pos.le
+  have hd (i : ι) : DiscountedL2 (1 - m.ρ) P fun t ω ↦ (x t ω - y t ω) i :=
+    (hx.discountedL2 i).sub hb (hy.discountedL2 i)
+  have hde (i : ι) := (hd i).sub hb
+    ((discountedL2_previous hx.discountedL2 i).sub hb (discountedL2_previous hy.discountedL2 i))
+  exact ((DiscountedL2.dotProduct hb hd (DiscountedL2.mulVec hb m.S hd)).const_mul _).add hb
+    ((DiscountedL2.dotProduct hb hde (DiscountedL2.mulVec hb m.S hde)).const_mul _)
+
 /-- **The cost of deviating from the policy**, for shocks that satisfy `IsShocks`: an admissible
 position `x` falls short of the policy by the discounted expected risk of its deviation `d` from the
 policy, weighted by `(1-ρ) γ/2`, and of the trades `d t - d (t-1)`, weighted by `λ/2`. -/
@@ -808,10 +825,6 @@ theorem IsShocks.objective_sub_objective (h : m.IsShocks P ℱ u ε) (hx : m.IsA
   have he (i : ι) : DiscountedL2 (1 - m.ρ) P fun t ω ↦
       (m.previous x t ω - m.previous (m.aimPosition ε) t ω) i :=
     (discountedL2_previous hx.discountedL2 i).sub hb (discountedL2_previous hopt.discountedL2 i)
-  have hde (i : ι) := (hd i).sub hb (he i)
-  have hH := ((DiscountedL2.dotProduct hb hd (DiscountedL2.mulVec hb m.S hd)).const_mul
-    ((1 - m.ρ) * (m.γ / 2))).add hb
-      ((DiscountedL2.dotProduct hb hde (DiscountedL2.mulVec hb m.S hde)).const_mul (m.lam / 2))
   have hC : DiscountedL1 (1 - m.ρ) P fun t ω ↦ m.lam *
       ((m.previous x t ω - m.previous (m.aimPosition ε) t ω) ⬝ᵥ
         (m.S *ᵥ (m.aimPosition ε t ω - m.previous (m.aimPosition ε) t ω))) :=
@@ -851,7 +864,7 @@ theorem IsShocks.objective_sub_objective (h : m.IsShocks P ℱ u ε) (hx : m.IsA
   let C (s : ℕ) (ω : Ω) : ℝ := m.lam *
       ((m.previous x s ω - m.previous (m.aimPosition ε) s ω) ⬝ᵥ
         (m.S *ᵥ (m.aimPosition ε s ω - m.previous (m.aimPosition ε) s ω)))
-  have hH' : Integrable (H t) P := hH.1 t
+  have hH' : Integrable (H t) P := (hx.discountedL1_loss hopt).1 t
   have hC' (s : ℕ) : Integrable (C s) P := hC.1 s
   have hint : ∫ ω, m.gain u ε x t ω - m.gain u ε (m.aimPosition ε) t ω ∂P =
       ∫ ω, -((1 - m.ρ) ^ t * H t ω) +
@@ -904,16 +917,8 @@ theorem IsShocks.isMaxOn_objective_iff (h : m.IsShocks P ℱ u ε) :
     have h0 := congrFun ((hasSum_zero_iff_of_nonneg fun t ↦
       mul_nonneg (by positivity) (integral_nonneg (hterm x t))).1 hgap) t
     have h1 := (mul_eq_zero.1 h0).resolve_left (by positivity)
-    have hd (i : ι) : DiscountedL2 (1 - m.ρ) P fun t ω ↦ (x t ω - m.aimPosition ε t ω) i :=
-      (hx.discountedL2 i).sub hb.le (hopt.discountedL2 i)
-    have hde (i : ι) := (hd i).sub hb.le
-      ((discountedL2_previous hx.discountedL2 i).sub hb.le
-        (discountedL2_previous hopt.discountedL2 i))
-    have hH := ((DiscountedL2.dotProduct hb.le hd (DiscountedL2.mulVec hb.le m.S hd)).const_mul
-      ((1 - m.ρ) * (m.γ / 2))).add hb.le
-        ((DiscountedL2.dotProduct hb.le hde (DiscountedL2.mulVec hb.le m.S hde)).const_mul
-          (m.lam / 2))
-    filter_upwards [(integral_eq_zero_iff_of_nonneg (hterm x t) (hH.1 t)).1 h1] with ω hω
+    filter_upwards [(integral_eq_zero_iff_of_nonneg (hterm x t)
+        ((hx.discountedL1_loss hopt).1 t)).1 h1] with ω hω
     by_contra hne
     have hpos : 0 < (x t ω - m.aimPosition ε t ω) ⬝ᵥ (m.S *ᵥ (x t ω - m.aimPosition ε t ω)) := by
       simpa only [star_trivial] using m.posDef.dotProduct_mulVec_pos (sub_ne_zero.2 hne)

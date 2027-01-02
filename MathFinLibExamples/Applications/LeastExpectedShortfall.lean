@@ -22,10 +22,10 @@ those with an infinite expected shortfall included. The least value is positive 
 trades at finitely many dates. That market is incomplete if the last date is positive
 and the Brownian paths are continuous (`not_isCompleteMarket_onGrid`).
 
-The criterion is the utility `y ↦ min (y - K) 0`. It is concave and bounded above, but it is not
-strictly increasing and has a kink at the target, so first-order conditions do not describe the
-optimum. The theorem gives no formula for the strategy, and it puts no lower bound on the wealth:
-the fund may run up a large debt in a few states.
+The criterion is the utility `y ↦ min (y - K) 0`. It is concave and bounded above, but it has a kink
+at the target, so the first-order conditions of the one-period theory, which need a differentiable
+utility, do not apply. The theorem gives no formula for the strategy, and it puts no lower bound on
+the wealth: the fund may run up a large debt in a few states.
 
 ## What the library supplies
 

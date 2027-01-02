@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Pricing.FTAP.NondominatedProductMixture
+public import MathFinLib.Probability.Analysis.SnocEquiv
 
 /-!
 # Nondominated markets over finitely many dates
@@ -252,45 +253,6 @@ theorem convex_twoStepPricingMeasures
 end TwoStep
 
 /-! ### Finitely many dates -/
-
-theorem measurable_finInit (n : ℕ) : Measurable (Fin.init : (Fin (n + 1) → Ω) → Fin n → Ω) :=
-  measurable_pi_iff.2 fun i ↦ measurable_pi_apply i.castSucc
-
-variable (Ω) in
-/-- Append the next state to a history. -/
-def snocEquiv (n : ℕ) : (Fin n → Ω) × Ω ≃ᵐ (Fin (n + 1) → Ω) where
-  toFun p := Fin.snoc p.1 p.2
-  invFun ω := (Fin.init ω, ω (Fin.last n))
-  left_inv p := by simp
-  right_inv ω := Fin.snoc_init_self ω
-  measurable_toFun := by
-    refine measurable_pi_iff.2 fun i ↦ ?_
-    induction i using Fin.lastCases with
-    | last =>
-      change Measurable fun p : (Fin n → Ω) × Ω ↦
-        (Fin.snoc p.1 p.2 : Fin (n + 1) → Ω) (Fin.last n)
-      simp only [Fin.snoc_last]
-      exact measurable_snd
-    | cast j =>
-      change Measurable fun p : (Fin n → Ω) × Ω ↦
-        (Fin.snoc p.1 p.2 : Fin (n + 1) → Ω) j.castSucc
-      simp only [Fin.snoc_castSucc]
-      exact (measurable_pi_apply j).comp measurable_fst
-  measurable_invFun := (measurable_finInit n).prodMk (measurable_pi_apply _)
-
-@[simp]
-theorem snocEquiv_apply (n : ℕ) (p : (Fin n → Ω) × Ω) : snocEquiv Ω n p = Fin.snoc p.1 p.2 := rfl
-
-theorem measurable_finSnoc {n : ℕ} (a : Fin n → Ω) :
-    Measurable (fun w : Ω ↦ (Fin.snoc a w : Fin (n + 1) → Ω)) :=
-  (snocEquiv Ω n).measurable.comp measurable_prodMk_left
-
-/-- Appending a state and then dropping it leaves the law of the history. -/
-theorem map_finInit_map_snocEquiv {n : ℕ} (μ : Measure ((Fin n → Ω) × Ω)) :
-    (μ.map (snocEquiv Ω n)).map Fin.init = μ.fst := by
-  rw [Measure.map_map (measurable_finInit n) (snocEquiv Ω n).measurable,
-    show Fin.init ∘ snocEquiv Ω n = Prod.fst from funext fun p ↦ Fin.init_snoc _ _]
-  rfl
 
 variable (𝒟 : ∀ t, Set ((Fin t → Ω) × ProbabilityMeasure Ω))
 

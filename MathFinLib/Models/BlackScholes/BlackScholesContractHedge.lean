@@ -20,6 +20,8 @@ is square-integrable, because the lognormal terminal price is (`memLp_two_bsTerm
 
 * `BlackScholes.measurable_pathAssets_natFiltration`: the Black–Scholes path is adapted to the
   Brownian filtration.
+* `BlackScholes.value_pathAssets_eq_of_isMeasurablePathPreBrownian`: the value of a fixed-dated
+  contract on the path depends on the driver through its law only.
 * `BlackScholes.memLp_two_europeanCall_pathPV`: the discounted call payoff is square-integrable.
 
 ## References
@@ -57,6 +59,32 @@ theorem measurable_pathAssets_natFiltration {B : ℝ≥0 → Ω → ℝ} (hBmeas
   exact (Real.measurable_exp.comp
     ((hBt.const_mul σ).const_add ((r - σ ^ 2 / 2) * (t : ℝ)))).const_mul S_0
 
+/-- The Black–Scholes path of a driver that is measurable at each date is measurable at each
+date. -/
+lemma measurable_pathAssets {B : ℝ≥0 → Ω → ℝ} (hB : ∀ t, Measurable (B t)) (S_0 r σ : ℝ)
+    (i : Unit) (t : ℝ≥0) : Measurable (pathAssets S_0 r σ B i t) :=
+  (measurable_pathAssets_natFiltration hB S_0 r σ i t).mono ((natFiltration hB).le t) le_rfl
+
+/-- **Law invariance on the Black–Scholes path**: two pre-Brownian drivers, on two spaces, give a
+fixed-dated contract the same value on `pathAssets` under a deterministic deflator. -/
+theorem value_pathAssets_eq_of_isMeasurablePathPreBrownian {Ω' : Type*}
+    {mΩ' : MeasurableSpace Ω'} {Q : Measure Ω} {Q' : Measure Ω'} {B : ℝ≥0 → Ω → ℝ}
+    {B' : ℝ≥0 → Ω' → ℝ}
+    (hB : IsMeasurablePathPreBrownian B Q) (hB' : IsMeasurablePathPreBrownian B' Q') (S_0 r σ : ℝ)
+    {D : ℝ≥0 → ℝ} (c : Contract Unit) (hc : c.FixedDated) :
+    c.value Q (fun t _ ↦ D t) (pathAssets S_0 r σ B)
+      = c.value Q' (fun t _ ↦ D t) (pathAssets S_0 r σ B') := by
+  have hobs := c.measurable_observation (D := fun t (_ : ℝ≥0 → ℝ) ↦ D t)
+    (fun _ ↦ measurable_const)
+    (measurable_pathAssets (B := fun t (x : ℝ≥0 → ℝ) ↦ x t) measurable_pi_apply S_0 r σ)
+  refine c.value_eq_of_map_observation_eq hc (fun _ ↦ measurable_const)
+    (measurable_pathAssets hB.measurable S_0 r σ)
+    (fun _ ↦ measurable_const) (measurable_pathAssets hB'.measurable S_0 r σ) ?_
+  have h := (hB.hasLaw_gaussianLimit (Measurable.of_eval hB.measurable).aemeasurable).map_eq.trans
+    (hB'.hasLaw_gaussianLimit (Measurable.of_eval hB'.measurable).aemeasurable).map_eq.symm
+  exact (Measure.map_map hobs (Measurable.of_eval hB.measurable)).symm.trans <|
+    (congrArg (Measure.map _) h).trans (Measure.map_map hobs (Measurable.of_eval hB'.measurable))
+
 /-- **The discounted call payoff on the Black–Scholes path is square-integrable.** It is dominated
 by the discounted terminal price, which is square-integrable by the lognormal second moment
 (`memLp_two_bsTerminal`). -/
@@ -80,8 +108,7 @@ theorem memLp_two_europeanCall_pathPV {μ : Measure Ω} [IsProbabilityMeasure μ
     exact memLp_two_bsTerminal hZ S_0 r σ T
   have hmeas := Contract.measurable_pathPV hfix (D := fun u _ ↦ Real.exp (-r * u))
     (fun _ ↦ measurable_const) (X := pathAssets S_0 r σ B)
-    (fun i t ↦ (measurable_pathAssets_natFiltration hB.measurable S_0 r σ i t).mono
-      ((natFiltration hB.measurable).le t) le_rfl)
+    (measurable_pathAssets hB.measurable S_0 r σ)
   refine MemLp.of_le (g := fun ω ↦ Real.exp (-r * T) * pathAssets S_0 r σ B () T ω)
     (hmemS.const_mul _) hmeas.aestronglyMeasurable (.of_forall fun ω ↦ ?_)
   have hS : 0 ≤ pathAssets S_0 r σ B () T ω := pathAssets_nonneg B hS₀.le r σ T ω

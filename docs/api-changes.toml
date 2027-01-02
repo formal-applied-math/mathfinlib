@@ -3838,3 +3838,434 @@ module = "MathFinLib.Models.StochVol.RoughVarianceApproximation"
 dependency = "MathFinLib.Probability.Brownian.SDE.FractionalDriftResolvent"
 base = "02bf5f88bb599811303d59c7aa22400c7171041e"
 reason = "Only the removed `Heston.roughVarianceApprox_drift_recovery` used it here. Import the resolvent module directly."
+
+[[declaration]]
+name = "MathFinLib.Contracts.BlackScholes.blackApproximation_le_americanPrice"
+before = ["MathFinLib.Models.BlackScholes.American.AmericanCallDividends", "axiom", "7129242967422294328", "umbrella"]
+after = ["MathFinLib.Models.BlackScholes.American.AmericanCallDividends", "axiom", "4250835162281502279", "umbrella"]
+reason = "The bound on the expected exercise values is now proved. Drop the C and hC arguments and pass hcont, continuity of every driver path, after hW."
+
+[[declaration]]
+name = "MathFinLib.sampleMean"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "1961472494414971120", "umbrella"]
+after = ["MathFinLib.Insurance.CredibilityModel", "def", "1961472494414971120", "umbrella"]
+reason = "The sample mean moves with the general model. Import `MathFinLib` or `MathFinLib.Insurance.CredibilityModel`; the definition is unchanged."
+
+[[declaration]]
+name = "MathFinLib.sum_pi_weight_mul_apply"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "6898785146479331620", "umbrella"]
+after = []
+reason = "The finite mixture no longer sums product weights. Use Mathlib's `MeasureTheory.integral_comp_eval` for one coordinate of a `Measure.pi`, or `MathFinLib.integral_claim` for one claim."
+
+[[declaration]]
+name = "MathFinLib.sum_pi_weight_mul_apply_mul_apply"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "691307328250861447", "umbrella"]
+after = []
+reason = "The finite mixture no longer sums product weights. Use Mathlib's `ProbabilityTheory.iIndepFun_pi` for two coordinates of a `Measure.pi`, or `MathFinLib.integral_claim_mul_claim` for two claims."
+
+[[declaration]]
+name = "MathFinLib.sum_pi_weight_mul_prod"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "5663556118197304719", "umbrella"]
+after = []
+reason = "The finite mixture no longer sums product weights. Use Mathlib's `Fintype.prod_sum`, or `MeasureTheory.integral_fintype_prod_eq_prod` for a `Measure.pi`."
+
+[[declaration]]
+name = "MathFinLib.iidKernel"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "9671013015882980022", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.iidClaims n κ` for a Markov kernel `κ`. For finite weights take a kernel with `κ θ = Measure.ofWeights univ (w θ)`."
+
+[[declaration]]
+name = "MathFinLib.mixtureLaw_eq_compProd"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "16529875856721798803", "umbrella"]
+after = []
+reason = "The finite mixture is gone: `MathFinLib.claimsLaw` is the kernel mixture, and `MathFinLib.claimsLaw_eq_ofWeights` writes it as a weighted sum of point masses when the spaces are finite."
+
+[[declaration]]
+name = "MathFinLib.Btheta_increment_map_eq_gaussianReal"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "11124977834400727948", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "3983636223600842432", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.Btheta_isBrownianOn"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "2745036266300159390", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "12202939282650065898", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.Btheta_map_eq_gaussianReal"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "3113808048865600150", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "7011033034059623427", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.DCF.ContinuousTCF.gbmValue_abs_moment_Q_nonneg"
+before = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "8847542319805426136", "umbrella"]
+after = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "7581670331112244563", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.DCF.ContinuousTCF.gbmValue_discounted_gains_isEMM_Q_nonneg"
+before = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "5027211776684611019", "umbrella"]
+after = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "15195791117634665861", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.DCF.ContinuousTCF.gbmValue_discounted_gains_isEMM_Q_of_continuous_paths"
+before = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "11903833288106913435", "umbrella"]
+after = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "13468276714802187393", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.DCF.ContinuousTCF.gbmValue_reinvested_martingale_Q_nonneg"
+before = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "9892185507050949376", "umbrella"]
+after = ["MathFinLib.Pricing.DCF.Continuous.ConstantCoefficientP", "axiom", "13618522502368656412", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.Inflation.JarrowYildirim.jyRealDriver_brownian"
+before = ["MathFinLib.Models.Rates.JarrowYildirimDrift", "axiom", "7766404031253333619", "umbrella"]
+after = ["MathFinLib.Models.Rates.JarrowYildirimDrift", "axiom", "8036922567694226724", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance argument on the measure."
+
+[[declaration]]
+name = "MathFinLib.Inflation.JarrowYildirim.jyRealRate_drift"
+before = ["MathFinLib.Models.Rates.JarrowYildirimDrift", "axiom", "5710965187338912164", "umbrella"]
+after = ["MathFinLib.Models.Rates.JarrowYildirimDrift", "axiom", "10815482441523324650", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance argument on the measure."
+
+[[declaration]]
+name = "MathFinLib.bs_discounted_isEMM"
+before = ["MathFinLib.Pricing.Girsanov", "axiom", "9425414521997837646", "umbrella"]
+after = ["MathFinLib.Pricing.Girsanov", "axiom", "3462474557720815253", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.bs_discounted_isQMartingale"
+before = ["MathFinLib.Pricing.Girsanov", "axiom", "5519759752599356187", "umbrella"]
+after = ["MathFinLib.Pricing.Girsanov", "axiom", "4326986234195671531", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.expBtheta_isQMartingale"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "10326902221984842788", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "5938951637929620063", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.girsanovMeasure_isProbabilityMeasure"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "17233164413245122841", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta", "axiom", "11854136852340535187", "umbrella"]
+reason = "A Brownian motion relative to the filtration already makes the measure a probability measure. Callers need no change; an explicit application with `@` omits the instance arguments on the measure and the filtration."
+
+[[declaration]]
+name = "MathFinLib.IsLatentModel"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "inductive", "11196934491084599779", "umbrella"]
+after = []
+reason = "The finite mixture is gone. In `MathFinLib.claimsLaw` the prior is a probability measure and the claim laws are a Markov kernel, so no weights need to be assumed nonnegative with sum one."
+
+[[declaration]]
+name = "MathFinLib.IsLatentModel.casesOn"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "15178791966397174553", "umbrella"]
+after = []
+reason = "The finite mixture is gone. In `MathFinLib.claimsLaw` the prior is a probability measure and the claim laws are a Markov kernel, so no weights need to be assumed nonnegative with sum one."
+
+[[declaration]]
+name = "MathFinLib.IsLatentModel.mk"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "constructor", "7939043742438590098", "umbrella"]
+after = []
+reason = "The finite mixture is gone. In `MathFinLib.claimsLaw` the prior is a probability measure and the claim laws are a Markov kernel, so no weights need to be assumed nonnegative with sum one."
+
+[[declaration]]
+name = "MathFinLib.IsLatentModel.p_nonneg"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "1467087302642995214", "umbrella"]
+after = []
+reason = "The finite mixture is gone. In `MathFinLib.claimsLaw` the prior is a probability measure and the claim laws are a Markov kernel, so no weights need to be assumed nonnegative with sum one."
+
+[[declaration]]
+name = "MathFinLib.IsLatentModel.p_sum"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "14742671564118102079", "umbrella"]
+after = []
+reason = "The finite mixture is gone. In `MathFinLib.claimsLaw` the prior is a probability measure and the claim laws are a Markov kernel, so no weights need to be assumed nonnegative with sum one."
+
+[[declaration]]
+name = "MathFinLib.IsLatentModel.rec"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "recursor", "8759336360064631141", "umbrella"]
+after = []
+reason = "The finite mixture is gone. In `MathFinLib.claimsLaw` the prior is a probability measure and the claim laws are a Markov kernel, so no weights need to be assumed nonnegative with sum one."
+
+[[declaration]]
+name = "MathFinLib.IsLatentModel.recOn"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "15178791966397174553", "umbrella"]
+after = []
+reason = "The finite mixture is gone. In `MathFinLib.claimsLaw` the prior is a probability measure and the claim laws are a Markov kernel, so no weights need to be assumed nonnegative with sum one."
+
+[[declaration]]
+name = "MathFinLib.IsLatentModel.w_nonneg"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "18435291226092284745", "umbrella"]
+after = []
+reason = "The finite mixture is gone. In `MathFinLib.claimsLaw` the prior is a probability measure and the claim laws are a Markov kernel, so no weights need to be assumed nonnegative with sum one."
+
+[[declaration]]
+name = "MathFinLib.IsLatentModel.w_sum"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "4644205346573644167", "umbrella"]
+after = []
+reason = "The finite mixture is gone. In `MathFinLib.claimsLaw` the prior is a probability measure and the claim laws are a Markov kernel, so no weights need to be assumed nonnegative with sum one."
+
+[[declaration]]
+name = "MathFinLib.Nondominated.map_finInit_map_snocEquiv"
+before = ["MathFinLib.Pricing.FTAP.NondominatedProductMarket", "axiom", "12810033790720102758", "umbrella"]
+after = []
+reason = "Renamed to `MathFinLib.map_finInit_map_snocEquiv`, in `MathFinLib.Probability.Analysis.SnocEquiv`."
+
+[[declaration]]
+name = "MathFinLib.Nondominated.measurable_finInit"
+before = ["MathFinLib.Pricing.FTAP.NondominatedProductMarket", "axiom", "15768164595892941369", "umbrella"]
+after = []
+reason = "Renamed to `MathFinLib.measurable_finInit`, in `MathFinLib.Probability.Analysis.SnocEquiv`: the Kalman filter uses it too."
+
+[[declaration]]
+name = "MathFinLib.Nondominated.measurable_finSnoc"
+before = ["MathFinLib.Pricing.FTAP.NondominatedProductMarket", "axiom", "17652123175811555018", "umbrella"]
+after = []
+reason = "Renamed to `MathFinLib.measurable_finSnoc`, in `MathFinLib.Probability.Analysis.SnocEquiv`."
+
+[[declaration]]
+name = "MathFinLib.Nondominated.snocEquiv"
+before = ["MathFinLib.Pricing.FTAP.NondominatedProductMarket", "def", "14485624723905619911", "umbrella"]
+after = []
+reason = "Renamed to `MathFinLib.snocEquiv`, in `MathFinLib.Probability.Analysis.SnocEquiv`. The old module imports it."
+
+[[declaration]]
+name = "MathFinLib.Nondominated.snocEquiv_apply"
+before = ["MathFinLib.Pricing.FTAP.NondominatedProductMarket", "axiom", "4383782687231061269", "umbrella"]
+after = []
+reason = "Renamed to `MathFinLib.snocEquiv_apply`, in `MathFinLib.Probability.Analysis.SnocEquiv`."
+
+[[declaration]]
+name = "MathFinLib.beta_latentMean_sampleMean"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "2288575097715182411", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.beta_hypotheticalMean_sampleMean`, for any prior and kernel. `claimsLaw_eq_ofWeights` writes that model as a finite mixture when the spaces are finite."
+
+[[declaration]]
+name = "MathFinLib.buhlmann_mse_le"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "8356811934027722576", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.credibilityPremium_mse_le`, for any prior and kernel. `claimsLaw_eq_ofWeights` writes that model as a finite mixture when the spaces are finite."
+
+[[declaration]]
+name = "MathFinLib.changeOfMeasure_setIntegral_eq_of_ae_martingale"
+before = ["MathFinLib.Probability.Martingales.ChangeOfMeasure", "axiom", "3045724473185639015", "umbrella"]
+after = ["MathFinLib.Probability.Martingales.ChangeOfMeasure", "axiom", "10590623360149864338", "umbrella"]
+reason = "The measurability of `Z T` and the integrability of `D u * Z T` are derived. Drop these two arguments."
+
+[[declaration]]
+name = "MathFinLib.changeOfNumeraire_setIntegral_eq"
+before = ["MathFinLib.Pricing.Numeraire", "axiom", "5024659229189850040", "umbrella"]
+after = ["MathFinLib.Pricing.Numeraire", "axiom", "14961131355508262553", "umbrella"]
+reason = "The measurability of the two assets and the mixed integrability are derived. Drop the arguments `hNmeas`, `hBmeas` and `hmix`."
+
+[[declaration]]
+name = "MathFinLib.collectiveMean"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "1867221952337915042", "umbrella"]
+after = []
+reason = "Use `∫ θ, hypotheticalMean κ v θ ∂π`, for any prior `π` and kernel `κ`."
+
+[[declaration]]
+name = "MathFinLib.condExp_eq_posteriorMean1d"
+before = ["MathFinLib.Choice.Portfolio.BlackLitterman", "axiom", "17326858752319647141", "umbrella"]
+after = ["MathFinLib.Choice.Portfolio.BlackLitterman", "axiom", "14943913188687556276", "umbrella"]
+reason = "The two variances need only not both be zero. From `hx : 0 < Var[X; P]` and `he : 0 < Var[ε; P]` pass `(add_pos hx he).ne'`."
+
+[[declaration]]
+name = "MathFinLib.condMean"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "6130657760652378405", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.hypotheticalMean κ v`, the mean of one claim given the parameter for any kernel; for finite weights take a kernel with `κ θ = Measure.ofWeights univ (w θ)`."
+
+[[declaration]]
+name = "MathFinLib.condVar"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "6130657760652378405", "umbrella"]
+after = []
+reason = "Use `Var[v; κ θ]`, the variance of one claim given the parameter, for any kernel `κ`; for finite weights take a kernel with `κ θ = Measure.ofWeights univ (w θ)`."
+
+[[declaration]]
+name = "MathFinLib.covariance_apply_apply_mixtureLaw"
+before = ["MathFinLib.Insurance.SplitCredibility", "axiom", "12825850374276959388", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.covariance_claim_claim`, for any prior and kernel."
+
+[[declaration]]
+name = "MathFinLib.covariance_apply_apply_mixtureLaw_eq_sum"
+before = ["MathFinLib.Insurance.SplitCredibility", "axiom", "4304027512880316450", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.covariance_claim_claim`, for any prior and kernel. On finite spaces `MeasureTheory.integral_fintype` writes the integrals as sums."
+
+[[declaration]]
+name = "MathFinLib.covariance_latentMean_sampleMean"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "8312243836002915283", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.covariance_hypotheticalMean_sampleMean`, for any prior and kernel. `claimsLaw_eq_ofWeights` writes that model as a finite mixture when the spaces are finite."
+
+[[declaration]]
+name = "MathFinLib.covariance_latentMean_shock"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "6864778742039621716", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.covariance_hypotheticalMean_shock`, for any prior and kernel. `claimsLaw_eq_ofWeights` writes that model as a finite mixture when the spaces are finite."
+
+[[declaration]]
+name = "MathFinLib.covariance_shock_shock"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "9388640982176740028", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.covariance_claim_shock_shock`, for any prior and kernel. `claimsLaw_eq_ofWeights` writes that model as a finite mixture when the spaces are finite."
+
+[[declaration]]
+name = "MathFinLib.credibilityConstant"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "1867221952337915042", "umbrella"]
+after = []
+reason = "Bühlmann's constant is the quotient of `∫ θ, Var[v; κ θ] ∂π` by `Var[hypotheticalMean κ v; π]`; `MathFinLib.credibilityWeight_eq_div` gives the weight `n / (n + k)` in terms of it."
+
+[[declaration]]
+name = "MathFinLib.credibilityConstant_nonneg"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "528145404232366412", "umbrella"]
+after = []
+reason = "Use `MathFinLib.credibilityWeight_mem_Icc` for the weight, or `div_nonneg` for the quotient of the two variances."
+
+[[declaration]]
+name = "MathFinLib.credibilityFactor_mem_Icc"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "16783051942082290258", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.credibilityWeight_mem_Icc`, for any prior and kernel."
+
+[[declaration]]
+name = "MathFinLib.exists_primaryExcessCorrelation_not_monotone"
+before = ["MathFinLib.Insurance.SplitCredibility", "axiom", "13186935192758283966", "umbrella"]
+after = ["MathFinLib.Insurance.SplitCredibility", "axiom", "4649444360169024770", "umbrella"]
+reason = "Gives a prior and a Markov kernel in place of the weights. The weights are `π.real {θ}` and `(κ θ).real {ξ}`, and `MathFinLib.claimsLaw_eq_ofWeights` writes the joint law with them."
+
+[[declaration]]
+name = "MathFinLib.expectedProcessVariance"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "1867221952337915042", "umbrella"]
+after = []
+reason = "Use `∫ θ, Var[v; κ θ] ∂π`, for any prior `π` and kernel `κ`."
+
+[[declaration]]
+name = "MathFinLib.integrable_abs_add_mul_abs_add_mul_exp_neg_sq"
+before = ["MathFinLib.Probability.Gaussian.GaussianShift", "axiom", "11717664775706277541", "umbrella"]
+after = []
+reason = "It was the case `b = 1/4` of `MathFinLib.integrable_abs_add_mul_abs_add_mul_exp_neg_mul_sq` and had no caller. Call that lemma with `b = 1/4`."
+
+[[declaration]]
+name = "MathFinLib.integrable_expBthetaSimple_mul_density"
+before = ["MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleTheta", "axiom", "1613870834191584701", "umbrella"]
+after = []
+reason = "The change of measure no longer asks for this integrability: it follows from the martingale property of the density (`MeasureTheory.Martingale.integrable_mul_of_le`)."
+
+[[declaration]]
+name = "MathFinLib.integral_apply_mixtureLaw"
+before = ["MathFinLib.Insurance.SplitCredibility", "axiom", "5819281715724010976", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.integral_claim`, for any prior and kernel. On finite spaces `MeasureTheory.integral_fintype` writes the integrals as sums."
+
+[[declaration]]
+name = "MathFinLib.integral_apply_mul_apply_mixtureLaw"
+before = ["MathFinLib.Insurance.SplitCredibility", "axiom", "8436603921694337057", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.integral_claim_mul_claim`, for any prior and kernel. On finite spaces `MeasureTheory.integral_fintype` writes the integrals as sums."
+
+[[declaration]]
+name = "MathFinLib.isProbabilityMeasure_mixtureLaw"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "3800734418995895655", "umbrella"]
+after = []
+reason = "The finite mixture is gone. `MathFinLib.claimsLaw n π κ` is a probability measure by instance resolution."
+
+[[declaration]]
+name = "MathFinLib.latentMean"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "2517980103935072368", "umbrella"]
+after = []
+reason = "Use `fun ω ↦ hypotheticalMean κ v ω.1`."
+
+[[declaration]]
+name = "MathFinLib.martingale_min_withDensity_of_ae_martingale"
+before = ["MathFinLib.Probability.Martingales.ChangeOfMeasure", "axiom", "8141367969758240101", "umbrella"]
+after = ["MathFinLib.Probability.Martingales.ChangeOfMeasure", "axiom", "13015642744368286412", "umbrella"]
+reason = "The measurability of `Z T` and the integrability of `D u * Z T` are derived. Drop these two arguments."
+
+[[declaration]]
+name = "MathFinLib.memLp_exp_gaussianReal"
+before = ["MathFinLib.Probability.Dependence.LognormalCorrelation", "axiom", "5521747012304860853", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.memLp_exp_of_hasGaussianLaw`, for any variable with a Gaussian law. For `gaussianReal μ v` itself, apply it to the identity."
+
+[[declaration]]
+name = "MathFinLib.mixtureLaw"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "12864350356462736596", "umbrella"]
+after = []
+reason = "The finite mixture is gone. Use `MathFinLib.claimsLaw n π κ`; `MathFinLib.claimsLaw_eq_ofWeights` writes it as the weighted sum of point masses when the spaces are finite."
+
+[[declaration]]
+name = "MathFinLib.primaryExcessCorrelation"
+before = ["MathFinLib.Insurance.SplitCredibility", "def", "14371020380193766459", "umbrella"]
+after = ["MathFinLib.Insurance.SplitCredibility", "def", "3053814056828887983", "umbrella"]
+reason = "Defined in the credibility model `MathFinLib.claimsLaw` with any prior `π` and kernel `κ`, which replace the weights `p` and `w`."
+
+[[declaration]]
+name = "MathFinLib.shock"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "16703918701239960677", "umbrella"]
+after = []
+reason = "Use `fun ω ↦ v (ω.2 i) - hypotheticalMean κ v ω.1`."
+
+[[declaration]]
+name = "MathFinLib.tendsto_credibilityFactor"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "17272588357758282056", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.tendsto_credibilityWeight`, for any prior and kernel."
+
+[[declaration]]
+name = "MathFinLib.trim_withDensity_ofReal_of_martingale"
+before = ["MathFinLib.Probability.Martingales.ChangeOfMeasure", "axiom", "8644413800700662157", "umbrella"]
+after = ["MathFinLib.Probability.Martingales.ChangeOfMeasure", "axiom", "10132754905638020524", "umbrella"]
+reason = "The later density is asked to be nonnegative almost everywhere, and the earlier one then is. Drop `hs` and pass `ae_of_all _ ht`."
+
+[[declaration]]
+name = "MathFinLib.varianceHypotheticalMean"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "def", "1867221952337915042", "umbrella"]
+after = []
+reason = "Use `Var[hypotheticalMean κ v; π]`, for any prior `π` and kernel `κ`."
+
+[[declaration]]
+name = "MathFinLib.variance_apply_mixtureLaw"
+before = ["MathFinLib.Insurance.SplitCredibility", "axiom", "9021445002445748698", "umbrella"]
+after = []
+reason = "Use `ProbabilityTheory.variance_eq_sub` with `MathFinLib.integral_claim`, for any prior and kernel. On finite spaces `MeasureTheory.integral_fintype` writes the integrals as sums."
+
+[[declaration]]
+name = "MathFinLib.variance_latentMean"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "8013448009943374847", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.variance_hypotheticalMean_claimsLaw`, for any prior and kernel. `claimsLaw_eq_ofWeights` writes that model as a finite mixture when the spaces are finite."
+
+[[declaration]]
+name = "MathFinLib.variance_sampleMean"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "9714466577960769959", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.variance_sampleMean_claimsLaw`, for any prior and kernel. `claimsLaw_eq_ofWeights` writes that model as a finite mixture when the spaces are finite."
+
+[[declaration]]
+name = "MathFinLib.variance_shock"
+before = ["MathFinLib.Insurance.BuhlmannCredibility", "axiom", "9703962909341404541", "umbrella"]
+after = []
+reason = "Replaced by `MathFinLib.variance_claim_shock`, for any prior and kernel. `claimsLaw_eq_ofWeights` writes that model as a finite mixture when the spaces are finite."
+
+[[module]]
+name = "MathFinLib.Insurance.BuhlmannCredibility"
+base = "b8baf06df4258250657bc293a5fc4018d06b901b"
+reason = "Bühlmann's theorems are in `MathFinLib.Insurance.CredibilityModel`, for any prior and any kernel of claim laws. With finitely many parameters and claims `MathFinLib.claimsLaw_eq_ofWeights` gives the finite mixture."
+
+[[reexport]]
+module = "MathFinLib.Choice.Portfolio.BlackLitterman"
+dependency = "MathFinLib.Probability.Gaussian.BivariateGaussian"
+base = "b8baf06df4258250657bc293a5fc4018d06b901b"
+reason = "The posterior mean now follows from `MathFinLib.Probability.Gaussian.GaussianRegression`. Import `MathFinLib.Probability.Gaussian.BivariateGaussian` for the bivariate formula."

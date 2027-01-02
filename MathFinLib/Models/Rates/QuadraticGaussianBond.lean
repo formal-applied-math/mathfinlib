@@ -18,12 +18,13 @@ The quadratic Gaussian family keeps a Gaussian state `X` and makes the short rat
 
   `r_t = q X_t² + δ X_t + δ₀`,
 
-so for `q ≠ 0` the rate is not Gaussian, and for `q > 0` it is bounded below, while the bond price
-is still the exponential of a polynomial in the state. Guessing `P = exp(A + Bx + Cx²)` and matching
+so the rate is not Gaussian in general, and for `q > 0` it is bounded below, while the bond price is
+still the exponential of a polynomial in the state. Guessing `P = exp(A + Bx + Cx²)` and matching
 coefficients gives ordinary differential equations for `A` and `B` and a Riccati equation for `C`
 (Bagaria ch. 12, remark "Quadratic Gaussian models", which states the form and the reduction to an
 affine model on the enlarged state `(X, X²)`, and does not print the equations). This file carries
-out the one-factor scalar case, in the slice `δ = 0` where the rate is `q X² + δ₀`:
+out the one-factor scalar case, in the slice `δ = 0` where the rate is `q X² + δ₀`, for `q ≥ 0` and
+`κ² + 2σ²q > 0`:
 
   `P(t, T) = exp(A(τ) + C(τ) x²)`,  `τ = T − t`,  `x = X_t`,
 
@@ -31,9 +32,9 @@ with the loadings
 `C = −q·cirBondB (2κ) (2σ√q)` — the CIR rate loading at mean reversion `2κ` and volatility
 `2σ√q`, scaled by `−q`, which solves the Riccati equation `C' = 2σ²C² − 2κC − q`
 (`hasDerivAt_qgBondC`) and is nonpositive at every nonnegative maturity (`qgBondC_nonpos`) —
-and `A(τ) = ∫₀^τ (σ²C − δ₀)` (`hasDerivAt_qgBondA`), which is a CIR level loading less `δ₀τ`
-(`qgBondA_eq_cirBondA`). The price is the Feynman–Kac formula
-`condExp_discounted_eq` for the state `X`: given `𝓕_t`,
+and `A(τ) = ∫₀^τ (σ²C − δ₀)` (`hasDerivAt_qgBondA`), which for `κ, σ ≠ 0` and
+`q > 0` is a CIR level loading less `δ₀τ` (`qgBondA_eq_cirBondA`). The price is the Feynman–Kac
+formula `condExp_discounted_eq` for the state `X`: given `𝓕_t`,
 
   `𝔼[exp(−∫₀ᵀ (qX² + δ₀)) | 𝓕_t] = exp(−∫₀ᵗ (qX² + δ₀)) · exp(A(T − t) + C(T − t) X_t²)`
 
@@ -57,9 +58,10 @@ shows that the hypotheses of the price theorem can be met.
 
 ## Main results
 
-* `hasDerivAt_qgBondC`, `qgBondC_nonpos` — the Riccati equation of `C` and its sign.
-* `hasDerivAt_qgBondA`, `qgBondA_nonpos` — the level equation of `A` and its sign at `δ₀ ≥ 0`.
-* `qgBondA_eq_cirBondA` — `A` in closed form, through the CIR level loading.
+* `hasDerivAt_qgBondC`, `qgBondC_nonpos` — the Riccati equation of `C`, and `C ≤ 0` for `τ ≥ 0`.
+* `hasDerivAt_qgBondA`, `qgBondA_nonpos` — the level equation of `A`, and `A ≤ 0` for `τ, δ₀ ≥ 0`.
+* `qgBondA_eq_cirBondA` — `A` in closed form, through the CIR level loading, for `κ, σ ≠ 0` and
+  `q > 0`.
 * `qgBondPrice_condExp` — the bond price at `t`: the discounted exponential of the quadratic
   Gaussian rate given `𝓕_t` is `exp(−∫₀ᵗ r) · exp(A(T−t) + C(T−t) X_t²)`.
 * `qgBondPrice_eq` — the bond price at `0`: `exp(A(T) + C(T) x₀²)`.

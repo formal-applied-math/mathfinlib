@@ -957,8 +957,8 @@ lemma excess_zero (hω : Continuous (W · ω)) (h0 : W 0 ω = 0) :
   simp [freeSurplus, h0]
 
 private lemma emptyTime_le_iff (hω : Continuous (W · ω)) (t : ℝ≥0) :
-    M.emptyTime x W ω ≤ t ↔ ∃ s ≤ t, M.freeSurplus x (W · ω) s - M.excess x W s ω ≤ 0 := by
-  exact (hittingAfter_le_iff_of_isClosed
+    M.emptyTime x W ω ≤ t ↔ ∃ s ≤ t, M.freeSurplus x (W · ω) s - M.excess x W s ω ≤ 0 :=
+  (hittingAfter_le_iff_of_isClosed
     (X := fun t ω ↦ M.freeSurplus x (W · ω) t - M.excess x W t ω) isClosed_Iic
     ((continuous_freeSurplus hω).sub (continuous_excess hω)) 0 t).trans (by simp)
 
@@ -1040,7 +1040,7 @@ noncomputable def barrierStrategy (hx : 0 ≤ x) (hWa : StronglyAdapted 𝓕 W)
     · intro t ht
       rcases le_or_gt (t : WithTop ℝ≥0) (M.emptyTime x W ω) with h | h
       · exact hbefore h
-      have ht0 : (0 : ℝ≥0) < t := WithTop.coe_lt_coe.1 (lt_of_le_of_lt (by exact zero_le) h)
+      have ht0 : (0 : ℝ≥0) < t := WithTop.coe_lt_coe.1 (lt_of_le_of_lt zero_le h)
       have hc : Continuous fun t : ℝ≥0 ↦
           M.freeSurplus x (W · ω) t - M.barrierPay x (hWc ω) t := by
         simp only [barrierPay_apply]
@@ -1247,7 +1247,7 @@ private lemma le_value_barrierStrategy (hW : IsFilteredPreBrownian W 𝓕 P) (T 
     have hy : M.freeSurplus x (W · ω) 0 = x := by simp [freeSurplus, h0]
     have hp : L.pay ω 0 = max (x - M.barrier) 0 := by
       have := hpay 0 ω
-      rw [NNReal.coe_zero, stoppedProcess_eq_of_le (by exact zero_le), excess_zero (hWc ω) h0]
+      rw [NNReal.coe_zero, stoppedProcess_eq_of_le zero_le, excess_zero (hWc ω) h0]
         at this
       exact this
     have hind : (running M x W T n 0).indicator
@@ -1259,7 +1259,7 @@ private lemma le_value_barrierStrategy (hW : IsFilteredPreBrownian W 𝓕 P) (T 
         have h1 : M.emptyTime x W ω ≤ (0 : ℝ≥0) := by simpa [running, unifPart_zero] using h
         obtain ⟨s, hs, hs0⟩ := (emptyTime_le_iff (hWc ω) 0).1 h1
         rw [nonpos_iff_eq_zero.1 hs] at hs0
-        have h2 := excess_le_freeSurplus hx (hWc ω) h0 (M := M) (t := 0) (by exact zero_le)
+        have h2 := excess_le_freeSurplus hx (hWc ω) h0 (M := M) (t := 0) zero_le
         have h3 := le_antisymm hs0 h2
         rw [hy, excess_zero (hWc ω) h0] at h3
         rw [h3, M.innerValue_zero]

@@ -169,8 +169,8 @@ theorem five_better_than_eleven (hB : IsFilteredPreBrownian B ℱ μ)
   linarith [div_pos h7 (by norm_num : (0 : ℝ) < 0.075)]
 
 /-- **The example**: earnings of 1 a year with the volatility 10, dividends of at most 2 a year, and
-the discount rate 7.5%. The firm pays out twice its earnings, and the owners' claim is worth
-`(80/3) (1 - exp (-0.03 x))`. -/
+the discount rate 7.5%. The firm pays out twice its earnings, and from every surplus `x > 0` the
+owners' claim is worth `(80/3) (1 - exp (-0.03 x))`. -/
 theorem isGreatest_example (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hx : 0 < x) :
     IsGreatest {r | ∃ a X, (dividendProblem 1 10 2).IsPerpetualControl (.singleton hB) 0
@@ -185,7 +185,7 @@ theorem isGreatest_example (hB : IsFilteredPreBrownian B ℱ μ)
 /-- **A promise never to cut the dividend can be free.** Earnings of 1 a year with the volatility
 10, dividends of at most 1 a year, and the discount rate 8%. Whether or not the owners promise to
 pay at least 0.5 a year and never to cut the rate, the best policy is worth
-`12.5 (1 - exp (-0.04 x))`. -/
+`12.5 (1 - exp (-0.04 x))` from every surplus `x > 0`. -/
 theorem isGreatest_promise (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hx : 0 < x) :
     IsGreatest {r | ∃ a X, (dividendProblem 1 10 1).IsPerpetualControl (.singleton hB) 0

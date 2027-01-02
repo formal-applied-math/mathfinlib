@@ -14953,10 +14953,10 @@
    "def:ito-integral-clm"],
   "title": "Dividends that may never be cut",
   "text":
-  "A firm with the surplus $dX=(\\mu-C)\\,dt+\\sigma\\,dB$, $\\sigma\\neq0$, pays dividends at the\n  predictable rate $C$ until the surplus is used up, discounted at $r>0$. The rate may never\n  decrease, is between $0$ and $\\bar c>0$, and is at least $c\\leq\\bar c$. If $2\\mu\\bar c\\leq\\sigma^2r$, then from\n  every surplus $x>0$ paying $\\bar c$ from the start is optimal, and the value is\n  $(\\bar c/r)(1-e^{-\\gamma x})$, where $\\gamma>0$ solves\n  $\\sigma^2\\gamma^2/2=(\\mu-\\bar c)\\gamma+r$. The value is the same if the rate may also decrease\n  (`isGreatest_dividends`). The optimal rate for $2\\mu\\bar c>\\sigma^2r$ is not proved.",
+  "A firm with the surplus $dX=(\\mu-C)\\,dt+\\sigma\\,dB$, $\\sigma\\neq0$, pays\n  dividends at the predictable rate $C$ until the surplus is used up, discounted at $r>0$. The rate\n  may never decrease, is between $0$ and $\\bar c>0$, and is at least $c\\leq\\bar c$. If\n  $2\\mu\\bar c\\leq\\sigma^2r$, then from every surplus $x>0$ paying $\\bar c$ from the start is\n  optimal, and the value is $(\\bar c/r)(1-e^{-\\gamma x})$, where $\\gamma>0$ solves\n  $\\sigma^2\\gamma^2/2=(\\mu-\\bar c)\\gamma+r$. The value is the same if the rate may also decrease\n  (`isGreatest_dividends`). The optimal rate for $2\\mu\\bar c>\\sigma^2r$ is not proved.",
   "name": "MathFinLib.CappedDividends.isGreatest_dividends_of_monotone",
   "module": "MathFinLib.Insurance.OptimalDividends.CappedRate",
-  "line": 354,
+  "line": 356,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:dividend-ratcheting",

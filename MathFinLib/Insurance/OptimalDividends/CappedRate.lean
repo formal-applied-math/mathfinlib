@@ -66,6 +66,8 @@ the running maximum of the surplus if the rate may not fall (Theorem 3.5).
   surplus*][GuanXu2023], Section 2, Lemma 2.1 and Theorem 2.2
 * [H. Albrecher, P. Azcue and N. Muler, *Optimal ratcheting of dividends in a Brownian risk
   model*][AlbrecherAzcueMuler2020], for the problem
+* [S. Asmussen and M. Taksar, *Controlled diffusion models for optimal dividend
+  pay-out*][AsmussenTaksar1997], for the problem in which the rate may fall; the paper was not read
 
 ## Tags
 
@@ -152,7 +154,7 @@ theorem mul_decayRate_le_iff (m : ℝ) {σ K δ : ℝ} (hσ : σ ≠ 0) (hK : 0 
 /-- The function `(K / δ) (1 - exp (-β y))` of the surplus `y`. If `σ ≠ 0`, `δ > 0`, `K ≥ 0`,
 `y > 0` and `β` is the decay rate that belongs to `K`, it is the mean of the discounted dividends if
 they are paid at the constant rate `K` until the firm is closed (`expectedReward_const`). For
-another `β` it is not this mean. -/
+`K > 0` and another `β` it is not this mean. -/
 def value (δ K β : ℝ) (y : Unit → ℝ) : ℝ := K / δ * (1 - Real.exp (-(β * y ())))
 
 /-- The value function, with its derivatives. -/

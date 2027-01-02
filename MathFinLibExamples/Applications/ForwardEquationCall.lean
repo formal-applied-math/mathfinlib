@@ -28,7 +28,8 @@ path-dependent claims, for which the laws at single times are not enough.
 * `exists_logPrice_flow`: a flow from the spot exists.
 
 The library supplies `IsWeakForwardFlow.eq_conv_gaussianReal`, its converse
-`isWeakForwardFlow_conv_gaussianReal`, `bsLogReturn_hasLaw` and `bs_call_formula`.
+`isWeakForwardFlow_conv_gaussianReal`, `bsLogReturn_hasLaw` and
+`integral_bsCall_payoff_eq_bsCallFormula`.
 
 ## References
 
@@ -49,17 +50,19 @@ variable {S₀ K r σ T : ℝ}
 
 /-- **The forward equation prices the call.** If the laws `ρ_t` of the log-price start at `log S₀`
 and solve the forward equation with drift `r - σ²/2` and variance `σ²` on `[0, T]`, then the
-discounted mean of `(e^y - K)⁺` under `ρ_T` is `S₀ Φ(d₁) - K e^{-rT} Φ(d₂)`. -/
+discounted mean of `(e^y - K)⁺` under `ρ_T` is the Black–Scholes value
+`S₀ Φ(d₁) - K e^{-rT} Φ(d₂)`. -/
 theorem discounted_call_eq (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T)
     {ρ : ℝ → Measure ℝ}
     (hρ : IsWeakForwardFlow (fun _ _ ↦ r - σ ^ 2 / 2) (fun _ _ ↦ σ ^ 2) T ρ)
     (h0 : ρ 0 = Measure.dirac (Real.log S₀)) :
     ∫ y, Real.exp (-r * T) * max (Real.exp y - K) 0 ∂(ρ T)
-      = S₀ * Phi (bsd1 S₀ K r σ T) - K * Real.exp (-r * T) * Phi (bsd2 S₀ K r σ T) := by
+      = bsCallFormula K r σ S₀ T := by
   have hyp : BSCallHyp (gaussianReal 0 1) S₀ K r σ T id := ⟨⟨hS, hσ, hT, HasLaw.id⟩, hK⟩
   rw [hρ.eq_conv_gaussianReal (sq_nonneg σ) T ⟨hT, le_rfl⟩, h0, Measure.dirac_conv,
     ← (bsLogReturn_hasLaw hyp).map_eq, integral_map (by fun_prop) (by fun_prop),
-    integral_map (by unfold bsLogReturn; fun_prop) (by fun_prop), ← bs_call_formula hyp]
+    integral_map (by unfold bsLogReturn; fun_prop) (by fun_prop),
+    ← integral_bsCall_payoff_eq_bsCallFormula hyp]
   refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
   simp only [bsTerminal, bsLogReturn, id, Real.exp_add, Real.exp_log hS]
 

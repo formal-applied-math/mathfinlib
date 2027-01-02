@@ -33,8 +33,8 @@ one complex linear equation, `φ_s = φ_0 + ∫₀ˢ (ibξ - vξ²/2) φ_r dr`. 
 `φ_s = φ_0 exp((ibξ - vξ²/2) s)`, the flow is fixed by its start, and for `v ≥ 0` it is
 `ρ s = ρ 0 ∗ N(bs, vs)`.
 
-Conversely `s ↦ μ ∗ N(bs, vs)` is a flow when `μ` has a first moment. The moment is needed because
-`x ↦ x` is a test function: with `b ≠ 0`, `v ≥ 0` and `T > 0` no flow on `[0, T]` starts from a law
+Conversely, for `v ≥ 0`, `s ↦ μ ∗ N(bs, vs)` is a flow when `μ` has a first moment. The moment is
+needed because `x ↦ x` is a test function: with `b ≠ 0`, `v ≥ 0` and `T > 0` no flow on `[0, T]` starts from a law
 without one.
 
 ## Main definitions
@@ -51,7 +51,8 @@ without one.
 * `IsWeakForwardFlow.eq_conv_gaussianReal`: for `v ≥ 0`, `ρ s = ρ 0 ∗ N(bs, vs)` on `(0, T]`.
 * `isWeakForwardFlow_const_iff`: for `v ≥ 0` and `ρ 0` with a first moment, `ρ` is a flow if and
   only if `ρ s = ρ 0 ∗ N(bs, vs)` on `(0, T]`.
-* `isWeakForwardFlow_conv_gaussianReal`: the convolution is a flow that starts from `μ`.
+* `isWeakForwardFlow_conv_gaussianReal`: for `v ≥ 0` and `μ` with a first moment, the convolution
+  is a flow that starts from `μ`.
 * `IsWeakForwardFlow.integrable_id`: if `b ≠ 0`, `v ≥ 0` and `T > 0`, the initial law of a flow has
   a first moment.
 
@@ -449,7 +450,8 @@ theorem isWeakForwardFlow_conv_gaussianReal {μ : Measure ℝ} [IsProbabilityMea
 /-- **The first moment is necessary when the drift is not zero**: a flow on `[0, T]` with `T > 0`,
 drift `b ≠ 0` and variance `v ≥ 0` has an integrable initial law. The function `x ↦ x` is a test
 function, and if `ρ_0` had no first moment then neither would `ρ_T`; both integrals would be `0`
-by convention, and the equation would read `0 = bT`. -/
+by convention, and the equation would read `0 = bT`. The case `b = 0`, `v > 0` is not
+treated. -/
 theorem IsWeakForwardFlow.integrable_id {b v T : ℝ} (hv : 0 ≤ v) (hb : b ≠ 0) (hT : 0 < T)
     {ρ : ℝ → Measure ℝ} (hρ : IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ) :
     Integrable id (ρ 0) := by

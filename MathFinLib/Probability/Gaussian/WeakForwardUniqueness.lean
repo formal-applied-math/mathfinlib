@@ -11,7 +11,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import MathFinLib.Probability.Gaussian.PolynomialStein
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.ODE.PicardLindelof
-public import Mathlib.MeasureTheory.Group.IntegralConvolution
+public import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # The forward equation with constant coefficients
@@ -34,7 +34,8 @@ one complex linear equation, `φ_s = φ_0 + ∫₀ˢ (ibξ - vξ²/2) φ_r dr`. 
 `ρ s = ρ 0 ∗ N(bs, vs)`.
 
 Conversely `s ↦ μ ∗ N(bs, vs)` is a flow when `μ` has a first moment. The moment is needed because
-`x ↦ x` is a test function: with `b ≠ 0` no flow starts from a law without one.
+`x ↦ x` is a test function: with `b ≠ 0`, `v ≥ 0` and `T > 0` no flow on `[0, T]` starts from a law
+without one.
 
 ## Main definitions
 
@@ -253,7 +254,7 @@ private lemma continuous_endpoint (b v : ℝ) :
     Continuous fun q : ℝ × ℝ × ℝ ↦ endpoint b v q.1 q.2 := by
   unfold endpoint; fun_prop
 
-private lemma gaussianReal_eq_map (hv : 0 ≤ v) {s : ℝ} (hs : 0 ≤ s) :
+private lemma gaussianReal_linear_time_eq_map (hv : 0 ≤ v) {s : ℝ} (hs : 0 ≤ s) :
     gaussianReal (b * s) (v * s).toNNReal
       = (gaussianReal 0 1).map fun z ↦ b * s + √v * √s * z := by
   refine Eq.trans ?_ (hasLaw_const_add_mul_of_stdNormal HasLaw.id (b * s) (√v * √s)).map_eq.symm
@@ -262,15 +263,15 @@ private lemma gaussianReal_eq_map (hv : 0 ≤ v) {s : ℝ} (hs : 0 ≤ s) :
   change v * s = (√v * √s) ^ 2
   rw [mul_pow, Real.sq_sqrt hv, Real.sq_sqrt hs]
 
-private lemma integral_conv_eq [SFinite μ] (hv : 0 ≤ v) {s : ℝ} (hs : 0 ≤ s) {g : ℝ → ℝ}
+private lemma integral_conv_eq (hv : 0 ≤ v) {s : ℝ} (hs : 0 ≤ s) {g : ℝ → ℝ}
     (hg : Continuous g) :
     ∫ y, g y ∂(μ ∗ gaussianReal (b * s) (v * s).toNNReal)
       = ∫ p, g (endpoint b v s p) ∂(μ.prod (gaussianReal 0 1)) := by
   have hm : Measurable fun z ↦ b * s + √v * √s * z := by fun_prop
   have h := Measure.map_prod_map μ (gaussianReal 0 1) measurable_id hm
   rw [Measure.map_id] at h
-  rw [gaussianReal_eq_map hv hs, Measure.conv, h, Measure.map_map (by fun_prop) (by fun_prop),
-    integral_map (by fun_prop) hg.aestronglyMeasurable]
+  rw [gaussianReal_linear_time_eq_map hv hs, Measure.conv, h,
+    Measure.map_map (by fun_prop) (by fun_prop), integral_map (by fun_prop) hg.aestronglyMeasurable]
   rfl
 
 variable [IsProbabilityMeasure μ]
@@ -392,7 +393,7 @@ forward equation exactly when it is the initial law convolved with a Gaussian**:
 `∫ |x| dρ_0 < ∞`, `ρ` is a weak forward flow on `[0, T]` with drift `b` and variance `v` if and only
 if `ρ_s = ρ_0 ∗ N(bs, vs)` for every `s ∈ (0, T]`. Only the direction from the convolution to the
 equation uses the first moment; `IsWeakForwardFlow.integrable_id` shows that it cannot be dropped
-when `b ≠ 0`. -/
+when `b ≠ 0` and `T > 0`. -/
 theorem isWeakForwardFlow_const_iff {b v T : ℝ} (hv : 0 ≤ v) {ρ : ℝ → Measure ℝ}
     (hρ : ∀ s, IsProbabilityMeasure (ρ s)) (h0 : Integrable id (ρ 0)) :
     IsWeakForwardFlow (fun _ _ ↦ b) (fun _ _ ↦ v) T ρ ↔

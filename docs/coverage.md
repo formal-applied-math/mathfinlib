@@ -11875,7 +11875,7 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`. Corpus: 1742 �
 - Fractions with `δ(v) + ⟪π₀, v⟫ = 0` have the same wealth in both markets
   (`isFractionWealth_auxiliary_iff`). If they are in `K` and optimal in the auxiliary market, they
   are optimal for the constrained problem, for every utility that is nondecreasing on `(0, ∞)`
-  (`isGreatest_integral_utility_of_auxiliary`).
+  (`IsOptimalFraction.of_auxiliary`).
 - For one stock with constant coefficients the wealth of a constant fraction is
   `MertonPortfolio.fractionWealth` (`isFractionWealth_merton`).
 - Not proved: that a suitable `v` exists, and, for the logarithm, that the pointwise minimiser of

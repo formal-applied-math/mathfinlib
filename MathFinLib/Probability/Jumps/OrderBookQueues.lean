@@ -63,26 +63,15 @@ variable {Ω Ω' : Type*} {mΩ : MeasurableSpace Ω} {mΩ' : MeasurableSpace Ω'
 
 /-! ### Right-continuous paths in a discrete space -/
 
-section DiscretePath
-
-variable {E : Type*} [TopologicalSpace E] [DiscreteTopology E] {f : ℝ≥0 → E}
-
-/-- A right-continuous path with values in a discrete space stays at its value for some time. -/
-lemma exists_gt_forall_mem_Ico_eq {t : ℝ≥0} (hf : ContinuousWithinAt f (Ici t) t) :
-    ∃ u > t, ∀ s ∈ Ico t u, f s = f t := by
-  have h := hf.tendsto
-  rw [nhds_discrete, tendsto_pure] at h
-  exact (mem_nhdsGE_iff_exists_Ico_subset' (lt_add_one t)).1 h
-
 /-- A right-continuous path with values in a discrete space has a first time at each of its
 values. -/
-lemma exists_isLeast_eq_of_rightContinuous (hf : ∀ t, ContinuousWithinAt f (Ici t) t) (q : ℝ≥0) :
+lemma exists_isLeast_eq_of_rightContinuous {E : Type*} [TopologicalSpace E] [DiscreteTopology E]
+    {f : ℝ≥0 → E} (hf : ∀ t, ContinuousWithinAt f (Ici t) t) (q : ℝ≥0) :
     ∃ t, IsLeast {s | f s = f q} t := by
-  obtain ⟨u, htu, hu⟩ := exists_gt_forall_mem_Ico_eq (hf (sInf {s | f s = f q}))
+  obtain ⟨u, htu, hu⟩ := (mem_nhdsGE_iff_exists_Ico_subset' (lt_add_one _)).1
+    (eventually_eq_of_continuousWithinAt_discrete (hf (sInf {s | f s = f q})))
   obtain ⟨s, hs, hsu⟩ := exists_lt_of_csInf_lt (s := {s | f s = f q}) ⟨q, rfl⟩ htu
-  exact ⟨_, (hu s ⟨csInf_le' hs, hsu⟩).symm.trans hs, fun _ ↦ csInf_le'⟩
-
-end DiscretePath
+  exact ⟨_, (hu ⟨csInf_le' hs, hsu⟩).symm.trans hs, fun _ ↦ csInf_le'⟩
 
 /-! ### The queues -/
 
@@ -102,24 +91,26 @@ private lemma emptiesFirst_iff {b a : ℝ≥0 → ℤ} (hb : ∀ t, ContinuousWi
       ∀ u ∈ D, u ≤ q → (∀ v ∈ D, v ≤ u → a v ≠ 0) → b u ≠ 0 := by
   constructor
   · rintro ⟨t, hat, hlt⟩
-    obtain ⟨u, htu, hu⟩ := exists_gt_forall_mem_Ico_eq (ha t)
+    obtain ⟨u, htu, hu⟩ := (mem_nhdsGE_iff_exists_Ico_subset' (lt_add_one _)).1
+      (eventually_eq_of_continuousWithinAt_discrete (ha t))
     obtain ⟨q, hqD, hq⟩ := hD.exists_between htu
-    refine ⟨q, hqD, (hu q ⟨hq.1.le, hq.2⟩).trans hat, fun s hsD _ hs ↦ ?_⟩
+    refine ⟨q, hqD, (hu ⟨hq.1.le, hq.2⟩).trans hat, fun s hsD _ hs ↦ ?_⟩
     rcases lt_trichotomy s t with h | rfl | h
     · exact (hlt s h).1
     · exact absurd hat (hs s hsD le_rfl)
     · obtain ⟨v, hvD, hv⟩ := hD.exists_between (lt_min h htu)
-      exact absurd ((hu v ⟨hv.1.le, hv.2.trans_le (min_le_right _ _)⟩).trans hat)
+      exact absurd ((hu ⟨hv.1.le, hv.2.trans_le (min_le_right _ _)⟩).trans hat)
         (hs v hvD (hv.2.trans_le (min_le_left _ _)).le)
   · rintro ⟨q, -, hq, hb0⟩
     obtain ⟨t, hat, hleast⟩ := exists_isLeast_eq_of_rightContinuous ha q
     have hbefore (s : ℝ≥0) (hs : s < t) : a s ≠ 0 := fun h ↦ hs.not_ge (hleast (h.trans hq.symm))
     refine ⟨t, hat.trans hq, fun s hs ↦ ⟨fun hbs ↦ ?_, hbefore s hs⟩⟩
-    obtain ⟨u, hsu, hu⟩ := exists_gt_forall_mem_Ico_eq (hb s)
+    obtain ⟨u, hsu, hu⟩ := (mem_nhdsGE_iff_exists_Ico_subset' (lt_add_one _)).1
+      (eventually_eq_of_continuousWithinAt_discrete (hb s))
     obtain ⟨v, hvD, hv⟩ := hD.exists_between (lt_min hsu hs)
     have hvt : v < t := hv.2.trans_le (min_le_right _ _)
     exact hb0 v hvD (hvt.le.trans (hleast rfl)) (fun w _ hw ↦ hbefore w (hw.trans_lt hvt))
-      ((hu v ⟨hv.1.le, hv.2.trans_le (min_le_left _ _)⟩).trans hbs)
+      ((hu ⟨hv.1.le, hv.2.trans_le (min_le_left _ _)⟩).trans hbs)
 
 /-- The event that the ask queue empties first, for four streams of orders: limit orders and
 removals at the bid, limit orders and removals at the ask. -/

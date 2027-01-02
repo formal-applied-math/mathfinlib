@@ -93,8 +93,7 @@ private lemma orderBookWalk_shift (s : ℤ × ℤ) (y : ℕ → ℤ × ℤ) (k :
   simp only [orderBookWalk, Finset.sum_range_succ', add_assoc, add_comm (y 0)]
 
 /-- **The price moves up**: at some step the ask queue is empty, and before that step neither queue
-was empty. A move changes one queue only, so the two queues are not empty at the same step unless
-they start so. -/
+was empty. -/
 def orderBookUpEvent (s : ℤ × ℤ) (y : ℕ → ℤ × ℤ) : Prop :=
   ∃ k, (orderBookWalk s y k).2 = 0
     ∧ ∀ j < k, (orderBookWalk s y j).1 ≠ 0 ∧ (orderBookWalk s y j).2 ≠ 0
@@ -250,7 +249,7 @@ private lemma integral_upKernel (n : ℕ) : ∫ t in (0 : ℝ)..π, upKernel (n 
   | zero => simp [h, upKernel_zero]
   | succ n ih => rw [h, ih, h0, add_zero]
 
-/-- With an empty ask queue the integral is `1`. -/
+/-- With an empty ask queue and at least one order at the bid the integral is `1`. -/
 lemma orderBookUpIntegral_ask_zero (n : ℕ) : orderBookUpIntegral (n + 1) 0 = 1 := by
   simp only [orderBookUpIntegral_eq, pow_zero, one_mul, integral_upKernel]
   field_simp

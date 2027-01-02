@@ -8666,7 +8666,7 @@
   "A counting process $N$ of rate $\\lambda$: measurable counts, $N_0 = 0$,\n  nondecreasing right-continuous paths, independent increments in Mathlib's sense, and\n  $N_t - N_s \\sim \\mathrm{Poisson}(\\lambda(t-s))$ for $s \\le t$.",
   "name": "MathFinLib.IsPoissonProcess",
   "module": "MathFinLib.Probability.Jumps.PoissonArrivals",
-  "line": 214,
+  "line": 215,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:poisson-process",
@@ -9780,6 +9780,22 @@
   "label": "def:optimal-dividend-problem",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/OptimalDividends/Model.lean"},
+ {"uses":
+  ["thm:poisson-process-from-waiting-times",
+   "def:poisson-process",
+   "thm:compound-poisson-mgf",
+   "def:arrival-count"],
+  "title": "The probability that the next price move is up (Cont-de Larrard)",
+  "text":
+  "Let limit orders and removals (market orders and cancellations) arrive at the\n  best bid and at the best ask as four independent Poisson processes of one rate $\\lambda > 0$, and\n  let the price move up when the ask queue empties first. From $n \\ge 1$ orders at the bid and $p$\n  at the ask, the probability of an up move is\n  $\\frac1\\pi\\int_0^\\pi \\bigl(2 - \\cos t - \\sqrt{(2-\\cos t)^2 - 1}\\bigr)^p\\,\n  \\frac{\\sin(nt)\\cos(t/2)}{\\sin(t/2)}\\,dt$. It does not depend on $\\lambda$. The simple\n  random walk on $\\mathbb Z^2$ has the same probability (`orderBookUpProb_eq_integral`).",
+  "name": "MathFinLib.measureReal_emptiesFirst_queueSize",
+  "module": "MathFinLib.Probability.Jumps.OrderBookQueues",
+  "line": 248,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:order-book-up-move",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/OrderBookQueues.lean"},
  {"uses": ["def:contract", "def:contract-value"],
   "title":
   "Upside capture uses the signed portfolio return on benchmark up days",
@@ -10034,22 +10050,6 @@
   "label": "def:local-ito-pathwise-square-integrable",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/LocalItoIntegral.lean"},
- {"uses":
-  ["thm:poisson-process-from-waiting-times",
-   "def:poisson-process",
-   "thm:compound-poisson-mgf",
-   "def:arrival-count"],
-  "title": "The probability that the next price move is up (Cont-de Larrard)",
-  "text":
-  "Let limit orders and removals (market orders and cancellations) arrive at the\n  best bid and at the best ask as four independent Poisson processes of one rate $\\lambda > 0$, and\n  let the price move up when the ask queue empties first. From $n \\ge 1$ orders at the bid and $p$\n  at the ask, the probability of an up move is\n  $\\frac1\\pi\\int_0^\\pi \\bigl(2 - \\cos t - \\sqrt{(2-\\cos t)^2 - 1}\\bigr)^p\\,\n  \\frac{\\sin(nt)\\cos(t/2)}{\\sin(t/2)}\\,dt$. It does not depend on $\\lambda$. The simple\n  random walk on $\\mathbb Z^2$ has the same probability (`orderBookUpProb_eq_integral`).",
-  "name": "MathFinLib.measureReal_emptiesFirst_queueSize",
-  "module": "MathFinLib.Probability.Jumps.OrderBookQueues",
-  "line": 257,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:order-book-up-move",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/OrderBookQueues.lean"},
  {"uses":
   ["def:market",
    "def:jump-diffusion-log-return",
@@ -15165,7 +15165,7 @@
   "For a Poisson process $N$ of rate $\\lambda$ and i.i.d. integrable claims\n  $X_i$ independent of the count $N_t$, the sum $\\sum_{i < N_t} X_i$ is compound Poisson of\n  intensity $\\lambda t$, and $E[\\sum_{i < N_t} X_i] = \\lambda t\\, E[X_0]$. Only the count at the\n  fixed time $t$ enters. The compound Poisson process is\n  `IsPoissonProcess.jumpDiffusionProcess_compoundSum`.",
   "name": "MathFinLib.IsPoissonProcess.integral_compoundSum",
   "module": "MathFinLib.Probability.Jumps.PoissonArrivals",
-  "line": 730,
+  "line": 731,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:poisson-process-wald",

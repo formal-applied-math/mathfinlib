@@ -35,12 +35,13 @@ probability that the ask queue empties before the bid queue is the integral of C
 (2013, Proposition 2), for every `n ≥ 1` orders at the bid and `p ≥ 0` at the ask
 (`measureReal_emptiesFirst_queueSize`).
 
-The simple random walk of the two queues is in `MathFinLib/Probability/Discrete/OrderBookUpMove.lean`. The probability and
-the integral are both harmonic (`orderBookUpProb_harmonic`, `orderBookUpIntegral_harmonic`) and agree
-on the axes away from the corner, and a maximum principle with a bound on the growth gives equality
+The simple random walk of the two queues is in
+`MathFinLib/Probability/Discrete/OrderBookUpMove.lean`. The probability and the integral are both
+harmonic (`orderBookUpProb_harmonic`, `orderBookUpIntegral_harmonic`) and agree on the axes away
+from the corner, and a maximum principle with a bound on the growth gives equality
 (`orderBookUpProb_eq_integral`). Two Poisson processes of one rate have the same law of the path
-(`IsPoissonProcess.map_path_eq` in `MathFinLib/Probability/Jumps/PoissonCharacterization.lean`), so
-the four streams may be split off one Poisson process.
+(`IsPoissonProcess.map_path_eq` in `MathFinLib/Probability/Jumps/PoissonCharacterization.lean`),
+so the four streams may be split off one Poisson process.
 
 Not proved: unequal rates, orders of other sizes, and the law of the prices after the first move.
 

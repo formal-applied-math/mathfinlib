@@ -27,9 +27,10 @@ original market times `exp(∫ (δ(v) + ⟪π, v⟫) ds)`. The integrand is nonn
 problem in the original market.
 
 In the paper of Cvitanić and Karatzas there are as many stocks as Brownian motions, the investor may
-consume, and `K` is closed and convex. Nothing here uses the shape of `K`. It is not proved here
-that a suitable `v` exists, nor, for the logarithm, that the minimiser of
-`2 δ(v) + |σ⁻¹(b - ρ + v)|²` is one.
+consume, and `K` is closed and convex. Nothing here uses the shape of `K`. Three things are not
+proved here: that a suitable `v` exists; that, for the logarithm, the minimiser of
+`2 δ(v) + |σ⁻¹(b - ρ + v)|²` is one; and the paper's inequalities between optimal values, by which a
+suitable `v` gives the smallest optimal expected utility among the auxiliary markets.
 
 ## Main definitions
 

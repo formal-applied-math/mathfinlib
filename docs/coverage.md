@@ -1017,6 +1017,19 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Stochastic Fubini for the compensated-Poisson integral (2027-01-01)
+
+Entry `sc-stochastic-fubini-levy` (`benchmarks/stochastic_calculus.json`, status `full`), module
+`MathFinLib/Probability/Jumps/StochasticFubiniLevy.lean`. Let `N` be a Poisson random measure with
+σ-finite mark intensity. Take a family of integrands in `levyClosure N` that is Bochner integrable
+for an s-finite parameter measure `μ` and has jointly measurable representatives `ψ`. The parameter
+integral of the compensated integrals is the compensated integral of any `g` in the closure that
+represents `p ↦ ∫ a, ψ a p ∂μ` (`stochFubini_levy`), and the Bochner integral of the family is such
+a `g` (`coeFn_integral_levyClosure_ae_eq`). `coeFn_integral_ae_eq` and `stochFubini_ofCLM` now hold
+for a σ-finite measure, because `dP ⊗ dν̂` is only σ-finite, and ask for joint measurability instead
+of joint integrability; `sc-stochastic-fubini-clm` states that form. Not proved: the interchange for
+the integral as a process in time.
+
 ### The price of a jump diffusion has a density (2026-12-31)
 
 `mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a

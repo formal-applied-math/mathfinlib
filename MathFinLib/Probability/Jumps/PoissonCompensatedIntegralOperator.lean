@@ -410,6 +410,11 @@ noncomputable def levyClosure (N : PoissonRandomMeasure P ν) :
     Submodule ℝ (Lp ℝ 2 (P.prod (referenceIntensity ν))) :=
   (LinearMap.range (emb N)).topologicalClosure
 
+instance (N : PoissonRandomMeasure P ν) :
+    IsClosed (levyClosure N :
+      Set (Lp ℝ 2 (P.prod (referenceIntensity ν)))) :=
+  (LinearMap.range (emb N)).isClosed_topologicalClosure
+
 /-- The integrand embedding `emb`, corestricted to the closure `levyClosure` of its range — the
 dense-range map along which the elementary integral extends. -/
 noncomputable def embCorestrict (N : PoissonRandomMeasure P ν) :

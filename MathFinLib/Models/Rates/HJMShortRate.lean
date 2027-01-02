@@ -200,7 +200,8 @@ theorem memLp_vol_diag : MemLp (Function.uncurry fun s ω ↦ M.vol s s ω) 2
     (trimMeasureT (μ := μ) H (natFiltration hB.measurable)) := by
   refine (Lp.memLp (M.volLp H - ∫ u, φ u ∂timeMeasureT H)).ae_eq ?_
   filter_upwards [Lp.coeFn_sub (M.volLp H) (∫ u, φ u ∂timeMeasureT H), M.volLp_ae H,
-    coeFn_integral_ae_eq φ h.integrable_volDeriv _ h.jointIntegrable_volDeriv h.volDeriv_ae,
+    coeFn_integral_ae_eq φ h.integrable_volDeriv _
+      h.jointIntegrable_volDeriv.aestronglyMeasurable h.volDeriv_ae,
     h.vol_eq H le_rfl, ae_fst_mem_Ioc_trimMeasureT (μ := μ) H (natFiltration hB.measurable)]
     with p h1 h2 h3 h4 h5
   rw [h1, Pi.sub_apply, h2, h3, h4 h5.2, timeMeasureT, integral_indicator_Ioi,
@@ -228,7 +229,7 @@ private lemma itoProcessCLM_volLp {t T : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H) 
       (h.memLp_vol_diag.toLp _ + ∫ u in Ioc 0 T, φ u ∂timeMeasure),
     Lp.coeFn_add (h.memLp_vol_diag.toLp _) (∫ u in Ioc 0 T, φ u ∂timeMeasure),
     M.volLp_ae T, h.memLp_vol_diag.coeFn_toLp,
-    coeFn_integral_ae_eq φ hφ _ hj (ae_mono hle h.volDeriv_ae), h.vol_eq T hT]
+    coeFn_integral_ae_eq φ hφ _ hj.aestronglyMeasurable (ae_mono hle h.volDeriv_ae), h.vol_eq T hT]
     with p h1 h2 h3 h4 h5 h6 hp
   rw [h1, Pi.sub_apply, h2, Pi.add_apply, h3, h4, h5, h6 (hp.trans ht), integral_indicator_Ioi]
   exact sub_self _
@@ -265,7 +266,8 @@ private lemma fwd_eq_of_deriv {t T : ℝ≥0} (ht : t ≤ T) (hT : T ≤ H)
     ring
   have hnj := jointIntegrable_of_integrable_lp (fun u ↦ I (φ u)) (I.integrable_comp hφ) n
     hnm.aestronglyMeasurable hn
-  have hnI := coeFn_integral_ae_eq (fun u ↦ I (φ u)) (I.integrable_comp hφ) n hnj hn
+  have hnI := coeFn_integral_ae_eq (fun u ↦ I (φ u)) (I.integrable_comp hφ) n
+    hnm.aestronglyMeasurable hn
   filter_upwards [M.fwd_ito T t ht (ht.trans hT), h.initial_eq T hT, h.integrable_initial,
     h.drift_eq, h.integrable_drift, h.integrableOn_drift_diag, hnj.prod_left_ae, hnI,
     Lp.coeFn_add (I (h.memLp_vol_diag.toLp _)) (∫ u in Ioc 0 T, I (φ u) ∂timeMeasure)]

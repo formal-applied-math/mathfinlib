@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3152 MathFinLib constants, 30 upstream). Citations
+corpus (3154 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -5965,6 +5965,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticControl.ControlProblem.lifetime
 
+/-- info: 'MathFinLib.StochasticFubini.coeFn_integral_levyClosure_ae_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticFubini.coeFn_integral_levyClosure_ae_eq
+
 /-- info: 'MathFinLib.StochasticFubini.stochFubini_exists_versions' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticFubini.stochFubini_exists_versions
@@ -5972,6 +5976,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.StochasticFubini.stochFubini_ito' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticFubini.stochFubini_ito
+
+/-- info: 'MathFinLib.StochasticFubini.stochFubini_levy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticFubini.stochFubini_levy
 
 /-- info: 'MathFinLib.StochasticFubini.stochFubini_ofCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

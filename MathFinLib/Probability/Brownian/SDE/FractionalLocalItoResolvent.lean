@@ -155,8 +155,7 @@ theorem ae_integral_fractionalResolvent_eq_ito_of_localIto (hB : IsFilteredPreBr
   have hrep : ∀ᵐ u ∂ν, ⇑(χ u) =ᵐ[μ] F u := ae_of_all _ fun u ↦
     ((hX (T - u) tsub_le_self).trans
       (localItoMod_ae_eq_ito_volterraLoading hB hBc hα hα₁ hg hM u (hP (T - u) tsub_le_self))).symm
-  have hj := StochasticFubini.jointIntegrable_of_integrable_lp χ hχ F hFm.aestronglyMeasurable hrep
-  have hcoe := StochasticFubini.coeFn_integral_ae_eq χ hχ F hj hrep
+  have hcoe := StochasticFubini.coeFn_integral_ae_eq χ hχ F hFm.aestronglyMeasurable hrep
   have he : (∫ u, χ u ∂ν) = I ((memLp_loading_of_lintegral_sq_le hg hM).toLp g) :=
     integral_ito_fractionalKernel_resolvent_of_lintegral_sq_le hB hα hα₁ hg hM
   rw [he] at hcoe
@@ -300,9 +299,7 @@ theorem ae_eq_localItoMod_of_integral_fractionalResolvent (hB : IsFilteredPreBro
         hJ.comp ((measurable_const.sub measurable_fst).prodMk measurable_snd)
       have hrep : ∀ᵐ u ∂ν, ⇑(Xc (r - u)) =ᵐ[μ] F u := ae_of_all _ fun u ↦
         hXae _ (tsub_le_self.trans hr)
-      have hj := StochasticFubini.jointIntegrable_of_integrable_lp _ hχ F
-        hFm.aestronglyMeasurable hrep
-      have hcoe := StochasticFubini.coeFn_integral_ae_eq _ hχ F hj hrep
+      have hcoe := StochasticFubini.coeFn_integral_ae_eq _ hχ F hFm.aestronglyMeasurable hrep
       have h₁ := localItoMod_ae_eq_itoProcessCLM hB hBc (hg'.mono_horizon hrT)
         (memLp_loading_of_lintegral_sq_le hg (hMt r hrT)) le_rfl
       rw [itoProcessCLM_terminal_eq] at h₁

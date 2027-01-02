@@ -4263,3 +4263,21 @@ module = "MathFinLib.Choice.Portfolio.BlackLitterman"
 dependency = "MathFinLib.Probability.Gaussian.BivariateGaussian"
 base = "b8baf06df4258250657bc293a5fc4018d06b901b"
 reason = "The posterior mean now follows from `MathFinLib.Probability.Gaussian.GaussianRegression`. Import `MathFinLib.Probability.Gaussian.BivariateGaussian` for the bivariate formula."
+
+[[declaration]]
+name = "MathFinLib.StochasticFubini.coeFn_integral_ae_eq"
+before = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "3307287613015812304", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "8902262610374328173", "umbrella"]
+reason = "The measure may be σ-finite instead of finite, and the representatives need only be jointly measurable instead of jointly integrable. For `hψ : JointIntegrable ψ ν m` pass `hψ.aestronglyMeasurable`."
+
+[[declaration]]
+name = "MathFinLib.StochasticFubini.setIntegral_integral_lp"
+before = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "17974997610381142322", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "6833142728802662854", "umbrella"]
+reason = "The measure need not be finite; only the set of integration must be. Pass `hfin : m s ≠ ∞` after `hs`; on a finite measure it is `measure_ne_top m s`."
+
+[[declaration]]
+name = "MathFinLib.StochasticFubini.stochFubini_ofCLM"
+before = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "4377054658005091294", "umbrella"]
+after = ["MathFinLib.Probability.Brownian.Ito.StochasticFubini", "axiom", "9274694917969085634", "umbrella"]
+reason = "The measure may be σ-finite instead of finite, and the representatives need only be jointly measurable instead of jointly integrable. For `hψ : JointIntegrable ψ ν m` pass `hψ.aestronglyMeasurable`."

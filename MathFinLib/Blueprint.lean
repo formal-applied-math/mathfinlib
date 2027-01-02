@@ -374,6 +374,7 @@ import MathFinLib.Probability.Discrete.MarkovAlmostSure
 import MathFinLib.Probability.Jumps.CompoundPoissonMGF
 import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
 import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
+import MathFinLib.Probability.Jumps.StochasticFubiniLevy
 import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
 import MathFinLib.Probability.Jumps.PoissonThinning
 import MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts
@@ -1220,7 +1221,7 @@ attribute [blueprint "thm:stochastic-fubini"
   the predictable measure. For a Bochner-integrable family $\varphi : A \to L^2$ with jointly
   integrable representatives $\psi$, $\int I_T(\varphi_u)\,d\nu(u) = I_T(g)$ in $L^2(\mu)$ for
   any $g$ representing $s \mapsto \int \psi_u(s)\,d\nu(u)$. The argument holds for any
-  continuous linear map out of $L^2$ of a finite measure (`stochFubini_ofCLM`), the Wiener
+  continuous linear map out of $L^2$ of a $\sigma$-finite measure (`stochFubini_ofCLM`), the Wiener
   integral included (`stochFubini_wiener`). The swap for the integral as a process in $t$ is
   `thm:stochastic-fubini-process`. -/)]
   MathFinLib.StochasticFubini.stochFubini_ito
@@ -1452,6 +1453,20 @@ attribute [blueprint "thm:compensated-poisson-stochastic-integral"
   $H_s\mathbf 1_{(0,T]\times A}$, so it is square-integrable with mean $0$ and
   second moment $\nu(A)\,\mathbb E\int_0^TH_s^2\,ds$ (`integral_sq_stochInt_compensatedProcess`). -/)]
   MathFinLib.PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt
+
+attribute [blueprint "thm:stochastic-fubini-levy"
+  (title := "Stochastic Fubini for the compensated-Poisson integral")
+  (uses := ["thm:stochastic-fubini", "thm:compensated-poisson-integral"])
+  (statement := /-- Let $N$ be a Poisson random measure with $\sigma$-finite mark-intensity
+  $\nu$ and let $\int H\,d\tilde N$ be its compensated-Poisson integral on the $L^2$ closure of the
+  marked simple integrands (`itoLevyIntegralL2`). For a Bochner-integrable family $\varphi$ of
+  integrands in the closure, with representatives $\psi$ jointly measurable on the product of
+  the s-finite parameter measure $\mu$ and $dP \otimes d\hat\nu$, and any $g$ in the closure
+  representing the integrated integrand $p \mapsto \int \psi_a(p)\,d\mu(a)$,
+  $\int_a \Big(\int \varphi_a\,d\tilde N\Big)\,d\mu(a) = \int g\,d\tilde N$ in $L^2(P)$. Such a
+  $g$ exists: it is the Bochner integral of $\varphi$ in the closure
+  (`coeFn_integral_levyClosure_ae_eq`). -/)]
+  MathFinLib.StochasticFubini.stochFubini_levy
 
 attribute [blueprint "def:poisson-process"
   (title := "Poisson process")

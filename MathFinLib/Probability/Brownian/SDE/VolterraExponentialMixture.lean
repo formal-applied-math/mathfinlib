@@ -304,7 +304,7 @@ against the mixing measure is the fractional kernel, for `0 < H < 1/2`. -/
 theorem integral_ouKernelLp {H : ℝ} (hH : 0 < H) (hH2 : H < 1 / 2) (t : ℝ≥0) :
     ∫ x : ℝ≥0, ouKernelLp x t ∂mixingMeasure H = fractionalKernelLp hH t :=
   Lp.ext ((coeFn_integral_ae_eq _ (integrable_ouKernelLp hH hH2 t) _
-    (jointIntegrable_ouKernel hH hH2 t)
+    (jointIntegrable_ouKernel hH hH2 t).aestronglyMeasurable
     (ae_of_all _ fun x ↦ (ouKernel_memLp x t).coeFn_toLp)).trans
       (fractionalKernelLp_ae_eq hH hH2 t).symm)
 
@@ -354,7 +354,8 @@ theorem exists_ae_eq_integral_ouFactor (hB : IsPreBrownianReal B μ) {H : ℝ} (
   have hYi := jointIntegrable_of_integrable_lp _ hW (fun x ω ↦ Y (x, ω))
     hYm.aestronglyMeasurable hY'
   rw [← integral_wienerIntegralLp_ouKernelLp hB hH hH2 t]
-  exact (Integrable.prod_left_ae hYi).and (coeFn_integral_ae_eq _ hW _ hYi hY')
+  exact (Integrable.prod_left_ae hYi).and (coeFn_integral_ae_eq _ hW _
+    hYm.aestronglyMeasurable hY')
 
 /-! ### Finite sums of exponentials -/
 

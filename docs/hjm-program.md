@@ -39,15 +39,17 @@ bounded integrated volatility is enough.
 An Itô, Wiener or compensated-Poisson integral is a continuous linear map out of an `L²` space, and
 a continuous linear map commutes with a Bochner integral
 (`ContinuousLinearMap.integral_comp_comm`). The stochastic Fubini theorem is that commutation plus
-one analytic fact, the pointwise representative of an `L²`-valued Bochner integral. It is proved
-once for any continuous linear map, and each integral is an instance.
+one analytic fact, the pointwise representative of an `L²`-valued Bochner integral. That fact
+is proved once (`coeFn_integral_ae_eq`). The Itô and Wiener integrals are instances of
+`stochFubini_ofCLM`; the compensated-Poisson integral, defined on a closed subspace of `L²`, uses the
+same fact in `stochFubini_levy`.
 
 ## What is proved
 
 * `StochasticFubini.coeFn_integral_ae_eq` and `StochasticFubini.stochFubini_ofCLM`
   (`Probability/Brownian/Ito/StochasticFubini.lean`): for a continuous linear
-  `I : Lp ℝ 2 m →L[ℝ] F` and a Bochner-integrable family `φ : A → Lp ℝ 2 m` with jointly
-  integrable representatives `ψ`, `∫ u, I (φ u) ∂ν = I g` for any `g` representing
+  `I : Lp ℝ 2 m →L[ℝ] F`, `m` σ-finite, and a Bochner-integrable family `φ : A → Lp ℝ 2 m` with
+  jointly measurable representatives `ψ`, `∫ u, I (φ u) ∂ν = I g` for any `g` representing
   `x ↦ ∫ u, ψ u x ∂ν`. Corpus entry `sc-stochastic-fubini-clm`.
 * `StochasticFubini.stochFubini_ito` and `StochasticFubini.stochFubini_wiener`
   (`Probability/Brownian/Ito/StochasticFubiniIto.lean`): the instances at the Itô isometry on
@@ -146,10 +148,12 @@ once for any continuous linear map, and each integral is an instance.
   the drift condition. For Ho–Lee on the curve `r₀ + ∫₀ᵘ θ − σ²u²/2`, `θ` continuous, `f(t,t)` is
   the short rate of the Ho–Lee model on every path and `HoLee.bondRate` is its integral almost
   surely. Corpus entries `mf-hjm-short-rate-sde` and `mf-hjm-holee-short-rate`.
+* `StochasticFubini.stochFubini_levy` (`Probability/Jumps/StochasticFubiniLevy.lean`): stochastic
+  Fubini for the compensated Poisson integral `itoLevyIntegralL2`. Corpus entry
+  `sc-stochastic-fubini-levy`.
 
 ## What is open
 
-* The Lévy instance of stochastic Fubini, through `itoLevyIntegralL2`. No declaration exists yet.
 * The refactor of the integrated-rate step of the Vasicek bond price onto the Wiener instance.
 * The Musiela parametrization
   ([#158](https://github.com/formal-applied-math/mathfinlib/issues/158)).
@@ -162,7 +166,6 @@ once for any continuous linear map, and each integral is an instance.
 |---|---|
 | [#138](https://github.com/formal-applied-math/mathfinlib/issues/138) | umbrella |
 | [#144](https://github.com/formal-applied-math/mathfinlib/issues/144) | Stochastic Fubini, Wiener, and the Vasicek refactor |
-| [#145](https://github.com/formal-applied-math/mathfinlib/issues/145) | Stochastic Fubini, Lévy (also unblocks #133) |
 | [#155](https://github.com/formal-applied-math/mathfinlib/issues/155) | The short rate `f(t,t)` and its equation |
 | [#158](https://github.com/formal-applied-math/mathfinlib/issues/158) | Musiela parametrization |
 

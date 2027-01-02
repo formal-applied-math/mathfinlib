@@ -457,20 +457,8 @@ theorem martingale_forwardCDSSpread (ρ : ℝ) :
     filter_upwards [hZe u, condExp_pathAnnuity_pos hΛ hD ht hn u] with ω h h'
     rw [h, forwardCDSSpread, Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
     field_simp
-  have hint {u : ℝ≥0} {v : ℝ≥0} : Integrable (forwardCDSSpread μ 𝓕 R Λ t ρ n u)
-      (μ.withDensity fun ω ↦ ENNReal.ofReal (Z v ω))
-        ↔ Integrable (fun ω ↦ forwardCDSSpread μ 𝓕 R Λ t ρ n u ω * Z v ω) μ := by
-    rw [integrable_withDensity_iff ((hZa v).mono (𝓕.le v)).measurable.ennreal_ofReal
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-    simp only [ENNReal.toReal_ofReal (hZ0 v _)]
   rw [hQ]
-  refine martingale_min_withDensity_of_ae_martingale (t 0) ((hZa _).mono (𝓕.le _)).measurable
-    (hZ0 _) hS hZ hM (fun u _ ↦ hZS u) fun u hu ↦ hint.1 ?_
-  have h1 : Integrable (forwardCDSSpread μ 𝓕 R Λ t ρ n u)
-      (μ.withDensity fun ω ↦ ENNReal.ofReal (Z u ω)) :=
-    hint.2 (((hM.integrable u).congr (hZS u).symm).congr (ae_of_all _ fun ω ↦ mul_comm _ _))
-  exact integrable_of_integrable_trim (𝓕.le u)
-    (trim_withDensity_ofReal_of_martingale hZ hu (hZ0 u) (hZ0 _) ▸ h1.trim (𝓕.le u) (hS u))
+  exact martingale_min_withDensity_of_ae_martingale (t 0) (hZ0 _) hS hZ hM fun u _ ↦ hZS u
 
 /-- The forward CDS spread at the option date is integrable under the risky annuity measure. -/
 theorem integrable_forwardCDSSpread (ρ : ℝ) :

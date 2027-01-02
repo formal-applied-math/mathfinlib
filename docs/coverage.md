@@ -1025,10 +1025,9 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 Let `dX = −κX dt + σ dB` on `[0, T]` from a constant `x₀`, for a Brownian motion `B` of the
 filtration `ℱ` with continuous paths, and let the rate be `r = qX² + δ₀` with `q ≥ 0` and
-`κ² + 2σ²q > 0`. The quadratic loading is the CIR rate
-loading at mean reversion `2κ` and volatility `2σ√q`, times `−q`. It solves
-`C' = 2σ²C² − 2κC − q`, `C(0) = 0` (`hasDerivAt_qgBondC`, from `hasDerivAt_cirBondB`) and is
-nonpositive at every maturity `τ ≥ 0` (`qgBondC_nonpos`). The level loading solves `A' = σ²C − δ₀`,
+`κ² + 2σ²q > 0`. The quadratic loading is the CIR rate loading at mean reversion `2κ` and volatility
+`2σ√q`, times `−q`. It solves `C' = 2σ²C² − 2κC − q`, `C(0) = 0` (`hasDerivAt_qgBondC`, from
+`hasDerivAt_cirBondB`) and is nonpositive at every maturity `τ ≥ 0` (`qgBondC_nonpos`). The level loading solves `A' = σ²C − δ₀`,
 `A(0) = 0` (`hasDerivAt_qgBondA`); for `κ, σ ≠ 0` and `q > 0` it is a CIR level loading less `δ₀τ`
 (`qgBondA_eq_cirBondA`). For `t ≤ T` the Feynman–Kac formula gives, almost surely,
 `𝔼[exp(−∫₀ᵀ r) | ℱ_t] = exp(−∫₀ᵗ r) · exp(A(T − t) + C(T − t) X_t²)` (`qgBondPrice_condExp`), the

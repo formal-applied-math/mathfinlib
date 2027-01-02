@@ -58,6 +58,8 @@ shows that the hypotheses of the price theorem can be met.
 
 ## Main results
 
+The equations, the continuity of the loadings and the prices assume `q ≥ 0` and `κ² + 2σ²q > 0`.
+
 * `hasDerivAt_qgBondC`, `qgBondC_nonpos` — the Riccati equation of `C`, and `C ≤ 0` for `τ ≥ 0`.
 * `hasDerivAt_qgBondA`, `qgBondA_nonpos` — the level equation of `A`, and `A ≤ 0` for `τ, δ₀ ≥ 0`.
 * `qgBondC_zero`, `qgBondA_zero`, `continuous_qgBondC`, `continuous_qgBondA` — the loadings vanish
@@ -103,9 +105,9 @@ for `q < 0` Lean's `√q` is `0`, and where `κ² + 2σ²q = 0` the closed form 
 noncomputable def qgBondC (κ σ q τ : ℝ) : ℝ :=
   -q * cirBondB (2 * κ) (2 * σ * Real.sqrt q) τ
 
-/-- **The quadratic loading solves its Riccati equation** `C' = 2σ²C² − 2κC − q` (with
-`C(0) = qgBondC_zero`). The proof transports `hasDerivAt_cirBondB` from `(2κ, 2σ√q)`, where it
-reads `B' = 1 − 2κB − 2σ²qB²`, to `C = −qB`. -/
+/-- **The quadratic loading solves its Riccati equation** `C' = 2σ²C² − 2κC − q`, for
+`q ≥ 0` and `κ² + 2σ²q > 0`; its initial value is `qgBondC_zero`. The proof transports
+`hasDerivAt_cirBondB` from `(2κ, 2σ√q)`, where it reads `B' = 1 − 2κB − 2σ²qB²`, to `C = −qB`. -/
 theorem hasDerivAt_qgBondC {κ σ q : ℝ} (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) (τ : ℝ) :
     HasDerivAt (qgBondC κ σ q)
       (2 * σ ^ 2 * qgBondC κ σ q τ ^ 2 - 2 * κ * qgBondC κ σ q τ - q) τ := by
@@ -134,17 +136,19 @@ theorem qgBondC_nonpos {κ σ q : ℝ} (hq : 0 ≤ q) {τ : ℝ} (hτ : 0 ≤ τ
   rw [qgBondC, neg_mul]
   exact neg_nonpos.2 (mul_nonneg hq (cirBondB_nonneg _ _ hτ))
 
-/-- The quadratic loading is continuous. -/
+/-- The quadratic loading is continuous, for `q ≥ 0` and `κ² + 2σ²q > 0`. -/
 theorem continuous_qgBondC {κ σ q : ℝ} (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) :
     Continuous (qgBondC κ σ q) :=
   continuous_iff_continuousAt.2 fun τ ↦ (hasDerivAt_qgBondC hq hγq τ).continuousAt
 
 /-- The **level loading** of the price exponent: `A(τ) = ∫₀^τ (σ²C(s) − δ₀) ds`, so that
-`A(0) = 0` and `A' = σ²C − δ₀` (`hasDerivAt_qgBondA`). -/
+`A(0) = 0` (`qgBondA_zero`) and, for `q ≥ 0` and `κ² + 2σ²q > 0`, `A' = σ²C − δ₀`
+(`hasDerivAt_qgBondA`). -/
 noncomputable def qgBondA (κ σ q δ₀ τ : ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..τ, (σ ^ 2 * qgBondC κ σ q x - δ₀)
 
-/-- **The level loading solves its level equation** `A' = σ²C − δ₀`. -/
+/-- **The level loading solves its level equation** `A' = σ²C − δ₀`, for `q ≥ 0` and
+`κ² + 2σ²q > 0`. -/
 theorem hasDerivAt_qgBondA {κ σ q δ₀ : ℝ} (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) (τ : ℝ) :
     HasDerivAt (qgBondA κ σ q δ₀) (σ ^ 2 * qgBondC κ σ q τ - δ₀) τ := by
   have hf : Continuous fun x ↦ σ ^ 2 * qgBondC κ σ q x - δ₀ :=
@@ -156,7 +160,7 @@ theorem hasDerivAt_qgBondA {κ σ q δ₀ : ℝ} (hq : 0 ≤ q) (hγq : 0 < κ ^
 theorem qgBondA_zero (κ σ q δ₀ : ℝ) : qgBondA κ σ q δ₀ 0 = 0 := by
   simp [qgBondA]
 
-/-- The level loading is continuous. -/
+/-- The level loading is continuous, for `q ≥ 0` and `κ² + 2σ²q > 0`. -/
 theorem continuous_qgBondA {κ σ q δ₀ : ℝ} (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) :
     Continuous (qgBondA κ σ q δ₀) :=
   continuous_iff_continuousAt.2 fun τ ↦ (hasDerivAt_qgBondA hq hγq τ).continuousAt
@@ -180,8 +184,8 @@ theorem qgBondA_eq_cirBondA {κ σ q : ℝ} (hκ : κ ≠ 0) (hσ : σ ≠ 0) (h
     (hc.intervalIntegrable _ _), cirBondA_zero]
   ring
 
-/-- **The level loading is nonpositive** at every maturity `τ ≥ 0` when `δ₀ ≥ 0`: the integrand
-`σ²C − δ₀` is nonpositive there, since `C ≤ 0`. -/
+/-- **The level loading is nonpositive** at every maturity `τ ≥ 0`, for `q, δ₀ ≥ 0` and
+`κ² + 2σ²q > 0`: the integrand `σ²C − δ₀` is nonpositive there, since `C ≤ 0`. -/
 theorem qgBondA_nonpos {κ σ q δ₀ : ℝ} (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q)
     (hδ₀ : 0 ≤ δ₀) {τ : ℝ} (hτ : 0 ≤ τ) : qgBondA κ σ q δ₀ τ ≤ 0 := by
   have hfle : ∀ x ∈ Icc (0 : ℝ) τ, σ ^ 2 * qgBondC κ σ q x - δ₀ ≤ 0 := fun x hx ↦ by
@@ -458,8 +462,8 @@ theorem qgBondPrice_condExp
   simpa only [qgPriceFun, qgExponent, sub_self, qgBondA_zero, qgBondC_zero, zero_add, zero_mul,
     Real.exp_zero, mul_one, NNReal.coe_sub ht] using hFK
 
-/-- **The bond price at time zero**: `𝔼[exp(−∫₀ᵀ (qX² + δ₀))] = exp(A(T) + C(T) x₀²)`, where `X`
-starts from `x₀`. -/
+/-- **The bond price at time zero**: `𝔼[exp(−∫₀ᵀ (qX² + δ₀))] = exp(A(T) + C(T) x₀²)`, under
+the hypotheses of `qgBondPrice_condExp`. -/
 theorem qgBondPrice_eq
     (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
     (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
@@ -473,8 +477,9 @@ theorem qgBondPrice_eq
     rw [h1, driftPath_zero, neg_zero, Real.exp_zero, one_mul, h2, tsub_zero]
   exact integral_eq_of_condExp_ae_eq_const (ℱ.le 0) h
 
-/-- **The bond price is at most one** when the rate is nonnegative: `δ₀ ≥ 0` makes both loadings
-nonpositive, so the price exponent is nonpositive and the price at most one. -/
+/-- **The bond price is at most one** if `δ₀ ≥ 0`, under the hypotheses of `qgBondPrice_condExp`.
+Then the rate is nonnegative. In the exponent, `C ≤ 0` because `q ≥ 0`, and `A ≤ 0` because
+`C ≤ 0` and `δ₀ ≥ 0`. -/
 theorem qgBondPrice_le_one
     (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
     (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
@@ -486,8 +491,8 @@ theorem qgBondPrice_le_one
       (mul_nonpos_of_nonpos_of_nonneg (qgBondC_nonpos hq T.coe_nonneg) (sq_nonneg x₀)))
 
 /-- **The state equation has a solution**: the Ornstein–Uhlenbeck path, which is the Gaussian short
-rate with zero forcing, solves `dX = −κX dt + σ dB` from `x₀` on every `[0, T]`. So the hypotheses
-of the price formula can be met. -/
+rate with zero forcing, solves `dX = −κX dt + σ dB` from `x₀` on every `[0, T]`, for a Brownian
+motion `B` of `ℱ` with continuous paths. So the hypotheses of the price formula can be met. -/
 theorem isScalarSDESolution_gaussRatePath_zero_forcing {B : ℝ≥0 → Ω → ℝ}
     (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
     (T : ℝ≥0) :
@@ -534,8 +539,8 @@ private theorem integrable_driftPath_qgRate (hBc : ∀ j ω, Continuous fun s �
 
 /-- **The zero-coupon bond is a market price**: in the market of the quadratic Gaussian short rate
 `qX² + δ₀`, whose numéraire is the bank account and whose assets are zero-coupon bonds, the bond of
-maturity `T' ≤ T` is worth `exp(A(T') + C(T') x₀²)`. The reference measure is the pricing measure
-(`Market.isPricingMeasure_ofShortRate`). -/
+maturity `T' ≤ T` is worth `exp(A(T') + C(T') x₀²)`, under the hypotheses of `qgBondPrice_condExp`.
+The reference measure is the pricing measure (`Market.isPricingMeasure_ofShortRate`). -/
 theorem price_zeroCouponBond_qg {ι : Type*} (τ : ι → ℝ≥0)
     (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
     (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)

@@ -7311,6 +7311,18 @@
   "label": "thm:martingale-transport-stability",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/MartingaleTransportStability.lean"},
+ {"uses": ["def:martingale"],
+  "title": "The two-date Asian optimiser and earlier averaging dates",
+  "text":
+  "Let $X$ be a martingale on $[0,T]$, $0<t_1<T$ and $\\varphi$ convex. Let $\\pi$\n  maximise $\\int\\varphi(t_1x+(T-t_1)y)\\,\\pi(dx,dy)$ over the martingale couplings of the laws of\n  $X_{t_1}$ and $X_T$. Then $E\\varphi(t_1X_t+(T-t_1)X_T)\\le\\int\\varphi(t_1x+(T-t_1)y)\\,\\pi(dx,dy)$\n  for every $t\\le t_1$, with values in $(-\\infty,\\infty]$. The laws are general. For given dates one\n  martingale coupling does this for all convex $\\varphi$ and all nonnegative weights at once, without\n  an optimiser (`exists_isMartingaleCoupling_erealIntegral_le`). It solves MF-OP-055, Conjecture 5.4\n  of Stebegg (2014), who proves it for call payoffs with $t_1=1$ and $T=2$. The proof is that of\n  Hamada Samalous (2026): two copies of $(X_{t_1},X_T)$ that are independent given $X_t$ exchange\n  their final prices, by a coin that depends on the two prices at $t_1$ only. Bogdan Rubtsov's note\n  (2026), the first public written account, gives an independent proof with monotone martingale\n  kernels; it was not checked here. The least price, more than two quoted dates and the existence of\n  an optimiser are not treated.",
+  "name": "MathFinLib.asian_twoDate_optimiser_dominates",
+  "module": "MathFinLib.Probability.Martingales.EarlierAveragingDates",
+  "line": 861,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:asian-two-date-optimiser-dominates",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/EarlierAveragingDates.lean"},
  {"uses":
   ["def:bounded-replication",
    "def:martingale",

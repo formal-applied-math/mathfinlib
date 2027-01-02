@@ -1,5 +1,5 @@
 {
-  "challenge_module": "MathFinLibFrontier.OpenProblems.EarlierAveragingDates",
+  "challenge_module": "Catedra.MF_OP_055.Challenge",
   "solution_module": "Catedra.MF_OP_055.Solution",
   "theorem_names": [
     "MathFinLibFrontier.asian_twoDate_optimiser_dominates"

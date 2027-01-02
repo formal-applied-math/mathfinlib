@@ -162,7 +162,7 @@ Edit `problems.json`, then run `python3 -m tools.verify.research_problems render
 
 <!-- BEGIN generated catalogue -->
 
-119 records: 74 open, 29 with a reported resolution, 16 solved.
+119 records: 74 open, 28 with a reported resolution, 17 solved.
 
 | Stable ID | Problem | Mathematics | Lean in this repository | Needs | Issue |
 |---|---|---|---|---|---|
@@ -220,7 +220,7 @@ Edit `problems.json`, then run `python3 -m tools.verify.research_problems render
 | MF-OP-052 | Does delayed linear-feedback trading stay solvent up to the necessary gain threshold? | resolution reported | statable | — | [#1397](https://github.com/formal-applied-math/mathfinlib/issues/1397) |
 | MF-OP-053 | Exponential convergence of the Bass gradient flow in dimension two and higher | resolution reported | blocked | `def:bass-functional` | [#1396](https://github.com/formal-applied-math/mathfinlib/issues/1396) |
 | MF-OP-054 | Do projections decide convex order between a Gaussian and a mixture of three or more Gaussians? | resolution reported | statable | — | [#1398](https://github.com/formal-applied-math/mathfinlib/issues/1398) |
-| MF-OP-055 | Does the best two-date martingale coupling also dominate earlier averaging dates? | resolution reported | stated (`sorry`) | — | [#1399](https://github.com/formal-applied-math/mathfinlib/issues/1399) |
+| MF-OP-055 | Does the best two-date martingale coupling also dominate earlier averaging dates? | solved | proved | — | [#1399](https://github.com/formal-applied-math/mathfinlib/issues/1399) |
 | MF-OP-056 | Integrable potentials for the martingale Schrödinger bridge without the separation assumption | open | blocked | `def:martingale-schrodinger-bridge` | [#1400](https://github.com/formal-applied-math/mathfinlib/issues/1400) |
 | MF-OP-057 | Is C-monotonicity sufficient for optimality when the weak transport cost is upper semicontinuous? | open | blocked | `def:weak-transport-c-monotone` | [#1402](https://github.com/formal-applied-math/mathfinlib/issues/1402) |
 | MF-OP-058 | Stability of minimal solutions of the drift-controlled supercooled Stefan problem | open | blocked | `def:drift-controlled-stefan-solution` | [#1401](https://github.com/formal-applied-math/mathfinlib/issues/1401) |
@@ -301,6 +301,7 @@ Edit `problems.json`, then run `python3 -m tools.verify.research_problems render
 - MF-OP-017: first public written account by [Shmalo](https://zenodo.org/records/24070253); Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/CompleteMixability/LargeN.lean).
 - MF-OP-019: Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean).
 - MF-OP-040: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/Jumps/RealizedVarianceOrder.lean). The answer is no: the order fails for a Poisson model with small jumps of one sign, for every number of periods. The jump size depends on that number.
+- MF-OP-055: two independent proofs, by different arguments. First public written account by [Bogdan Rubtsov](https://doi.org/10.5281/zenodo.25785096) (30 December 2026); earlier Lean proof by [Hamada Samalous](https://github.com/hamadasamalous/asian-option-bounds/blob/c955a3fe8b8283f9eb6981acf4b9aab1c9f5290f/lean/Models.lean) for prices with finitely many values (29 December 2026); [Lean proof in this library](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Martingales/EarlierAveragingDates.lean) by Hamada Samalous, for all laws. The answer is yes: Stebegg’s Conjecture 5.4 holds.
 - MF-OP-087: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/ThinRiskSharing.lean). The answer is yes: the conjecture of Anthropelos, Kardaras and Vichos holds.
 - MF-OP-101: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/LambdaValueAtRisk.lean). The answer is no, when the agents hold different beliefs.
 - MF-OP-105: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SystemicRiskSets.lean). The answer is yes: the conjecture holds, with an aggregation that counts failures.

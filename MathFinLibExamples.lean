@@ -73,6 +73,7 @@ public import MathFinLibExamples.Applications.DriftedPriceAndOrthogonalClaim
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.DynamicRiskPasting
 public import MathFinLibExamples.Applications.EarningsGap
+public import MathFinLibExamples.Applications.EarlyAveragingStart
 public import MathFinLibExamples.Applications.EarlyExercisePremium
 public import MathFinLibExamples.Applications.EquationOnlyCall
 public import MathFinLibExamples.Applications.ExecutionAgainstDrift
@@ -436,6 +437,9 @@ Each application states what the library supplies and what it does not.
   zero; the zero-coupon bond at a later date is one function of the time to maturity and of the
   shadow rate on that date, whatever the path was, and it is continuous in the shadow rate.
 
+* `Applications.EarlyAveragingStart`: an Asian call whose first averaging date is before the first
+  listed maturity. Two listed calls bound its price by `6.25` in every model that fits them, although
+  no listed option says anything about the price on that date.
 * `Applications.EarlyExercisePremium`: bounds what the European formula misses of an American put by
   the interest on the strike, at every spot and volatility.
 * `Applications.EquationOnlyCall`: a stock given only by the equation `dX = rX dt + σX dB` stays

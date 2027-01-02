@@ -133,7 +133,8 @@ the [bibliography](references.bib) credits the mathematical sources.
 - [Aditya Viswanathan](https://github.com/adsv70) and [Graham Bertele](https://github.com/gjbertele):
   the terminal information of a market with a unique pricing law as a finite partition into at most
   `(d + 1) ^ T` atoms, with AI assistance.
-- [Hamada Samalous](https://github.com/hamadasamalous): the Lean statement of Stebegg's conjecture on
-  the robust price of Asian options (MF-OP-055), with AI assistance.
+- [Hamada Samalous](https://github.com/hamadasamalous) proved Stebegg's conjecture on the robust
+  price of Asian options (MF-OP-055) and wrote its statement and its proof in Lean, with AI
+  assistance (the first public written account, an independent proof, is Bogdan Rubtsov's).
 
 Each module's header names its authors.

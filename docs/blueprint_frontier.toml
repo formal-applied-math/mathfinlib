@@ -3738,15 +3738,6 @@ uses = ["def:convex-order"]
 area = "probability/gaussian"
 
 [[node]]
-label = "thm:asian-two-date-optimiser-dominates"
-title = "The two-date Asian optimiser and earlier averaging dates"
-statement = "MF-OP-055 (Stebegg 2014; resolution reported, stated in Lean, not proved here): whether for a martingale X, t ≤ t₁ < T and convex φ, E φ(t₁X_t + (T−t₁)X_T) is at most the maximum of ∫φ(t₁x + (T−t₁)y)dπ over martingale couplings π of the laws of X_{t₁} and X_T."
-uses = ["def:convex-order", "thm:strassen-martingale-kernel"]
-lean = "MathFinLibFrontier.asian_twoDate_optimiser_dominates"
-area = "valuation/model-free"
-family = "model-free"
-
-[[node]]
 label = "thm:martingale-schrodinger-potentials"
 title = "Integrable potentials of the martingale Schrödinger bridge"
 statement = "Open (MF-OP-056, Nutz–Wiesel 2024): whether for μ ≤cx ν on the line with an equivalent martingale coupling of finite entropy, the martingale Schrödinger bridge has density exp(f(x)+g(y)−h(x)(y−x)) with f ∈ L¹(μ) and g ∈ L¹(ν), without assuming that ν charges both sides beyond the support of μ."

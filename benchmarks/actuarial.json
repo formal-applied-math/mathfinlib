@@ -1417,7 +1417,7 @@
         "lean": "import MathFinLib.Insurance.OptimalDividends.CappedRate\n\nopen MeasureTheory ProbabilityTheory Set MathFinLib MathFinLib.CappedDividends\nopen MathFinLib.ItoIntegralL2 MathFinLib.FilteredIto MathFinLib.StochasticControl\nopen scoped NNReal\n\ntheorem dividends_never_cut {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ P) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    {μ σ r c K γ x : ℝ} (hσ : σ ≠ 0) (hr : 0 < r) (hK : 0 < K) (hc : c ≤ K) (hx : 0 < x)\n    (hγ : 0 < γ) (hγ' : σ ^ 2 / 2 * γ ^ 2 = (μ - K) * γ + r) (h : 2 * μ * K ≤ r * σ ^ 2) :\n    let J := ControlProblem.expectedReward (ControlProblem.discount (dividendProblem μ σ K) r) P 0\n    let v : EReal := ((K / r * (1 - Real.exp (-(γ * x))) : ℝ) : EReal)\n    J (fun _ _ ↦ ⟨K, hK.le, le_rfl⟩) (rateSurplus μ σ K x B) = v ∧\n      IsGreatest {y | ∃ a X, ControlProblem.IsPerpetualControl (dividendProblem μ σ K)\n        (IsBrownianFamily.singleton hB) 0 (fun _ ↦ x) a X ∧\n        (∀ t ω, c ≤ a t ω) ∧ (∀ᵐ ω ∂P, Monotone fun t ↦ a t ω) ∧ y = J a X} v :=\n  isGreatest_dividends_of_monotone hB hBc hσ hr hK hx h hc hγ hγ'\n"
       },
       "metadata": {
-        "reference": "C. Guan and Z. Q. Xu, Optimal ratcheting of dividend payout under Brownian motion surplus (arXiv 2308.15048), Lemma 2.1 and Theorem 2.2",
+        "reference": "C. Guan and Z. Q. Xu, Optimal ratcheting of dividend payout under Brownian motion surplus, SIAM Journal on Control and Optimization 62(5) (2024), 2590-2620, Lemma 2.1 and Theorem 2.2 in the numbering of arXiv 2308.15048v2",
         "citations": [
           {
             "key": "GuanXu2023",

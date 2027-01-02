@@ -31,8 +31,9 @@ filtration in which `B` is a Brownian motion, and `x = 0`, where the firm is clo
 out.
 
 The dividends are consumption that the firm finances, in the sense of `FinancesConsumption`: in a
-complete filtration, for every admissible rate, the surplus at the start and the gains of some
-predictable strategy in the earnings of the firm cover the dividends paid so far at every time.
+complete filtration, for every admissible rate and every finite horizon, the surplus at the start
+and the gains of some predictable strategy in the earnings of the firm cover the dividends paid so
+far at every time up to the horizon.
 
 Not proved: the optimal rate if `2 m K > δ σ²`. In the source it is then a nondecreasing function of
 the running maximum of the surplus if the rate may not fall (Theorem 3.5).
@@ -41,7 +42,8 @@ the running maximum of the surplus if the rate may not fall (Theorem 3.5).
 
 * `CappedDividends.dividendProblem`: the control problem of the firm.
 * `CappedDividends.decayRate`: the positive root `β`.
-* `CappedDividends.value`: the value of a constant rate as a function of the surplus.
+* `CappedDividends.value`: the value of a constant rate as a function of the surplus, if its
+  argument `β` is the decay rate.
 * `CappedDividends.rateSurplus`: the surplus under a constant rate.
 
 ## Main results
@@ -49,10 +51,10 @@ the running maximum of the surplus if the rate may not fall (Theorem 3.5).
 * `CappedDividends.isGreatest_dividends_of_monotone`: the full rate is optimal if the rate may never
   fall, with its value.
 * `CappedDividends.isGreatest_dividends`: the value without this constraint.
-* `CappedDividends.dividend_ae_eq_full`: every optimal rate is `K` at almost all times before the
-  closure.
-* `CappedDividends.expectedReward_const`: the value of any constant rate, without a condition on `m`
-  and `K`.
+* `CappedDividends.dividend_ae_eq_full`: if `2 m K ≤ δ σ²`, every optimal rate is `K` at almost all
+  times before the closure.
+* `CappedDividends.expectedReward_const`: the value of any constant rate in `[0, K]`, without the
+  condition `2 m K ≤ δ σ²`.
 * `CappedDividends.financesConsumption_dividends`: the surplus and the earnings finance the
   dividends of every admissible rate.
 * `CappedDividends.mul_decayRate_le_iff`: `K β ≤ δ` if and only if `2 m K ≤ δ σ²`.
@@ -100,7 +102,8 @@ def dividendProblem (m σ K : ℝ) : ControlProblem Unit Unit (Icc (0 : ℝ) K) 
   measurable_running := by fun_prop
   measurable_payoff := measurable_const
 
-/-- The rate `β > 0` with `σ²β²/2 = (m - K) β + δ` at which the value approaches `K / δ`. -/
+/-- The rate `β > 0` with `σ²β²/2 = (m - K) β + δ` at which the value approaches `K / δ`, if `σ ≠ 0`
+and `δ > 0`. For `σ = 0` it is `0` and has no meaning. -/
 def decayRate (m σ K δ : ℝ) : ℝ := positiveRoot (-(2 * (m - K) / σ ^ 2)) (2 * δ / σ ^ 2)
 
 theorem decayRate_pos (m K : ℝ) {σ δ : ℝ} (hσ : σ ≠ 0) (hδ : 0 < δ) : 0 < decayRate m σ K δ :=
@@ -114,7 +117,7 @@ theorem decayRate_eq (m K : ℝ) {σ δ : ℝ} (hσ : σ ≠ 0) (hδ : 0 < δ) :
   field_simp at h
   linear_combination h / 2
 
-/-- The equation has only one positive root. -/
+/-- For `σ ≠ 0` and `δ > 0` the equation has only one positive root. -/
 theorem eq_decayRate (m K : ℝ) {σ δ γ : ℝ} (hσ : σ ≠ 0) (hδ : 0 < δ) (hγ : 0 < γ)
     (h : σ ^ 2 / 2 * γ ^ 2 = (m - K) * γ + δ) : γ = decayRate m σ K δ := by
   have hβ := decayRate_pos m K hσ hδ
@@ -123,8 +126,8 @@ theorem eq_decayRate (m K : ℝ) {σ δ γ : ℝ} (hσ : σ ≠ 0) (hδ : 0 < δ
   have h2 : (γ - β) * (σ ^ 2 / 2 * (γ * β) + δ) = 0 := by linear_combination β * h - γ * h1
   exact sub_eq_zero.1 ((mul_eq_zero.1 h2).resolve_right (by positivity))
 
-/-- The dividend limit times the decay rate is at most the discount rate if and only if
-`2 m K ≤ δ σ²`. -/
+/-- For `σ ≠ 0`, `K > 0` and `δ > 0`, the dividend limit times the decay rate is at most the
+discount rate if and only if `2 m K ≤ δ σ²`. -/
 theorem mul_decayRate_le_iff (m : ℝ) {σ K δ : ℝ} (hσ : σ ≠ 0) (hK : 0 < K) (hδ : 0 < δ) :
     K * decayRate m σ K δ ≤ δ ↔ 2 * m * K ≤ δ * σ ^ 2 := by
   have hβ := decayRate_pos m K hσ hδ
@@ -146,8 +149,10 @@ theorem mul_decayRate_le_iff (m : ℝ) {σ K δ : ℝ} (hσ : σ ≠ 0) (hK : 0 
     have h2 := e ▸ mul_nonneg hδ.le (sub_nonneg.2 h1)
     linarith [nonneg_of_mul_nonneg_left h2 hp]
 
-/-- The mean of the discounted dividends if they are paid at the constant rate `K` until the firm is
-closed, as a function of the surplus. -/
+/-- The function `(K / δ) (1 - exp (-β y))` of the surplus `y`. If `σ ≠ 0`, `δ > 0`, `K ≥ 0`,
+`y > 0` and `β` is the decay rate that belongs to `K`, it is the mean of the discounted dividends if
+they are paid at the constant rate `K` until the firm is closed (`expectedReward_const`). For
+another `β` it is not this mean. -/
 def value (δ K β : ℝ) (y : Unit → ℝ) : ℝ := K / δ * (1 - Real.exp (-(β * y ())))
 
 /-- The value function, with its derivatives. -/
@@ -175,7 +180,7 @@ theorem value_derivatives (δ K β : ℝ) (D : Set (Unit → ℝ)) (hD : IsOpen 
 variable {m σ K δ x b : ℝ}
 
 /-- What a dividend rate `a` falls short of the reward in the stationary equation for the value of
-the constant rate `b`. There is no condition on `K` and `b`. -/
+the constant rate `b`, for `σ ≠ 0` and `δ > 0`. There is no condition on `K` and `b`. -/
 theorem sub_hamiltonian_value (hσ : σ ≠ 0) (hδ : 0 < δ) (b : ℝ) (t : ℝ≥0) {y : Unit → ℝ}
     (hy : y ∈ (dividendProblem m σ K).domain) (a : Icc (0 : ℝ) K) :
     δ * value δ b (decayRate m σ b δ) y
@@ -200,7 +205,8 @@ private theorem one_sub_pos (hσ : σ ≠ 0) (hδ : 0 < δ) (hK : 0 < K) (h : 2 
     Real.exp_lt_one_iff.2 (neg_lt_zero.2 (mul_pos (decayRate_pos m K hσ hδ) hz))
   linarith [mul_le_mul_of_nonneg_right h1 (Real.exp_pos (-(decayRate m σ K δ * z))).le]
 
-/-- The value is a supersolution of the stationary equation, if `2 m K ≤ δ σ²`. -/
+/-- The value is a supersolution of the stationary equation, if `σ ≠ 0`, `δ > 0`, `K > 0` and
+`2 m K ≤ δ σ²`. -/
 theorem isStationarySupersolution_value (hσ : σ ≠ 0) (hδ : 0 < δ) (hK : 0 < K)
     (h : 2 * m * K ≤ δ * σ ^ 2) :
     (dividendProblem m σ K).IsStationarySupersolution δ (value δ K (decayRate m σ K δ)) where
@@ -219,7 +225,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 def rateSurplus (m σ K x : ℝ) (B : ℝ≥0 → Ω → ℝ) (_ : Unit) (t : ℝ≥0) (ω : Ω) : ℝ :=
   x + (m - K) * t + σ * (B t ω - B 0 ω)
 
-/-- Paying at a constant rate is an admissible control. -/
+/-- Paying at a constant rate in `[0, K]` is an admissible control from every surplus `x ≥ 0`. -/
 theorem isPerpetualControl_const (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (a : Icc (0 : ℝ) K) (hx : 0 ≤ x) :
     (dividendProblem m σ K).IsPerpetualControl (.singleton hB) 0 (fun _ ↦ x)
@@ -291,9 +297,10 @@ private theorem expectedReward_ne_bot (a : ℝ≥0 → Ω → Icc (0 : ℝ) K) (
     (fun t y a ↦ mul_nonneg (Real.exp_pos _).le a.2.1) fun t y ↦ by
       simp [ControlProblem.discount, dividendProblem])
 
-/-- **The value of a constant rate.** If the dividends are paid at a constant rate `a ≤ K` until the
-firm is closed, their discounted mean is `(a / δ) (1 - exp (-β x))` with the decay rate `β` that
-belongs to `a`. The rate need not be the best one. -/
+/-- **The value of a constant rate.** Let `σ ≠ 0`, `δ > 0` and `0 ≤ a ≤ K`, and let the surplus be
+`x > 0` at the start. If the dividends are paid at the constant rate `a` until the firm is closed,
+their discounted mean is `(a / δ) (1 - exp (-β x))` with the decay rate `β` that belongs to `a`. The
+rate need not be the best one. -/
 theorem expectedReward_const (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : σ ≠ 0) (hδ : 0 < δ) (a : Icc (0 : ℝ) K)
     (hx : 0 < x) :
@@ -323,7 +330,8 @@ theorem isGreatest_dividends (hB : IsFilteredPreBrownian B ℱ μ)
     (fun _ ↦ hBc) hx (abs_value_le hσ hδ hK.le) hu (hamiltonian_const hB hBc hσ hδ a hx.le)
     ((value_exit _ hu).mono fun _ hω τ hτ ↦ (hω τ hτ).ge) (expectedReward_ne_bot _ _)
 
-/-- **No other policy is as good.** A dividend rate that reaches the greatest mean is `K` at almost
+/-- **No other policy is as good.** Let `σ ≠ 0`, `δ > 0`, `K > 0`, `2 m K ≤ δ σ²` and `x > 0`. An
+admissible dividend rate that reaches the greatest mean `(K / δ) (1 - exp (-β x))` is `K` at almost
 all times before the firm is closed. -/
 theorem dividend_ae_eq_full (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : σ ≠ 0) (hδ : 0 < δ) (hK : 0 < K) (hx : 0 < x)

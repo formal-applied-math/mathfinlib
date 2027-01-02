@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -68,8 +68,10 @@ condition above (`mul_decayRate_le_iff`).
 
 ## What it does not supply
 
-The best policy in the case `2 m K > δ σ²`. It is known to pay nothing while the surplus is below a
-threshold and the full rate above it; that is not shown here. The dividends have a rate, so a
+The best policy in the case `2 m K > δ σ²`. If the rate may fall, it is known to pay nothing while
+the surplus is below a threshold and the full rate above it. If the rate may never fall, the best
+rate is a nondecreasing function of the running maximum of the surplus (Guan and Xu, Theorem 3.5).
+Neither is shown here. The dividends have a rate, so a
 payment of a lump sum is not a policy here, and the owners cannot put money in. The mean and the
 volatility of the earnings are constant.
 
@@ -79,6 +81,8 @@ The numbers are illustrative.
 
 * [S. Asmussen and M. Taksar, *Controlled diffusion models for optimal dividend
   pay-out*][AsmussenTaksar1997], for the subject; the paper was not read.
+* [C. Guan and Z. Q. Xu, *Optimal ratcheting of dividend payout under Brownian motion
+  surplus*][GuanXu2023], for the promise never to cut the dividend
 
 ## Tags
 

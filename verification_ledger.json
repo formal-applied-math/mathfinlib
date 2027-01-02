@@ -33862,6 +33862,34 @@
       "verified_at_commit": "d123a7d15f113a7cb5380a1835522b2bc0fe97cd",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-quadratic-gaussian-bond-price": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "interest_rates.json",
+      "build_hash": "49e82bb168ecbeb92c5d092e9f1670e04c84efa0384319782659963ca131518a",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "d269534df074a06b3baace240fc6c1fcac5895e69cecd40bdb29339d2a4a0e6c",
+      "date": "2027-01-02",
+      "dependencies": "372aba9f0417b05073ac430e9f8ed3c2b47798e6e3d38833ee643e616d922870",
+      "elapsed_s": 5.423698747000003,
+      "id": "mf-quadratic-gaussian-bond-price",
+      "input_hash": "211b09fc2544816913b2f5c537fb617d2f7a6e723d6ef6c68e9590f0e7f5506a",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "d6f59cf71a248d1308a7a1d8a677d103bdc006cd64c510b893c6a927e7482aca",
+      "schema": 2,
+      "snippet": "29e79e7292af9349a56d30dcfd8632541a50ad9bb7507f44df5c7526d29f50a2",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "006d3790f65de9886f3aa2097c556144353b0a3b",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-quadratic-market-payment-hedge": {
       "audit": {
         "anonymous": 0,

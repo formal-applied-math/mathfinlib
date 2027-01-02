@@ -94,8 +94,8 @@ open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc integrableOn_Ioc_of_c
 /-- The **quadratic loading** of the one-factor quadratic Gaussian short rate with OU state
 `dX = −κX dt + σ dB` and rate `q X² + δ₀`: the coefficient of `x²` in the bond-price exponent
 `exp(A(τ) + C(τ) x²)`. It is the CIR rate loading at mean reversion `2κ` and volatility `2σ√q`,
-scaled by `−q`. Where `κ² + 2σ²q = 0` the closed form divides by zero, and the theorems that use the
-Riccati equation exclude that case. -/
+scaled by `−q`. It is meaningful for `q ≥ 0` and `κ² + 2σ²q > 0`, which the price theorems assume:
+for `q < 0` Lean's `√q` is `0`, and where `κ² + 2σ²q = 0` the closed form divides by zero. -/
 noncomputable def qgBondC (κ σ q τ : ℝ) : ℝ :=
   -q * cirBondB (2 * κ) (2 * σ * Real.sqrt q) τ
 
@@ -422,7 +422,7 @@ theorem qgBondPrice_condExp
       exact mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 hu) (abs_nonneg δ₀)
     have huδ₀lo : -(|δ₀| * ↑T) ≤ ↑u * δ₀ := (abs_le.1 htime).1
     have huδ₀hi : ↑u * δ₀ ≤ |δ₀| * ↑T := (abs_le.1 htime).2
-    have hpf : 0 ≤ qgPriceFun κ σ q δ₀ ↑T (↑u, fun x => X u ω) := by
+    have hpf : 0 ≤ qgPriceFun κ σ q δ₀ ↑T (↑u, fun _ ↦ X u ω) := by
       simp only [qgPriceFun, qgExponent]
       positivity
     have hed : 0 ≤ Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) u ω) :=

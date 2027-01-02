@@ -247,7 +247,7 @@ theorem tendsto_liquidityIndexStep_pow (R U T Tyear : ℝ) :
 /-- **Aave v2 variable borrow index, growth over `ΔT` seconds** (whitepaper §3.3, Variable Debt):
 `VI_t = (1 + VR_t / T_year) ^ ΔT · VI_{t-1}`, the variable borrow rate `VR` compounded every
 second. The exponent is real; the protocol uses whole seconds. The value is a growth factor for
-`Tyear > 0` and `VR / Tyear ≥ −1`, and junk otherwise. -/
+`ΔT ≥ 0`, `Tyear > 0` and `VR / Tyear ≥ −1`, and may be junk otherwise. -/
 noncomputable def variableBorrowIndexStep (VR ΔT Tyear : ℝ) : ℝ :=
   (1 + VR / Tyear) ^ ΔT
 

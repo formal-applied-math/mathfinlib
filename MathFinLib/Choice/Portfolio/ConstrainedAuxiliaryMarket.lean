@@ -8,6 +8,7 @@ module
 public import MathFinLib.Choice.Portfolio.MertonPortfolio
 public import MathFinLib.Choice.Utility.ConstrainedExponentialUtility
 public import MathFinLib.Probability.Brownian.SDE.LinearEquation
+public import MathFinLib.Probability.Laws.ExpMoment.Indices
 
 /-!
 # Portfolio constraints through auxiliary markets
@@ -20,9 +21,10 @@ drifts `b + v + δ(v)` and the same volatility, and no constraint.
 
 **The comparison.** The wealth of the same fractions in the auxiliary market is their wealth in the
 original market times `exp(∫ (δ(v) + ⟪π, v⟫) ds)`. The integrand is nonnegative for fractions in
-`K`, so the auxiliary wealth is the greater one.
+`K`, so from a nonnegative initial wealth the auxiliary wealth is at least as large.
 
-**The transfer.** Let `π₀` be optimal in the auxiliary market. If it takes values in `K` and
+**The transfer.** Let the utility be nondecreasing on `(0, ∞)`, and let `π₀` be optimal in the
+auxiliary market from a positive initial wealth. If it takes values in `K` and
 `δ(v) + ⟪π₀, v⟫ = 0`, its wealth is the same in both markets, and it is optimal for the constrained
 problem in the original market.
 
@@ -82,8 +84,8 @@ variable {ι : Type*} [Fintype ι]
 /-! ### Two markets -/
 
 /-- `δ(v) = sup_{p ∈ K} (-⟪p, v⟫)`, the support function of `-K`. The value is `0`, and has no
-meaning, where the supremum is infinite: the theorems that use it as a bound assume that it is
-finite. -/
+meaning, where the supremum is infinite: for empty `K`, and where the set is not bounded above. The
+theorems that use it as a bound assume boundedness above. -/
 def constraintSupport (K : Set (EuclideanSpace ℝ ι)) (v : EuclideanSpace ℝ ι) : ℝ :=
   ⨆ p : K, -⟪(p : EuclideanSpace ℝ ι), v⟫
 
@@ -100,19 +102,17 @@ def auxiliaryDrift (K : Set (EuclideanSpace ℝ ι)) (m v : EuclideanSpace ℝ �
     EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ m i + v i + constraintSupport K v
 
-private theorem inner_eq_sum (p v : EuclideanSpace ℝ ι) : ⟪p, v⟫ = ∑ i, p i * v i := by
-  simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, mul_comm]
-
 /-- In the auxiliary market the fractions `p` return `δ(v) + ⟪p, v⟫` more. -/
-theorem fractionReturn_auxiliary (K : Set (EuclideanSpace ℝ ι)) (r : ℝ)
+private theorem fractionReturn_auxiliary (K : Set (EuclideanSpace ℝ ι)) (r : ℝ)
     (m v p : EuclideanSpace ℝ ι) :
     fractionReturn (auxiliaryRate K r v) (auxiliaryDrift K m v) p
       = fractionReturn r m p + (constraintSupport K v + ⟪p, v⟫) := by
   have h : ∑ i, p i * (m i + v i + constraintSupport K v - (r + constraintSupport K v))
-      = ∑ i, p i * (m i - r) + ∑ i, p i * v i := by
+      = ∑ i, p i * (m i - r) + ∑ i, v i * p i := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ ↦ by ring
-  simp only [fractionReturn, auxiliaryRate, auxiliaryDrift, h, inner_eq_sum]
+  simp only [fractionReturn, auxiliaryRate, auxiliaryDrift, h, PiLp.inner_apply,
+    RCLike.inner_apply, conj_trivial]
   ring
 
 /-! ### Wealth -/
@@ -120,7 +120,7 @@ theorem fractionReturn_auxiliary (K : Set (EuclideanSpace ℝ ι)) (r : ℝ)
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}
   {T : ℝ≥0} {ρ : ℝ≥0 → Ω → ℝ} {b π π₀ v : ℝ≥0 → Ω → EuclideanSpace ℝ ι}
-  {S : ℝ≥0 → Ω → Matrix ι J ℝ} {K K' : Set (EuclideanSpace ℝ ι)} {x : ℝ} {X X₀ Y : ℝ≥0 → Ω → ℝ}
+  {S : ℝ≥0 → Ω → Matrix ι J ℝ} {K K₁ K₂ : Set (EuclideanSpace ℝ ι)} {x : ℝ} {X X₀ Y : ℝ≥0 → Ω → ℝ}
 
 /-- **The wealth of fractions of wealth in `K`**: `X` starts at `x` and satisfies
 `dX = X ((ρ + ∑ᵢ πᵢ (bᵢ - ρ)) dt + πS dB)` on `[0, T]`. The fractions `π` are held in the stocks and
@@ -176,8 +176,8 @@ theorem isFractionWealth_merton {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPre
 theorem isFractionWealth_auxiliary_iff
     (hπ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, constraintSupport K (v s ω) + ⟪π s ω, v s ω⟫ = 0) :
     IsFractionWealth hB T (fun s ω ↦ auxiliaryRate K (ρ s ω) (v s ω))
-        (fun s ω ↦ auxiliaryDrift K (b s ω) (v s ω)) S K' x π X
-      ↔ IsFractionWealth hB T ρ b S K' x π X := by
+        (fun s ω ↦ auxiliaryDrift K (b s ω) (v s ω)) S K₁ x π X
+      ↔ IsFractionWealth hB T ρ b S K₁ x π X := by
   have h : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
       fractionReturn (auxiliaryRate K (ρ s ω) (v s ω)) (auxiliaryDrift K (b s ω) (v s ω)) (π s ω)
         * X s ω = fractionReturn (ρ s ω) (b s ω) (π s ω) * X s ω := by
@@ -205,7 +205,7 @@ private theorem predictableMemLp_fractionReturn
 
 include hS in
 omit [IsProbabilityMeasure μ] [Fintype J] in
-private theorem predictableMemLp_noiseExposure [Finite J]
+private theorem predictableMemLp_noiseExposure
     (hπ : ∀ i, PredictableMemLp ℱ μ T 2 fun s ω ↦ π s ω i) (j : J) :
     PredictableMemLp ℱ μ T 2 fun s ω ↦ noiseExposure (S s ω) (π s ω) j :=
   (PredictableMemLp.sum Finset.univ fun i ↦ (hS i j).mul (hπ i)).congr
@@ -254,16 +254,16 @@ the fractions `π` in the auxiliary market is their wealth in the original marke
 `exp(∫₀ᵗ (δ(v) + ⟪π, v⟫) ds)`. The rate and `δ(v)` are predictable and integrable in time. The
 excess returns `bᵢ - ρ` and `v` are predictable and square integrable in time. The volatility is
 predictable and bounded on each path, and the Brownian paths are continuous. -/
-theorem IsFractionWealth.ae_forall_auxiliary_eq (hX : IsFractionWealth hB T ρ b S K x π X)
+theorem IsFractionWealth.ae_forall_auxiliary_eq (hX : IsFractionWealth hB T ρ b S K₁ x π X)
     (hY : IsFractionWealth hB T (fun s ω ↦ auxiliaryRate K (ρ s ω) (v s ω))
-      (fun s ω ↦ auxiliaryDrift K (b s ω) (v s ω)) S K' x π Y) :
+      (fun s ω ↦ auxiliaryDrift K (b s ω) (v s ω)) S K₂ x π Y) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω = X t ω
       * Real.exp (driftPath (fun s ω ↦ constraintSupport K (v s ω) + ⟪π s ω, v s ω⟫) t ω) := by
   obtain ⟨L, hL, hXL⟩ := hX.exists_exponent hBc hρ hb hS
   have hle (t : ℝ≥0) : ℱ t ≤ ItoLocalMartingale.nullAugmentation ℱ μ t := le_sup_left
   have hs : PredictableMemLp ℱ μ T 1 fun s ω ↦ constraintSupport K (v s ω) + ⟪π s ω, v s ω⟫ := by
-    simp only [inner_eq_sum]
-    exact hδ.add (.sum _ fun i ↦ (hX.fractions i).mul (hv i))
+    simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
+    exact hδ.add (.sum _ fun i ↦ (hv i).mul (hX.fractions i))
   have hD := HasItoDifferential.of_driftPath hB.nullAugmentation hBc (x := fun _ ↦ 0)
     measurable_const (hs.imp fun _ h ↦ h.imp_left (predictable_mono hle))
     (ae_of_all _ fun _ _ _ ↦ (zero_add _).symm)
@@ -289,7 +289,7 @@ auxiliary market, at all times `t ≤ T`. The supremum `δ(v)` is finite, and th
 in `ae_forall_auxiliary_eq`. -/
 theorem IsFractionWealth.ae_forall_le_auxiliary (hX : IsFractionWealth hB T ρ b S K x π X)
     (hY : IsFractionWealth hB T (fun s ω ↦ auxiliaryRate K (ρ s ω) (v s ω))
-      (fun s ω ↦ auxiliaryDrift K (b s ω) (v s ω)) S K' x π Y) (hx : 0 ≤ x) :
+      (fun s ω ↦ auxiliaryDrift K (b s ω) (v s ω)) S K₂ x π Y) (hx : 0 ≤ x) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω ≤ Y t ω := by
   obtain ⟨L, -, hXL⟩ := hX.exists_exponent hBc hρ hb hS
   filter_upwards [hX.ae_forall_auxiliary_eq hBc hρ hb hS hv hδ hY, hXL, hX.mem, hfin]
@@ -300,18 +300,6 @@ theorem IsFractionWealth.ae_forall_le_auxiliary (hX : IsFractionWealth hB T ρ b
     (Ioc_subset_Ioc_right ht) ?_)
   filter_upwards [h3, h4] with s h5 h6
   exact neg_le_iff_add_nonneg.1 (le_ciSup h6 ⟨π s ω, h5⟩)
-
-omit [Fintype ι] [IsProbabilityMeasure μ] hBc hρ hb hS hv hδ hfin in
-/-- A nondecreasing function is measurable along a positive random variable. -/
-private theorem aestronglyMeasurable_utility {U : ℝ → ℝ} (hU : MonotoneOn U (Ioi 0)) {Z : Ω → ℝ}
-    (hZ : AEStronglyMeasurable Z μ) (hZ0 : ∀ᵐ ω ∂μ, 0 < Z ω) :
-    AEStronglyMeasurable (fun ω ↦ U (Z ω)) μ := by
-  have h1 : Monotone fun z ↦ U (Real.exp z) := fun _ _ h ↦
-    hU (Real.exp_pos _) (Real.exp_pos _) (Real.exp_le_exp.2 h)
-  refine ((h1.measurable.comp Real.measurable_log).comp_aemeasurable
-    hZ.aemeasurable).aestronglyMeasurable.congr ?_
-  filter_upwards [hZ0] with ω h
-  simp only [Function.comp_apply, Real.exp_log h]
 
 /-- **An optimum of the auxiliary market solves the constrained problem.** Let `U` be nondecreasing
 on `(0, ∞)`, and let `π₀` be optimal in the auxiliary market, without a constraint, from `x > 0`. If
@@ -328,7 +316,6 @@ theorem IsOptimalFraction.of_auxiliary (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hx : 0 
     IsOptimalFraction hB T ρ b S K x U π₀ X₀ := by
   have hw := (isFractionWealth_auxiliary_iff hπ₀).1 hX₀.wealth
   refine ⟨⟨hw.fractions, hK, hw.equation, hw.initial⟩, hX₀.integrable, fun π X hX hUX ↦ ?_⟩
-  -- the auxiliary wealth of the same fractions
   obtain ⟨Y, hY⟩ := exists_isFractionWealth (K := univ) hBc (hρ.add hδ)
     (b := fun s ω ↦ auxiliaryDrift K (b s ω) (v s ω))
     (fun i ↦ ((hb i).add (hv i)).congr (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by
@@ -341,22 +328,16 @@ theorem IsOptimalFraction.of_auxiliary (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hx : 0 
     filter_upwards [hX0, hXY] with ω h1 h2 using h1.trans_le (h2 T le_rfl)
   have hle : ∀ᵐ ω ∂μ, U (X T ω) ≤ U (Y T ω) := by
     filter_upwards [hX0, hY0, hXY] with ω h1 h2 h3 using hU h1 h2 (h3 T le_rfl)
-  have hmX := aestronglyMeasurable_utility hU (hX.equation.aestronglyMeasurable hBc le_rfl) hX0
-  have hmY := aestronglyMeasurable_utility hU (hY.equation.aestronglyMeasurable hBc le_rfl) hY0
-  obtain ⟨hUY, hle₀⟩ := hX₀.le π Y hY <| hUX.mono (hmY.inf aestronglyMeasurable_const) <| by
-    filter_upwards [hle] with ω h
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonpos (min_le_right _ _),
-      abs_of_nonpos (min_le_right _ _)]
-    exact neg_le_neg (min_le_min_right 0 h)
-  have hUX' : Integrable (fun ω ↦ U (X T ω)) μ := by
-    refine (hUX.abs.add hUY.abs).mono' hmX ?_
-    filter_upwards [hle] with ω h
-    rw [Real.norm_eq_abs, Pi.add_apply]
-    rcases le_total 0 (U (X T ω)) with h1 | h1
-    · rw [abs_of_nonneg h1]
-      exact (h.trans (le_abs_self _)).trans (le_add_of_nonneg_left (abs_nonneg _))
-    · rw [min_eq_left h1]
-      exact le_add_of_nonneg_right (abs_nonneg _)
+  have hm {Z : ℝ≥0 → Ω → ℝ} (hZ : AEMeasurable (Z T) μ) (hZ0 : ∀ᵐ ω ∂μ, 0 < Z T ω) :
+      AEStronglyMeasurable (fun ω ↦ U (Z T ω)) μ :=
+    ((aemeasurable_of_monotoneOn_Ioi hU ((ae_map_iff hZ measurableSet_Ioi).2
+      hZ0)).comp_aemeasurable hZ).aestronglyMeasurable
+  have hmX := hm (hX.equation.aestronglyMeasurable hBc le_rfl).aemeasurable hX0
+  have hmY := hm (hY.equation.aestronglyMeasurable hBc le_rfl).aemeasurable hY0
+  obtain ⟨hUY, hle₀⟩ := hX₀.le π Y hY <| integrable_of_le_of_le
+    (hmY.inf aestronglyMeasurable_const) (hle.mono fun _ h ↦ min_le_min_right 0 h)
+    (ae_of_all _ fun _ ↦ min_le_right _ _) hUX (integrable_zero _ _ _)
+  have hUX' := integrable_of_le_of_le hmX (ae_of_all _ fun _ ↦ min_le_left _ _) hle hUX hUY
   exact ⟨hUX', (integral_mono_ae hUX' hUY hle).trans hle₀⟩
 
 end Market

@@ -11868,10 +11868,10 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`. Corpus: 1742 �
 - `mf-constrained-portfolio-auxiliary-market`
   (`MathFinLib/Choice/Portfolio/ConstrainedAuxiliaryMarket.lean`) is the wealth
   comparison of Remark 8.1 and the optimality in Proposition 8.3 of Cvitanić and Karatzas (1992),
-  without consumption. Let
-  `δ(v) = sup_{p ∈ K} (−⟪p, v⟫)` (`constraintSupport`). Fractions of wealth in a set `K` have at most
-  the wealth of the same fractions in the auxiliary market, which has the rate `ρ + δ(v)` and the
-  drifts `b + v + δ(v)`. The ratio of the two wealths is `exp(∫ (δ(v) + ⟪π, v⟫) ds)`
+  without consumption. Let `δ(v) = sup_{p ∈ K} (−⟪p, v⟫)` (`constraintSupport`). From a positive
+  initial wealth, fractions of wealth in a set `K` have at most the wealth of the same fractions in
+  the auxiliary market, which has the rate `ρ + δ(v)` and the drifts `b + v + δ(v)`. The ratio of
+  the two wealths is `exp(∫ (δ(v) + ⟪π, v⟫) ds)`
   (`IsFractionWealth.ae_forall_auxiliary_eq`, `IsFractionWealth.ae_forall_le_auxiliary`).
 - Fractions with `δ(v) + ⟪π₀, v⟫ = 0` have the same wealth in both markets
   (`isFractionWealth_auxiliary_iff`). If they are in `K` and optimal in the auxiliary market, they
@@ -11881,8 +11881,8 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`. Corpus: 1742 �
   `MertonPortfolio.fractionWealth` (`isFractionWealth_merton`).
 - Not proved: that a suitable `v` exists; that, for the logarithm, the pointwise minimiser of
   `2δ(v) + |σ⁻¹(b − ρ + v)|²` is one; and the inequalities (8.14) and (8.23) between optimal values,
-  by which a suitable `v` gives the smallest value among the auxiliary markets. `thm:constrained-auxiliary-market` stays on the frontier with
-  the entry in its `core` list.
+  by which a suitable `v` gives the smallest value among the auxiliary markets.
+  `thm:constrained-auxiliary-market` stays on the frontier with the entry in its `core` list.
 
 ### Portfolios that need no model (2026-12-28)
 

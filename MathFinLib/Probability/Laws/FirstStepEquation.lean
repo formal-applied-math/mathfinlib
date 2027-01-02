@@ -140,7 +140,6 @@ theorem eq_zero_of_firstStep {η : Measure ℝ} [IsProbabilityMeasure η]
     have hi0 := hprim 0
     simp only [zero_add] at hi0
     exact (integral_eq_zero_iff_of_nonneg hFnn hi0).1 (by rw [hF0, hE, mul_zero])
-  -- the steps exceed some `δ > 0` with positive probability
   obtain ⟨δ, hδ, hfreq⟩ : ∃ δ > 0, ∃ᵐ x ∂η, δ < x := by
     by_contra! hcon
     refine hne ?_

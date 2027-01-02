@@ -3988,6 +3988,14 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.v3PositionValue_le_coveredCall
 
+/-- info: 'MathFinLib.DeFi.Aave.variableBorrowIndexStep_le_inv_zcbPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DeFi.Aave.variableBorrowIndexStep_le_inv_zcbPrice
+
+/-- info: 'MathFinLib.DeFi.Aave.variableBorrowIndexStep_sub_binomial_isBigO' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.DeFi.Aave.variableBorrowIndexStep_sub_binomial_isBigO
+
 /-- info: 'MathFinLib.Execution.condExp_payoff_eq_quote' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Execution.condExp_payoff_eq_quote

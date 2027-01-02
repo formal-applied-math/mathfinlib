@@ -77,6 +77,35 @@
       }
     },
     {
+      "id": "mf-aave-compounded-interest-binomial",
+      "name": "Aave Variable Borrow Index: Error of the Binomial Approximation",
+      "domain": "mathematical_finance",
+      "description": "The Aave v2 variable borrow index grows over ΔT seconds by (1 + x)^ΔT with x = VR/Tyear, the variable borrow rate per second. (1) For ΔT ≥ 0 and x ≥ −1, this growth is at most continuous compounding, 1 / zcbPrice(VR, 0, ΔT/Tyear) = exp(VR·ΔT/Tyear). (2) The whitepaper approximates the growth by 1 + ΔT·x + ½ΔT(ΔT−1)x² + ⅙ΔT(ΔT−1)(ΔT−2)x³. For a fixed ΔT, the difference is O(x⁴) as VR → 0. The constant in (2) depends on ΔT and is not given, so the statement does not bound the error at a given rate and loan duration. Tyear > 0 is the number of seconds in a year; the statements hold for every real Tyear but describe the index only for Tyear > 0.",
+      "code": {
+        "lean": "import MathFinLib.Markets.DeFi.Aave\n\nopen MathFinLib MathFinLib.DeFi.Aave Filter Topology Asymptotics\n\n/-- **The binomial approximation of Aave's compounded interest.** Let `Tyear > 0`\nbe the seconds in a year. At a rate `VR / Tyear ≥ -1` the variable borrow index grows over\n`ΔT ≥ 0` seconds by at most continuous compounding. For a fixed elapsed time `ΔT`, its growth\ndiffers from the cubic binomial polynomial by `O((VR / Tyear)⁴)` as the rate `VR → 0`. Integer\nrounding is not modelled. -/\ntheorem aave_compounded_interest_binomial (ΔT Tyear : ℝ) :\n    (∀ VR : ℝ, -1 ≤ VR / Tyear → 0 ≤ ΔT →\n      variableBorrowIndexStep VR ΔT Tyear ≤ (zcbPrice VR 0 (ΔT / Tyear))⁻¹) ∧\n    (fun VR ↦ variableBorrowIndexStep VR ΔT Tyear\n        - (1 + ΔT * (VR / Tyear) + 1 / 2 * ΔT * (ΔT - 1) * (VR / Tyear) ^ 2\n          + 1 / 6 * ΔT * (ΔT - 1) * (ΔT - 2) * (VR / Tyear) ^ 3))\n      =O[𝓝 0] fun VR ↦ (VR / Tyear) ^ 4 :=\n  ⟨fun _ ↦ variableBorrowIndexStep_le_inv_zcbPrice,\n    variableBorrowIndexStep_sub_binomial_isBigO ΔT Tyear⟩\n"
+      },
+      "metadata": {
+        "reference": "Aave, Aave Protocol V2 whitepaper (December 2020), §3.3 (Variable Debt: the variable borrow index) and §4.1 (Implementation of the pow function: the binomial expansion)",
+        "citations": [
+          {
+            "key": "Aave2020",
+            "locator": "§3.3"
+          },
+          {
+            "key": "Aave2020",
+            "locator": "§4.1"
+          }
+        ],
+        "difficulty": "introductory",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of both statements. The first is MathFinLib.DeFi.Aave.variableBorrowIndexStep_le_inv_zcbPrice (MathFinLib/Markets/DeFi/Aave.lean), from the closed form of the zero-coupon bond (MathFinLib.zcbPrice_eq_formula) and 1 + x ≤ exp x. The second is MathFinLib.DeFi.Aave.variableBorrowIndexStep_sub_binomial_isBigO, from Mathlib's power series of (1 + x)^a at 0 (Real.one_add_rpow_hasFPowerSeriesAt_zero). SCOPE: the rate is constant over the period. The whitepaper prints the expansion up to the fourth-order term and says that the implementation uses 'the first three expansions'; these are the terms of order one to three, as in the function calculateCompoundedInterest of the protocol's MathUtils.sol. The whitepaper states no error term. Its remarks that the approximation is good for loans of up to five years and that it causes a slight underpayment are not proved. Integer rounding in the contract is not modelled.",
+        "provenance": {
+          "model": "Claude Opus 5.6",
+          "note": "Claude Opus 5.6 drafted the statements, proofs, corpus entry and checks. They replace an earlier draft by ZCode/GLM-5.3-flash."
+        }
+      }
+    },
+    {
       "id": "mf-aave-health-factor-terminal-liquidation-probability",
       "name": "Aave Health-Factor Liquidation Probability at a Horizon",
       "domain": "mathematical_finance",

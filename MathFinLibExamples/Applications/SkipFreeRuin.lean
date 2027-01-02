@@ -17,7 +17,7 @@ probability is known: if `R > 0` satisfies `𝔼[e^{−R Y₀}] = 1`, the insure
 probability `e^{−R(u+1)}`.
 
 The concrete case is a gain of one unit with probability `p` and a loss of one unit with probability
-`q = 1 − p`, on the product space of the periods. For `1/2 < p < 1` the ruin probability is the
+`q = 1 − p`, on the coin-flip space `coinFlipMeasure`. For `1/2 < p < 1` the ruin probability is the
 gambler's `(q/p)^{u+1}`, where Lundberg's bound gives `(q/p)^u`. For `p ≤ 1/2` ruin is certain.
 
 ## Main results
@@ -41,6 +41,7 @@ MSC 60G50, JEL G22
 namespace MathFinLib.Examples
 
 open MeasureTheory ProbabilityTheory MathFinLib Set
+open scoped NNReal
 
 /-- **Ruin with losses of at most one unit.** Let the period results be i.i.d. integers that are at
 least `−1`, integrable and not almost surely zero, and let `R > 0` satisfy `𝔼[e^{−R Y₀}] = 1`. From
@@ -88,28 +89,12 @@ theorem ruin_eq_of_loss_le_one {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Meas
   rw [show -R * ((u : ℝ) + 1) = -R * u + -R by ring, Real.exp_add, ← h, mul_assoc, ← Real.exp_add,
     add_neg_cancel, Real.exp_zero, mul_one]
 
-/-- The law of one period: `true`, a gain, with probability `p`, and `false`, a loss, with
-probability `1 − p`. -/
-noncomputable def coinLaw (p : ℝ) : Measure Bool :=
-  ENNReal.ofReal p • .dirac true + ENNReal.ofReal (1 - p) • .dirac false
-
 /-- The result of period `k`: one unit gained or one unit lost. -/
 def unitStep (k : ℕ) (ω : ℕ → Bool) : ℝ := if ω k then 1 else -1
 
 section Coin
 
-variable {p : ℝ}
-
-private lemma isProbabilityMeasure_coinLaw (hp : p ∈ Icc 0 1) :
-    IsProbabilityMeasure (coinLaw p) :=
-  ⟨by simp [coinLaw, ← ENNReal.ofReal_add hp.1 (sub_nonneg.2 hp.2)]⟩
-
-private lemma integral_coinLaw (hp : p ∈ Icc 0 1) (f : Bool → ℝ) :
-    ∫ b, f b ∂coinLaw p = p * f true + (1 - p) * f false := by
-  rw [coinLaw, integral_add_measure (Integrable.of_finite.smul_measure ENNReal.ofReal_ne_top)
-    (Integrable.of_finite.smul_measure ENNReal.ofReal_ne_top), integral_smul_measure,
-    integral_smul_measure, integral_dirac, integral_dirac, ENNReal.toReal_ofReal hp.1,
-    ENNReal.toReal_ofReal (sub_nonneg.2 hp.2), smul_eq_mul, smul_eq_mul]
+variable {p : ℝ≥0}
 
 private lemma measurable_unitStep (k : ℕ) : Measurable (unitStep k) :=
   (measurable_of_finite fun b : Bool ↦ if b then (1 : ℝ) else -1).comp (measurable_pi_apply k)
@@ -125,48 +110,43 @@ private lemma unitStep_ne_zero {P : Measure (ℕ → Bool)} [IsProbabilityMeasur
   simp only [unitStep, Pi.zero_apply] at hω
   split_ifs at hω <;> norm_num at hω
 
-private lemma iIndepFun_unitStep [IsProbabilityMeasure (coinLaw p)] :
-    iIndepFun unitStep (Measure.infinitePi fun _ ↦ coinLaw p) :=
+private lemma iIndepFun_unitStep (hp : p ≤ 1) : iIndepFun unitStep (coinFlipMeasure p hp) :=
   iIndepFun_infinitePi (X := fun _ (b : Bool) ↦ if b then (1 : ℝ) else -1)
     fun _ ↦ measurable_of_finite _
 
-private lemma identDistrib_unitStep [IsProbabilityMeasure (coinLaw p)] (k : ℕ) :
-    IdentDistrib (unitStep k) (unitStep 0) (Measure.infinitePi fun _ ↦ coinLaw p)
-      (Measure.infinitePi fun _ ↦ coinLaw p) :=
-  have h (i : ℕ) := measurePreserving_eval_infinitePi (fun _ : ℕ ↦ coinLaw p) i
-  have he : IdentDistrib (Function.eval k) (Function.eval 0) (Measure.infinitePi fun _ ↦ coinLaw p)
-      (Measure.infinitePi fun _ ↦ coinLaw p) :=
-    ⟨(h k).aemeasurable, (h 0).aemeasurable, by rw [(h k).map_eq, (h 0).map_eq]⟩
+private lemma identDistrib_unitStep (hp : p ≤ 1) (k : ℕ) :
+    IdentDistrib (unitStep k) (unitStep 0) (coinFlipMeasure p hp) (coinFlipMeasure p hp) :=
+  have h (i : ℕ) := measurePreserving_eval_infinitePi (fun _ : ℕ ↦ coinMeasure p hp) i
+  have he : IdentDistrib (Function.eval k) (Function.eval 0) (coinFlipMeasure p hp)
+      (coinFlipMeasure p hp) :=
+    ⟨(h k).aemeasurable, (h 0).aemeasurable, (h k).map_eq.trans (h 0).map_eq.symm⟩
   he.comp (measurable_of_finite fun b : Bool ↦ if b then (1 : ℝ) else -1)
 
-private lemma integral_comp_eval [IsProbabilityMeasure (coinLaw p)] (hp : p ∈ Icc 0 1)
-    (f : Bool → ℝ) :
-    ∫ ω, f (ω 0) ∂(Measure.infinitePi fun _ : ℕ ↦ coinLaw p) = p * f true + (1 - p) * f false := by
-  have h := measurePreserving_eval_infinitePi (fun _ : ℕ ↦ coinLaw p) 0
+private lemma integral_comp_eval (hp : p ≤ 1) (f : Bool → ℝ) :
+    ∫ ω, f (ω 0) ∂coinFlipMeasure p hp = p * f true + (1 - p) * f false := by
+  have h := measurePreserving_eval_infinitePi (fun _ : ℕ ↦ coinMeasure p hp) 0
   have hi := integral_map h.aemeasurable (measurable_of_finite f).aestronglyMeasurable
-  rw [h.map_eq, integral_coinLaw hp] at hi
+  rw [h.map_eq, coinMeasure, integral_bernoulliMeasure] at hi
   exact hi.symm
 
 /-- **The gambler's ruin probability.** Each period gains one unit with probability `p`, where
 `1/2 < p < 1`, and loses one unit otherwise, independently. From `u` units of capital, ruin has
 probability `((1 − p)/p)^{u+1}`. -/
 theorem gamblersRuin_eq (hp : 1 / 2 < p) (hp1 : p < 1) (u : ℕ) :
-    (Measure.infinitePi fun _ ↦ coinLaw p).real {ω | ∃ n, surplus u unitStep n ω < 0}
-      = ((1 - p) / p) ^ (u + 1) := by
-  have hpI : p ∈ Icc 0 1 := ⟨by linarith, hp1.le⟩
-  have := isProbabilityMeasure_coinLaw hpI
-  have hp0 : 0 < p := by linarith
-  have hq : 0 < 1 - p := by linarith
+    (coinFlipMeasure p hp1.le).real {ω | ∃ n, surplus u unitStep n ω < 0}
+      = ((1 - p : ℝ) / p) ^ (u + 1) := by
+  have hp' : (1 / 2 : ℝ) < p := by exact_mod_cast hp
+  have hp0 : (0 : ℝ) < p := by linarith
+  have hq : (0 : ℝ) < 1 - p := sub_pos.2 (by exact_mod_cast hp1)
   have hR : 0 < Real.log (p / (1 - p)) := Real.log_pos ((one_lt_div hq).2 (by linarith))
-  have hadj : mgf (unitStep 0) (Measure.infinitePi fun _ ↦ coinLaw p)
-      (-Real.log (p / (1 - p))) = 1 := by
-    refine (integral_comp_eval hpI fun b ↦
+  have hadj : mgf (unitStep 0) (coinFlipMeasure p hp1.le) (-Real.log (p / (1 - p))) = 1 := by
+    refine (integral_comp_eval hp1.le fun b ↦
       Real.exp (-Real.log (p / (1 - p)) * if b then 1 else -1)).trans ?_
     simp only [ite_true, Bool.false_eq_true, ite_false, mul_one, mul_neg, neg_neg, Real.exp_neg]
     rw [Real.exp_log (div_pos hp0 hq)]
     field_simp
     ring
-  rw [ruin_eq_of_loss_le_one measurable_unitStep iIndepFun_unitStep identDistrib_unitStep
+  rw [ruin_eq_of_loss_le_one measurable_unitStep (iIndepFun_unitStep _) (identDistrib_unitStep _)
     integrable_unitStep unitStep_ne_zero (fun k ω ↦ ?_) hR hadj, neg_mul, mul_comm, ← mul_neg,
     ← Real.log_inv, inv_div]
   · rw [← Real.exp_log (div_pos hq hp0), ← Real.exp_nat_mul, Real.exp_log (div_pos hq hp0)]
@@ -179,13 +159,12 @@ theorem gamblersRuin_eq (hp : 1 / 2 < p) (hp1 : p < 1) (u : ℕ) :
 
 /-- **Certain ruin in a game that is fair or worse.** If each period gains one unit with probability
 `p ≤ 1/2` and loses one unit otherwise, independently, ruin is certain from every capital. -/
-theorem ae_gamblersRuin (hp0 : 0 ≤ p) (hp : p ≤ 1 / 2) (u : ℝ) :
-    ∀ᵐ ω ∂(Measure.infinitePi fun _ ↦ coinLaw p), ∃ n, surplus u unitStep n ω < 0 := by
-  have hpI : p ∈ Icc 0 1 := ⟨hp0, by linarith⟩
-  have := isProbabilityMeasure_coinLaw hpI
-  refine ae_exists_surplus_neg measurable_unitStep iIndepFun_unitStep identDistrib_unitStep
+theorem ae_gamblersRuin (hp1 : p ≤ 1) (hp : p ≤ 1 / 2) (u : ℝ) :
+    ∀ᵐ ω ∂coinFlipMeasure p hp1, ∃ n, surplus u unitStep n ω < 0 := by
+  have hp' : (p : ℝ) ≤ 1 / 2 := by exact_mod_cast hp
+  refine ae_exists_surplus_neg measurable_unitStep (iIndepFun_unitStep _) (identDistrib_unitStep _)
     integrable_unitStep ?_ unitStep_ne_zero u
-  refine (integral_comp_eval hpI fun b ↦ if b then 1 else -1).trans_le ?_
+  refine (integral_comp_eval hp1 fun b ↦ if b then 1 else -1).trans_le ?_
   norm_num
   linarith
 

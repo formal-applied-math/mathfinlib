@@ -1030,7 +1030,7 @@ Entries `mf-exact-ruin-probability` and `mf-certain-ruin` (`benchmarks/actuarial
   `measureReal_ruin_surplus_eq_div` is the case of a random walk with i.i.d. steps and
   `E[e^{−RY₀}] = 1`, `R > 0`.
 * `ae_exists_surplus_neg`: a random walk with i.i.d. integrable steps of mean at most zero, not
-  almost surely zero, goes below zero from every start. `ae_exists_add_sub_neg` is the case of a
+  almost surely zero, goes below zero almost surely, from every start. `ae_exists_add_sub_neg` is the case of a
   process with independent stationary increments.
 
 `MathFinLibExamples/Applications/SkipFreeRuin.lean` computes the conditional mean for i.i.d.

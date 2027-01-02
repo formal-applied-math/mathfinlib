@@ -3101,6 +3101,35 @@
       }
     },
     {
+      "id": "mf-kalman-filter-vasicek-yields",
+      "name": "The Kalman Filter for Vasicek Yields: Conditional Law and Likelihood",
+      "domain": "mathematical_finance",
+      "description": "Let r be the Vasicek short rate, dr = kappa (theta - r) dt + sigma dB from a constant r_0 with kappa > 0, on the continuous paths of a Brownian motion B. At the times (k+1) Delta the zero yields of finitely many maturities tau_i > 0 are quoted, each with an error: y_k = (-log P(tau_i, r_{(k+1) Delta}) / tau_i)_i + v_k, with P the market price of a unit payment in the Vasicek market with mean level theta' (which may differ from theta). The errors v_0, v_1, ... are N(0, R) with R positive definite, independent of each other and of the path of B. Then, for every t: (1) the law of r_{t Delta} given the quotes y_0, ..., y_{t-1} is normal, with the mean and the covariance of the Kalman recursion, and the covariance does not depend on the quotes; (2) the law of the next quotes y_t given y_0, ..., y_{t-1} is normal with the predicted mean and covariance; (3) for every T the joint law of y_0, ..., y_{T-1} has the Lebesgue density exp(l_T), with l_T the sum of the one-step normal log densities. The state-space model has the transition e^{-kappa Delta}, the noise variance sigma^2 (1 - e^{-2 kappa Delta}) / (2 kappa) and the loadings (1 - e^{-kappa tau_i}) / (kappa tau_i).",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.VasicekKalman\n\nopen MeasureTheory ProbabilityTheory WithLp\nopen MathFinLib MathFinLib.Rates\nopen scoped NNReal\n\n/-- **The Kalman filter for Vasicek yields.** Let `x k` be the Vasicek short rate at `kΔ` and `y k`\nthe yields of the maturities `τ i` at `(k+1)Δ`, quoted with independent normal errors. Given the\nquotes `y 0, …, y (t-1)`, the short rate and the next quotes are normal with the means and the\ncovariances of the Kalman recursion, and the density of `y 0, …, y (T-1)` is the product of the\none-step densities. -/\ntheorem kalman_filter_vasicek_yields {ι : Type*} [Fintype ι] [DecidableEq ι]\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsMeasurablePathPreBrownian B μ)\n    (hBc : ∀ ω, Continuous fun s ↦ B s ω)\n    {Ω' : Type*} [MeasurableSpace Ω'] {ν : Measure Ω'} [IsProbabilityMeasure ν]\n    {W : ℝ≥0 → Ω' → ℝ} (hW : IsMeasurablePathPreBrownian W ν)\n    {κ : ℝ} (hκ : 0 < κ) (θ θ' σ r₀ : ℝ) (Δ : ℝ≥0) {τ : ι → ℝ} (hτ : ∀ i, 0 < τ i)\n    {R : Matrix ι ι ℝ} (hR : R.PosDef) {v : ℕ → Ω → EuclideanSpace ℝ ι}\n    (hvm : ∀ k, Measurable (v k)) (hv : ∀ k, HasLaw (v k) (multivariateGaussian 0 R) μ)\n    (hvi : iIndepFun v μ) (hBv : IndepFun (fun ω t ↦ B t ω) (fun ω k ↦ v k ω) μ)\n    {x : ℕ → Ω → EuclideanSpace ℝ Unit} {y : ℕ → Ω → EuclideanSpace ℝ ι}\n    (hx : x = fun (k : ℕ) ω ↦ toLp 2 fun _ ↦ gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ B (k * Δ) ω)\n    (hy : y = fun (k : ℕ) ω ↦ toLp 2 (fun i ↦ -Real.log (vasicekBondPrice hW θ' σ hκ (τ i)\n      (gaussRatePath (fun _ ↦ κ * θ) κ σ r₀ B ((k + 1 : ℕ) * Δ) ω)) / τ i) + v k ω) :\n    let M := vasicekYieldModel κ θ θ' σ r₀ Δ τ R\n    (∀ t, HasCondDistrib (x t) (fun ω (j : Fin t) ↦ y j ω) (M.filterKernel t) μ) ∧\n      (∀ t, HasCondDistrib (y t) (fun ω (j : Fin t) ↦ y j ω) (M.observationKernel t) μ) ∧\n      ∀ T, HasLaw (fun ω (j : Fin T) ↦ y j ω)\n        (volume.withDensity fun h ↦ ENNReal.ofReal (Real.exp (M.logLikelihood T h))) μ := by\n  subst hx hy\n  have hM := isAdmissible_vasicekYieldModel κ θ θ' σ r₀ Δ.coe_nonneg τ hR\n  have h := isSolution_vasicekYieldModel hB hBc hW hκ θ θ' σ r₀ Δ hτ R hvm hv hvi hBv\n  exact \u27e8hasCondDistrib_shortRate_of_yields hB hBc hW h\u03ba \u03b8 \u03b8' \u03c3 r\u2080 \u0394 h\u03c4 hR hvm hv hvi hBv,\n    StateSpaceModel.IsSolution.hasCondDistrib_obs hM h,\n    hasLaw_vasicekYields hB hBc hW h\u03ba \u03b8 \u03b8' \u03c3 r\u2080 \u0394 h\u03c4 hR hvm hv hvi hBv\u27e9\n"
+      },
+      "metadata": {
+        "chapter": 12,
+        "reference": "S. Särkkä, Bayesian Filtering and Smoothing (Cambridge University Press, 2013), Theorem 4.2 (the Kalman filter) and Theorem 12.3 (the likelihood); O. Vasicek, An equilibrium characterization of the term structure, J. Financial Economics 5 (1977) 177-188 (the short-rate model)",
+        "citations": [
+          {
+            "key": "Sarkka2013",
+            "locator": "Theorems 4.2 and 12.3"
+          },
+          {
+            "key": "Vasicek1977"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written: hasCondDistrib_shortRate_of_yields and hasLaw_vasicekYields (MathFinLib/Models/Rates/VasicekKalman.lean), and hasCondDistrib_obs for the law of the next quotes, all on isSolution_vasicekYieldModel: the rate at equal steps is an autoregression on every path, its noise is normal and independent of the past, and the yield is affine in the rate. The filter is proved for every linear Gaussian state-space model with vector state and vector observation (MathFinLib/Probability/Filtering/KalmanFilter.lean); the snippet is its instance with a scalar state. The initial and state noise covariances may be singular and the observation noise covariance is positive definite. The observation y_k is made at the time (k+1) Delta. NARROWINGS: the parameters do not depend on time, the step Delta is constant, the same maturities are quoted at every date, the short rate starts at a known constant, and kappa and sigma are the same under the measure of the quotes and the pricing measure. Not proved: that the recursion gives the best linear estimate when the noise is not normal, smoothing, and any property of the maximum likelihood estimator. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Statements and proofs written by Claude Opus 5.6 under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-cir-variance",
       "name": "Variance of the Square-Root (Cox–Ingersoll–Ross) Diffusion",
       "description": "Let V solve dV = κ(θ − V) dt + √V Σⱼ βⱼ dBʲ, V₀ = y, on [0, T], for a finite Brownian family with continuous paths, with y square integrable and nonnegative, κθ ≥ 0 and κ ≠ 0. With ξ² = Σⱼ βⱼ², for t ≤ T: Var V_t = e^{−2κt} Var y + ξ² (θ(1 − e^{−2κt})/(2κ) + (E y − θ)(e^{−κt} − e^{−2κt})/κ). The Feller condition is not assumed.",

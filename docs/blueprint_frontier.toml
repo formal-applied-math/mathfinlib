@@ -58,6 +58,7 @@ statement = "In the variance-gamma model with interest rate r, the price at T un
 uses = ["thm:bs-call"]
 area = "valuation/jumps"
 family = "jumps"
+
 [[node]]
 label = "thm:stefan-uniqueness"
 title = "Stefan uniqueness with accumulating jumps"
@@ -90,13 +91,6 @@ uses = ["thm:stochastic-fubini", "thm:compensated-poisson-integral"]
 area = "probability/jumps"
 
 [[node]]
-label = "thm:log-optimal-numeraire"
-title = "Log-optimal portfolio is the numéraire in continuous time"
-statement = "In a continuous Itô market with bounded volatility and market price of risk, let V* be the wealth of the log-optimal strategy. For every admissible wealth V the ratio V/V* is a nonnegative local martingale under the physical measure, hence a supermartingale, and the traded prices divided by V* are martingales, so that the measure whose density is the bank account divided by V*, normalised at time zero, is an equivalent martingale measure. The finite-state, discrete-time case is thm:finite-dynamic-log-numeraire."
-uses = ["thm:change-of-numeraire", "def:continuous-self-financing", "thm:girsanov-continuous-emm", "thm:finite-dynamic-log-numeraire"]
-area = "choice/dynamic"
-
-[[node]]
 label = "thm:convex-decay-no-manipulation"
 title = "Convex decay kernels admit no transaction-triggered manipulation"
 statement = "For a nonnegative nonincreasing convex decay kernel G on [0, ∞) and distinct trading times, the matrix G(|t_i − t_j|) is positive semidefinite, and for G nonconstant every schedule of least cost with a fixed total has all its trades of one sign."
@@ -116,6 +110,7 @@ title = "Kusuoka representation"
 statement = "On an atomless probability space, every law-invariant coherent risk measure ρ of bounded losses is a supremum ρ(X) = sup_{μ ∈ M} ∫_[0,1] ES_α(X) μ(dα) over a set M of probability measures on the levels, where ES_α is expected shortfall at level α, ES_0(X) = E[X] and ES_1(X) is the essential supremum of X. No continuity is assumed: the Fatou property follows from law invariance."
 uses = ["def:coherent-risk-measure", "thm:delbaen-representation", "thm:law-invariant-fatou", "thm:quantile-transform", "def:expected-shortfall"]
 area = "risk/measures"
+
 [[node]]
 label = "thm:life-table-fractional-ages"
 title = "Life tables at fractional ages"
@@ -157,6 +152,7 @@ statement = "Open (MF-OP-001): whether, for H ∈ (0, 1/2), v₀ > 0, ν > 0 and
 uses = ["def:stochastic-volterra-equation", "thm:stochastic-volterra-existence"]
 area = "valuation/volatility"
 family = "volatility"
+
 [[node]]
 label = "thm:sabr-hagan"
 title = "SABR at-the-money implied volatility at small maturity"
@@ -183,6 +179,7 @@ uses = ["thm:american-superhedging-duality", "def:american-put-value", "thm:bs-a
 core = ["mf-american-put-stock-hedge", "mf-american-put-admissible-stock-hedge"]
 area = "valuation/american"
 family = "diffusions"
+
 [[node]]
 label = "thm:ito-market-fundamental-theorems"
 title = "No arbitrage and completeness of an Itô market"
@@ -317,23 +314,6 @@ uses = ["thm:girsanov-brownian-characterisation", "thm:black76-caplet", "thm:zer
 core = ["mf-jy-inflation-identification", "mf-jy-gaussian-yoy-caplet"]
 area = "valuation/term"
 family = "term"
-
-[[node]]
-label = "thm:asian-conditioning-bound"
-title = "Conditional variance of the average-strike payoff difference"
-statement = "For the Black–Scholes discrete average-strike call write X = S_T − A and condition on the standardized Brownian contrast Z. Bound the price gap by the discounted square root of E[Var(X | Z)] and express that variance using conditional lognormal second moments."
-uses = ["thm:asian-price-bounds"]
-core = ["mf-asian-avgstrike-expsum-gaussian-positive-part", "mf-asian-avgstrike-conditioning-lower-bound", "mf-asian-avgstrike-one-fixing-market-price", "mf-asian-avgstrike-bs-conditioning-bound"]
-area = "valuation/diffusions"
-family = "diffusions"
-
-[[node]]
-label = "thm:ito-integral-horizon-free"
-title = "The Itô integral of a continuous integrand on every horizon at once"
-statement = "For a predictable integrand with almost surely continuous paths there is one continuous local martingale t ↦ ∫₀ᵗ σ dB on ℝ≥0 whose restriction to [0, T] is the Itô integral on horizon T for every T, and Itô's formula holds along the Itô process built on it."
-uses = ["def:ito-integral-clm", "thm:ito-formula-c2", "thm:ito-formula-jumps"]
-area = "probability/brownian"
-core = ["sc-local-ito-integral-operator"]
 
 [[node]]
 label = "thm:weak-forward-flow-gaussian"
@@ -799,6 +779,7 @@ label = "thm:exact-credibility"
 title = "Exact credibility for exponential families (Jewell)"
 statement = "Let ν be a σ-finite measure on ℝ, let b(θ) = log ∫ exp(θx) ν(dx), and let the set Θ of θ with b(θ) finite be a nonempty open interval. Take n₀ > 0 and x₀ in the interior of the convex hull of the support of ν. Then exp(n₀(x₀θ − b(θ))) is integrable over Θ. Give θ the prior density proportional to it, and let X_1, …, X_n be, given θ, independent with law exp(θx − b(θ)) ν(dx). Then b′(θ), the mean of one observation given θ, is integrable, E[b′(θ)] = x₀, and E[b′(θ) | X_1, …, X_n] = (n₀x₀ + X_1 + … + X_n)/(n₀ + n) almost surely: the Bayes premium is the affine credibility premium."
 uses = []
+core = ["mf-normal-normal-credibility"]
 area = "valuation/insurance"
 family = "insurance"
 ground = "Mathlib's exponential tilting and the derivatives of the cumulant generating function, integration by parts on an interval, and conditional distributions with Bayes' rule"
@@ -1026,6 +1007,7 @@ title = "Nonnegative solutions of stochastic Volterra equations"
 statement = "Consider X_t = x + ∫₀ᵗ K(t − s)b(X_s) ds + ∫₀ᵗ K(t − s)σ(X_s) dW_s in ℝᵈ, where the scalar kernel K is completely monotone and not zero, and ∫₀ʰ K² = O(h^γ) and ∫₀ᵀ (K(t + h) − K(t))² dt = O(h^γ) for some γ in (0, 2] and every T. If b and σ are continuous with linear growth, and x_i = 0 implies b_i(x) ≥ 0 and that the i-th row of σ(x) vanishes (for every x in ℝᵈ), then from every x in the closed orthant ℝ₊ᵈ there is a continuous weak solution that stays in ℝ₊ᵈ."
 uses = ["thm:stochastic-volterra-lipschitz"]
 area = "probability/brownian"
+core = ["sc-rough-heston-variance-existence"]
 
 [[node]]
 label = "thm:rough-heston-cf"
@@ -1034,7 +1016,7 @@ statement = "Let K(t) = t^(α−1)/Γ(α) with α in (1/2, 1], let κ, θ, ξ �
 uses = ["thm:stochastic-volterra-existence", "def:stochastic-volterra-equation", "thm:girsanov-brownian-characterisation"]
 area = "valuation/volatility"
 family = "volatility"
-core = ["mf-heston-characteristic-function"]
+core = ["mf-heston-characteristic-function", "sc-rough-heston-variance-existence"]
 
 [[node]]
 label = "thm:stochastic-vol-martingality"
@@ -1515,6 +1497,7 @@ statement = "Let (ℱ_t) be the usual augmentation of the filtration of a Browni
 uses = ["thm:martingale-representation", "thm:girsanov-brownian-characterisation", "thm:levy-characterization", "def:filtered-brownian-motion"]
 area = "probability/martingales"
 family = "diffusions"
+core = ["sc-gaussian-initial-enlargement-information-drift"]
 
 [[node]]
 label = "thm:insider-log-utility"
@@ -1523,6 +1506,7 @@ statement = "In the setting of thm:jacod-initial-enlargement let r be real, σ >
 uses = ["thm:jacod-initial-enlargement", "thm:merton-adapted-strategies"]
 area = "choice/dynamic"
 family = "diffusions"
+core = ["sc-gaussian-initial-enlargement-information-drift"]
 
 [[node]]
 label = "thm:robust-merton-saddle-point"
@@ -2121,6 +2105,7 @@ statement = "Let Ω_1 be Polish, Ω = Ω_1^T, and F_t the universal completion o
 uses = ["def:nondominated-model", "thm:dmw-multi-asset", "thm:robust-dynamic-programming-step"]
 area = "valuation/model-free"
 family = "model-free"
+core = ["mf-nondominated-finite-horizon-duality"]
 
 [[node]]
 label = "thm:pointwise-superhedging-duality"
@@ -2846,6 +2831,14 @@ uses = ["thm:snell-envelope", "def:snell-envelope"]
 area = "valuation/american"
 
 [[node]]
+label = "thm:binomial-share-bounds"
+title = "One-period binomial superhedging with a limited number of shares"
+statement = "Let S > 0 and 0 < d < R < u be the spot, the down factor, the bank factor and the up factor of one binomial period, let L ≤ H, and let a claim pay U after an up move and D after a down move, with replication cost P. A capital x finances a portfolio of δ ∈ [L, H] shares and a bank account that is worth at least U and D in the two states exactly when x ≥ max(P, (U − H S(u − R))/R, (D + L S(R − d))/R). This least capital is attained by the replicating number of shares moved to the nearest point of [L, H]."
+uses = ["def:super-replication", "def:crr-risk-neutral-probability"]
+area = "valuation/general"
+family = "trees"
+
+[[node]]
 label = "thm:binomial-game-option"
 title = "The price of a game option in the binomial market"
 statement = "In the binomial market with d < 1 + r < u and N steps, let Q be the martingale measure and 0 ≤ L ≤ U adapted discounted payoffs: the buyer who exercises at τ receives L_τ if τ ≤ σ, the seller who cancels at σ < τ pays U_σ. A hedge from x is a pair of a self-financing strategy with discounted wealth X, X_0 = x, and a stopping time σ with X_{σ∧n} ≥ U_σ 1{σ < n} + L_n 1{n ≤ σ} for all n ≤ N on every path. The least x from which there is a hedge is attained and equals the value V_0 of the Dynkin game of thm:dynkin-game-value under Q with ξ = L_N."
@@ -3227,13 +3220,6 @@ title = "Swing put with a refraction period"
 statement = "The supremum over ordered stopping times τ1,…,τm, at least δ apart, with rights allowed to lapse at T, of Σ E e^{−rτi}(K − X_{τi})⁺ for a Black–Scholes price X."
 uses = ["def:stopping-rule", "def:black-scholes-law"]
 area = "valuation/american"
-
-[[node]]
-label = "def:fractional-brownian-motion"
-title = "Fractional Brownian motion"
-statement = "For H in (0,1), fractional Brownian motion B^H is the centred Gaussian process with continuous paths, B^H_0 = 0 and E[B^H_s B^H_t] = (s^{2H} + t^{2H} − |t − s|^{2H})/2."
-uses = ["def:brownian-motion"]
-area = "probability/brownian"
 
 [[node]]
 label = "def:superlinear-friction-market"
@@ -3754,8 +3740,9 @@ area = "probability/gaussian"
 [[node]]
 label = "thm:asian-two-date-optimiser-dominates"
 title = "The two-date Asian optimiser and earlier averaging dates"
-statement = "Open (MF-OP-055, Stebegg 2014): whether for a martingale X, t ≤ t₁ < T and convex φ, E φ(t₁X_t + (T−t₁)X_T) is at most the maximum of ∫φ(t₁x + (T−t₁)y)dπ over martingale couplings π of the laws of X_{t₁} and X_T."
+statement = "MF-OP-055 (Stebegg 2014; resolution reported, stated in Lean, not proved here): whether for a martingale X, t ≤ t₁ < T and convex φ, E φ(t₁X_t + (T−t₁)X_T) is at most the maximum of ∫φ(t₁x + (T−t₁)y)dπ over martingale couplings π of the laws of X_{t₁} and X_T."
 uses = ["def:convex-order", "thm:strassen-martingale-kernel"]
+lean = "MathFinLibFrontier.asian_twoDate_optimiser_dominates"
 area = "valuation/model-free"
 family = "model-free"
 

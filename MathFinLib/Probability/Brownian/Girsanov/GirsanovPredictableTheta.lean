@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Brownian.SimpleProcessPartition
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleDoleansMoments
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleTheta
+public import MathFinLib.Probability.Martingales.EquivMeasure
 public import MathFinLib.Probability.Martingales.UnifIntegrableL2
 public import MathFinLib.Probability.Martingales.LocalisationInMeasure
 public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
@@ -56,6 +57,7 @@ adapted because `θ` is predictable. It is stopped at `T`, where the density sto
   given a sequence of simple processes approximating `θ̂` in `L²`.
 * `integral_ZTpred_eq_one`, `isProbabilityMeasure_predGirsanov`: `∫ Z_T = 1`, and `Q` is a
   probability measure, given such an approximating sequence.
+* `isEquivProbMeasure_withDensity_ZTpred`: `Q` is equivalent to `μ`.
 * `ZTpred_ae_eq_contDoleansExp_itoIntPred`: `ZTpred` is the Doléans density of `θ` itself, a.e.
 * `memLp_ZTpred_two`: `Z_T` is in `L²(μ)`, given such an approximating sequence.
 
@@ -957,6 +959,19 @@ lemma isProbabilityMeasure_predGirsanov (T : ℝ≥0)
         ((memLp_ZTpred_one hB T hpred hbdd V hV).integrable le_rfl)
       (ae_of_all _ fun ω ↦ (contDoleansExp_pos _ _ _ _).le),
     integral_ZTpred_eq_one hB T hpred hbdd V hV, ENNReal.ofReal_one]
+
+include hB in
+/-- **The Girsanov measure of a bounded predictable exposure is equivalent to the physical
+measure.** Its density `Z_T` is a positive exponential of unit mean. -/
+theorem isEquivProbMeasure_withDensity_ZTpred (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) :
+    IsEquivProbMeasure μ (μ.withDensity fun ω ↦
+      ENNReal.ofReal (ZTpred hB T hpred hbdd ω)) := by
+  obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) T hpred hbdd
+  exact isEquivProbMeasure_withDensity_of_isProbabilityMeasure μ
+    (memLp_ZTpred_one hB T hpred hbdd V hV).aestronglyMeasurable.aemeasurable
+    (.of_forall fun _ ↦ contDoleansExp_pos _ _ _ _)
+    (isProbabilityMeasure_predGirsanov hB T hpred hbdd V hV)
 
 /-! ### The exponential-martingale data and the increment laws under `Q` -/
 

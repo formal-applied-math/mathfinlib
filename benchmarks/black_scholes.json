@@ -3514,6 +3514,34 @@
       }
     },
     {
+      "id": "mf-random-physical-drift",
+      "name": "The Black–Scholes Price under a Random Predictable Drift",
+      "description": "Let the stock have a constant volatility σ ≠ 0 and a physical drift m that is a bounded predictable process, with a constant rate r. The stock S_t = S₀ exp(∫₀ᵗ m ds − σ²t/2 + σW_t) solves dS = m S dt + σ S dW when the paths of W are continuous. The Girsanov measure Q of the market price of risk (m − r)/σ at a horizon H is a pricing measure of the market of the stock and the bank account up to H. Under Q, when the discounted payoff is integrable, every fixed-dated contract that reads the stock at dates in [0, H] has the price it has in the Black–Scholes market with any constant drift b, under the Girsanov measure of that market, and a claim g(S_T) with T ≤ H is worth e^{−rT} times the mean of g(S₀ exp((r − σ²/2)T + σX)) for X normal with variance T. The drift does not appear in either price.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.RandomDrift\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes MathFinLib.FilteredIto\nopen scoped NNReal\n\ntheorem verify_random_drift {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {𝓕 : Filtration ℝ≥0 mΩ} {W m : ℝ≥0 → Ω → ℝ} {C : ℝ}\n    (hW : IsFilteredPreBrownian W 𝓕 μ) (hWc : ∀ ω, Continuous fun t ↦ W t ω)\n    (hm : IsStronglyPredictable 𝓕 m) (hC : ∀ t ω, |m t ω| ≤ C)\n    (S₀ r b : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (H : ℝ≥0) :\n    let M := driftMarket μ hW.stronglyAdapted hm S₀ r σ\n    let Q := driftGirsanovMeasure hW hm hC r σ H\n    HasItoDifferential (IsBrownianFamily.nullAugmentation (IsBrownianFamily.singleton hW)) H\n        (M.asset ()) (fun s ω ↦ m s ω * M.asset () s ω) (fun _ s ω ↦ σ * M.asset () s ω) ∧\n      M.IsPricingMeasure H Q ∧\n      (∀ c : Contract Unit, c.FixedDated → (∀ p ∈ c.obsList, p.2 ≤ H) →\n        M.price Q c = (market μ hW.toIsMeasurablePathPreBrownian.measurable S₀ b r σ).price\n          (constGirsanovMeasure hW.toIsMeasurablePathPreBrownian ((b - r) / σ) H) c) ∧\n      ∀ c : TerminalClaim Unit, c.maturity ≤ H → M.price Q c = Real.exp (-r * c.maturity) *\n        ∫ x, c.payoff (fun _ ↦ gbmValue S₀ r σ c.maturity x) ∂gaussianReal 0 c.maturity :=\n  ⟨hasItoDifferential_driftAssets hW hWc hm hC H S₀ σ,\n    isPricingMeasure_driftGirsanovMeasure hW hm hC hσ le_rfl,\n    price_driftMarket_eq_market hW hm hC hσ b H,\n    fun c hc ↦ price_terminalClaim_driftMarket hW hm hC hσ c hc⟩\n"
+      },
+      "metadata": {
+        "reference": "Shreve, Stochastic Calculus for Finance II, Section 5.2.1, Theorem 5.2.3; Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Section 3.5",
+        "citations": [
+          {
+            "key": "ShreveSCFII",
+            "locator": "§5.2.1, Theorem 5.2.3"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.5"
+          },
+          {
+            "key": "BlackScholes1973"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The drift is bounded on every path and at every time, and predictable for a filtration in which W is a Brownian motion; this filtration may be larger than that of W. The volatility and the rate are constants. The paths of W are continuous for the differential, which is stated for the filtration with the null sets added; the prices do not use path continuity. The prices are those under the Girsanov measure of the drift. It is not claimed that this is the only pricing measure of the market. A price is a finite integral only when the discounted payoff is integrable."
+      }
+    },
+    {
       "id": "mf-bs-delta-hedge-self-financing-strategy",
       "name": "The Black–Scholes Delta Hedge Is Self-Financing through Expiry",
       "description": "In the Black–Scholes market with any stock drift m, bank rate r and volatility σ > 0, for S₀, K, T > 0: Φ(d₁(S_t, T − t)) shares and ψ_t units of the bank account e^{rt} are worth the Black–Scholes price of the call at every date and in every scenario, so at the maturity they are worth the payoff, and they are self-financing on [0, T], the maturity included: the value V satisfies dV = Δ dS + ψ d(e^{rt}).",

@@ -15,8 +15,6 @@ public import MathFinLib
 * `IsMackTriangle` and `IsMackVarianceRow`, Mack's model of a whole triangle with its variance
   assumption: independent accident years whose claims double each year up to a fair shock of one
   square root.
-* `IsLatentModel`, the mixture of Bühlmann's credibility theorem: two kinds of risk, with claim
-  probabilities `1/4` and `3/4`.
 -/
 
 @[expose] public section
@@ -181,13 +179,5 @@ lemma isMackTriangle_shocked :
 /-- The mean squared error of the total reserve holds in this triangle. -/
 example (n : ℕ) := isMackTriangle_shocked.condLExp_sum_chainComplete_sub_sq (n := n)
   isMackVarianceRow_shocked (range (n + 1)) fun _ hi ↦ Nat.lt_succ_iff.1 (mem_range.1 hi)
-
-/-- Two kinds of risk, equally likely, with claim probabilities `1/4` and `3/4`. -/
-example : IsLatentModel (fun _ : Bool ↦ (1 / 2 : ℝ))
-    (fun θ ξ : Bool ↦ if ξ = θ then (3 / 4 : ℝ) else 1 / 4) where
-  p_nonneg _ := by norm_num
-  p_sum := by norm_num [Fintype.sum_bool]
-  w_nonneg θ ξ := by split_ifs <;> norm_num
-  w_sum θ := by cases θ <;> norm_num [Fintype.sum_bool]
 
 end MathFinLibTest.InsuranceModels

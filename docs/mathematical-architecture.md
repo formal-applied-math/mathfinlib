@@ -280,7 +280,9 @@ Proved connections:
   numéraire (`changeOfNumeraire`) prices Margrabe's exchange option
   (`Models/BlackScholes/ExchangeOption.lean`); the log-optimal
   portfolio is the numéraire portfolio in the discrete Kelly market
-  (`kellyMarket_numeraire_portfolio`, `Choice/Performance/KellyNumeraire.lean`).
+  (`kellyMarket_numeraire_portfolio`, `Choice/Performance/KellyNumeraire.lean`) and in the
+  Black–Scholes market (`numeraireMeasure_fractionWealth_eq`,
+  `Choice/Portfolio/LogOptimalNumeraire.lean`).
 * II and III. The Black–Scholes PDE is derived from the Feynman–Kac form
   (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`).
 * Discrete and continuous. The binomial price of a call converges to the Black–Scholes price
@@ -300,8 +302,8 @@ Proved connections:
 
 Open connections:
 
-* The continuous numéraire-portfolio theorem (Long, Platen), which needs a state-price-density
-  model.
+* The pricing measure of the log-optimal numéraire in an Itô market whose volatilities or market
+  price of risk are not bounded.
 * A general generator abstraction joining II and III.
 
 The stated and unproved results are the [frontier](glossary.md#frontier) nodes of

@@ -139,6 +139,152 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2027-01-01 — corpus 1742, modules 2176 — fourteen contributions and the joints between them
+
+Fourteen pull requests by one contributor (#1569–#1578, #1584, #1585, #1586, #1589): credibility,
+filtering, fractional Brownian motion, Itô's formula on the half-line, the information of a Gaussian
+signal, exercise values, the quanto, a random drift, the log-optimal numéraire, and two risk measures.
+Four independent readers read them as one change, with the lenses split: prose against statement and
+first principles on the probability side; the same on the finance side; coherence and architecture;
+proofs, idiom and the applications.
+
+- **First principles.** The change-of-measure engine assumed that `D_u Z_T` is integrable. That follows
+  from the other hypotheses, so the callers lost it, and the lemmas that fed it are gone.
+- **Coherence.** That coefficients solving the normal equations give the Gaussian conditional expectation
+  was proved three times: for a pair, for the posterior mean of Black and Litterman, and for exact
+  credibility. It is one theorem now (`condExp_eq_of_normal_equations`), for any number of variables and
+  a covariance matrix that may be singular. For at least one claim, and claims that are not constant,
+  the credibility premium is that posterior mean with the sample mean as its one view.
+- **Generality.** The general credibility model had left its finite copy standing, a module of its own.
+  With finitely many parameters and claims the general law is a weighted sum of point masses, which is
+  one theorem (`claimsLaw_eq_ofWeights`), so the module is gone. The three entries that used it are
+  stated for any prior and any kernel, and the counterexample to Hong's conjecture is stated in the
+  general model.
+- **Architecture.** General facts moved out of the files that first needed them: the history
+  equivalence, the inequality of Paley and Zygmund, a Gaussian process with a given covariance, the
+  mutual information of a Gaussian signal, an exercise right worth at most an asset. The indifference ask
+  is a convex risk measure by the theorem that was there for constrained hedges.
+- **Prose against statement.** The title of the fractional node claimed a free lunch at `H = 1/2`. The
+  note on the Kalman filter claimed the best linear estimate for any noise. The quanto forward called the
+  foreign rate domestic. The credibility constant did not say what it reads when nothing varies. Three
+  passages still listed as open what the same change proves.
+- **Use.** The yield example posed a question and had no numbers. It has a quote now: ten basis points of
+  error take the standard deviation of the rate from more than 77 to less than 29 basis points. Exemplar:
+  `Market.IsPricingMeasure.integral_exerciseValue_le`, a bound of one call lifted to the pricing layer
+  and used from there.
+
+### Ranked backlog
+
+1. The premium of the normal model as the Kalman filter of a state that does not move, so that the
+   conditional law comes with the mean. [#1580]
+2. `constGirsanovMeasure` and `market` as the constant cases of `driftGirsanovMeasure` and `driftMarket`.
+   [#1580]
+3. One step-`k` residual of the Vasicek rate, of which `ouStepResidual` is the first. [#1580]
+4. The joint law in `LinearGaussianKernel` by independence of the residual, in place of ninety lines of
+   characteristic functions. [#1580]
+5. Names for the basket and the contrast that the four statements of `AsianConditionalVariance` write
+   out. [#1580]
+6. Under a random drift: uniqueness of the pricing measure for the natural filtration. [#1580]
+7. The price in Kyle's auctions by Gaussian regression. `efficient_of_isSolution` still shows by hand
+   that the gap to the value is independent of the order flow. It needs that independence for the
+   conditional variance as well, so the theorem should give the independence of the residual. [#1580]
+
+## 2027-01-01 — corpus 1729, modules 2156 — two contributions joined to what was there
+
+#1579 (the continuous density under Novikov's condition) and #1568 (terminal information in a complete
+market). Three independent readers read both, and the changes made to join them to the library, with
+the lenses split among them: prose against statement and first principles; coherence and architecture;
+proofs, idiom and the application.
+
+- **First principles.** The worked example bounded the chance that a likelihood ratio reaches two, or
+  falls to one half, by one half. One half is already the probability that its drift is ever switched
+  on, so the bound said nothing there. The example is stated for any level `c` now, and its text says
+  that both bounds average over the paths on which the drift stays off.
+- **Prose against statement.** The texts said that the theory of a change of measure holds for the
+  Novikov density. The theorem of Girsanov and Meyer asks for a right-continuous filtration, which the
+  null augmentation need not be, so the texts name the theorems that do apply and say that this one
+  does not. The Girsanov landmark still said that the martingale property is not stated.
+- **Coherence.** A martingale that is constant after a horizon gives an equivalent law and is its
+  density process. That was one theorem, which hid the measure behind an existential, and the same
+  argument was written out in three other places. `isDensityProcess_of_martingale_frozen` names the
+  measure, and the four places use it.
+- **The map.** The density process was tied to Girsanov's theorem by prose alone. It has a node now,
+  `thm:novikov-density-process`, whose edges come from the proof.
+- **Economy.** The signal expansion of an indicator is one lemma (`Signals.exists_indicator_ae_eq`), used
+  four times.
+- **Use.** Exemplar: `uniformFactor_arbitrage_or_incomplete`. The argument inside the contributed
+  example is a fact about every complete market, and it is a theorem of the library now.
+
+### Ranked backlog
+
+1. The Novikov density on the usual augmentation, so that the theorem of Girsanov and Meyer applies to
+   drifts that are not locally bounded. [#1580]
+2. One construction of a regular version of `exp(−∫θ dB − ½∫θ²)`, for a square-integrable drift with no
+   Novikov condition. `exists_continuous_novikovDensity` and the private lemma behind
+   `GirsanovDensityProcess` each build one. [#1580]
+3. In a complete market every observable variable is almost surely constant on each event of the
+   partition. That would shorten the bounded hedge in `MartingaleRepresentation`. [#1580]
+4. Three proofs take more than thirty seconds each in the kernel, and the rest of their modules well
+   under one: `Lp.exists_bounded_dual`, `Lp.toL1_notMem_closure` and
+   `Lp.weakStarClosure_inter_closedBall_subset`. [#1580]
+
+## 2027-01-01 — corpus 1727, modules 2155 — the rough Heston variance exists
+
+Three independent readers read the change with the lenses split among them: prose against statement and
+first principles; coherence and architecture; proofs, idiom and the application.
+
+- **Prose against statement.** The theorem is about the variance alone, on a fixed horizon, and the
+  solution is weak. The module, the entry and the node say so, and none calls it existence of the
+  rough Heston model. Two lemmas on the cutoff solutions now name the moment bound they ask for.
+- **Coherence.** The path space, its filtration and the stopped paths moved out of the Wasserstein
+  module to `Probability/Martingales/PathSpaceLimit.lean`, which both users import. The martingale
+  problem of the square-root equation is stochastic calculus, for a fractional kernel of any order
+  between `1/2` and `1`. It sits beside the square-root diffusion, in
+  `Probability/Brownian/SDE/SquareRootVolterraLaw.lean`, and the rough variance is its case
+  `α = H + 1/2`. The chain-reach count found it filed under the Heston model, where no statement tied
+  it to a price. Continuity of translation in `Lᵖ` and the elementary moment bounds are general
+  lemmas now.
+- **First principles.** One identity for square-root noise (`integral_eq_volterra_of_sqrt_noise`) gives
+  the mean equation of a full rough Heston state and of the variance alone.
+- **Economy.** Two recovery lemmas at a fixed time that nothing used any more are gone.
+- **Use.** Exemplar: `variance_swap_strike_of_solution`, the strike for every solution with bounded
+  fourth moments. Existence makes it a statement about something.
+
+### Ranked backlog
+
+1. Uniqueness in law, through the Riccati–Volterra equation, and then the characteristic function.
+   [#1124]
+2. Existence for a completely monotone kernel and coefficients of linear growth. [#1124]
+3. Shorter proofs of the cutoff error and of nonnegativity after deconvolution, each split at its
+   middle step. [#1580]
+
+## 2027-01-01 — corpus 1726, modules 2144 — American exercise without a dominating law
+
+Three independent readers read the change with the lenses split among them: prose against statement and
+first principles; coherence and architecture; proofs, idiom and the application.
+
+- **Prose against statement.** The texts left out two limits: the laws allowed at a history are
+  directed under absolute continuity, and the pricing laws are products of conditional laws. Both are
+  stated now, with what follows: equality with the sources' supremum over martingale laws is not
+  proved.
+- **Coherence.** Each fact is proved once. Mixtures of extended pricing laws are one lemma
+  (`exists_extendPricing_smul_add`), used for two dates and for many. `directedOn_liftedPriors` holds
+  for any finite set of marks, and domination by a product whose second factor charges every point is
+  a fact about measures (`Measure.absolutelyContinuous_prod_of_map_fst`).
+- **Architecture.** The American problem with notices is the European problem of a market with one more
+  mark in its state, so the European duality proves it (`americanSuperhedges_iff`).
+- **Use.** Exemplar: `isGreatest_notice_pricing_value`. The application showed the least capital `3/4`;
+  it now builds a law worth `3/4`, which marks the first date with probability `1/2` and lets the last
+  move depend on the mark.
+
+### Ranked backlog
+
+1. The product pricing laws against the martingale laws dominated by a prior, which would give the
+   supremum of the sources. [#1245]
+2. Claims that are not bounded. [#1245]
+3. One bundle for the three hypotheses on the allowed laws, and `gain` as a martingale transform.
+   [#1580]
+
 ## 2026-12-31 — corpus 1724, modules 2139 — forty contributions read as one change
 
 The change brings 33 entries and the worked applications of #1514–#1540, #1545, #1546, #1548–#1551,
@@ -5933,6 +6079,22 @@ bounds on a path-dependent contract, not a restatement of terminal marginals.
   not a moment of the path maximum. It does not give a time-increment bound or nonnegative paths.
   For continuous-path tightness the increment exponent must exceed one; a fourth-moment bound
   at `H = 1/4` by itself cannot establish that condition.
+
+## 2026-12-31 — corpus 1691, modules 2098 — fixed-time recovery of cutoff noise
+
+- **First principles and coherence.** Use normalized fractional weights and their first-kind
+  resolvent on the actual predictable \(L^2\) integrand. Each resolvent column integrates the
+  signed loading to itself, while the absolute column gives its absolute value.
+- **Economy and idiom.** One backward-kernel increment estimate controls both rough increments
+  and the continuity of the weighted integrands in \(L^2\). Use the existing Itô isometry,
+  zero extension of local integrands, and stochastic Fubini. No countable-generation assumption
+  is needed for the predictable sigma-algebra.
+- **Ingenuity and use.** The actual cutoff equation identifies its residual with the original
+  local Itô slices. Its state moment bound controls the loading's mean-square energy. The
+  first-anniversary desk example uses the same cutoff equation at `H = 1/4` and `δ = 1/16`.
+- **Architecture and clarity.** This recovers the unweighted stochastic integral at a fixed
+  horizon. It does not give a process identity on a single null set, a boundary argument,
+  weak limit identification, a transform, or a contract price.
 
 ## 2026-12-31 — corpus 1691, modules 2096 — cutoff path control and deterministic rough deconvolution
 

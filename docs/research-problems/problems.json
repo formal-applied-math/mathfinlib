@@ -6684,11 +6684,10 @@
           "status": "blocked",
           "blueprint": "thm:fbm-friction-arbitrage",
           "needs": [
-            "def:fractional-brownian-motion",
             "def:superlinear-friction-market"
           ],
           "lean": null,
-          "note": "Needs fractional Brownian motion and rate strategies with a convex cost."
+          "note": "Needs rate strategies with a convex cost. Fractional Brownian motion is in the library (`IsFractionalBrownianMotion`)."
         }
       },
       "known_results": [
@@ -9952,8 +9951,8 @@
           "exists_primaryExcessCorrelation_not_monotone",
           "primaryExcessCorrelation",
           "excessLoss",
-          "covariance_apply_apply_mixtureLaw",
-          "mixtureLaw"
+          "covariance_claim_claim",
+          "claimsLaw_eq_ofWeights"
         ],
         "lean_statement": {
           "status": "proved",

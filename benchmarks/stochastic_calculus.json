@@ -1049,11 +1049,19 @@
       },
       "metadata": {
         "reference": "Nualart, The Malliavin Calculus and Related Topics (Springer, 2nd ed. 2006)",
-        "citations": [{"key": "Nualart2006", "locator": "Chapter 1"}],
+        "citations": [
+          {
+            "key": "Nualart2006",
+            "locator": "Chapter 1"
+          }
+        ],
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Finite horizon and finite Brownian family on its natural filtration. The conditional expectation is in the predictable time–probability product space; the claim does not select versions at each individual date.",
-        "provenance": {"model": "openai-codex/gpt-6.2-sol", "note": "Drafted under the maintainer's direction."}
+        "provenance": {
+          "model": "openai-codex/gpt-6.2-sol",
+          "note": "Drafted under the maintainer's direction."
+        }
       }
     },
     {
@@ -1066,11 +1074,20 @@
       },
       "metadata": {
         "reference": "D. Applebaum, Lévy Processes and Stochastic Calculus (2009), §4.4",
-        "citations": [{"key": "Applebaum2009", "locator": "§4.4"}],
+        "citations": [
+          {
+            "key": "Applebaum2009",
+            "locator": "§4.4"
+          }
+        ],
         "difficulty": "research",
         "formalization_status": "full",
         "formalization_scope": "The integrand is represented in the closed Poisson L² domain and the complete filtration contains the Poisson history and retains the given compensator. The driver is purely the compensated Poisson integral; the first-order term is written with the semimartingale integral.",
-        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "OpenAI Codex",
+          "note": "Substantially AI-assisted under the maintainer's direction."
+        }
       }
     },
     {
@@ -1083,11 +1100,20 @@
       },
       "metadata": {
         "reference": "D. Applebaum, Lévy Processes and Stochastic Calculus (2009), §4.2",
-        "citations": [{"key": "Applebaum2009", "locator": "§4.2"}],
+        "citations": [
+          {
+            "key": "Applebaum2009",
+            "locator": "§4.2"
+          }
+        ],
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Countably exhausted deterministic marks and a positive fixed horizon. The conclusion is an almost-sure statement about the weighted random measure, not just its expectation.",
-        "provenance": {"source": "mathfinlib", "model": "OpenAI Codex", "note": "Substantially AI-assisted under the maintainer's direction."}
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "OpenAI Codex",
+          "note": "Substantially AI-assisted under the maintainer's direction."
+        }
       }
     },
     {
@@ -2471,6 +2497,44 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "The Brownian drivers have independent paths and their joint future is independent of the common filtration at every starting time. The kernels may depend on that entire filtration. The conclusion is an energy identity using orthogonality of the stochastic integrals."
+      }
+    },
+    {
+      "id": "sc-gaussian-initial-enlargement-information-drift",
+      "name": "The Information Drift of an Observer Who Knows a Noisy Future Value",
+      "domain": "stochastic_calculus",
+      "description": "B is a Brownian motion on a filtration 𝓕, and L = B_T + N with noise N ~ N(0, v), v ≥ 0, independent of 𝓕. If every path of B is continuous, then on 𝓕 ∨ σ(L) the process B_t − ∫₀ᵗ α_s ds, with α_s = (L − B_s)/(T + v − s) for s < T and α_s = 0 from T on, is a Brownian motion on [0, ∞) with almost surely continuous paths, independent of L. For t ≤ T, t < T + v, the mutual information between the path of B up to t and L is ½ ∫₀ᵗ E[α_s²] ds = ½ log((T + v)/(T + v − t)). For the exact value L = B_T the drift is (B_T − B_s)/(T − s) and the mutual information up to t < T is ½ log(T/(T − t)).",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.InformationDrift\n\nopen MeasureTheory ProbabilityTheory InformationTheory Set\nopen MathFinLib MathFinLib.ItoIntegralL2\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}\n  {𝓕 : Filtration ℝ≥0 mΩ} {L : Ω → ℝ} {T v : ℝ≥0}\n\n/-- An observer knows from the start `L = B_T + N` with noise `N ~ N(0, v)` independent of `𝓕`.\nOn `𝓕 ∨ σ(L)` the process `B_t − ∫₀ᵗ (L − B_s)/(T + v − s) 1{s < T} ds` is a Brownian motion with\nalmost surely continuous paths, independent of `L`. -/\ntheorem gaussian_signal_information_drift_thm (hB : IsFilteredPreBrownian B 𝓕 P)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hL : Measurable L)\n    (hN : HasLaw (fun ω ↦ L ω - B T ω) (gaussianReal 0 v) P)\n    (hi : Indep (MeasurableSpace.comap (fun ω ↦ L ω - B T ω) inferInstance) (⨆ t, 𝓕 t) P) :\n    let W : ℝ≥0 → Ω → ℝ := fun t ω ↦ B t ω\n      - ∫ s in Ioc 0 t, (if s < T then (L ω - B s ω) / ((T : ℝ) + v - s) else 0) ∂timeMeasure\n    IsFilteredPreBrownian W\n        (𝓕 ⊔ Filtration.const ℝ≥0 (MeasurableSpace.comap L inferInstance) hL.comap_le) P ∧\n      (∀ᵐ ω ∂P, Continuous fun t ↦ W t ω) ∧ IndepFun (fun ω t ↦ W t ω) L P :=\n  have h : IsNoisySignal B 𝓕 P L T v := ⟨hL, hN, hi⟩\n  ⟨h.isFilteredPreBrownian_sub_driftPath hB hBc, h.ae_continuous_sub_driftPath hB hBc,\n    h.indepFun_sub_driftPath_signal hB hBc⟩\n\n/-- The mutual information between the Brownian path up to `t` and the signal is half the time\nintegral of the mean square of the drift, and it is `½ log((T + v)/(T + v − t))`. -/\ntheorem gaussian_signal_mutual_information_thm (hB : IsFilteredPreBrownian B 𝓕 P)\n    (hL : Measurable L) (hN : HasLaw (fun ω ↦ L ω - B T ω) (gaussianReal 0 v) P)\n    (hi : Indep (MeasurableSpace.comap (fun ω ↦ L ω - B T ω) inferInstance) (⨆ t, 𝓕 t) P)\n    {t : ℝ≥0} (htT : t ≤ T) (ht : t < T + v) :\n    klDiv (P.map fun ω ↦ ((fun u : Iic t ↦ B u ω), L ω))\n        ((P.map fun ω (u : Iic t) ↦ B u ω).prod (P.map L))\n      = ENNReal.ofReal (1 / 2 * ∫ s in Ioc 0 t,\n          ∫ ω, informationDrift B L T v s ω ^ 2 ∂P ∂timeMeasure) ∧\n    1 / 2 * ∫ s in Ioc 0 t, ∫ ω, informationDrift B L T v s ω ^ 2 ∂P ∂timeMeasure\n      = 1 / 2 * Real.log (((T : ℝ) + v) / ((T : ℝ) + v - t)) :=\n  have h : IsNoisySignal B 𝓕 P L T v := ⟨hL, hN, hi⟩\n  ⟨h.klDiv_path_signal hB htT ht, h.half_integral_sq_informationDrift hB htT ht⟩\n\n/-- **The exact future value.** For `L = B_T` the drift is `(B_T − B_s)/(T − s)`, and the mutual\ninformation with the path up to `t < T` is `½ log(T/(T − t))`. -/\ntheorem future_value_information_thm (hB : IsFilteredPreBrownian B 𝓕 P)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) :\n    IsFilteredPreBrownian (fun t ω ↦ B t ω\n        - ∫ s in Ioc 0 t, (if s < T then (B T ω - B s ω) / ((T : ℝ) - s) else 0) ∂timeMeasure)\n      (𝓕 ⊔ Filtration.const ℝ≥0 (MeasurableSpace.comap (B T) inferInstance)\n        (((hB.stronglyAdapted T).mono (𝓕.le T)).measurable.comap_le)) P ∧\n    ∀ t < T, klDiv (P.map fun ω ↦ ((fun u : Iic t ↦ B u ω), B T ω))\n        ((P.map fun ω (u : Iic t) ↦ B u ω).prod (P.map (B T)))\n      = ENNReal.ofReal (1 / 2 * Real.log ((T : ℝ) / (T - t))) := by\n  have := hB.isGaussianProcess.isProbabilityMeasure\n  have h : IsNoisySignal B 𝓕 P (B T) T 0 :=\n    isNoisySignal_eval ((hB.stronglyAdapted T).mono (𝓕.le T)).measurable\n  refine ⟨?_, fun t ht ↦ ?_⟩\n  · simpa only [AdaptedDrift.driftPath, informationDrift, NNReal.coe_zero, add_zero] using\n      h.isFilteredPreBrownian_sub_driftPath hB hBc\n  · rw [h.klDiv_path_signal hB ht.le (by simpa using ht),\n      h.half_integral_sq_informationDrift hB ht.le (by simpa using ht), NNReal.coe_zero, add_zero]\n"
+      },
+      "metadata": {
+        "chapter": 7,
+        "reference": "B. Øksendal and E. E. Røse, A white noise approach to insider trading, arXiv:1508.06376v1 (2015), Corollary 3.4 (the optimal portfolio for the exact future value, with this drift); B. D'Auria and J. A. Salmerón, Optimal portfolios with anticipating information on the stochastic interest rate, arXiv:1711.03642v5 (2024), Proposition 3.6 (the drift for a Wiener integral known exactly). J. Amendinger, P. Imkeller and M. Schweizer, Additional logarithmic utility of an insider, Stochastic Processes and their Applications 75(2) (1998), 263–286, Section 4.3 in the discussion paper SFB 373, 1998-25 (the same logarithm, as the gain in utility from the terminal value distorted by noise); S. Ankirchner, S. Dereich and P. Imkeller, The Shannon information of filtrations and the additional logarithmic utility of insiders, Annals of Probability 34(2) (2006), 743–778, Example 2.13 (the drift, for noise that may vary in time), Theorem 5.8, Lemma 5.12 (the mutual information as half the mean of the integrated square of the information drift) and Lemma 6.2 (its value for a Gaussian variable with Gaussian noise).",
+        "citations": [
+          {
+            "key": "OksendalRose2015",
+            "locator": "Corollary 3.4"
+          },
+          {
+            "key": "DAuriaSalmeron2024",
+            "locator": "Proposition 3.6"
+          },
+          {
+            "key": "AmendingerImkellerSchweizer1998",
+            "locator": "Section 4.3 in the discussion paper SFB 373, 1998-25"
+          },
+          {
+            "key": "AnkirchnerDereichImkeller2006",
+            "locator": "Example 2.13, Theorem 5.8, Lemma 5.12 and Lemma 6.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof for Gaussian signals of this form. The increment after s reduces to the same statement at time zero for the restarted motion; there the value without its drift is in the closed linear span of the Gaussian process formed by B and N, and its covariance with L and its variance are computed with Fubini's theorem. The mutual information is the relative entropy (InformationTheory.klDiv) of the joint law of (B_u)_{u ≤ t} and L with respect to the product of their laws. SCOPE: the first statement and the third assume every path of B continuous, the information formula does not; the filtration is 𝓕 ∨ σ(L) without the usual augmentation; the mutual information is that of the path of B, not of 𝓕_t. Not proved: the conditional densities of the signal and their equation, the drift of a general signal (Jacod's condition), and the gain in expected logarithmic utility. Lives in MathFinLib/Probability/Brownian/InformationDrift.lean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {
@@ -4707,6 +4771,68 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof for a pre-Brownian motion with measurable values and continuous paths, every real p, m, sigma and delta with delta > kappa, x > 0. Uses the lognormal moment E[X_t^p] = x^p exp(kappa t), Tonelli and Fubini. Lives in MathFinLib/Models/BlackScholes/PerpetualPowerStream.lean."
+      }
+    },
+    {
+      "id": "mf-fbm-not-semimartingale",
+      "name": "Fractional Brownian motion with 0 < H < 1, H ≠ 1/2, is no semimartingale, and as a price it gives a free lunch",
+      "description": "A fractional Brownian motion with Hurst parameter H is a centred Gaussian process with almost surely continuous paths and covariance (s^(2H) + t^(2H) - |t - s|^(2H)) / 2. (i) For H > 0 the mean of the sum of its squared increments over n ≥ 1 equal steps of [0, T] is T^(2H) n^(1 - 2H). (ii) For 0 < H < 1 and H ≠ 1/2 it is not a semimartingale, for any filtration. (iii) A market whose prices in units of the numéraire are continuous on [0, T], T > 0, one of them a fractional Brownian motion with 0 < H < 1 and H ≠ 1/2, has a free lunch with vanishing risk on [0, T]. (iv) For each 0 < H < 1 there is a market whose one price is a fractional Brownian motion with every path continuous.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.FractionalPrice\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set\nopen scoped NNReal Topology MathFinLib.Market\n\nvariable {Ω ι : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} {H : ℝ} {T : ℝ≥0}\n\ntheorem mean_squared_increments (hB : IsFractionalBrownianMotion H B P) (hH : 0 < H) {n : ℕ}\n    (hn : n ≠ 0) :\n    ∫ ω, sqSum B (unifPart T n) n ω ∂P = (T : ℝ) ^ (2 * H) * (n : ℝ) ^ (1 - 2 * H) :=\n  hB.integral_sqSum hH T hn\n\ntheorem fractional_brownian_not_semimartingale (hB : IsFractionalBrownianMotion H B P)\n    (hH : 0 < H) (hH' : H < 1) (hne : H ≠ 1 / 2) (𝓕 : Filtration ℝ≥0 mΩ) :\n    ¬ IsSemimartingale 𝓕 P B :=\n  hB.not_isSemimartingale hH hH' hne\n\ntheorem fractional_price_free_lunch {M : Market ι Ω}\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T)) {i : ι}\n    (hB : IsFractionalBrownianMotion H (M.deflated i) M.P) (hH : 0 < H) (hH' : H < 1)\n    (hne : H ≠ 1 / 2) (hT : 0 < T) :\n    ¬ NoFreeLunchVanishingRisk (M.intervalFiltration T) M.P (M.continuousGains T) :=\n  Market.not_noFreeLunchVanishingRisk_of_isFractionalBrownianMotion hc hB hH hH' hne hT\n\ntheorem fractional_price_exists (hH : 0 < H) (hH' : H < 1) :\n    ∃ M : Market Unit (ℝ≥0 → ℝ), IsProbabilityMeasure M.P ∧\n      IsFractionalBrownianMotion H (M.deflated ()) M.P ∧ ∀ ω, Continuous (M.deflated () · ω) :=\n  Market.exists_market_isFractionalBrownianMotion hH hH'\n"
+      },
+      "metadata": {
+        "reference": "Rogers, Arbitrage with fractional Brownian motion (Mathematical Finance 7, 1997); Shevchenko, Fractional Brownian motion in a nutshell (arXiv:1406.1956, 2014)",
+        "citations": [
+          {
+            "key": "Rogers1997",
+            "locator": "the paper was not read; cited for the result that fractional Brownian motion is no semimartingale and gives an arbitrage"
+          },
+          {
+            "key": "Shevchenko2014",
+            "locator": "section 2, definition 2.1, equation (2) and the statement that the process is no semimartingale; section 4 for existence"
+          },
+          {
+            "key": "DelbaenSchachermayer1994",
+            "locator": "the fundamental theorem of asset pricing, in the library's form for continuous prices"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Part (i) is a statement about means and is not used for part (ii). Part (ii) is proved by a trading rule: hold one unit over each step, on the side given by the sign of the last increment and of the correlation of adjacent increments. Its gains are not bounded in probability, by the Paley-Zygmund inequality, and those of a semimartingale are. In part (iii) the gains are elementary trades in the prices stopped at integer levels and their admissible limits, the free lunch follows from the fundamental theorem and is not constructed, and there are no trading costs. The price is the Gaussian process itself, which can be negative; its exponential is not treated. Existence in part (iv) is by positive semidefiniteness of the covariance, Kolmogorov extension and the Kolmogorov-Chentsov theorem. Lives in MathFinLib/Probability/Gaussian/FractionalBrownianMotion.lean, MathFinLib/Probability/Martingales/Semimartingale/FractionalBrownianMotion.lean and MathFinLib/Pricing/FTAP/Continuous/FractionalPrice.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-horizon-free-ito-formula",
+      "name": "Itô's formula on the half-line, with one local martingale for every horizon",
+      "description": "Let B be finitely many independent Brownian motions of a filtration that contains the null sets at time zero, with continuous paths, and let finitely many processes have the differentials dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ on [0, T] for every T, with the same coefficients. Let f(t, x) be of class C^{1,2} on an open set that (t, X_t) almost surely never leaves. Then there is one local martingale M on [0, ∞), adapted, with continuous paths and M_0 = 0, such that, almost surely for all t ≥ 0 at once, f(t, X_t) = f(0, X_0) + ∫₀ᵗ (f_t + ∑ᵢ f_xᵢ aⁱ + ½ ∑ᵢₖ f_xᵢxₖ ∑ⱼ σⁱʲ σᵏʲ)(s, X_s) ds + M_t. For every T, M is on [0, T] the sum over j of the local Itô integrals of ∑ᵢ f_xᵢ(s, X_s) σⁱʲ, for all predictable versions of these integrands that are square integrable in time on every path.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaHalfLine\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set\nopen MathFinLib.AdaptedDrift (driftPath)\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\ntheorem ito_formula_half_line {Ω ι J : Type*} [Fintype ι] [DecidableEq ι] [Fintype J]\n    {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ}\n    {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ} {X a : ι → ℝ≥0 → Ω → ℝ}\n    {σ : ι → J → ℝ≥0 → Ω → ℝ} {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ}\n    {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ} {U : Set (ℝ × (ι → ℝ))}\n    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hX : ∀ i T, HasItoDifferential hB T (X i) (a i) (σ i)) (hU : IsOpen U)\n    (hf : HasC12On f f_t f_x f_xx U)\n    (hXU : ∀ᵐ ω ∂μ, ∀ t : ℝ≥0, ((t : ℝ), fun i ↦ X i t ω) ∈ U) :\n    ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ StronglyAdapted ℱ M ∧\n      (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧\n      (∀ (T : ℝ≥0) (τ : J → ℝ≥0 → Ω → ℝ) (hτ : ∀ j, PathwiseSquareIntegrable ℱ T (τ j)),\n        (∀ j, ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,\n          τ j s ω = ∑ i, f_x i ((s : ℝ), fun k ↦ X k s ω) * σ i j s ω) →\n        ∀ᵐ ω ∂μ, ∀ t ≤ T, M t ω = ∑ j, localItoMod (hB.filtered j) (hτ j) t ω) ∧\n      ∀ᵐ ω ∂μ, ∀ t : ℝ≥0, f ((t : ℝ), fun i ↦ X i t ω) = f (0, fun i ↦ X i 0 ω)\n        + driftPath (fun s ω ↦ itoDriftND f_t f_x f_xx ((s : ℝ), fun i ↦ X i s ω)\n            (fun i ↦ a i s ω) fun i j ↦ σ i j s ω) t ω\n        + M t ω := by\n  obtain ⟨M, hM, hMa, hMc, hM0, hMd, hMe⟩ :=\n    HasItoDifferential.exists_isLocalMartingale_comp_time h0 hBc hX hU hf hXU\n  refine ⟨M, hM, hMa, hMc, hM0, fun T τ hτ h ↦ ?_, hMe⟩\n  filter_upwards [HasItoDifferential.ae_forall_eq hBc (hMd T) hτ h] with ω hω t ht\n  simp [hω t ht, hM0 ω, driftPath]\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus (2nd ed., 1991), Theorem 3.3.6; Revuz and Yor, Continuous Martingales and Brownian Motion (3rd ed., 1999), chapter IV",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6, cited for the subject: there the driving processes are continuous local martingales and f is of class C^{1,2} on the whole space"
+          },
+          {
+            "key": "RevuzYor",
+            "locator": "chapter IV, sections 2 and 3, cited for the subject only"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The Brownian motions have every path continuous. The differentials on each horizon are a hypothesis; that the coefficients have predictable versions, along almost every path integrable (drift) and square integrable (noise) in time on [0, T], and that the start is known at time zero, is part of it. The exceptional null set of the formula does not depend on the time; that of the identity with the local Itô integrals depends on the horizon and on the versions. Itô's formula on one horizon is the library's; what is added is one process for all horizons. Lives in MathFinLib/Probability/Brownian/Ito/Filtered/ItoFormulaHalfLine.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

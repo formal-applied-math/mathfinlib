@@ -52,6 +52,7 @@ public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
 public import MathFinLibExamples.Applications.CreditBasket
 public import MathFinLibExamples.Applications.CreditLinkedDebt
+public import MathFinLibExamples.Applications.CredibilityRating
 public import MathFinLibExamples.Applications.DeFiSettlement
 public import MathFinLibExamples.Applications.DefaultSwap
 public import MathFinLibExamples.Applications.DefaultSwapGain
@@ -94,6 +95,7 @@ public import MathFinLibExamples.Applications.ForeignRateParity
 public import MathFinLibExamples.Applications.ForwardEquationCall
 public import MathFinLibExamples.Applications.ForwardRateAgreementSettlement
 public import MathFinLibExamples.Applications.ForwardStartBounds
+public import MathFinLibExamples.Applications.FractionalPrice
 public import MathFinLibExamples.Applications.FundedDividendHedge
 public import MathFinLibExamples.Applications.GarchDiffusion
 public import MathFinLibExamples.Applications.GaussianExponentialHedge
@@ -109,6 +111,7 @@ public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.IndexTilt
 public import MathFinLibExamples.Applications.InformationLeak
 public import MathFinLibExamples.Applications.InsiderLiquidity
+public import MathFinLibExamples.Applications.InsiderSignal
 public import MathFinLibExamples.Applications.InstalmentCall
 public import MathFinLibExamples.Applications.JointDefaultClayton
 public import MathFinLibExamples.Applications.JointDefaultGaussian
@@ -142,12 +145,14 @@ public import MathFinLibExamples.Applications.PerpetuityTransversality
 public import MathFinLibExamples.Applications.PerpetuityValuation
 public import MathFinLibExamples.Applications.PerpetualPowerStream
 public import MathFinLibExamples.Applications.PolicyReserve
+public import MathFinLibExamples.Applications.PowerPerpetualFunding
 public import MathFinLibExamples.Applications.PriceLevelTarget
 public import MathFinLibExamples.Applications.Provenance
 public import MathFinLibExamples.Applications.PutCallParity
 public import MathFinLibExamples.Applications.PutCoverCapital
 public import MathFinLibExamples.Applications.PutPricingEquation
 public import MathFinLibExamples.Applications.PutUnderAllMartingaleLaws
+public import MathFinLibExamples.Applications.QuantoCorrelation
 public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RobustCashExercise
 public import MathFinLibExamples.Applications.RoughHestonLimit
@@ -252,6 +257,7 @@ public import MathFinLibExamples.Applications.TwoModels
 public import MathFinLibExamples.Applications.UnlistedClaim
 public import MathFinLibExamples.Applications.VarianceBudget
 public import MathFinLibExamples.Applications.RegimeAlarm
+public import MathFinLibExamples.Applications.RegimeDriftCall
 public import MathFinLibExamples.Applications.VolatilityDoublingDelay
 public import MathFinLibExamples.Applications.VolatilitySampleBias
 public import MathFinLibExamples.Applications.VolatilityMisspecification
@@ -259,6 +265,7 @@ public import MathFinLibExamples.Tour
 public import MathFinLibExamples.Applications.LeadLagGain
 public import MathFinLibExamples.Applications.LeveragedIndexFund
 public import MathFinLibExamples.Applications.LogReturnWithJumps
+public import MathFinLibExamples.Applications.LogOptimalNumeraireScenario
 public import MathFinLibExamples.Applications.MeasureChangeTest
 public import MathFinLibExamples.Applications.MergedClaims
 public import MathFinLibExamples.Applications.PerfectCorrelationVaR
@@ -278,6 +285,7 @@ public import MathFinLibExamples.Applications.TickDataVarianceSwap
 public import MathFinLibExamples.Applications.UnboundedPriceOfRisk
 public import MathFinLibExamples.Applications.UniformFactor
 public import MathFinLibExamples.Applications.WiderSpreadEntry
+public import MathFinLibExamples.Applications.YieldFiltering
 
 /-!
 # Worked examples
@@ -462,6 +470,8 @@ Each application states what the library supplies and what it does not.
   whatever model produced them.
 * `Applications.ForwardStartBounds`: the cheapest and the dearest martingale model for a
   forward-start call when only calls are quoted, and two hedges with one strike.
+* `Applications.FractionalPrice`: a price whose moves persist, a fractional Brownian motion with
+  Hurst parameter 0.7, has a free lunch with vanishing risk and no local pricing law.
 * `Applications.FundedDividendHedge`: the holdings that fund a two-date dividend stream with a
   terminal value, the same claim valued with the stock as numéraire and up to a stopping date, and
   its exposure netted against a debt.
@@ -570,6 +580,8 @@ Each application states what the library supplies and what it does not.
   the payments on both laws of a countable exit model.
 * `Applications.PolicyReserve`: the prospective reserve before and after a premium on a two-year
   term insurance policy.
+* `Applications.PowerPerpetualFunding`: a rate of funding at which the discounted gain of a contract
+  without a maturity, marked at a power of the stock, has no drift at any date.
 * `Applications.PriceLevelTarget`: a contract that pays the squared gap between a price index and
   its target, when only a bound on inflation is known. If inflation can move, the largest cost has a
   kink at the target. It is the only bounded viscosity solution of an equation that has no bounded
@@ -754,6 +766,9 @@ Each application states what the library supplies and what it does not.
   probability of a large loss.
 * `Applications.RegimeAlarm`: the market is calm or turbulent and nobody sees which. One large loss
   moves the probability of another on the next day from 2.5% to 6.46%.
+* `Applications.RegimeDriftCall`: the expected return of a stock drops from 8% to −10% if its driver
+  is negative after a year. The two-year call keeps its Black–Scholes value, and every contract read
+  at fixed dates within the two years has the price a desk quotes that ignores the switch.
 
 * `Applications.NoiseSpectrum`: with twice as many assets as days, the Marchenko-Pastur law of pure
   noise has half its mass at `0` and none above the upper edge used as the noise cut.

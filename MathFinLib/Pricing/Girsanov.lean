@@ -86,8 +86,8 @@ measure `Q = P.withDensity (exp(−θ X_T − ½θ² T))`: for `s ≤ t ≤ T` a
 exhibited as an explicit Girsanov change of measure. It is `S_0` times
 `expBtheta_isQMartingale` at `a = σ`. -/
 theorem bs_discounted_isQMartingale
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
-    {𝓕 : Filtration ℝ≥0 mΩ} [SigmaFiniteFiltration P 𝓕]
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {𝓕 : Filtration ℝ≥0 mΩ}
     {X : ℝ≥0 → Ω → ℝ} [IsFilteredPreBrownian X 𝓕 P]
     (S_0 r μ σ : ℝ) (hσ : σ ≠ 0) (T : ℝ≥0)
     {s t : ℝ≥0} (hst : s ≤ t) (htT : t ≤ T)
@@ -116,8 +116,8 @@ The set-integral identity is `bs_discounted_isQMartingale`; what the frame adds 
 Gaussian exponential), and equivalence (`girsanovMeasure_isProbabilityMeasure`, a positive density
 of unit mean). -/
 theorem bs_discounted_isEMM
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
-    {𝓕 : Filtration ℝ≥0 mΩ} [SigmaFiniteFiltration P 𝓕]
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {𝓕 : Filtration ℝ≥0 mΩ}
     {X : ℝ≥0 → Ω → ℝ} [hX : IsFilteredPreBrownian X 𝓕 P]
     (S_0 r μ σ : ℝ) (hσ : σ ≠ 0) (T : ℝ≥0) :
     IsEMM 𝓕 P

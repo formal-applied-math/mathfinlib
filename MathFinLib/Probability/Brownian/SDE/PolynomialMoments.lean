@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Brownian.SDE.LpEstimate
+public import MathFinLib.Probability.Brownian.SDE.OUSpectral
 public import MathFinLib.Probability.Brownian.SDE.SquareRootDiffusion
 public import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
@@ -32,6 +33,7 @@ square-root, geometric Brownian and Jacobi-type equations are all of this form.
 
 ## Main results
 
+* `diffusionGenerator_eq_ouGen`: the Ornstein–Uhlenbeck generator `OUSpectral.ouGen` is a case.
 * `forall_exists_natDegree_le_iff_affine_quadratic`: `μ f' + ½ s f''` maps each polynomial to one
   of no larger degree exactly when `μ` is affine and `s` is at most quadratic.
 * `IsScalarSDESolution.lintegral_runningSup_pow_ne_top`: the path has the start's moments of
@@ -76,6 +78,14 @@ theorem eval_diffusionGenerator (b₀ b₁ c₀ c₁ c₂ : ℝ) (p : ℝ[X]) (x
     (diffusionGenerator b₀ b₁ c₀ c₁ c₂ p).eval x = (b₀ + b₁ * x) * (derivative p).eval x
       + 1 / 2 * (c₀ + c₁ * x + c₂ * x ^ 2) * (derivative (derivative p)).eval x := by
   simp [diffusionGenerator]
+
+/-- With drift `-κ x` and constant squared volatility `σ²` it is the Ornstein–Uhlenbeck generator
+`OUSpectral.ouGen`. -/
+theorem diffusionGenerator_eq_ouGen (κ σ : ℝ) (p : ℝ[X]) :
+    diffusionGenerator 0 (-κ) (σ ^ 2) 0 0 p = OUSpectral.ouGen κ σ p := by
+  refine Polynomial.funext fun x ↦ ?_
+  simp [diffusionGenerator, OUSpectral.ouGen]
+  ring
 
 /-- **A diffusion generator raises the degree of no polynomial exactly when its drift `μ` is
 affine and its squared volatility `s` is at most quadratic.** Neither function is assumed to be a
@@ -519,26 +529,18 @@ states the same formula. -/
 theorem integral_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : IsSquareRootDiffusion hB κ θ β T y V) (hy : MemLp y 2 μ) {t : ℝ≥0} (ht : t ≤ T) :
     ∫ ω, V t ω ∂μ = θ + (∫ ω, y ω ∂μ - θ) * Real.exp (-(κ * t)) := by
-  set S : Ω → ℝ≥0∞ := fun ω ↦ runningSup (fun s ↦ V s ω) T
-  have hS : Measurable S := measurable_runningSup (fun s ↦ (h.adapted s).mono (ℱ.le s))
-    h.continuous measurable_const measurable_id
-  have hS2 : ∫⁻ ω, S ω ^ 2 ∂μ ≠ ∞ :=
-    (holderCoeff_squareRoot κ θ β T).lintegral_runningSup_sq_ne_top hBc h hy
-  have hae : ∀ᵐ ω ∂μ, S ω ≠ ∞ := (ae_lt_top (hS.pow_const 2) hS2).mono fun ω hω h' ↦ by
-    simp [h'] at hω
+  obtain ⟨hS, hVS⟩ := memLp_two_toReal_runningSup
+    (fun s ↦ ((h.adapted s).mono (ℱ.le s)).aestronglyMeasurable) h.continuous
+    ((holderCoeff_squareRoot κ θ β T).lintegral_runningSup_sq_ne_top hBc h hy)
   -- `1 + S²` is integrable and dominates `1`, `|V|` and hence the coefficients
-  set R : Ω → ℝ := fun ω ↦ 1 + (S ω ^ 2).toReal with hR
-  have hRi : Integrable R μ := (integrable_const 1).add
-    (integrable_toReal_of_lintegral_ne_top (hS.pow_const 2).aemeasurable hS2)
-  have hR1 (ω : Ω) : 1 ≤ R ω := le_add_of_nonneg_right ENNReal.toReal_nonneg
-  have hVR : ∀ᵐ ω ∂μ, ∀ s ≤ T, |V s ω| ≤ R ω := hae.mono fun ω hω s hs ↦ by
-    have h1 : |V s ω| ≤ (S ω).toReal := by
-      rw [← Real.norm_eq_abs, ← toReal_eNorm]
-      exact ENNReal.toReal_mono hω (enorm_le_runningSup (fun s ↦ V s ω) hs)
-    rw [hR]
-    dsimp only
-    rw [ENNReal.toReal_pow]
-    nlinarith [sq_nonneg ((S ω).toReal - 1 / 2)]
+  set R : Ω → ℝ := fun ω ↦ 1 + (runningSup (fun s ↦ V s ω) T).toReal ^ 2 with hR
+  have hRi : Integrable R μ := (integrable_const 1).add hS.integrable_sq
+  have hR1 (ω : Ω) : 1 ≤ R ω := le_add_of_nonneg_right (sq_nonneg _)
+  have hVR : ∀ᵐ ω ∂μ, ∀ s ≤ T, |V s ω| ≤ R ω := hVS.mono fun ω hω s hs ↦ by
+    have h1 := hω s hs
+    rw [Real.norm_eq_abs] at h1
+    dsimp only [hR, R]
+    nlinarith [sq_nonneg ((runningSup (fun s ↦ V s ω) T).toReal - 1 / 2)]
   have hVm : Measurable (Function.uncurry V) :=
     (stronglyMeasurable_uncurry_of_continuous_of_stronglyMeasurable (u := V) h.continuous
       fun s ↦ (h.adapted s).mono (ℱ.le s)).measurable

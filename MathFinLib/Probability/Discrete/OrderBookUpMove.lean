@@ -924,4 +924,363 @@ theorem orderBookUpH_abs_le {n : ℕ} (hn : 1 ≤ n) (p : ℕ) :
         mul_le_mul_of_nonneg_left h3 (by positivity)
     _ = 1 + Real.log (1 + π * (n:ℝ)) := by field_simp
 
+/-! ### The uniqueness step -/
+
+/-- Discrete maximum principle on the box `{0 ≤ n ≤ R} × {0 ≤ p ≤ R}`: a function that is
+subharmonic at the interior points of the box and bounded by `B` on the box boundary is
+bounded by `B` throughout the box. The corner `(0, 0)` carries no boundary hypothesis, and
+needs none: no interior relation reaches it. -/
+private lemma boxMaxPrinciple {R : ℕ} {S : ℕ → ℕ → ℝ} {B : ℝ} (hR1 : 1 ≤ R)
+    (hsub : ∀ n p : ℕ, 1 ≤ n → 1 ≤ p →
+      4 * S n p ≤ S (n + 1) p + S (n - 1) p + S n (p + 1) + S n (p - 1))
+    (hbd : ∀ n p : ℕ, n ≤ R → p ≤ R → (n = 0 ∧ 1 ≤ p) ∨ (1 ≤ n ∧ p = 0) ∨ n = R ∨ p = R →
+      S n p ≤ B) :
+    ∀ n p : ℕ, 1 ≤ n → 1 ≤ p → n ≤ R → p ≤ R → S n p ≤ B := by
+  intro n p hn hp hnR hpR
+  by_contra hcon
+  push_neg at hcon
+  set boxF : Finset (ℕ × ℕ) :=
+    (Finset.range (R + 1) ×ˢ Finset.range (R + 1)).erase (0, 0) with hboxFdef
+  have hne0 : ∀ a b : ℕ, 1 ≤ a ∨ 1 ≤ b → (a, b) ≠ (0, 0) := by
+    intro a b h h0
+    obtain ⟨ha, hb⟩ : a = 0 ∧ b = 0 := by
+      simpa using ⟨congrArg Prod.fst h0, congrArg Prod.snd h0⟩
+    rcases h with h | h
+    · omega
+    · omega
+  have hmembox : ∀ a b : ℕ, a ≤ R → b ≤ R → (a, b) ≠ (0, 0) → (a, b) ∈ boxF := by
+    intro a b ha hb hne
+    rw [hboxFdef, Finset.mem_erase]
+    refine ⟨hne, ?_⟩
+    rw [Finset.mem_product, Finset.mem_range, Finset.mem_range]
+    exact ⟨by omega, by omega⟩
+  have hboxFne : boxF.Nonempty := ⟨(1, 1), hmembox 1 1 (by omega) (by omega) (by simp)⟩
+  have hMne : (boxF.image fun q => S q.1 q.2).Nonempty :=
+    hboxFne.image (fun q => S q.1 q.2)
+  obtain ⟨q, hqbox, hqM⟩ : ∃ q ∈ boxF,
+      (boxF.image fun q => S q.1 q.2).max' hMne = S q.1 q.2 := by
+    have hmem := (boxF.image fun q => S q.1 q.2).max'_mem hMne
+    rw [Finset.mem_image] at hmem
+    obtain ⟨q, hq, hqS⟩ := hmem
+    exact ⟨q, hq, hqS.symm⟩
+  have hboundimg := ((boxF.image fun q => S q.1 q.2).max'_eq_iff hMne (S q.1 q.2)).mp hqM
+  have hleM : ∀ a b : ℕ, (a, b) ∈ boxF → S a b ≤ S q.1 q.2 := fun a b hr =>
+    hboundimg.2 (S a b) (Finset.mem_image.2 ⟨(a, b), hr, rfl⟩)
+  rw [hboxFdef, Finset.mem_erase, Finset.mem_product, Finset.mem_range, Finset.mem_range]
+    at hqbox
+  obtain ⟨hqne0, ⟨hq1r, hq2r⟩⟩ := hqbox
+  -- the maximizer cannot sit on the boundary
+  have hMlt' : B < S q.1 q.2 := by
+    have hmem : (n, p) ∈ boxF := hmembox n p hnR hpR (hne0 n p (Or.inl hn))
+    have hle := hboundimg.2 (S n p) (Finset.mem_image.2 ⟨(n, p), hmem, rfl⟩)
+    linarith
+  have hq1 : 1 ≤ q.1 := by
+    rcases Nat.eq_zero_or_pos q.1 with h0 | h
+    · rw [h0] at hqM hMlt'
+      have hq2' : 1 ≤ q.2 := by
+        rcases Nat.eq_zero_or_pos q.2 with h0' | h'
+        · exfalso
+          apply hqne0
+          rw [show q = (q.1, q.2) from rfl, h0, h0']
+        · exact h'
+      have hble := hbd 0 q.2 (by omega) (by omega) (Or.inl ⟨rfl, hq2'⟩)
+      linarith
+    · exact h
+  have hq2 : 1 ≤ q.2 := by
+    rcases Nat.eq_zero_or_pos q.2 with h0 | h
+    · rw [h0] at hqM hMlt'
+      have hble := hbd q.1 0 (by omega) (by omega) (Or.inr (Or.inl ⟨hq1, rfl⟩))
+      linarith
+    · exact h
+  have hq1R : q.1 < R := by
+    by_contra hc
+    push_neg at hc
+    have hble := hbd q.1 q.2 (by omega) (by omega)
+      (Or.inr (Or.inr (Or.inl (le_antisymm (Nat.le_of_lt_succ hq1r) hc))))
+    exact absurd hble (by linarith)
+  have hq2R : q.2 < R := by
+    by_contra hc
+    push_neg at hc
+    have hble := hbd q.1 q.2 (by omega) (by omega)
+      (Or.inr (Or.inr (Or.inr (le_antisymm (Nat.le_of_lt_succ hq2r) hc))))
+    exact absurd hble (by linarith)
+  -- the value at the maximum propagates down the first column of interior points
+  have hchain : ∀ k : ℕ, k ≤ q.1 → S (q.1 - k) q.2 = S q.1 q.2 := by
+    intro k
+    induction k with
+    | zero => intro _; rfl
+    | succ k ih =>
+        intro hkle
+        have hk : k ≤ q.1 := le_trans (Nat.le_succ k) hkle
+        have hSk := ih hk
+        have hn1 : 1 ≤ q.1 - k := by omega
+        have hsub := hsub (q.1 - k) q.2 hn1 hq2
+        have hA := hleM (q.1 - k + 1) q.2
+          (hmembox _ q.2 (by omega) (by omega) (hne0 _ q.2 (Or.inr hq2)))
+        have hB2 := hleM (q.1 - k - 1) q.2
+          (hmembox _ q.2 (by omega) (by omega) (hne0 _ q.2 (Or.inr hq2)))
+        have hC := hleM (q.1 - k) (q.2 + 1)
+          (hmembox (q.1 - k) _ (by omega) (by omega) (hne0 (q.1 - k) _ (Or.inl hn1)))
+        have hD2 := hleM (q.1 - k) (q.2 - 1)
+          (hmembox (q.1 - k) _ (by omega) (by omega) (hne0 (q.1 - k) _ (Or.inl hn1)))
+        have hconv : q.1 - (k + 1) = q.1 - k - 1 := by omega
+        rw [hconv]
+        rw [hSk] at hsub
+        linarith
+  have hterm := hchain q.1 (Nat.le_refl q.1)
+  rw [Nat.sub_self] at hterm
+  have hble := hbd 0 q.2 (by omega) (by omega) (Or.inl ⟨rfl, hq2⟩)
+  rw [hterm] at hble
+  linarith
+
+/-- The barrier threshold: for every `ε > 0` the bound `2 + log (1 + π·R) ≤ ε·R` holds
+once `R` is large enough. -/
+private lemma two_add_log_le (ε : ℝ) (hε : 0 < ε) :
+    ∃ R₀ : ℕ, ∀ R : ℕ, R₀ ≤ R → 2 + Real.log (1 + π * (R:ℝ)) ≤ ε * (R:ℝ) := by
+  have hεne : ε ≠ 0 := ne_of_gt hε
+  obtain ⟨R₀, hR₀⟩ := exists_nat_ge
+    (max (16 / ε ^ 2) ((4 + 2 * Real.log (1 + π)) / (ε / 2)))
+  refine ⟨R₀, fun R hR => ?_⟩
+  have hcast : ((R₀:ℕ):ℝ) ≤ (R:ℝ) := Nat.cast_le.mpr hR
+  have hR0 : (0:ℝ) ≤ (R:ℝ) := by
+    have h16le : (16:ℝ) / ε ^ 2 ≤ (R:ℝ) :=
+      le_trans (le_max_left (16 / ε ^ 2)
+        ((4 + 2 * Real.log (1 + π)) / (ε / 2))) (le_trans hR₀ hcast)
+    calc (0:ℝ) < 16 / ε ^ 2 := div_pos (by norm_num) (pow_pos hε 2)
+      _ ≤ (R:ℝ) := h16le
+  have hR1 : 1 ≤ (R:ℝ) := le_trans (by norm_num) hR0
+  have h16 : (16:ℝ) / ε ^ 2 ≤ (R:ℝ) :=
+    le_trans (le_trans (le_max_left (16 / ε ^ 2)
+      ((4 + 2 * Real.log (1 + π)) / (ε / 2))) hR₀) hcast
+  have hLpos : 0 < Real.log (1 + π) := Real.log_pos (by linarith [Real.pi_pos])
+  have hB2 : (2:ℝ) + Real.log (1 + π) ≤ ε / 2 * (R:ℝ) := by
+    have h1 := le_trans (le_max_right (16 / ε ^ 2)
+      ((4 + 2 * Real.log (1 + π)) / (ε / 2))) hR₀
+    have h2 := le_trans h1 hcast
+    rw [div_le_iff₀ (by linarith : (0:ℝ) < ε / 2)] at h2
+    linarith [h2, hLpos]
+  have hmon : (1:ℝ) + π * (R:ℝ) ≤ (1 + π) * (R:ℝ) := by linarith
+  have hsplit : Real.log (1 + π * (R:ℝ)) ≤ Real.log (1 + π) + Real.log ((R:ℝ)) := by
+    refine le_trans (Real.log_le_log (by positivity) ?_) ?_
+    · nlinarith [Real.pi_pos, hR0]
+    · rw [Real.log_mul (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos, hR0])]
+      linarith
+  have hsqrt : Real.sqrt ((R:ℝ)) ≤ ε / 4 * (R:ℝ) := by
+    refine (Real.sqrt_le_left
+      (mul_nonneg (by linarith : (0:ℝ) ≤ ε / 4) (Nat.cast_nonneg R))).2 ?_
+    have hexp : ((ε / 4) * (R:ℝ)) ^ 2 = ε ^ 2 / 16 * ((R:ℝ)) ^ 2 := by ring
+    rw [hexp]
+    have h16' : (16:ℝ) ≤ ε ^ 2 * (R:ℝ) := by
+      have h := (div_le_iff₀ (by positivity : (0:ℝ) < ε ^ 2)).mp h16
+      linarith
+    field_simp
+    nlinarith [h16', hR0]
+  have hlogR : Real.log ((R:ℝ)) ≤ ε / 2 * (R:ℝ) := by
+    have h1 : Real.log (R:ℝ) = 2 * Real.log (Real.sqrt (R:ℝ)) := by
+      rw [Real.log_sqrt (show (0:ℝ) ≤ (R:ℝ) from by linarith)]
+      ring
+    have h2 := Real.log_le_sub_one_of_pos
+      (Real.sqrt_pos.2 (show (0:ℝ) < (R:ℝ) from by linarith))
+    calc Real.log ((R:ℝ)) = 2 * Real.log (Real.sqrt (R:ℝ)) := h1
+      _ ≤ 2 * (Real.sqrt (R:ℝ) - 1) := by linarith
+      _ ≤ 2 * (ε / 4 * (R:ℝ) - 1) := by linarith [hsqrt]
+      _ = ε / 2 * (R:ℝ) - 2 := by ring
+      _ ≤ ε / 2 * (R:ℝ) := by linarith
+  calc 2 + Real.log (1 + π * (R:ℝ))
+      ≤ 2 + (Real.log (1 + π) + Real.log ((R:ℝ))) := by linarith
+    _ ≤ ε / 2 * (R:ℝ) + ε / 2 * (R:ℝ) := by linarith [hB2, hLpos]
+    _ = ε * (R:ℝ) := by ring
+
+/-- The barrier step: a quarter-plane function that is harmonic at the interior points,
+zero on both axes, and logarithmically bounded is dominated by `ε·n·p` pointwise, for
+every `ε > 0`. -/
+private lemma epsBound (D : ℕ → ℕ → ℝ)
+    (harm : ∀ n p : ℕ, 1 ≤ n → 1 ≤ p →
+      D (n + 1) p + D (n - 1) p + D n (p + 1) + D n (p - 1) = 4 * D n p)
+    (haxn : ∀ p : ℕ, 1 ≤ p → D 0 p = 0) (haxp : ∀ n : ℕ, 1 ≤ n → D n 0 = 0)
+    (hbound : ∀ n : ℕ, 1 ≤ n → ∀ p : ℕ, |D n p| ≤ 2 + Real.log (1 + π * (n:ℝ)))
+    (ε : ℝ) (hε : 0 < ε) (n p : ℕ) (hn : 1 ≤ n) (hp : 1 ≤ p) :
+    D n p ≤ ε * (n:ℝ) * (p:ℝ) := by
+  obtain ⟨R₀, hR₀⟩ := two_add_log_le ε hε
+  set R := max (max n p) R₀ with hRdef
+  have hRmid : max n p ≤ R :=
+    le_trans (le_max_left (max n p) R₀) (le_of_eq hRdef.symm)
+  have hRn : n ≤ R := le_trans (Nat.le_max_left n p) hRmid
+  have hRp : p ≤ R := le_trans (Nat.le_max_right n p) hRmid
+  have hR1 : 1 ≤ R := le_trans hn hRn
+  have hside : 2 + Real.log (1 + π * (R:ℝ)) ≤ ε * (R:ℝ) :=
+    hR₀ R (le_trans (Nat.le_max_right (max n p) R₀) (le_of_eq hRdef.symm))
+  -- `D - ε·n·p` is subharmonic at the interior points of the box
+  have hsub : ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
+      4 * (D a b - ε * (a:ℝ) * (b:ℝ))
+        ≤ D (a + 1) b - ε * ((a + 1 : ℕ):ℝ) * (b:ℝ)
+          + (D (a - 1) b - ε * ((a - 1 : ℕ):ℝ) * (b:ℝ))
+          + (D a (b + 1) - ε * (a:ℝ) * ((b + 1 : ℕ):ℝ))
+          + (D a (b - 1) - ε * (a:ℝ) * ((b - 1 : ℕ):ℝ)) := by
+    intro a b ha hb
+    have hD := harm a b ha hb
+    have hcast1 : ((a - 1 : ℕ) : ℝ) = (a:ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : (1:ℕ) ≤ a), Nat.cast_one]
+    have hcast2 : ((b - 1 : ℕ) : ℝ) = (b:ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : (1:ℕ) ≤ b), Nat.cast_one]
+    have hnp : ((a:ℝ) + 1) * (b:ℝ) + ((a:ℝ) - 1) * (b:ℝ) + (a:ℝ) * ((b:ℝ) + 1)
+        + (a:ℝ) * ((b:ℝ) - 1) = 4 * (a:ℝ) * (b:ℝ) := by ring
+    have he1 : ε * ((a + 1 : ℕ):ℝ) * (b:ℝ) = ε * (((a:ℝ) + 1) * (b:ℝ)) := by
+      rw [Nat.cast_add]; ring
+    have he2 : ε * ((a - 1 : ℕ):ℝ) * (b:ℝ) = ε * (((a:ℝ) - 1) * (b:ℝ)) := by
+      rw [hcast1]; ring
+    have he3 : ε * (a:ℝ) * ((b + 1 : ℕ):ℝ) = ε * ((a:ℝ) * ((b:ℝ) + 1)) := by
+      rw [Nat.cast_add]; ring
+    have he4 : ε * (a:ℝ) * ((b - 1 : ℕ):ℝ) = ε * ((a:ℝ) * ((b:ℝ) - 1)) := by
+      rw [hcast2]; ring
+    have he0 : ε * (a:ℝ) * (b:ℝ) = ε * ((a:ℝ) * (b:ℝ)) := by ring
+    have hnpε : ε * (((a:ℝ) + 1) * (b:ℝ)) + ε * (((a:ℝ) - 1) * (b:ℝ))
+        + ε * ((a:ℝ) * ((b:ℝ) + 1)) + ε * ((a:ℝ) * ((b:ℝ) - 1))
+        = 4 * (ε * ((a:ℝ) * (b:ℝ))) := by linear_combination ε * hnp
+    rw [he0, he1, he2, he3, he4]
+    calc 4 * (D a b - ε * ((a:ℝ) * (b:ℝ)))
+        ≤ 4 * D a b - 4 * (ε * ((a:ℝ) * (b:ℝ))) := by linarith
+      _ = 4 * (D (a + 1) b + D (a - 1) b + D a (b + 1) + D a (b - 1))
+          - (ε * (((a:ℝ) + 1) * (b:ℝ)) + ε * (((a:ℝ) - 1) * (b:ℝ))
+            + ε * ((a:ℝ) * ((b:ℝ) + 1)) + ε * ((a:ℝ) * ((b:ℝ) - 1))) := by
+            rw [← hnpε, ← hD]
+      _ = (D (a + 1) b - ε * (((a:ℝ) + 1) * (b:ℝ)))
+          + (D (a - 1) b - ε * (((a:ℝ) - 1) * (b:ℝ)))
+          + (D a (b + 1) - ε * ((a:ℝ) * ((b:ℝ) + 1)))
+          + (D a (b - 1) - ε * ((a:ℝ) * ((b:ℝ) - 1))) := by ring
+  -- `D - ε·n·p` is nonpositive on the box boundary
+  have hbd : ∀ a b : ℕ, a ≤ R → b ≤ R →
+      (a = 0 ∧ 1 ≤ b) ∨ (1 ≤ a ∧ b = 0) ∨ a = R ∨ b = R →
+      D a b - ε * (a:ℝ) * (b:ℝ) ≤ 0 := by
+    rintro a b ha hb (⟨ha0, hb1⟩ | ⟨ha1, hb0⟩ | haR | hbR)
+    · subst ha0
+      rw [haxn b hb1]
+      simp
+    · subst hb0
+      rw [haxp a ha1]
+      simp
+    · rw [haR]
+      rcases Nat.eq_zero_or_pos b with hb0 | hbp
+      · rw [hb0, haxp R hR1]
+        simp
+      · have hDb := le_trans (le_abs_self (D R b)) (hbound R hR1 b)
+        have hpr := mul_le_mul_of_nonneg_left (Nat.one_le_cast.mpr hbp)
+          (mul_nonneg (le_of_lt hε) (Nat.cast_nonneg R))
+        rw [mul_one] at hpr
+        calc D R b - ε * (R:ℝ) * (b:ℝ)
+            ≤ 2 + Real.log (1 + π * (R:ℝ)) - ε * (R:ℝ) * (b:ℝ) :=
+              sub_le_sub_right hDb _
+          _ ≤ 2 + Real.log (1 + π * (R:ℝ)) - ε * (R:ℝ) := sub_le_sub_left hpr _
+          _ ≤ 0 := by linarith
+    · rw [hbR]
+      rcases Nat.eq_zero_or_pos a with ha0 | hap
+      · rw [ha0, haxn R hR1]
+        simp
+      · have hDa := le_trans (le_abs_self (D a R)) (hbound a hap R)
+        have hpa : π * (a:ℝ) ≤ π * (R:ℝ) :=
+          mul_le_mul_of_nonneg_left (Nat.cast_le.mpr ha) (le_of_lt Real.pi_pos)
+        have hloga : 2 + Real.log (1 + π * (a:ℝ)) ≤ 2 + Real.log (1 + π * (R:ℝ)) := by
+          have h1 := Real.log_le_log (by positivity)
+            (by nlinarith [Real.pi_pos, hpa] : (1:ℝ) + π * (a:ℝ) ≤ (1:ℝ) + π * (R:ℝ))
+          linarith
+        have hpr := mul_le_mul_of_nonneg_left (Nat.one_le_cast.mpr hap)
+          (mul_nonneg (le_of_lt hε) (Nat.cast_nonneg R))
+        rw [mul_one] at hpr
+        rw [show ε * (a:ℝ) * (R:ℝ) = ε * (R:ℝ) * (a:ℝ) from by ring]
+        calc D a R - ε * (R:ℝ) * (a:ℝ)
+            ≤ 2 + Real.log (1 + π * (a:ℝ)) - ε * (R:ℝ) * (a:ℝ) :=
+              sub_le_sub_right hDa _
+          _ ≤ 2 + Real.log (1 + π * (R:ℝ)) - ε * (R:ℝ) * (a:ℝ) :=
+              sub_le_sub_right hloga _
+          _ ≤ 2 + Real.log (1 + π * (R:ℝ)) - ε * (R:ℝ) := sub_le_sub_left hpr _
+          _ ≤ 0 := by linarith
+  have hbox := boxMaxPrinciple hR1 hsub hbd n p hn hp hRn hRp
+  linarith
+
+/-- A quarter-plane function that is harmonic at the interior points, zero on both axes,
+and logarithmically bounded is zero at every interior point. -/
+private lemma vanish_of_growth (D : ℕ → ℕ → ℝ)
+    (harm : ∀ n p : ℕ, 1 ≤ n → 1 ≤ p →
+      D (n + 1) p + D (n - 1) p + D n (p + 1) + D n (p - 1) = 4 * D n p)
+    (haxn : ∀ p : ℕ, 1 ≤ p → D 0 p = 0) (haxp : ∀ n : ℕ, 1 ≤ n → D n 0 = 0)
+    (hbound : ∀ n : ℕ, 1 ≤ n → ∀ p : ℕ, |D n p| ≤ 2 + Real.log (1 + π * (n:ℝ))) :
+    ∀ n p : ℕ, 1 ≤ n → 1 ≤ p → D n p = 0 := by
+  intro n p hn hp
+  have hall : ∀ ε : ℝ, 0 < ε → |D n p| ≤ ε * (n:ℝ) * (p:ℝ) := by
+    intro ε hε
+    refine abs_le.mpr ⟨?_, ?_⟩
+    · have h := epsBound (fun a b => -D a b)
+        (fun a b ha hb => by
+          show -D (a + 1) b + -D (a - 1) b + -D a (b + 1) + -D a (b - 1)
+            = 4 * (-D a b)
+          linarith [harm a b ha hb])
+        (fun q hq => by
+          show -D 0 q = 0
+          rw [haxn q hq]
+          ring)
+        (fun a ha => by show -D a 0 = 0; rw [haxp a ha]; ring)
+        (fun a ha b => by
+          show |-D a b| ≤ 2 + Real.log (1 + π * (a:ℝ))
+          rw [abs_neg]
+          exact hbound a ha b)
+        ε hε n p hn hp
+      linarith
+    · exact epsBound D harm haxn haxp hbound ε hε n p hn hp
+  by_contra hne
+  have hM : 0 < |D n p| :=
+    lt_of_le_of_ne (abs_nonneg (D n p))
+      (fun h0 => hne (abs_eq_zero.mp h0.symm))
+  set ε := |D n p| / (2 * (n:ℝ) * (p:ℝ)) with hεdef
+  have hεpos : 0 < ε := by rw [hεdef]; positivity
+  have hall' := hall ε hεpos
+  rw [hεdef] at hall'
+  rw [show (|D n p| / (2 * (n:ℝ) * (p:ℝ))) * (n:ℝ) * (p:ℝ) = |D n p| / 2 from
+    by field_simp] at hall'
+  linarith
+
+/-- The gap between the probability and the formula. -/
+private noncomputable def orderBookUpD (n p : ℕ) : ℝ :=
+  orderBookUpProb ((n:ℕ):ℤ, (p:ℕ):ℤ) - orderBookUpH n p
+
+private lemma orderBookUpD_harmonic {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p) :
+    orderBookUpD (n + 1) p + orderBookUpD (n - 1) p + orderBookUpD n (p + 1)
+      + orderBookUpD n (p - 1) = 4 * orderBookUpD n p := by
+  have h1 := orderBookUpProb_harmonic (n := (n:ℤ)) (p := (p:ℤ)) (by omega) (by omega)
+  have h2 := orderBookUpH_harmonic hn hp
+  unfold orderBookUpD
+  rw [(show ((n + 1 : ℕ) : ℤ) = (n:ℤ) + 1 from by omega),
+    (show ((n - 1 : ℕ) : ℤ) = (n:ℤ) - 1 from by omega),
+    (show ((p + 1 : ℕ) : ℤ) = (p:ℤ) + 1 from by omega),
+    (show ((p - 1 : ℕ) : ℤ) = (p:ℤ) - 1 from by omega)]
+  linarith
+
+private lemma orderBookUpD_bid {n : ℕ} (hn : 1 ≤ n) : orderBookUpD n 0 = 0 := by
+  unfold orderBookUpD
+  simp only [Nat.cast_zero]
+  rw [orderBookUpProb_bid_pos, orderBookUpH_bid hn]
+
+private lemma orderBookUpD_ask {p : ℕ} (hp : 1 ≤ p) : orderBookUpD 0 p = 0 := by
+  unfold orderBookUpD
+  simp only [Nat.cast_zero]
+  rw [orderBookUpProb_ask_pos (by omega : 1 ≤ ((p:ℕ):ℤ)), orderBookUpH_ask]
+
+private lemma orderBookUpD_abs_le {n : ℕ} (hn : 1 ≤ n) (p : ℕ) :
+    |orderBookUpD n p| ≤ 2 + Real.log (1 + π * (n:ℝ)) := by
+  unfold orderBookUpD
+  have hprob : |orderBookUpProb ((n:ℕ):ℤ, (p:ℕ):ℤ)| ≤ 1 :=
+    abs_le.mpr ⟨by linarith [orderBookUpProb_nonneg _], orderBookUpProb_le_one _⟩
+  rw [show orderBookUpProb ((n:ℕ):ℤ, (p:ℕ):ℤ) - orderBookUpH n p
+      = orderBookUpProb ((n:ℕ):ℤ, (p:ℕ):ℤ) + -orderBookUpH n p from by ring,
+    abs_add, abs_neg]
+  exact le_trans (add_le_add hprob (orderBookUpH_abs_le hn p)) (by linarith)
+
+/-- **Cont–de Larrard, Proposition 2.** With `n` orders at the bid and `p` at the ask of
+the balanced limit order book, the probability that the ask queue empties first — the
+probability that the next price move is up — equals the integral formula `orderBookUpH`. -/
+theorem orderBookUpMove {n p : ℕ} (hn : 1 ≤ n) (hp : 1 ≤ p) :
+    orderBookUpProb ((n:ℕ):ℤ, (p:ℕ):ℤ) = orderBookUpH n p := by
+  have hd := vanish_of_growth orderBookUpD orderBookUpD_harmonic orderBookUpD_ask
+    orderBookUpD_bid orderBookUpD_abs_le n p hn hp
+  exact sub_eq_zero.mp hd
+
 end MathFinLib

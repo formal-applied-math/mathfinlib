@@ -1029,7 +1029,7 @@ loading at mean reversion `2κ` and volatility `2σ√q`, times `−q`. It solve
 `C' = 2σ²C² − 2κC − q`, `C(0) = 0` (`hasDerivAt_qgBondC`, from `hasDerivAt_cirBondB`) and is
 nonpositive at every maturity `τ ≥ 0` (`qgBondC_nonpos`). The level loading solves `A' = σ²C − δ₀`,
 `A(0) = 0` (`hasDerivAt_qgBondA`); for `κ, σ ≠ 0` and `q > 0` it is a CIR level loading less `δ₀τ`
-(`qgBondA_eq_cirBondA`). The Feynman–Kac formula gives
+(`qgBondA_eq_cirBondA`). For `t ≤ T` the Feynman–Kac formula gives, almost surely,
 `𝔼[exp(−∫₀ᵀ r) | ℱ_t] = exp(−∫₀ᵗ r) · exp(A(T − t) + C(T − t) X_t²)` (`qgBondPrice_condExp`), the
 price `exp(A(T) + C(T) x₀²)` at time zero (`qgBondPrice_eq`), and a price of at most one for
 `δ₀ ≥ 0` (`qgBondPrice_le_one`). In the market of this short rate the zero-coupon bond has that

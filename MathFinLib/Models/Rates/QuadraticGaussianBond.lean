@@ -60,6 +60,8 @@ shows that the hypotheses of the price theorem can be met.
 
 * `hasDerivAt_qgBondC`, `qgBondC_nonpos` — the Riccati equation of `C`, and `C ≤ 0` for `τ ≥ 0`.
 * `hasDerivAt_qgBondA`, `qgBondA_nonpos` — the level equation of `A`, and `A ≤ 0` for `τ, δ₀ ≥ 0`.
+* `qgBondC_zero`, `qgBondA_zero`, `continuous_qgBondC`, `continuous_qgBondA` — the loadings vanish
+  at zero maturity and are continuous.
 * `qgBondA_eq_cirBondA` — `A` in closed form, through the CIR level loading, for `κ, σ ≠ 0` and
   `q > 0`.
 * `qgBondPrice_condExp` — the bond price at `t`: the discounted exponential of the quadratic

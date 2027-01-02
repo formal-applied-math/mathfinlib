@@ -477,14 +477,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.CappedDividends.dividendProblem
 
-/-- info: 'MathFinLib.CappedDividends.eq_decayRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.CappedDividends.eq_decayRate
-
-/-- info: 'MathFinLib.CappedDividends.expectedReward_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.CappedDividends.expectedReward_const
-
 /-- info: 'MathFinLib.CappedDividends.isGreatest_dividends_of_monotone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.CappedDividends.isGreatest_dividends_of_monotone
@@ -5937,6 +5929,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StateSpaceModel.IsSolution.hasCondDistrib_obs
 
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.IsPerpetualControl' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.IsPerpetualControl
+
 /-- info: 'MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution
@@ -5976,6 +5972,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.StochasticControl.ControlProblem.discount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticControl.ControlProblem.discount
+
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.expectedReward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.expectedReward
 
 /-- info: 'MathFinLib.StochasticControl.ControlProblem.hamiltonian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

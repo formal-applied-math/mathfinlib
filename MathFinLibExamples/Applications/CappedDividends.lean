@@ -144,14 +144,10 @@ theorem five_better_than_eleven (hB : IsFilteredPreBrownian B ℱ μ)
         (fun _ _ ↦ ⟨11, by norm_num⟩) (rateSurplus 4 10 11 x B)
       < ((dividendProblem 4 10 11).discount 0.075).expectedReward μ 0
         (fun _ _ ↦ ⟨5, by norm_num⟩) (rateSurplus 4 10 5 x B) := by
-  have h1 : decayRate 4 10 11 0.075 = 0.01 := by
-    rw [decayRate, show ((4 : ℝ) - 11) ^ 2 + 2 * 10 ^ 2 * 0.075 = 8 ^ 2 by norm_num,
-      Real.sqrt_sq (by norm_num)]
-    norm_num
-  have h2 : decayRate 4 10 5 0.075 = 0.03 := by
-    rw [decayRate, show ((4 : ℝ) - 5) ^ 2 + 2 * 10 ^ 2 * 0.075 = 4 ^ 2 by norm_num,
-      Real.sqrt_sq (by norm_num)]
-    norm_num
+  have h1 : decayRate 4 10 11 0.075 = 0.01 :=
+    (eq_decayRate 4 11 (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm
+  have h2 : decayRate 4 10 5 0.075 = 0.03 :=
+    (eq_decayRate 4 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm
   have h3 := expectedReward_const (m := 4) (σ := 10) (K := 11) (δ := 0.075) hB hBc (by norm_num)
     (by norm_num) ⟨11, by norm_num⟩ hx
   have h4 := expectedReward_const (m := 4) (σ := 10) (K := 11) (δ := 0.075) hB hBc (by norm_num)
@@ -176,10 +172,8 @@ theorem isGreatest_example (hB : IsFilteredPreBrownian B ℱ μ)
     IsGreatest {r | ∃ a X, (dividendProblem 1 10 2).IsPerpetualControl (.singleton hB) 0
         (fun _ ↦ x) a X ∧ r = ((dividendProblem 1 10 2).discount 0.075).expectedReward μ 0 a X}
       ((80 / 3 * (1 - Real.exp (-(0.03 * x))) : ℝ) : EReal) := by
-  have h1 : decayRate 1 10 2 0.075 = 0.03 := by
-    rw [decayRate, show ((1 : ℝ) - 2) ^ 2 + 2 * 10 ^ 2 * 0.075 = 4 ^ 2 by norm_num,
-      Real.sqrt_sq (by norm_num)]
-    norm_num
+  have h1 : decayRate 1 10 2 0.075 = 0.03 :=
+    (eq_decayRate 1 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm
   have h2 := isGreatest_dividends (m := 1) (σ := 10) (K := 2) (δ := 0.075) hB hBc (by norm_num)
     (by norm_num) (by norm_num) hx (by norm_num)
   rwa [h1, show (2 : ℝ) / 0.075 = 80 / 3 by norm_num] at h2
@@ -204,6 +198,6 @@ theorem isGreatest_promise (hB : IsFilteredPreBrownian B ℱ μ)
     (by norm_num) one_pos hx (by norm_num)
   rw [← eq_decayRate 1 1 (γ := 0.04) (by norm_num) (by norm_num) (by norm_num) (by norm_num)] at h2
   rw [show (1 : ℝ) / 0.08 = 12.5 by norm_num] at h1 h2
-  exact ⟨h1, h2⟩
+  exact ⟨h1.2, h2⟩
 
 end MathFinLib.Examples.CappedDividends

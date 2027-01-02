@@ -13544,4 +13544,9 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.CappedDividends.dividend_ae_eq_full
 
+/-- info: 'MathFinLib.CappedDividends.financesConsumption_dividends' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CappedDividends.financesConsumption_dividends
+
 end MathFinLib.AxiomAudit

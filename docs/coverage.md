@@ -31,7 +31,7 @@ One `full` entry, `mf-dividends-never-cut`, in `benchmarks/actuarial.json`. Modu
 to 1743 results. Blueprint: `thm:dividend-ratcheting`, which was a frontier node.
 
 A firm has the surplus `dX = (μ − C) dt + σ dB` and pays dividends at the predictable rate `C` until
-the surplus is used up. The rate has values in `[c, K]` and never decreases.
+the surplus is used up. The rate is between `0` and `K > 0`, is at least `c`, and never decreases.
 
 - If `2μK ≤ σ²r`, paying `K` from the start is optimal from every `x > 0`. The value is
   `(K/r)(1 − e^(−γx))`, where `γ > 0` solves `σ²γ²/2 = (μ − K)γ + r`
@@ -40,10 +40,13 @@ the surplus is used up. The rate has values in `[c, K]` and never decreases.
   cut the dividend costs nothing here.
 - The condition is equivalent to `Kγ/r ≤ 1`, which says that the derivative of the value at zero is
   at most one (`mul_decayRate_le_iff`).
+- In a complete filtration, under every admissible rate, the surplus at the start and the earnings of the firm until the
+  closure finance the dividends at each time, in the sense of `FinancesConsumption`
+  (`financesConsumption_dividends`).
 
 The problem without the promise was a part of the worked example
 [`CappedDividends`](../MathFinLibExamples/Applications/CappedDividends.lean). It moved to the library
-unchanged, and the example now uses it and adds a firm for which the promise is free
+with the same statements, and the example now uses it and adds a firm for which the promise is free
 (`isGreatest_promise`).
 
 Not proved: the optimal rate for `2μK > σ²r`, which in the source is a nondecreasing function of the

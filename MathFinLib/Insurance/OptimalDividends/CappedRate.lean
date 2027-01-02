@@ -1,10 +1,12 @@
 /-
-Copyright (c) 2026 axknxla. All rights reserved.
+Copyright (c) 2026 axknxla, Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: axknxla, Yang Ye
 -/
 module
 
+public import MathFinLib.Pricing.FTAP.Continuous.ClockFinancing
+public import MathFinLib.Probability.Analysis.QuadraticRoots
 public import MathFinLib.Probability.Brownian.SDE.HJBVerificationDiscounted
 
 /-!
@@ -23,9 +25,14 @@ Shareholders dislike a dividend cut. Suppose that the rate may only go up, from 
 `c` (Guan and Xu, Section 2). Under the same condition the value is the same: the full rate never
 falls, so it keeps the promise, and no rate without the promise is better.
 
-Guan and Xu ask for `0 ≤ c ≤ K ≤ m`. Here `K` may exceed `m`, and `m` may have any sign. Their rates
-are adapted to the Brownian filtration. Here the rates are predictable, for any filtration in which
-`B` is a Brownian motion, and `x = 0`, where the firm is closed at once, is left out.
+Guan and Xu ask for `0 ≤ c ≤ K ≤ m` and `m > 0`. Here `K > 0` may exceed `m`, and `m` may have any
+sign. Their rates are adapted to the Brownian filtration. Here the rates are predictable, for any
+filtration in which `B` is a Brownian motion, and `x = 0`, where the firm is closed at once, is left
+out.
+
+The dividends are consumption that the firm finances: whatever the admissible rate is, the surplus
+at the start and the earnings of the firm, held until the closure, cover the dividends paid so far
+at every time, in the sense of `FinancesConsumption`. This needs a complete filtration.
 
 Not proved: the optimal rate if `2 m K > δ σ²`. In the source it is then a nondecreasing function of
 the running maximum of the surplus if the rate may not fall (Theorem 3.5).
@@ -39,12 +46,15 @@ the running maximum of the surplus if the rate may not fall (Theorem 3.5).
 
 ## Main results
 
-* `CappedDividends.isGreatest_dividends_of_monotone`: the value if the rate may never fall.
+* `CappedDividends.isGreatest_dividends_of_monotone`: the full rate is optimal if the rate may never
+  fall, with its value.
 * `CappedDividends.isGreatest_dividends`: the value without this constraint.
 * `CappedDividends.dividend_ae_eq_full`: every optimal rate is `K` at almost all times before the
   closure.
 * `CappedDividends.expectedReward_const`: the value of any constant rate, without a condition on `m`
   and `K`.
+* `CappedDividends.financesConsumption_dividends`: the surplus and the earnings finance the
+  dividends of every admissible rate.
 * `CappedDividends.mul_decayRate_le_iff`: `K β ≤ δ` if and only if `2 m K ≤ δ σ²`.
 * `CappedDividends.eq_decayRate`: `β` is the only positive root.
 
@@ -67,7 +77,8 @@ noncomputable section
 
 namespace MathFinLib.CappedDividends
 
-open MathFinLib.StochasticControl MathFinLib.FilteredIto MathFinLib.ItoIntegralL2
+open MathFinLib.StochasticControl MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
+open MathFinLib.ItoIntegralL2
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal ENNReal
 
@@ -90,22 +101,18 @@ def dividendProblem (m σ K : ℝ) : ControlProblem Unit Unit (Icc (0 : ℝ) K) 
   measurable_payoff := measurable_const
 
 /-- The rate `β > 0` with `σ²β²/2 = (m - K) β + δ` at which the value approaches `K / δ`. -/
-def decayRate (m σ K δ : ℝ) : ℝ := (m - K + √((m - K) ^ 2 + 2 * σ ^ 2 * δ)) / σ ^ 2
+def decayRate (m σ K δ : ℝ) : ℝ := positiveRoot (-(2 * (m - K) / σ ^ 2)) (2 * δ / σ ^ 2)
 
-theorem decayRate_pos (m K : ℝ) {σ δ : ℝ} (hσ : σ ≠ 0) (hδ : 0 < δ) : 0 < decayRate m σ K δ := by
-  refine div_pos ?_ (by positivity)
-  have h : |m - K| < √((m - K) ^ 2 + 2 * σ ^ 2 * δ) := by
-    rw [← Real.sqrt_sq_eq_abs]
-    exact Real.sqrt_lt_sqrt (sq_nonneg _) (lt_add_of_pos_right _ (by positivity))
-  linarith [neg_abs_le (m - K)]
+theorem decayRate_pos (m K : ℝ) {σ δ : ℝ} (hσ : σ ≠ 0) (hδ : 0 < δ) : 0 < decayRate m σ K δ :=
+  (roots_signs (by positivity)).1
 
 theorem decayRate_eq (m K : ℝ) {σ δ : ℝ} (hσ : σ ≠ 0) (hδ : 0 < δ) :
     σ ^ 2 / 2 * decayRate m σ K δ ^ 2 = (m - K) * decayRate m σ K δ + δ := by
-  have h := Real.sq_sqrt (show 0 ≤ (m - K) ^ 2 + 2 * σ ^ 2 * δ by positivity)
-  rw [decayRate]
-  generalize √((m - K) ^ 2 + 2 * σ ^ 2 * δ) = s at *
-  field_simp
-  linear_combination h
+  have h := (roots_equations (β := -(2 * (m - K) / σ ^ 2))
+    (show 0 ≤ 2 * δ / σ ^ 2 by positivity)).1
+  rw [← decayRate] at h
+  field_simp at h
+  linear_combination h / 2
 
 /-- The equation has only one positive root. -/
 theorem eq_decayRate (m K : ℝ) {σ δ γ : ℝ} (hσ : σ ≠ 0) (hδ : 0 < δ) (hγ : 0 < γ)
@@ -336,23 +343,105 @@ theorem dividend_ae_eq_full (hB : IsFilteredPreBrownian B ℱ μ)
   linarith
 
 /-- **Dividends that may never be cut.** The owners promise that the dividend rate never falls. It
-is at least `c` and at most `K`. Let `2 m K ≤ δ σ²`, and let the surplus be `x > 0` at the start.
-Among all predictable rates with values in `[c, K]` that almost surely never decrease, the greatest
-mean of the discounted dividends up to the closure is `(K / δ) (1 - exp (-γ x))`, where `γ > 0`
-solves `σ² γ² / 2 = (m - K) γ + δ`. Paying `K` from the start attains it. The value does not depend
-on `c`. -/
+is between `0` and `K > 0`, and at least `c`. Let `2 m K ≤ δ σ²`, and let the surplus be `x > 0` at
+the start. Paying `K` from the start is worth `(K / δ) (1 - exp (-γ x))`, where `γ > 0` solves
+`σ² γ² / 2 = (m - K) γ + δ`. This is the greatest mean of the discounted dividends up to the closure
+among all such predictable rates that almost surely never decrease. It does not depend on `c`. -/
 theorem isGreatest_dividends_of_monotone (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : σ ≠ 0) (hδ : 0 < δ) (hK : 0 < K) (hx : 0 < x)
     (h : 2 * m * K ≤ δ * σ ^ 2) {c γ : ℝ} (hc : c ≤ K) (hγ : 0 < γ)
     (hγ' : σ ^ 2 / 2 * γ ^ 2 = (m - K) * γ + δ) :
-    IsGreatest {r | ∃ a X, (dividendProblem m σ K).IsPerpetualControl (.singleton hB) 0
+    ((dividendProblem m σ K).discount δ).expectedReward μ 0 (fun _ _ ↦ ⟨K, hK.le, le_rfl⟩)
+        (rateSurplus m σ K x B) = ((K / δ * (1 - Real.exp (-(γ * x))) : ℝ) : EReal) ∧
+      IsGreatest {r | ∃ a X, (dividendProblem m σ K).IsPerpetualControl (.singleton hB) 0
         (fun _ ↦ x) a X ∧ (∀ t ω, c ≤ a t ω) ∧ (∀ᵐ ω ∂μ, Monotone fun t ↦ a t ω) ∧
         r = ((dividendProblem m σ K).discount δ).expectedReward μ 0 a X}
       ((K / δ * (1 - Real.exp (-(γ * x))) : ℝ) : EReal) := by
   rw [eq_decayRate m K hσ hδ hγ hγ']
-  exact ⟨⟨fun _ _ ↦ ⟨K, hK.le, le_rfl⟩, _, isPerpetualControl_const hB hBc _ hx.le, fun _ _ ↦ hc,
-      ae_of_all _ fun _ ↦ monotone_const,
-      (expectedReward_const hB hBc hσ hδ ⟨K, hK.le, le_rfl⟩ hx).symm⟩,
+  have hJ := expectedReward_const (m := m) hB hBc hσ hδ ⟨K, hK.le, le_rfl⟩ hx
+  exact ⟨hJ, ⟨_, _, isPerpetualControl_const hB hBc _ hx.le, fun _ _ ↦ hc,
+      ae_of_all _ fun _ ↦ monotone_const, hJ.symm⟩,
     fun _ ⟨a, X, ha, _, _, hr⟩ ↦ (isGreatest_dividends hB hBc hσ hδ hK hx h).2 ⟨a, X, ha, hr⟩⟩
+
+/-- **The dividends are financed by the firm.** Let the filtration be complete. Under every
+admissible dividend rate, from the surplus `x`, the dividends paid up to each time `t ≤ T` and
+before the closure are at most `x` plus the gains from holding the earnings `m t + σ B_t` of the
+firm until it is closed. -/
+theorem financesConsumption_dividends [ℱ.IsComplete μ] (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) {a : ℝ≥0 → Ω → Icc (0 : ℝ) K} {X : Unit → ℝ≥0 → Ω → ℝ}
+    (ha : (dividendProblem m σ K).IsPerpetualControl (.singleton hB) 0 (fun _ ↦ x) a X) (T : ℝ≥0) :
+    FinancesConsumption ℱ μ (fun (_ : Unit) t ω ↦ m * t + σ * B t ω) T x fun t ω ↦
+      ∫ s in Ioc 0 t, (dividendProblem m σ K).runningReward 0 a X (s, ω) ∂timeMeasure := by
+  have hT := ha T
+  set P := (dividendProblem m σ K).withHorizon T
+  have hτ : IsStop ℱ (P.exit X) := hT.isStop_exit
+  obtain ⟨b, hb, hbσ, hX⟩ := hT.equation
+  have h1 : PathwiseSquareIntegrable ℱ T fun (_ : ℝ≥0) (_ : Ω) ↦ (1 : ℝ) :=
+    .ofContinuous (fun _ ↦ stronglyMeasurable_const) fun _ ↦ continuous_const
+  have hσ := h1.const_mul σ
+  refine ⟨_, _, (isVectorIntegral_single
+    (fun _ ↦ isIntegrator_drift_brownian hB hBc m σ) ()).stoppedProcess hτ.isStoppingTime, ?_⟩
+  -- up to the closure the loading `b` is `σ`, so its integral is `σ (B - B₀)`
+  have hcut : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
+      stopFactor (P.exit X) (s, ω) * (σ * 1) = stopFactor (P.exit X) (s, ω) * b () () s ω := by
+    filter_upwards [hbσ] with ω h
+    rw [ae_restrict_iff' measurableSet_Ioc] at h
+    refine (ae_restrict_iff' measurableSet_Ioc).2 (h.mono fun s h hs ↦ ?_)
+    rw [stopFactor_apply]
+    split_ifs with hse
+    · rw [h ⟨hs.1, hse⟩ () (), mul_one]
+      rfl
+    · simp
+  filter_upwards [hX, hT.mem_states, hT.integrableOn_running,
+    localItoMod_stop hB hBc (hb () ()) (hσ.stopFactor_mul hτ) hτ hcut,
+    localItoMod_stop hB hBc hσ (hσ.stopFactor_mul hτ) hτ (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦
+      rfl), localItoMod_const_mul hB hBc σ h1 hσ, localItoMod_one hB hBc h1]
+    with ω hX hmem hint hI hJ hc h1 t ht
+  set u := min t (P.exit X ω) with hu
+  have hut : u ≤ T := (min_le_left _ _).trans ht
+  have hIto {s : ℝ≥0} (hs : s ≤ T) (hse : s ≤ P.exit X ω) :
+      localItoMod hB (hb () ()) s ω = σ * (B s ω - B 0 ω) := by
+    have h2 := (hI s hs).symm.trans (hJ s hs)
+    rwa [min_eq_left hse, hc s hs, h1 s hs] at h2
+  -- the surplus is not negative up to the closure
+  have h0 : 0 ≤ X () u ω := by
+    rcases (min_le_right t (P.exit X ω)).lt_or_eq with h | h
+    · exact (ControlProblem.mem_domain_of_lt_exit h : 0 < X () u ω).le
+    · rw [hu, h]
+      exact hmem
+  have hai : IntegrableOn (fun s ↦ (a s ω : ℝ)) (Ioc 0 u) timeMeasure :=
+    hint.mono_set (Ioc_subset_Ioc_right (min_le_right _ _))
+  have hXu := hX u zero_le (min_le_right _ _) ()
+  rw [Fintype.sum_unique, PUnit.default_eq_unit, hIto hut (min_le_right _ _),
+    hIto zero_le zero_le] at hXu
+  have hdr : ∫ s in Ioc 0 u, P.drift () s (fun k ↦ X k s ω) (a s ω) ∂timeMeasure
+      = m * u - ∫ s in Ioc 0 u, (a s ω : ℝ) ∂timeMeasure := by
+    change ∫ s in Ioc 0 u, (m - a s ω) ∂timeMeasure = _
+    rw [integral_sub (integrableOn_const (by rw [timeMeasure_Ioc]; exact ENNReal.ofReal_ne_top))
+      hai, setIntegral_const, measureReal_def, timeMeasure_Ioc]
+    simp [mul_comm]
+  -- nothing is paid after the closure
+  have hle : ∫ s in Ioc 0 t, (dividendProblem m σ K).runningReward 0 a X (s, ω) ∂timeMeasure
+      ≤ ∫ s in Ioc 0 u, (a s ω : ℝ) ∂timeMeasure := by
+    have e : Ioc 0 t ∩ Ioc 0 u = Ioc 0 u :=
+      inter_eq_right.2 (Ioc_subset_Ioc_right (min_le_left _ _))
+    rw [← e, ← setIntegral_indicator measurableSet_Ioc]
+    refine integral_mono_of_nonneg
+      (ae_of_all _ fun s ↦ indicator_nonneg (fun p _ ↦ (a p.1 p.2).2.1) _)
+      (((integrable_indicator_iff measurableSet_Ioc).2 hai).integrableOn)
+      ((ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun s hs ↦ ?_))
+    by_cases hp : (s, ω) ∈ (dividendProblem m σ K).activeSet 0 X
+    · have hsu : s ∈ Ioc 0 u := by
+        refine ⟨hs.1, le_min hs.2 (WithTop.coe_le_coe.1 ?_)⟩
+        rw [ControlProblem.exit, coe_exitCap]
+        exact le_min (WithTop.coe_le_coe.2 (hs.2.trans ht)) hp.2.le
+      simp only [ControlProblem.runningReward, indicator_of_mem hp, indicator_of_mem hsu]
+      exact le_rfl
+    · simp only [ControlProblem.runningReward, indicator_of_notMem hp]
+      exact indicator_nonneg (fun s _ ↦ (a s ω).2.1) _
+  rw [stoppedProcess_coe]
+  simp only [NNReal.coe_zero, mul_zero, zero_add]
+  rw [← hu]
+  linarith
 
 end MathFinLib.CappedDividends

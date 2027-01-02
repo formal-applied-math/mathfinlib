@@ -212,6 +212,7 @@ import MathFinLib.Markets.Microstructure.GlostenMilgromSequential
 import MathFinLib.Markets.Microstructure.Kyle
 import MathFinLib.Markets.Microstructure.KyleUniqueness
 import MathFinLib.Markets.Microstructure.KyleSequential
+import MathFinLib.Markets.Microstructure.KyleContinuousLimit
 import MathFinLib.Markets.Microstructure.KylePropagator
 import MathFinLib.Models.Bachelier.Bachelier
 import MathFinLib.Models.Binomial.American
@@ -6221,6 +6222,18 @@ attribute [blueprint "thm:kyle-sequential"
   $\alpha_{n-1}(V - p_{n-1})^2 + \delta_{n-1}$ (Kyle 1985; the number of the theorem was not checked
   against the paper). The pricing rule is the linear one at almost every order flow. -/)]
   MathFinLib.KyleSequential.kyleSequentialEquilibrium
+
+attribute [blueprint "thm:kyle-continuous-limit"
+  (title := "Kyle's sequential auctions tend to the continuous equilibrium")
+  (statement := /-- Let Kyle's models share the variance $\sigma_v^2$ of the value and the noise
+  volatility $\sigma_u$, let their auctions have lengths $\Delta t_n > 0$ with sum $1$, and let the
+  longest length tend to $0$. In any equilibria whose prices are affine in the current order flow,
+  at auctions that start at times tending to $t < 1$, the price impact tends to $\sigma_v/\sigma_u$,
+  the trading intensity $\beta$ tends to $\sigma_u/(\sigma_v(1 - t))$, and the variance of the value
+  given the past order flow tends to $(1 - t)\sigma_v^2$ (Kyle 1985, Theorem 4, without the limit of
+  the constant term of the value function and without uniformity up to $t = 1$). Auctions of length
+  $1/N$ are a special case. The continuous-time model is not constructed. -/)]
+  MathFinLib.KyleSequential.tendsto_continuousEquilibrium
 
 attribute [blueprint "def:glosten-milgrom-posterior"
   (title := "Belief after a buy order")

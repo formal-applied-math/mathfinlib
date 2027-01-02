@@ -512,14 +512,6 @@ area = "choice/trading"
 family = "mechanisms"
 
 [[node]]
-label = "thm:kyle-continuous-limit"
-title = "Kyle's sequential auctions tend to the continuous equilibrium"
-statement = "In Kyle's model with N auctions of length 1/N, prior variance Σ₀ of the value and noise volatility σ_u, the equilibrium price-impact coefficients λ_n at n/N → t < 1 tend to √Σ₀/σ_u and the remaining variances Σ_n tend to (1 − t)Σ₀ as N → ∞."
-uses = ["thm:kyle-sequential"]
-area = "choice/trading"
-family = "mechanisms"
-
-[[node]]
 label = "def:controlled-intensity"
 title = "Counting processes with a predictable controlled intensity"
 statement = "Counting processes N whose intensity λ(t, u_t) is a nonnegative bounded predictable function of a control that depends on the past of N, built by thinning a Poisson random measure, so that N_t − ∫₀ᵗ λ(s, u_s) ds is a martingale and the laws of the controlled processes are determined by the intensities."

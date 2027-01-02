@@ -228,7 +228,7 @@ private lemma cubic_q (h : c.IsSolution σ_v σ_u Δt) (hu : 0 < σ_u) (n : Fin 
   linear_combination c.α n.succ ^ 2 * h.cubic hu n
 
 /-- The backward step of `ρ = α² Σ`. -/
-private lemma rho_castSucc (h : c.IsSolution σ_v σ_u Δt) (hv : 0 < σ_v) (hu : 0 < σ_u)
+lemma rho_castSucc (h : c.IsSolution σ_v σ_u Δt) (hv : 0 < σ_v) (hu : 0 < σ_u)
     (hΔ : ∀ n, 0 < Δt n) (n : Fin N) :
     c.α n.castSucc ^ 2 * c.errVar n.castSucc
       = σ_u ^ 2 * Δt n / (4 * (1 - 2 * (c.α n.succ * c.lam n))) := by

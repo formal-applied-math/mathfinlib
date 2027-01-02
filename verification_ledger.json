@@ -27366,6 +27366,34 @@
       "verified_at_commit": "3dad2112e1a0667c1324bd54e3bf114898a477fc",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-kyle-continuous-limit": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 3
+      },
+      "benchmark_file": "market_microstructure.json",
+      "build_hash": "99ff754ef5c63edf0445a9e04102dc6a797d866b1b7c47cf4ababb48cdbaa4d3",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "fc3efabf0fdd69a28000c784cfe0653cc765d51421708944d559a26dc1aa89d3",
+      "date": "2027-01-02",
+      "dependencies": "ebe16eb6b73f8d323eec308e0980308faa42d3e5782904b64067b9f37d0cbbd1",
+      "elapsed_s": 2.0679919100075494,
+      "id": "mf-kyle-continuous-limit",
+      "input_hash": "60b4531477be3f4459d5477510e3936e7a77607bb21ada9e767c85b6dff4ae2a",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "c669b3d44b8742f8dcf17fb0937a9d4bf93aa897c0cba780c958fc8f14e45a6a",
+      "schema": 2,
+      "snippet": "b7f0fb59ca1166acef591da3163c0babc2a55eccd85d55eb5b44f5af9f763de4",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "0feebd3e6cebd87b857e2c6786520748c53d947e",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-kyle-equilibrium": {
       "audit": {
         "anonymous": 0,
@@ -27461,21 +27489,21 @@
         "declarations_checked": 2
       },
       "benchmark_file": "market_microstructure.json",
-      "build_hash": "ad5af362c61f7ed0049695d5464d7e0e31eb49a00256b4c02940d61305c04005",
+      "build_hash": "eb0ba34b1c775128048ea439fa67ae28140972b624037fc3aa39b0416db7fc6d",
       "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
-      "compiled_hash": "9c0816fc810d2cfe9cbeff5de3ce4dca03ec63e3c04ae4625c37eb3ba155088f",
+      "compiled_hash": "a384d158d64108720c0bede95d78d86910f15d7b7f0c36c3a76de0d834346525",
       "date": "2027-01-02",
-      "dependencies": "be6bafdd600976155295d4a1051e638879400986a58d5e5980eca19c6ae53fff",
-      "elapsed_s": 2.8702268629999708,
+      "dependencies": "7c28476da1e1f8c1a855fa3efec2739d6a1d3cade61f8fcad9b25fe570972982",
+      "elapsed_s": 2.0681041780044325,
       "id": "mf-kyle-sequential",
-      "input_hash": "0ba4141ef0ee561d671eb6f43f5b57ed476133d7729ab99d4afece242bcb19cc",
+      "input_hash": "e308c367008a56caa2aec7f268810964a1ea32b0b5e41998fd23af7d2158e0fa",
       "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
-      "receipt_hash": "e4ee83fb7673e9bef1efdf57764fb05574ec0ca2acc5fcef31b33da633cdcca2",
+      "receipt_hash": "b0ff3688419574d6972454a7ad7ec0538490135ba1687a7ecf2d9b71ccdff988",
       "schema": 2,
       "snippet": "d42fa8360b79af7247822fcbc9b39fdd7eb541782f02fd9dcc47674a46f25f8e",
       "status": "passed",
       "toolchain": "4.36.0",
-      "verified_at_commit": "3dad2112e1a0667c1324bd54e3bf114898a477fc",
+      "verified_at_commit": "0feebd3e6cebd87b857e2c6786520748c53d947e",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
     "mf-lagged-swap-notice-cost": {

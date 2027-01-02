@@ -375,13 +375,6 @@ area = "choice/dynamic"
 family = "diffusions"
 
 [[node]]
-label = "thm:discrete-utility-maximisation"
-title = "Utility maximisation in discrete time on any probability space"
-statement = "Let a market with finitely many assets and dates on any probability space have no arbitrage, and let U on the line be concave, nondecreasing, non-constant and bounded above. From every initial capital some predictable strategy attains the supremum of the expected utility of terminal wealth."
-uses = ["thm:one-period-utility-maximisation", "thm:dmw-multi-asset"]
-area = "choice/dynamic"
-
-[[node]]
 label = "thm:constrained-auxiliary-market"
 title = "Portfolio constraints through auxiliary markets (Cvitanić-Karatzas)"
 statement = "In a Brownian market with as many stocks as Brownian motions, bounded predictable coefficients and uniformly elliptic volatility σ, let the fractions of wealth in the stocks be constrained to a closed convex set K containing 0, let δ(v) = sup_{π∈K} (−π·v), and for a predictable v with δ(v) + |v|² integrable let the auxiliary market have the rate r + δ(v) and the drifts b + v + δ(v). The wealth of constrained fractions is at most the wealth of the same fractions in the auxiliary market; so if the fractions that maximise an expected utility of terminal wealth there lie in K with δ(v) + π·v = 0, they are optimal for the constrained problem. For the logarithm, v minimising 2δ(v) + |σ⁻¹(b − r + v)|² pointwise gives them, π = (σσᵀ)⁻¹(b − r + v)."

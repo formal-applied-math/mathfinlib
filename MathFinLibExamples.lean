@@ -117,6 +117,7 @@ public import MathFinLibExamples.Applications.JointDefaultGaussian
 public import MathFinLibExamples.Applications.JointDefaultStudentT
 public import MathFinLibExamples.Applications.JumpGains
 public import MathFinLibExamples.Applications.JumpRiskHedge
+public import MathFinLibExamples.Applications.LeastExpectedShortfall
 public import MathFinLibExamples.Applications.LeastFavourablePrice
 public import MathFinLibExamples.Applications.NoiseSpectrum
 public import MathFinLibExamples.Applications.ObizhaevaWangExecution
@@ -418,6 +419,9 @@ Each application states what the library supplies and what it does not.
   each on the event that its level is the open.
 * `Applications.InformationLeak`: two models with almost the same prices, one of which announces
   the next move, stay apart in adapted Wasserstein distance.
+* `Applications.LeastExpectedShortfall`: in any arbitrage-free discrete-time market some strategy has
+  the least expected shortfall below a target wealth, and the least value is positive exactly when
+  the capital is below the target.
 * `Applications.LeastFavourablePrice`: with a positive bid at date 0 and nonnegative
   holdings, a logarithmic investor's value with transaction costs is the least frictionless value
   over the prices between bid and ask.

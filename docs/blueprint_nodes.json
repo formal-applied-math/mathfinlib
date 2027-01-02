@@ -14078,7 +14078,7 @@
   "In an arbitrage-free market with finitely many assets and dates on any\n  probability space, a number $x$ and the gains of predictable positions, bounded or not, dominate a\n  measurable claim almost surely if and only if every equivalent martingale measure that integrates\n  the claim gives it a price of at most $x$. Hence the infimum of the constant superhedging capitals\n  of a nonnegative measurable claim is the supremum of its prices in $[0,\\infty]$\n  (`iInf_superhedgingCapital_eq_iSup_lintegral`), and a finite supremum is the least such capital\n  (`isLeast_superhedgingCapital_iSup_lintegral`).",
   "name": "MathFinLib.predictablySuperhedges_const_iff_forall_integral_le",
   "module": "MathFinLib.Pricing.FTAP.GeneralSuperhedging",
-  "line": 521,
+  "line": 522,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:discrete-superhedging-duality",
@@ -15337,7 +15337,7 @@
   "name":
   "MathFinLib.OnePeriodVector.exists_isOptimalPortfolio_iff_noArbitrage",
   "module": "MathFinLib.Pricing.FTAP.OnePeriodUtility",
-  "line": 789,
+  "line": 823,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:one-period-utility-maximisation",
@@ -16524,4 +16524,22 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:vasicek-kalman-filter",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/VasicekKalman.lean"}]
+  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/VasicekKalman.lean"},
+ {"uses":
+  ["thm:one-period-utility-maximisation",
+   "def:no-arbitrage",
+   "thm:discrete-superhedging-duality",
+   "thm:dmw-multi-asset",
+   "def:emm",
+   "def:martingale"],
+  "title": "Utility maximisation in discrete time on any probability space",
+  "text":
+  "Let a market with finitely many assets and dates on any probability space have no\n  arbitrage, and let $u$ be a concave utility on the real line, bounded above. It need not be\n  monotone or strictly concave. From every initial capital some predictable strategy has the largest\n  expected utility of terminal wealth. The prices need not be integrable and the positions need not\n  be bounded. Strategies whose expected utility is $-\\infty$ are included in the comparison\n  (`isOptimalStrategy_iff_lintegral`).",
+  "name": "MathFinLib.exists_isOptimalStrategy",
+  "module": "MathFinLib.Choice.Utility.DiscreteUtilityMaximisation",
+  "line": 237,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:discrete-utility-maximisation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/DiscreteUtilityMaximisation.lean"}]

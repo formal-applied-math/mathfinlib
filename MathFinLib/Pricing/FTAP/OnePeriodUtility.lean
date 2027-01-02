@@ -197,6 +197,43 @@ lemma inner_ae_eq_of_sub_mem_gainsKernel (h : θ' - θ ∈ gainsKernel P Y) :
   filter_upwards [(mem_gainsKernel P Y).1 h] with ω hω
   simpa only [inner_sub_left, Pi.zero_apply, sub_eq_zero] using hω
 
+/-- **Largest expectation as least expected loss.** On a finite measure space let the functions
+`f j`, `j ∈ A`, be bounded above by `B`, and one of them integrable. Then `f i` is integrable with
+the largest integral among the integrable ones if and only if its loss `∫ (B - f i) ∈ [0, ∞]` is the
+least of all. An infinite loss is an expectation of `-∞`. -/
+lemma _root_.MeasureTheory.integrable_and_isMaxOn_integral_iff_lintegral [IsFiniteMeasure P]
+    {ι : Type*} {A : Set ι} {f : ι → Ω → ℝ} {B : ℝ} (hB : ∀ j ω, f j ω ≤ B)
+    (hm : ∀ j ∈ A, AEStronglyMeasurable (f j) P) (hA : ∃ j ∈ A, Integrable (f j) P) {i : ι}
+    (hi : i ∈ A) :
+    (Integrable (f i) P ∧ IsMaxOn (fun j ↦ ∫ ω, f j ω ∂P) {j | j ∈ A ∧ Integrable (f j) P} i) ↔
+      ∀ j ∈ A, ∫⁻ ω, ENNReal.ofReal (B - f i ω) ∂P ≤ ∫⁻ ω, ENNReal.ofReal (B - f j ω) ∂P := by
+  have hnn (j : ι) (ω : Ω) : 0 ≤ B - f j ω := sub_nonneg.2 (hB j ω)
+  have hint {j : ι} (hj : j ∈ A) :
+      ∫⁻ ω, ENNReal.ofReal (B - f j ω) ∂P ≠ ⊤ ↔ Integrable (f j) P := by
+    refine (lintegral_ofReal_ne_top_iff_integrable (aestronglyMeasurable_const.sub (hm j hj))
+      (ae_of_all _ (hnn j))).trans
+      ⟨fun h ↦ ((integrable_const B).sub h).congr (ae_of_all _ fun ω ↦ by simp),
+      fun h ↦ (integrable_const B).sub h⟩
+  have hval {j : ι} (h : Integrable (f j) P) : ∫⁻ ω, ENNReal.ofReal (B - f j ω) ∂P =
+      ENNReal.ofReal (∫ _, B ∂P - ∫ ω, f j ω ∂P) := by
+    rw [← integral_sub (integrable_const B) h]
+    exact (ofReal_integral_eq_lintegral_ofReal ((integrable_const B).sub h)
+      (ae_of_all _ (hnn j))).symm
+  refine ⟨fun h j hj ↦ ?_, fun h ↦ ?_⟩
+  · by_cases h' : Integrable (f j) P
+    · rw [hval h.1, hval h']
+      exact ENNReal.ofReal_le_ofReal (sub_le_sub_left (h.2 ⟨hj, h'⟩) _)
+    · rw [not_ne_iff.1 (mt (hint hj).1 h')]
+      exact le_top
+  · obtain ⟨k, hk, hkf⟩ := hA
+    have hfi := (hint hi).1 (ne_top_of_le_ne_top ((hint hk).2 hkf) (h k hk))
+    refine ⟨hfi, fun j ⟨hj, h'⟩ ↦ ?_⟩
+    have h2 := h j hj
+    rw [hval hfi, hval h', ENNReal.ofReal_le_ofReal_iff (by
+      rw [← integral_sub (integrable_const B) h']
+      exact integral_nonneg (hnn j))] at h2
+    exact (sub_le_sub_iff_left _).1 h2
+
 /-- **Optimality over all portfolios.** For a utility bounded above by `B` on a finite measure
 space, `θ` is optimal if and only if it has the least expected loss `𝔼[B - u(w + ⟪θ, Y⟫)] ∈ [0, ∞]`
 of all portfolios. An infinite loss is an expected utility of `-∞`. -/
@@ -205,33 +242,11 @@ lemma isOptimalPortfolio_iff_lintegral [IsFiniteMeasure P] {B : ℝ} (hB : ∀ x
     IsOptimalPortfolio P Y u w θ ↔
       ∀ θ' : F, ∫⁻ ω, ENNReal.ofReal (B - u (w + inner ℝ θ (Y ω))) ∂P ≤
         ∫⁻ ω, ENNReal.ofReal (B - u (w + inner ℝ θ' (Y ω))) ∂P := by
-  have hnn (θ : F) (ω : Ω) : 0 ≤ B - u (w + inner ℝ θ (Y ω)) := sub_nonneg.2 (hB _)
-  have hint (θ : F) : ∫⁻ ω, ENNReal.ofReal (B - u (w + inner ℝ θ (Y ω))) ∂P ≠ ⊤ ↔
-      Integrable (fun ω ↦ u (w + inner ℝ θ (Y ω))) P := by
-    refine (lintegral_ofReal_ne_top_iff_integrable (aestronglyMeasurable_const.sub (hm θ))
-      (ae_of_all _ (hnn θ))).trans
-      ⟨fun h ↦ ((integrable_const B).sub h).congr (ae_of_all _ fun ω ↦ by simp),
-      fun h ↦ (integrable_const B).sub h⟩
-  have hval (θ : F) (h : Integrable (fun ω ↦ u (w + inner ℝ θ (Y ω))) P) :
-      ∫⁻ ω, ENNReal.ofReal (B - u (w + inner ℝ θ (Y ω))) ∂P =
-        ENNReal.ofReal (∫ _, B ∂P - ∫ ω, u (w + inner ℝ θ (Y ω)) ∂P) := by
-    rw [← integral_sub (integrable_const B) h]
-    exact (ofReal_integral_eq_lintegral_ofReal ((integrable_const B).sub h)
-      (ae_of_all _ (hnn θ))).symm
-  refine ⟨fun h θ' ↦ ?_, fun h ↦ ?_⟩
-  · by_cases h' : Integrable (fun ω ↦ u (w + inner ℝ θ' (Y ω))) P
-    · rw [hval θ h.integrable, hval θ' h']
-      exact ENNReal.ofReal_le_ofReal (sub_le_sub_left (h.isMaxOn h') _)
-    · rw [not_ne_iff.1 (mt (hint θ').1 h')]
-      exact le_top
-  · have hθ : Integrable (fun ω ↦ u (w + inner ℝ θ (Y ω))) P :=
-      (hint θ).1 (ne_top_of_le_ne_top ((hint 0).2 (by simp)) (h 0))
-    refine ⟨hθ, fun θ' h' ↦ ?_⟩
-    have h2 := h θ'
-    rw [hval θ hθ, hval θ' h', ENNReal.ofReal_le_ofReal_iff (by
-      rw [← integral_sub (integrable_const B) h']
-      exact integral_nonneg (hnn θ'))] at h2
-    exact (sub_le_sub_iff_left _).1 h2
+  have h := integrable_and_isMaxOn_integral_iff_lintegral (P := P) (A := univ)
+    (f := fun (θ : F) ω ↦ u (w + inner ℝ θ (Y ω))) (fun _ _ ↦ hB _) (fun θ _ ↦ hm θ)
+    ⟨0, mem_univ _, by simp⟩ (mem_univ θ)
+  simp only [mem_univ, true_and, forall_const] at h
+  exact ⟨fun hθ ↦ h.1 ⟨hθ.integrable, hθ.isMaxOn⟩, fun hθ ↦ ⟨(h.2 hθ).1, (h.2 hθ).2⟩⟩
 
 /-! ### Existence
 
@@ -267,6 +282,25 @@ lemma _root_.ConcaveOn.exists_le_add_mul_sub {u : ℝ → ℝ} (hu : ConcaveOn �
     rw [le_div_iff₀ (sub_pos.2 hx)] at h
     linarith [hB a]
   · exact (hB x).trans (le_add_of_nonneg_right (mul_nonneg hs.le (sub_nonneg.2 hx)))
+
+/-- A concave function on the line that is bounded above by `B` and not constant lies below a line
+that is not horizontal. -/
+lemma _root_.ConcaveOn.exists_le_add_mul_sub_of_ne {u : ℝ → ℝ} (hu : ConcaveOn ℝ univ u) {B : ℝ}
+    (hB : ∀ y, u y ≤ B) (hne : ∃ y z, u y ≠ u z) :
+    ∃ s ≠ 0, ∃ a, ∀ y, u y ≤ B + s * (y - a) := by
+  by_cases hanti : Antitone u
+  · have hanti' : ¬ Antitone fun y ↦ u (-y) := fun h ↦ by
+      obtain ⟨y, z, hyz⟩ := hne
+      have hmono : Monotone u := fun a b hab ↦ by simpa using h (neg_le_neg hab)
+      rcases le_total y z with h' | h'
+      · exact hyz ((hmono h').antisymm (hanti h'))
+      · exact hyz ((hanti h').antisymm (hmono h'))
+    obtain ⟨s, hs, a, h⟩ := (hu.comp_linearMap (-LinearMap.id : ℝ →ₗ[ℝ] ℝ)).exists_le_add_mul_sub
+      hanti' (B := B) fun y ↦ hB _
+    refine ⟨-s, neg_ne_zero.2 hs.ne', -a, fun y ↦ (by simpa using h (-y) : u y ≤ _).trans_eq ?_⟩
+    ring
+  · obtain ⟨s, hs, h⟩ := hu.exists_le_add_mul_sub hanti hB
+    exact ⟨s, hs.ne', h⟩
 
 variable [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
 

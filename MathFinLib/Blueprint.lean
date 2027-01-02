@@ -10,6 +10,7 @@ import MathFinLib.Choice.Portfolio.UniversalPortfolio
 import MathFinLib.Choice.Portfolio.RelativeArbitrage
 import MathFinLib.Choice.Portfolio.MarketSharpeFrontier
 import MathFinLib.Choice.Utility.EfficientHedging
+import MathFinLib.Choice.Utility.DiscreteUtilityMaximisation
 import MathFinLib.Models.Credit.FirstToDefaultCDS
 import MathFinLib.Pricing.ContinuousExerciseHedge
 import MathFinLib.Insurance.Deductible
@@ -6321,6 +6322,18 @@ attribute [blueprint "thm:discrete-optional-decomposition"
   almost surely, its initial value plus the gains of predictable positions less one adapted
   increasing process that starts at zero. -/)]
   MathFinLib.forall_isEMM_supermartingale_iff_exists_optionalDecomposition
+
+attribute [blueprint "thm:discrete-utility-maximisation"
+  (title := "Utility maximisation in discrete time on any probability space")
+  (uses := ["thm:one-period-utility-maximisation", "thm:dmw-multi-asset",
+    "thm:discrete-superhedging-duality"])
+  (statement := /-- Let a market with finitely many assets and dates on any probability space have no
+  arbitrage, and let $u$ be a concave utility on the real line, bounded above. It need not be
+  monotone or strictly concave. From every initial capital some predictable strategy has the largest
+  expected utility of terminal wealth. The prices need not be integrable and the positions need not
+  be bounded. Strategies whose expected utility is $-\infty$ are included in the comparison
+  (`isOptimalStrategy_iff_lintegral`). -/)]
+  MathFinLib.exists_isOptimalStrategy
 
 attribute [blueprint "thm:dynamic-superhedging"
   (title := "Dynamic superhedging on a finite state space")

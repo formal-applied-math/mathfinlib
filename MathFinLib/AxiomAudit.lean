@@ -9828,6 +9828,26 @@ axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isLeast_superhedgingCapital_iSup_lintegral
 
+/-- info: 'MathFinLib.exists_isOptimalStrategy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isOptimalStrategy
+
+/-- info: 'MathFinLib.isOptimalStrategy_iff_lintegral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isOptimalStrategy_iff_lintegral
+
+/-- info: 'MathFinLib.isOptimalStrategy_one_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isOptimalStrategy_one_iff
+
+/-- info: 'MeasureTheory.exists_convexHull_tendsto_ae_of_integral_abs_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MeasureTheory.exists_convexHull_tendsto_ae_of_integral_abs_le
+
 /-- info: 'MathFinLib.exists_optionalDecomposition_ae' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

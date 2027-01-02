@@ -381,6 +381,9 @@ PROSE_STATEMENT_ALLOWLIST: dict[str, str] = {
     "mf-sabr-black-scholes-case":
         "the third clause gives every such `F` as the exponential of the named integral, "
         "pointwise (`F t ω = …`), which the pattern `F =` does not see",
+    "gir-novikov-density-process":
+        "the statement equates `Z t` with the explicit exponential almost surely at each `t ≤ T`, "
+        "which the pattern `Z =` does not see",
 }
 
 
@@ -573,11 +576,17 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
         "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
     ("mf-asian-avgstrike-bs-conditioning-bound", "Fin.castSucc"):
         "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
+    ("mf-asian-avgstrike-conditional-variance", "Fin.castSucc"):
+        "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
+    ("mf-random-physical-drift", "hW.stronglyAdapted"):
+        "BrownianMotion's field of the class `IsFilteredPreBrownian`, by dot notation",
     ("pp-thm-3.3.10", ".sub"): "Mathlib's `Measurable.sub`, by dot notation on a term",
     ("sc-ito-formula-local-c12", "Continuous.continuousOn"): "Mathlib's `Continuous.continuousOn`",
     ("sc-ito-formula-scalar-c12", "Continuous.continuousOn"): "Mathlib's `Continuous.continuousOn`",
     ("mart-thm-2.6.7", "MeasureTheory.Martingale.integrable"): "Mathlib's `Martingale.integrable`, cited by full name",
     ("mf-continuous-snell-envelope-lp", "MeasureTheory.MemLp.integrable"):
+        "Mathlib's `MemLp.integrable`, cited by full name",
+    ("mf-credibility-premium-projection", "MeasureTheory.MemLp.integrable"):
         "Mathlib's `MemLp.integrable`, cited by full name",
     ("dist-exp-memoryless", "congr"): "the `congr 1` tactic, not `IsFilteredPreBrownian.congr`",
     ("mf-bs-funded-call-strip", "Finset.range"): "Mathlib's `Finset.range`, in a `let` of the statement",
@@ -593,6 +602,16 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("sc-feynman-kac-variable-coefficient", "isOpen_Iio.prod"): "Mathlib's `IsOpen.prod`",
     ("sc-feynman-kac-construction", ".continuous_fderiv"):
         "Mathlib's `ContDiff.continuous_fderiv`, by dot notation on a term",
+    ("sc-gaussian-initial-enlargement-information-drift", ".measurable"):
+        "Mathlib's `StronglyMeasurable.measurable`, by dot notation on a term",
+    ("sc-gaussian-initial-enlargement-information-drift", ".mono"):
+        "Mathlib's `StronglyMeasurable.mono`, by dot notation on a term",
+    ("sc-gaussian-initial-enlargement-information-drift", "Filtration.const"):
+        "Mathlib's `Filtration.const`, in the filtration of the statement",
+    ("sc-gaussian-initial-enlargement-information-drift", "hB.stronglyAdapted"):
+        "BrownianMotion's `IsFilteredPreBrownian.stronglyAdapted`",
+    ("sc-gaussian-initial-enlargement-information-drift", "hB.isGaussianProcess.isProbabilityMeasure"):
+        "Mathlib's `IsGaussianProcess.isProbabilityMeasure`",
     ("sc-ito-levy-formula", "hf.differentiable"): "Mathlib's `ContDiff.differentiable`",
     ("mf-merton-equity-dynamics", "hW.isFilteredPreBrownian"):
         "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, not the one of `JumpDiffusionProcess`",

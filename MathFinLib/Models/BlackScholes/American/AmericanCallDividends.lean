@@ -1,10 +1,11 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
+public import MathFinLib.Models.BlackScholes.Completeness
 public import MathFinLib.Models.BlackScholes.DiscreteDividends
 public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Models.ModelFree.CalendarArbitrage
@@ -30,9 +31,10 @@ the deflated-asset martingale, whose values are non-decreasing in maturity at a 
 dividend above the threshold can make stopping at the ex-date the better of the two.
 
 **Black's approximation** is the maximum of the two European values, and it is a proved lower
-bound: both candidates are stopping rules of the exercise right, so the maximum is at most the
-market's American price whenever the expected exercise values are bounded above
-(`blackApproximation_le_americanPrice`). Under the threshold the
+bound: both candidates are stopping rules of the exercise right, and for a driver with
+continuous paths every expected exercise value is at most the spot (`expectedExercise_le_spot`),
+so the maximum is at most the market's American price (`blackApproximation_le_americanPrice`),
+which is itself at most the spot. Under the threshold the
 maximum collapses to the shifted-strike European value
 (`blackApproximation_eq_expiry_of_dividend_le_threshold`).
 
@@ -58,9 +60,12 @@ exercise value on each side of the ex-date; for `r < 0` it is false.
   European call values, at the unshifted and the shifted strike.
 * `MathFinLib.Contracts.BlackScholes.expectedExercise_exDate_le_expectedExercise_expiry`: the
   ex-date threshold.
+* `MathFinLib.Contracts.BlackScholes.expectedExercise_le_spot`,
+  `americanPrice_dividendCallExercise_le_spot`: for a driver with continuous paths, every expected
+  exercise value of the call, and hence its American price, is at most the spot.
 * `MathFinLib.Contracts.BlackScholes.blackApproximation_le_americanPrice`: the maximum of the two
-  European values bounds the American price from below, whenever the expected exercise values
-  are bounded above.
+  European values bounds the American price from below, for a driver with continuous paths
+  (`expectedExercise_le_spot`).
 * `MathFinLib.Contracts.BlackScholes.blackApproximation_eq_expiry_of_dividend_le_threshold`:
   under the threshold the maximum collapses to the shifted-strike value.
 
@@ -202,26 +207,74 @@ theorem expectedExercise_exDate_le_expectedExercise_expiry
     (hint.sub (integrable_const _)).pos_part
     fun ω ↦ posPart_mono (sub_le_sub_left hlevel _)).trans hJ
 
+/-- **Every expected exercise value of the dividend call is at most the spot.** At each time the
+exercise value is a call on the deflated asset at a nonnegative strike, so it lies between `0` and
+the deflated asset, whose mean at a stopping rule bounded by `T` is `S₀`
+(`Market.IsPricingMeasure.integral_exerciseValue_le`). The driver's paths are assumed continuous
+at every point. -/
+theorem expectedExercise_le_spot
+    (hW : IsMeasurablePathPreBrownian W μ)
+    (hcont : ∀ ω, Continuous (W · ω))
+    {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 ≤ K)
+    (hσ : σ ≠ 0) (hD : 0 ≤ D)
+    (θ : StoppingRule (market μ hW.measurable S₀ m r σ).𝓕 T) :
+    ∫ ω, (market μ hW.measurable S₀ m r σ).exerciseValue
+        (dividendCallExercise D K r t₁) (θ.time ω) ω
+        ∂ (constGirsanovMeasure hW ((m - r) / σ) H) ≤ S₀ := by
+  have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) H
+  have hpay (t : ℝ≥0) (ω : Ω) := exerciseValue_eq_posPart (μ := μ) (S₀ := S₀) (m := m) (r := r)
+    (σ := σ) (g := dividendCallExercise D K r t₁) (t := t) hW.measurable rfl ω
+  refine ((isPricingMeasure_constGirsanovMeasure hW (S_0 := S₀) (m := m) (r := r)
+    hσ hTH).integral_exerciseValue_le ()
+    (fun ω ↦ ((continuousOn_deflated_market (T := T) hW.measurable hcont () ω).comp_continuous
+      (continuous_id.min continuous_const)
+      fun _ ↦ ⟨zero_le, min_le_right _ _⟩).isRightContinuous)
+    (fun t _ ω ↦ (hpay t ω).symm ▸ posPart_nonneg _) (fun t _ ω ↦ ?_) θ).trans_eq ?_
+  · have hx : 0 ≤ (market μ hW.measurable S₀ m r σ).deflated () t ω := by
+      rw [deflated_market μ hW.measurable S₀ m r σ]
+      exact mul_nonneg hS₀.le (Real.exp_nonneg _)
+    have hk : 0 ≤ K + if t₁ < t then D * Real.exp (r * ((t : ℝ) - t₁)) else 0 :=
+      add_nonneg hK (by split_ifs <;> positivity)
+    rw [hpay, posPart_def]
+    exact sup_le (sub_le_self _ (mul_nonneg (Real.exp_nonneg _) hk)) hx
+  · rw [integral_congr_ae (g := fun _ ↦ S₀), integral_const, probReal_univ, one_smul]
+    filter_upwards [ae_asset_zero_eq (S_0 := S₀) (m := m) (r := r) (σ := σ) hW
+      (isEquivProbMeasure_constGirsanovMeasure hW ((m - r) / σ) H).ac] with ω hω
+    simpa [Market.deflated, market] using hω
+
+/-- **The American price of the dividend call is at most the spot**, for a driver whose paths are
+continuous at every point. -/
+theorem americanPrice_dividendCallExercise_le_spot
+    (hW : IsMeasurablePathPreBrownian W μ)
+    (hcont : ∀ ω, Continuous (W · ω))
+    {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 ≤ K)
+    (hσ : σ ≠ 0) (hD : 0 ≤ D) :
+    (market μ hW.measurable S₀ m r σ).americanPrice (constGirsanovMeasure hW ((m - r) / σ) H)
+      (dividendCallExercise D K r t₁) T ≤ S₀ :=
+  Market.americanPrice_le (expectedExercise_le_spot hW hcont hTH hS₀ hK hσ hD)
+
 /-- **Black's approximation bounds the American price from below.** Both candidate exercises —
 waiting to the horizon (the European call at the strike shifted by the dividend grown at the
 money-market rate) and stopping at the ex-date (the European call at the unshifted strike) —
-are stopping rules of the exercise right, so under the bound on the expected exercise values
-that makes `Market.americanPrice` a price, the maximum of the two European values is at most
-the American price. Black's approximation is this maximum; the true American price is at
-least it. -/
+are stopping rules of the exercise right, and for a driver with continuous paths every expected
+exercise value is at most the spot (`expectedExercise_le_spot`), so the maximum of the two
+European values is at most the American price. Black's approximation is this maximum; the true
+American price is at least it. -/
 theorem blackApproximation_le_americanPrice
     (hW : IsMeasurablePathPreBrownian W μ)
-    {S₀ m r σ D K C : ℝ} {t₁ T H : ℝ≥0} (ht₁T : t₁ < T) (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 < K)
-    (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hD : 0 ≤ D)
-    (hC : ∀ θ : StoppingRule (market μ hW.measurable S₀ m r σ).𝓕 T,
-        ∫ ω, (market μ hW.measurable S₀ m r σ).exerciseValue
-            (dividendCallExercise D K r t₁) (θ.time ω) ω
-            ∂ (constGirsanovMeasure hW ((m - r) / σ) H) ≤ C) :
+    (hcont : ∀ ω, Continuous (W · ω))
+    {S₀ m r σ D K : ℝ} {t₁ T H : ℝ≥0} (ht₁T : t₁ < T) (hTH : T ≤ H) (hS₀ : 0 < S₀) (hK : 0 < K)
+    (hσ : 0 < σ) (ht₁ : 0 < (t₁ : ℝ)) (hD : 0 ≤ D) :
     max (bsCallFormula K r σ S₀ t₁)
         (bsCallFormula (K + D * Real.exp (r * ((T : ℝ) - t₁))) r σ S₀ T)
       ≤ (market μ hW.measurable S₀ m r σ).americanPrice
           (constGirsanovMeasure hW ((m - r) / σ) H)
           (dividendCallExercise D K r t₁) T := by
+  have hC : ∀ θ : StoppingRule (market μ hW.measurable S₀ m r σ).𝓕 T,
+      ∫ ω, (market μ hW.measurable S₀ m r σ).exerciseValue
+          (dividendCallExercise D K r t₁) (θ.time ω) ω
+          ∂ (constGirsanovMeasure hW ((m - r) / σ) H) ≤ S₀ := fun θ ↦
+    expectedExercise_le_spot hW hcont hTH hS₀ hK.le hσ.ne' hD θ
   have hKC : 0 < K + D * Real.exp (r * ((T : ℝ) - t₁)) := by positivity
   have hleg1 := expectedExercise_exDate_eq_bsCallFormula hW (D := D) (r := r) (m := m)
     (ht₁T.le.trans hTH) hS₀ hK hσ ht₁

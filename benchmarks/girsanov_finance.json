@@ -20,12 +20,43 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The two-time identity uses the same finite-horizon Itô process at both times, including the natural Brownian filtration as a special case. The exceptional set may depend on the time pair. No continuous modification, stopping-time identity or transport of integrals is asserted.",
+        "formalization_scope": "The two-time identity uses the same finite-horizon Itô process at both times, including the natural Brownian filtration as a special case. The exceptional set may depend on the time pair. No path of the density is asserted to be continuous; the continuous version is the entry gir-novikov-density-process.",
         "provenance": {
           "source": "ai_assisted",
           "upstream": "https://github.com/formal-applied-math/mathfinlib/issues/40",
           "note": "AI-assisted adaptation of Félix Alfonso Camacho Moya’s event-switching argument using the filtered Itô integral and terminal normalization.",
           "model": "ChatGPT"
+        }
+      }
+    },
+    {
+      "id": "gir-novikov-density-process",
+      "name": "The density process under Novikov's condition, and local martingales under the new measure",
+      "description": "Let B be a Brownian motion relative to a filtration ℱ with every path continuous, and let θ be predictable for ℱ with ∫₀ᵀ θ² ds < ∞ almost surely and 𝔼 exp(½∫₀ᵀ θ² ds) < ∞. Then the measure Q with the density exp(−∫₀ᵀ θ dB − ½∫₀ᵀ θ² ds) is a probability measure equivalent to P. Its density process on ℱ augmented by the null events has a version Z with positive continuous paths, started at one and constant after T, equal almost surely to exp(−∫₀ᵗ θ dB − ½∫₀ᵗ θ² ds) at each time t ≤ T. For a càdlàg process X adapted to the augmented filtration, X is a local martingale under Q if and only if XZ is one under P.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Girsanov.NovikovContinuousDensity\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.ItoIntegralL2 MathFinLib.FilteredIto\nopen scoped NNReal ENNReal\n\n/-- `𝒢` is the filtration augmented by the null events. `X` is any adapted process with càdlàg paths. -/\ntheorem novikov_density_process\n    {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 m} (hB : IsFilteredPreBrownian B ℱ P)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}\n    (hθ : IsStronglyPredictable ℱ θ)\n    (hslice : ∀ᵐ ω ∂P, Integrable (fun u ↦ θ u ω ^ 2) (timeMeasureT T))\n    (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *\n      ∫ u in Set.Ioc (0 : ℝ≥0) T, θ u ω ^ 2 ∂timeMeasure)) ∂P ≠ ⊤) :\n    let 𝒢 := ItoLocalMartingale.nullAugmentation ℱ P\n    let φ := (memLp_trim_of_novikov T hθ hslice hNov).toLp (Function.uncurry θ)\n    let Q := P.withDensity fun ω ↦\n      ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T φ)) θ T ω)\n    IsEquivProbMeasure P Q ∧ ∃ Z : ℝ≥0 → Ω → ℝ, IsDensityProcess 𝒢 P Q Z ∧\n      (∀ ω, Continuous (Z · ω)) ∧ (∀ t ω, 0 < Z t ω) ∧ (∀ ω, Z 0 ω = 1) ∧\n      (∀ t, T ≤ t → Z t = Z T) ∧\n      (∀ t ≤ T, Z t =ᵐ[P] contDoleansExp (⇑(itoProcessCLM hB T t φ)) θ t) ∧\n      ∀ X : ℝ≥0 → Ω → ℝ, StronglyAdapted 𝒢 X → (∀ ω, IsCadlag (X · ω)) →\n        (IsLocalMartingale X 𝒢 Q ↔ IsLocalMartingale (X * Z) 𝒢 P) := by\n  intro 𝒢 φ Q\n  obtain ⟨hQ, Z, hZ, hc, hp, h0, hT, he⟩ :=\n    exists_isDensityProcess_of_novikov hB hBc T hθ hslice hNov\n  have := hQ.isProb\n  exact ⟨hQ, Z, hZ, hc, hp, h0, hT, he, fun _ ↦\n    IsDensityProcess.isLocalMartingale_iff hZ (IsEquivProbMeasure.ac hQ) (IsEquivProbMeasure.ac' hQ)⟩\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, Lemma 3.5.3 and Corollary 3.5.13. J. Jacod and A. N. Shiryaev, Limit Theorems for Stochastic Processes, Proposition III.3.8.",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Lemma 3.5.3, Corollary 3.5.13"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "Proposition III.3.8"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "θ need not be bounded or locally bounded, and the filtration need not be complete or right-continuous; the null events added to it are the measurable ones. Z is constant after T, so Q is the measure of the horizon T. The identity with the explicit exponential holds outside a null event that may depend on t.",
+        "provenance": {
+          "source": "ai_assisted",
+          "upstream": "https://github.com/formal-applied-math/mathfinlib/pull/1579",
+          "note": "The continuous version of the density is Félix Alfonso Camacho Moya's, written with AI assistance."
         }
       }
     },
@@ -150,10 +181,10 @@
     {
       "id": "gir-change-of-measure-engine",
       "name": "Bayes Change-of-Measure Martingale Engine",
-      "description": "The abstract kernel of Girsanov's theorem: if Z and M are P-martingales, Z_T ≥ 0, D is adapted, Z·D = M almost everywhere up to T and each D_u·Z_T with u ≤ T is integrable, then t ↦ D_{min(t,T)} is a martingale under Q = withDensity(Z_T). Only conditional expectations are used, no stochastic calculus.",
+      "description": "The abstract kernel of Girsanov's theorem: if Z and M are P-martingales, Z_T ≥ 0, D is adapted and Z·D = M almost everywhere up to T, then t ↦ D_{min(t,T)} is a martingale under Q = withDensity(Z_T). Only conditional expectations are used, no stochastic calculus.",
       "domain": "stochastic_calculus",
       "code": {
-        "lean": "import MathFinLib.Probability.Martingales.ChangeOfMeasure\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- **Bayes change-of-measure martingale engine** (Girsanov's abstract kernel). Let `Z` and `M`\n    be `P`-martingales with `Z_T ≥ 0`, `D` adapted, and `Z · D` equal to `M` almost everywhere up\n    to `T`. Then `D` frozen at `T` is a martingale under `Q = P.withDensity Z_T`. -/\ntheorem change_of_measure_martingale\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} [SigmaFiniteFiltration P 𝓕]\n    {Z D M : ℝ≥0 → Ω → ℝ} (T : ℝ≥0)\n    (hZmeasT : Measurable (Z T)) (hZpos : ∀ ω, 0 ≤ Z T ω)\n    (hDsm : ∀ u, StronglyMeasurable[𝓕 u] (D u))\n    (hZ : Martingale Z 𝓕 P) (hM : Martingale M 𝓕 P)\n    (hZDM : ∀ u, u ≤ T → (fun ω => Z u ω * D u ω) =ᵐ[P] M u)\n    (hmix : ∀ u, u ≤ T → Integrable (fun ω => D u ω * Z T ω) P) :\n    Martingale (fun t => D (min t T)) 𝓕 (P.withDensity fun ω => ENNReal.ofReal (Z T ω)) :=\n  MathFinLib.martingale_min_withDensity_of_ae_martingale T hZmeasT hZpos hDsm hZ hM hZDM hmix\n"
+        "lean": "import MathFinLib.Probability.Martingales.ChangeOfMeasure\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- **Bayes change-of-measure martingale engine** (Girsanov's abstract kernel). Let `Z` and `M`\n    be `P`-martingales with `Z_T ≥ 0`, `D` adapted, and `Z · D` equal to `M` almost everywhere up\n    to `T`. Then `D` frozen at `T` is a martingale under `Q = P.withDensity Z_T`. -/\ntheorem change_of_measure_martingale\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} [SigmaFiniteFiltration P 𝓕]\n    {Z D M : ℝ≥0 → Ω → ℝ} (T : ℝ≥0)\n    (hZpos : ∀ ω, 0 ≤ Z T ω)\n    (hDsm : ∀ u, StronglyMeasurable[𝓕 u] (D u))\n    (hZ : Martingale Z 𝓕 P) (hM : Martingale M 𝓕 P)\n    (hZDM : ∀ u, u ≤ T → (fun ω => Z u ω * D u ω) =ᵐ[P] M u) :\n    Martingale (fun t => D (min t T)) 𝓕 (P.withDensity fun ω => ENNReal.ofReal (Z T ω)) :=\n  MathFinLib.martingale_min_withDensity_of_ae_martingale T hZpos hDsm hZ hM hZDM\n"
       },
       "metadata": {
         "chapter": 9,
@@ -170,7 +201,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof re-exported from MathFinLib/Probability/Martingales/ChangeOfMeasure.lean. For s ≤ t ≤ T and A ∈ 𝓕_s, ∫_A D_u dQ = ∫_A Z_u D_u dP = ∫_A M_u dP for u = s, t (the pull-out through the Z-martingale), and M is a martingale. The case M = Z·D is the usual statement. The converse direction is not stated here."
+        "formalization_scope": "Full formal proof re-exported from MathFinLib/Probability/Martingales/ChangeOfMeasure.lean. For s ≤ t ≤ T and A ∈ 𝓕_s, ∫_A D_u dQ = ∫_A Z_u D_u dP = ∫_A M_u dP for u = s, t (the pull-out through the Z-martingale), and M is a martingale. The integrability of D_u·Z_T is proved, not assumed: D_u·Z_u is integrable and D_u is known at u. The case M = Z·D is the usual statement. The converse direction is not stated here."
       }
     },
     {
@@ -196,7 +227,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof re-exported from MathFinLib/Pricing/Girsanov.lean. Instantiates the change-of-measure engine (changeOfMeasure_setIntegral_eq_of_ae_martingale) with two Wald exponentials: the Girsanov density Z = exp(−θX − ½θ²·) = waldExponential(−θ) and the product Z·D = S_0·exp((σ−θ)X − ½(σ−θ)²·) = S_0·waldExponential(σ−θ), both P-martingales by IsFilteredPreBrownian.waldExponential_isMartingale (using μ−r = σθ). Adaptedness of D via continuous-comp of the adapted X_u; the one new estimate is the mixed-time integrability of D_u·Z_T, handled by AM-GM exp(σX_u)exp(−θX_T) ≤ exp(2σX_u)+exp(−2θX_T), each Gaussian-MGF-integrable (integrable_exp_mul_gaussianReal). Does NOT claim the distributional Girsanov (drift-corrected process is Q-Brownian). Axioms-clean: propext, Classical.choice, Quot.sound."
+        "formalization_scope": "Full formal proof re-exported from MathFinLib/Pricing/Girsanov.lean. Instantiates the change-of-measure engine (changeOfMeasure_setIntegral_eq_of_ae_martingale) with two Wald exponentials: the Girsanov density Z = exp(−θX − ½θ²·) = waldExponential(−θ) and the product Z·D = S_0·exp((σ−θ)X − ½(σ−θ)²·) = S_0·waldExponential(σ−θ), both P-martingales by IsFilteredPreBrownian.waldExponential_isMartingale (using μ−r = σθ). Adaptedness of D via continuous-comp of the adapted X_u; the mixed-time integrability of D_u·Z_T is by Cauchy-Schwarz (integrable_exp_mul_exp). The proof is the one-member case of the theorem for a finite Brownian family (FamilyConstantTheta). Does NOT claim the distributional Girsanov (drift-corrected process is Q-Brownian). Axioms-clean: propext, Classical.choice, Quot.sound."
       }
     },
     {
@@ -434,7 +465,7 @@
         "citations": [],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof (constant θ; zero start, Gaussian increments, independent increments). Re-exports MathFinLib.Btheta_isBrownianOn (MathFinLib/Probability/Brownian/Girsanov/GirsanovConstantTheta.lean): under Q = P.withDensity(exp(−θ X_T − ½θ² T)) the drift-corrected process B^θ_t = X_t + θ t has (i) zero start B^θ_0 = 0 a.e. Q, (ii) Gaussian increments B^θ_t − B^θ_s ~ N(0, t−s) for s ≤ t ≤ T (Btheta_increment_map_eq_gaussianReal), and (iii) independent increments on [0,T] in Mathlib's sense (HasIndepIncrements: for any t₀ ≤ … ≤ tₙ ≤ T the increments are jointly Q-independent). Together (i)–(iii) fix every finite-dimensional law of B^θ under Q on [0,T] to that of a standard Brownian motion; neither path continuity of B^θ nor independence of its increments from the filtration is stated. All three are read off in one application of the process-agnostic exponential characterization MathFinLib.isBrownianOn_of_expMartingale (MathFinLib/Probability/Brownian/ExpMartingaleQBrownian.lean), fed the constant-θ exponential martingale exp(a·B^θ − ½a²·) (expBtheta_isQMartingale, from the Bayes engine changeOfMeasure_setIntegral_eq_of_ae_martingale + two Wald exponentials) packaged as IsExpQMartingale. Independence is the genuinely new piece over gir-const-theta-marginal: it is proved via Mathlib's iIndepFun_iff_charFun_pi — the joint characteristic function of n successive increments at w is the charFun-at-1 of the Gaussian law of the linear combination ∑ wₖ·Iₖ, obtained from the joint-MGF factorisation by induction on n (each step a conditional-expectation pull-out, condExp_mul_of_stronglyMeasurable_left), so it factors into the marginal Gaussian characteristic functions (charFun_gaussianReal). No adapted-integrand Itô formula required. The bounded adapted cases, with the same three properties, are gir-simple-adapted, gir-thm-9.1.8 and gir-thm-9.1.8-predictable (all full). Axioms-clean."
+        "formalization_scope": "Full formal proof (constant θ; zero start, Gaussian increments, independent increments). Re-exports MathFinLib.Btheta_isBrownianOn (MathFinLib/Probability/Brownian/Girsanov/GirsanovConstantTheta.lean): under Q = P.withDensity(exp(−θ X_T − ½θ² T)) the drift-corrected process B^θ_t = X_t + θ t has (i) zero start B^θ_0 = 0 a.e. Q, (ii) Gaussian increments B^θ_t − B^θ_s ~ N(0, t−s) for s ≤ t ≤ T (Btheta_increment_map_eq_gaussianReal), and (iii) independent increments on [0,T] in Mathlib's sense (HasIndepIncrements: for any t₀ ≤ … ≤ tₙ ≤ T the increments are jointly Q-independent). Together (i)–(iii) fix every finite-dimensional law of B^θ under Q on [0,T] to that of a standard Brownian motion; neither path continuity of B^θ nor independence of its increments from the filtration is stated. It is the one-member case of the theorem for a finite Brownian family (isBrownianOn_familyGirsanovMeasure, FamilyConstantTheta). There all three are read off in one application of the process-agnostic exponential characterization MathFinLib.isBrownianOn_of_expMartingale (MathFinLib/Probability/Brownian/ExpMartingaleQBrownian.lean), fed the exponential martingale exp(a·B^θ − ½a²·) (from the Bayes engine changeOfMeasure_setIntegral_eq_of_ae_martingale + two Wald exponentials) packaged as IsExpQMartingale. Independence is the genuinely new piece over gir-const-theta-marginal: it is proved via Mathlib's iIndepFun_iff_charFun_pi — the joint characteristic function of n successive increments at w is the charFun-at-1 of the Gaussian law of the linear combination ∑ wₖ·Iₖ, obtained from the joint-MGF factorisation by induction on n (each step a conditional-expectation pull-out, condExp_mul_of_stronglyMeasurable_left), so it factors into the marginal Gaussian characteristic functions (charFun_gaussianReal). No adapted-integrand Itô formula required. The bounded adapted cases, with the same three properties, are gir-simple-adapted, gir-thm-9.1.8 and gir-thm-9.1.8-predictable (all full). Axioms-clean."
       }
     },
     {
@@ -451,7 +482,7 @@
         "citations": [],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof (simple/piecewise-constant adapted θ; zero start, Gaussian increments, independent increments). Re-exports MathFinLib.Btheta_simple_isBrownianOn (MathFinLib/Probability/Brownian/Girsanov/GirsanovSimpleTheta.lean): for a partition s (s 0 = 0, T ≤ s N) with 𝓕_{s i}-measurable, uniformly bounded multipliers c, under Q = P.withDensity(E^{−c}_T) the drift-corrected process B^θ_t = X_t + ∑_i c_i (s_{i+1}∧t − s_i∧t) has (i) zero start, (ii) Gaussian increments N(0, t−s), and (iii) independent increments on [0,T] (HasIndepIncrements) — one application of the process-agnostic exponential characterization MathFinLib.isBrownianOn_of_expMartingale (MathFinLib/Probability/Brownian/ExpMartingaleQBrownian.lean) to the simple-θ exponential martingale (isExpQMartingale_BthetaSimple), with NO characteristic-function chain re-derived (the payoff of the abstraction over constant θ). The exponential martingale is fed to the Bayes change-of-measure engine via two new pieces beyond constant θ: the simple Girsanov spine simple_spine (E^{−c}·exp(a·B^θ − ½a²·) = exp(a·X_0)·E^{a−c}, a.e. E^{−c}·D =ᵐ E^{a−c}, the tilted simple Doléans density), and the mixed-time integrability integrable_expBthetaSimple_mul_density (D_u·Z_T ∈ L¹ via Hölder: D_u ∈ L² by the Gaussian MGF with the drift bounded by K·u, and Z_T ∈ L² because Z_T² = E^{−2c}_T·exp(∑ c_i²Δτ_i) with ∑ c_i²Δτ_i ≤ K²T). Together (i)–(iii) fix every finite-dimensional law of B^θ under Q on [0,T] to that of a standard Brownian motion; neither path continuity of B^θ nor independence of its increments from the filtration is stated. This is the bounded adapted case for simple θ (strictly beyond gir-const-theta-qbm); bounded continuous adapted and bounded predictable θ are gir-thm-9.1.8 and gir-thm-9.1.8-predictable (full, same three properties), and unbounded predictable θ under Novikov's condition is sc-thm-9.1.8. Axioms-clean."
+        "formalization_scope": "Full formal proof (simple/piecewise-constant adapted θ; zero start, Gaussian increments, independent increments). Re-exports MathFinLib.Btheta_simple_isBrownianOn (MathFinLib/Probability/Brownian/Girsanov/GirsanovSimpleTheta.lean): for a partition s (s 0 = 0, T ≤ s N) with 𝓕_{s i}-measurable, uniformly bounded multipliers c, under Q = P.withDensity(E^{−c}_T) the drift-corrected process B^θ_t = X_t + ∑_i c_i (s_{i+1}∧t − s_i∧t) has (i) zero start, (ii) Gaussian increments N(0, t−s), and (iii) independent increments on [0,T] (HasIndepIncrements) — one application of the process-agnostic exponential characterization MathFinLib.isBrownianOn_of_expMartingale (MathFinLib/Probability/Brownian/ExpMartingaleQBrownian.lean) to the simple-θ exponential martingale (isExpQMartingale_BthetaSimple), with NO characteristic-function chain re-derived (the payoff of the abstraction over constant θ). The exponential martingale is fed to the Bayes change-of-measure engine via one new piece beyond constant θ, the simple Girsanov spine simple_spine (E^{−c}·exp(a·B^θ − ½a²·) = exp(a·X_0)·E^{a−c}, a.e. E^{−c}·D =ᵐ E^{a−c}, the tilted simple Doléans density). Together (i)–(iii) fix every finite-dimensional law of B^θ under Q on [0,T] to that of a standard Brownian motion; neither path continuity of B^θ nor independence of its increments from the filtration is stated. This is the bounded adapted case for simple θ (strictly beyond gir-const-theta-qbm); bounded continuous adapted and bounded predictable θ are gir-thm-9.1.8 and gir-thm-9.1.8-predictable (full, same three properties), and unbounded predictable θ under Novikov's condition is sc-thm-9.1.8. Axioms-clean."
       }
     },
     {

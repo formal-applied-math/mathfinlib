@@ -31,9 +31,9 @@ equivalent to `μ`, its density being a positive exponential. Under it the drive
 
 The price of a contract in this market is its value with the discount `e^{−rt}` on the physical
 asset (`price_market`); under `Q` the European call is worth the Black–Scholes formula
-(`price_europeanCall_constGirsanovMeasure`). It is the only pricing measure on `𝓕 T`:
-`Models/BlackScholes/Completeness.lean` proves this among all pricing measures
-(`trim_eq_of_isPricingMeasure`).
+(`price_europeanCall_constGirsanovMeasure`). For `S₀ ≠ 0`, `σ ≠ 0`, `T ≤ H` and continuous
+paths, every pricing measure agrees with it on `𝓕 T`:
+`Models/BlackScholes/Completeness.lean`, `trim_eq_of_isPricingMeasure`.
 
 The Black–Scholes market has no arbitrage on any grid of dates inside the Girsanov horizon
 (`noArbitrage_market`): a pricing measure rules out arbitrage
@@ -51,6 +51,10 @@ The Black–Scholes market has no arbitrage on any grid of dates inside the Girs
   and the deflated asset `S₀ exp((m − r − σ²/2)t + σ W_t)`.
 * `MathFinLib.Contracts.BlackScholes.isEquivProbMeasure_constGirsanovMeasure`: the Girsanov measure
   of a constant price of risk is equivalent to `μ`.
+* `MathFinLib.Contracts.BlackScholes.isPricingMeasure_of_isFilteredPreBrownian`: if the numéraire is
+  `e^{rt}` and the asset is almost surely the risk-neutral asset of `B` at each date up to `T`, a
+  measure equivalent to the physical one under which `B` is a Brownian motion for the market's
+  filtration is a pricing measure up to `T`.
 * `MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure`: for `σ ≠ 0` the
   Girsanov measure of `θ = (m − r)/σ` at a horizon `H` is a pricing measure at every `T ≤ H`.
 * `MathFinLib.Contracts.BlackScholes.integrable_integral_discounted_pathAssets`: under a pricing
@@ -148,17 +152,34 @@ variable {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsMeasurablePathPreBr
   {S_0 m r σ : ℝ}
 
 /-- **The Girsanov measure of a constant market price of risk is equivalent to the physical
-measure**: its density `Z_H` is a positive exponential (`contDoleansExp_pos`). -/
+measure**: the case of a constant exposure of `isEquivProbMeasure_withDensity_ZTpred`. -/
 theorem isEquivProbMeasure_constGirsanovMeasure (θ : ℝ) (H : ℝ≥0) :
-    IsEquivProbMeasure μ (constGirsanovMeasure hW θ H) := by
-  obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) H (isStronglyPredictable_const θ)
-    (fun _ _ ↦ le_rfl)
-  exact isEquivProbMeasure_withDensity_of_isProbabilityMeasure μ
-    (memLp_ZTpred_one hW.isFilteredPreBrownian_natural H
-    (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) V
-      hV).aestronglyMeasurable.aemeasurable
-    (.of_forall fun _ ↦ contDoleansExp_pos _ _ _ _)
-    (constGirsanovMeasure_isProbabilityMeasure hW θ H)
+    IsEquivProbMeasure μ (constGirsanovMeasure hW θ H) :=
+  isEquivProbMeasure_withDensity_ZTpred hW.isFilteredPreBrownian_natural H
+    (isStronglyPredictable_const θ) fun _ _ ↦ le_rfl
+
+omit [IsProbabilityMeasure μ] in
+/-- **An equivalent measure that makes the driver a Brownian motion is a pricing measure.** Suppose
+`Q` is equivalent to the physical measure, `B` is a Brownian motion for the market's filtration
+under `Q`, the numéraire is `e^{rt}`, and at each date `t ≤ T` the asset is
+`S₀ exp((r − σ²/2)t + σ B_t)` almost surely. Then `Q` prices the market up to `T`: the deflated
+asset is `S₀ exp(σ B_t − σ²t/2)`, a martingale
+(`IsFilteredPreBrownian.waldExponential_isMartingale`). -/
+theorem isPricingMeasure_of_isFilteredPreBrownian {M : Market Unit Ω} {Q : Measure Ω}
+    {B : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} (hQ : IsEquivProbMeasure M.P Q)
+    (hB : IsFilteredPreBrownian B M.𝓕 Q) (hr : M.IsMoneyMarket r)
+    (hS : ∀ t ≤ T, M.asset () t =ᵐ[Q] pathAssets S_0 r σ B () t) :
+    M.IsPricingMeasure T Q := by
+  have := hQ.isProb
+  refine .of_isEquivProbMeasure hQ fun _ ↦ Martingale.congr (martingale_min_of_martingale
+    ((hB.waldExponential_isMartingale σ).smul S_0) T)
+    (fun t ↦ (M.stronglyAdapted_deflated () (min t T)).mono (M.𝓕.mono (min_le_left t T)))
+    fun t ↦ ?_
+  filter_upwards [hS _ (min_le_right t T)] with ω hω
+  simp only [Pi.smul_apply, smul_eq_mul, Market.deflated, hr.numeraire_eq, hω, pathAssets]
+  rw [mul_div_assoc S_0, ← Real.exp_sub]
+  congr 2
+  ring
 
 /-- **The Girsanov measure is a pricing measure of the Black–Scholes market.** For `σ ≠ 0` the
 Girsanov measure `Q` of the market price of risk `θ = (m − r)/σ` at a horizon `H` prices the market
@@ -170,26 +191,11 @@ Brownian motion for the filtration under `Q` (`isFilteredPreBrownian_girsanovDri
 `IsFilteredPreBrownian.waldExponential_isMartingale`). -/
 theorem isPricingMeasure_constGirsanovMeasure (hσ : σ ≠ 0) {T H : ℝ≥0} (hTH : T ≤ H) :
     (market μ hW.measurable S_0 m r σ).IsPricingMeasure T
-      (constGirsanovMeasure hW ((m - r) / σ) H) := by
-  have := constGirsanovMeasure_isProbabilityMeasure hW ((m - r) / σ) H
-  have := isFilteredPreBrownian_girsanovDriver hW hW.isFilteredPreBrownian_natural
-    ((m - r) / σ) H
-  refine .of_isEquivProbMeasure (isEquivProbMeasure_constGirsanovMeasure hW _ H)
-    fun _ ↦ Martingale.congr (martingale_min_of_martingale
-      ((IsFilteredPreBrownian.waldExponential_isMartingale
-        (X := girsanovDriver W ((m - r) / σ) H) (𝓕 := natFiltration hW.measurable)
-        (P := constGirsanovMeasure hW ((m - r) / σ) H) σ).smul S_0) T)
-      (fun t ↦ ((market μ hW.measurable S_0 m r σ).stronglyAdapted_deflated () (min t T)).mono
-        ((market μ hW.measurable S_0 m r σ).𝓕.mono (min_le_left t T))) fun t ↦ ?_
-  filter_upwards with ω
-  have hω := pathAssets_eq_girsanovDriver (W := W) (S_0 := S_0) (m := m) (r := r) hσ
-    ((min_le_right t T).trans hTH) ω
-  simp only [Pi.smul_apply, smul_eq_mul, Market.deflated, market]
-  rw [hω]
-  simp only [pathAssets]
-  rw [mul_div_assoc S_0, ← Real.exp_sub]
-  congr 2
-  ring
+      (constGirsanovMeasure hW ((m - r) / σ) H) :=
+  isPricingMeasure_of_isFilteredPreBrownian (isEquivProbMeasure_constGirsanovMeasure hW _ H)
+    (isFilteredPreBrownian_girsanovDriver hW hW.isFilteredPreBrownian_natural _ H)
+    (isMoneyMarket μ hW.measurable S_0 m r σ) fun _ ht ↦
+      .of_forall fun ω ↦ pathAssets_eq_girsanovDriver hσ (ht.trans hTH) ω
 
 /-- Under the Girsanov pricing measure with nonzero volatility and positive maturity
 within its horizon, the market's call price is the canonical Black–Scholes value. -/
@@ -309,22 +315,10 @@ value `W_t/√t` has the standard normal law and `W` is the asset's only driver
 the model's risk-neutral reading: the market prices by its own law of motion. -/
 theorem isStockPriceModel_market (hS₀ : 0 < S_0) (hσ : 0 < σ) :
     (market μ hW.measurable S_0 r r σ).IsStockPriceModel μ r S_0 := by
-  have hwald : ∀ t : ℝ≥0, (market μ hW.measurable S_0 r r σ).deflated () t
-      = fun ω ↦ S_0 * Real.exp (σ * W t ω - σ ^ 2 * (t : ℝ) / 2) := by
-    intro t
-    funext ω
-    have hexp : (r - r - σ ^ 2 / 2) * (t : ℝ) + σ * W t ω
-        = σ * W t ω - σ ^ 2 * (t : ℝ) / 2 := by ring
-    rw [deflated_market μ hW.measurable S_0 r r σ t ω, hexp]
-  have hfilt := hW.isFilteredPreBrownian_natural
-  have hpm : ∀ T : ℝ≥0, (market μ hW.measurable S_0 r r σ).IsPricingMeasure T μ := by
-    intro T
-    refine .of_isEquivProbMeasure ⟨inferInstance, .rfl, .rfl⟩ fun i ↦
-      Martingale.congr
-        (martingale_min_of_martingale ((hfilt.waldExponential_isMartingale σ).smul S_0) T)
-        (fun t ↦ ((market μ hW.measurable S_0 r r σ).stronglyAdapted_deflated i (min t T)).mono
-          ((market μ hW.measurable S_0 r r σ).𝓕.mono (min_le_left t T)))
-        fun t ↦ .of_eq (hwald (min t T)).symm
+  have hpm : ∀ T : ℝ≥0, (market μ hW.measurable S_0 r r σ).IsPricingMeasure T μ := fun _ ↦
+    isPricingMeasure_of_isFilteredPreBrownian ⟨inferInstance, .rfl, .rfl⟩
+      hW.isFilteredPreBrownian_natural (isMoneyMarket μ hW.measurable S_0 r r σ)
+      fun _ _ ↦ .of_forall fun _ ↦ rfl
   have hnn : ∀ (t : ℝ≥0) (ω : Ω), 0 ≤ (market μ hW.measurable S_0 r r σ).asset () t ω := fun t ω ↦
     by
     simp only [market, pathAssets]

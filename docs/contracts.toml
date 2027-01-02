@@ -503,10 +503,11 @@ id = "quanto-option"
 name = "Quanto option"
 class = "multi-asset"
 pays = "(S_T − K)⁺ in domestic, S foreign"
-status = ["U"]
-library = ["MathFinLib.quantoOption_eq_blackOnQuantoForward", "MathFinLib.quantoForward"]
-have = "`quantoOption_eq_blackOnQuantoForward`, `quantoForward`"
-targets = "the quanto call as a price in a two-currency market"
+status = ["W"]
+lean = ["MathFinLib.quantoCall"]
+library = ["MathFinLib.QuantoParameters.price_quantoCall", "MathFinLib.quantoOption_eq_blackOnQuantoForward", "MathFinLib.quantoForward"]
+have = "`price_quantoCall`, the `Market` price in the two-currency market; `quantoOption_eq_blackOnQuantoForward`, `quantoForward`"
+targets = "—"
 nodes = ["def:fx-forward"]
 
 [[contract]]

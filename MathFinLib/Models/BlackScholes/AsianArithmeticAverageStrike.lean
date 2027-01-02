@@ -9,6 +9,7 @@ public import MathFinLib.Models.BlackScholes.AsianInequality
 public import MathFinLib.Models.BlackScholes.ForwardStart
 public import MathFinLib.Models.BlackScholes.Market
 public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Probability.Brownian.BrownianExpMoment
 public import MathFinLib.Probability.Brownian.BrownianLinearFunctionals
 public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFinLib.Probability.Gaussian.StandardGaussianMGF
@@ -85,7 +86,8 @@ from `integral_basket_eq_basketM1` and `integral_basket_sq_eq_basketM2` in
 
 `condBoundCall_le_integral_max` takes the conditional-mean property as a hypothesis;
 `condBoundCall_le_avgStrike_call` discharges it for the Black–Scholes model with `N` fixings.
-For the corresponding market prices see `AsianMarket.lean`. The single-fixing bound is
+The conditional variance of the basket given `Z` is in `AsianConditionalVariance.lean`, and the
+corresponding market prices are in `AsianMarket.lean`. The single-fixing bound is
 exact at a positive reset date before maturity. For multiple fixings, the discounted mean
 absolute regression error bounds the gap.
 

@@ -18,12 +18,12 @@ The quadratic Gaussian family keeps a Gaussian state `X` and makes the short rat
 
   `r_t = q X_t² + δ X_t + δ₀`,
 
-so the rate is not Gaussian and, for `q ≥ 0` and `δ₀ ≥ 0`, is nonnegative — while the bond price
-keeps a closed form. Guessing `P = exp(A + Bx + Cx²)` and matching coefficients gives ordinary
-differential equations for `A` and `B` and a Riccati equation for `C` (Bagaria ch. 12, remark
-"Quadratic Gaussian models", which prints the form and the reduction to an affine model on the
-enlarged state `(X, X²)`, not the scalar closed forms). This file carries out the one-factor scalar
-case, in the slice `δ = 0` where the rate is `q X² + δ₀`:
+so for `q ≠ 0` the rate is not Gaussian, and for `q > 0` it is bounded below, while the bond price
+is still the exponential of a polynomial in the state. Guessing `P = exp(A + Bx + Cx²)` and matching
+coefficients gives ordinary differential equations for `A` and `B` and a Riccati equation for `C`
+(Bagaria ch. 12, remark "Quadratic Gaussian models", which states the form and the reduction to an
+affine model on the enlarged state `(X, X²)`, and does not print the equations). This file carries
+out the one-factor scalar case, in the slice `δ = 0` where the rate is `q X² + δ₀`:
 
   `P(t, T) = exp(A(τ) + C(τ) x²)`,  `τ = T − t`,  `x = X_t`,
 
@@ -39,14 +39,13 @@ and `A(τ) = ∫₀^τ (σ²C − δ₀)` (`hasDerivAt_qgBondA`). The price is t
 (`qgBondPrice_condExp`), at time zero `𝔼[exp(−∫₀ᵀ r)] = exp(A(T) + C(T) x₀²)` (`qgBondPrice_eq`),
 and for `δ₀ ≥ 0` the rate is nonnegative so the price is at most one (`qgBondPrice_le_one`).
 
-The slice `δ = 0` is the part of the family where the domination argument of the Feynman–Kac
-formula is elementary: the rate is then nonnegative for `δ₀ ≥ 0` and the exponent of the price is
-bounded by a deterministic constant, because `C ≤ 0`. For `δ ≠ 0` the rate loading `B` solves the
-linear equation `B' = (2σ²C − κ)B − δ` given `C`, and the rate takes negative values, so bounding
-`exp(−∫₀ᵗ r)` needs a complete-the-square bound of `Bx + Cx²` uniform in `t`; that case is not
-derived here. The state equation `dX = −κX dt + σ dB` has the explicit solution
-`gaussRatePath (fun _ ↦ 0) κ σ x₀ B` (`isScalarSDESolution_gaussRatePath_zero_forcing`), which
-makes the hypotheses of the price theorem satisfiable.
+In the slice `δ = 0` the domination that the Feynman–Kac formula asks for is elementary: the rate is
+at least `δ₀`, and the exponent `A + Cx²` is at most `A`, because `C ≤ 0`. For `δ ≠ 0` there is also
+a linear loading `B`, which solves `B' = (2σ²C − κ)B − δ`. Then `Bx + Cx²` is bounded in `x` only by
+`−B²/(4C)`, and `C` vanishes at maturity, so the domination needs a bound of that quotient up to
+maturity. That case is not derived here. The state equation `dX = −κX dt + σ dB` has the explicit
+solution `gaussRatePath (fun _ ↦ 0) κ σ x₀ B` (`isScalarSDESolution_gaussRatePath_zero_forcing`),
+which shows that the hypotheses of the price theorem can be met.
 
 ## Main definitions
 
@@ -70,7 +69,6 @@ makes the hypotheses of the price theorem satisfiable.
 
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 12, remark
   "Quadratic Gaussian models"
-* [D. Brigo and F. Mercurio, *Interest Rate Models --- Theory and Practice*][BrigoMercurio2006]
 
 ## Tags
 
@@ -88,22 +86,19 @@ open scoped NNReal
 open MathFinLib.FilteredIto
 open MathFinLib.AdaptedDrift (driftPath driftPath_zero driftPath_const
   driftPath_add_of_integrableOn driftPath_nonneg)
-open MathFinLib.ItoIntegralL2 (timeMeasure integrableOn_Ioc_of_continuousOn)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc integrableOn_Ioc_of_continuousOn)
 
 /-- The **quadratic loading** of the one-factor quadratic Gaussian short rate with OU state
 `dX = −κX dt + σ dB` and rate `q X² + δ₀`: the coefficient of `x²` in the bond-price exponent
 `exp(A(τ) + C(τ) x²)`. It is the CIR rate loading at mean reversion `2κ` and volatility `2σ√q`,
-scaled by `−q`, which is the scalar form of the matrix Riccati equation the quadratic Gaussian
-model's `C` solves. It is defined at every `τ`, but at `κ = σ = 0` and `q > 0` the CIR
-discriminant `κ² + 2σ²q` vanishes and the closed form degenerates; the theorems exclude that
-corner. -/
+scaled by `−q`. Where `κ² + 2σ²q = 0` the closed form divides by zero, and the theorems that use the
+Riccati equation exclude that case. -/
 noncomputable def qgBondC (κ σ q τ : ℝ) : ℝ :=
   -q * cirBondB (2 * κ) (2 * σ * Real.sqrt q) τ
 
 /-- **The quadratic loading solves its Riccati equation** `C' = 2σ²C² − 2κC − q` (with
 `C(0) = qgBondC_zero`). The proof transports `hasDerivAt_cirBondB` from `(2κ, 2σ√q)`, where it
-reads `B' = 1 − 2κB − 2σ²qB²`, to `C = −qB`: the scaling turns the right-hand side into
-`2σ²C² − 2κC − q`. -/
+reads `B' = 1 − 2κB − 2σ²qB²`, to `C = −qB`. -/
 theorem hasDerivAt_qgBondC {κ σ q : ℝ} (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) (τ : ℝ) :
     HasDerivAt (qgBondC κ σ q)
       (2 * σ ^ 2 * qgBondC κ σ q τ ^ 2 - 2 * κ * qgBondC κ σ q τ - q) τ := by
@@ -322,22 +317,23 @@ private lemma hasC12On_qgPriceFun {κ σ q δ₀ T : ℝ} (hq : 0 ≤ q)
 
 /-! ### The bond price -/
 
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}
+  {κ σ q δ₀ x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+
 /-- **The bond price of the quadratic Gaussian short rate** (the `δ = 0` slice: the rate is
 `q X² + δ₀`). Let the state `X` solve `dX = −κX dt + σ dB` on `[0, T]` from `x₀` for a Brownian
-family `B` on `ℱ`, with `q ≥ 0` and `κ² + 2σ²q > 0`. For `t ≤ T`,
+motion `B` of `ℱ` with continuous paths, with `q ≥ 0` and `κ² + 2σ²q > 0`. For `t ≤ T`,
 
   `𝔼[exp(−∫₀ᵀ (qX² + δ₀)) | ℱ_t] = exp(−∫₀ᵗ (qX² + δ₀)) · exp(A(T − t) + C(T − t) X_t²)`
 
 almost surely: the price at `t` of one unit paid at `T` is
 `exp(qgBondA κ σ q δ₀ (T − t) + qgBondC κ σ q (T − t) X_t²)`, with the loadings of this file.
 The measure is read as the pricing measure. The proof is the Feynman–Kac formula
-`condExp_discounted_eq` for `u(t, x) = exp(A(T − t) + C(T − t) x²)`: its PDE equality is the
-pair of loading equations `A' = σ²C − δ₀` and `C' = 2σ²C² − 2κC − q` (already built into the
-definitions of `qgPriceFunT` and `qgPriceFunXX`), and the domination uses `q ≥ 0`, `C ≤ 0`
-and a compact bound of `A`. -/
-theorem qgBondPrice_condExp {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ}
-    {hB : IsBrownianFamily B ℱ μ} {κ σ q δ₀ x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+`condExp_discounted_eq` for `u(t, x) = exp(A(T − t) + C(T − t) x²)`. Its differential equation is
+the pair of loading equations `A' = σ²C − δ₀` and `C' = 2σ²C² − 2κC − q`, and the domination uses
+`q ≥ 0`, `C ≤ 0` and the bound of `A` on `[0, T]`. -/
+theorem qgBondPrice_condExp
     (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
     (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
     (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) {t : ℝ≥0} (ht : t ≤ T) :
@@ -438,9 +434,7 @@ theorem qgBondPrice_condExp {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measur
 
 /-- **The bond price at time zero**: `𝔼[exp(−∫₀ᵀ (qX² + δ₀))] = exp(A(T) + C(T) x₀²)`, where `X`
 starts from `x₀`. -/
-theorem qgBondPrice_eq {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ}
-    {hB : IsBrownianFamily B ℱ μ} {κ σ q δ₀ x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+theorem qgBondPrice_eq
     (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
     (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
     (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) :
@@ -455,9 +449,7 @@ theorem qgBondPrice_eq {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 
 /-- **The bond price is at most one** when the rate is nonnegative: `δ₀ ≥ 0` makes both loadings
 nonpositive, so the price exponent is nonpositive and the price at most one. -/
-theorem qgBondPrice_le_one {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ}
-    {hB : IsBrownianFamily B ℱ μ} {κ σ q δ₀ x₀ : ℝ} {X : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+theorem qgBondPrice_le_one
     (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
     (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
     (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) (hδ₀ : 0 ≤ δ₀) :
@@ -467,54 +459,76 @@ theorem qgBondPrice_le_one {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure
     (add_nonpos (qgBondA_nonpos hq hγq hδ₀ T.coe_nonneg)
       (mul_nonpos_of_nonpos_of_nonneg (qgBondC_nonpos hq T.coe_nonneg) (sq_nonneg x₀)))
 
-/-- The hypotheses of the price formula are satisfiable: the OU path `dX = −κX dt + σ dB` from
-`x₀` solves the state equation of the `δ = 0` quadratic Gaussian model, since the constant forcing
-vanishes against the mean reversion. -/
-theorem isScalarSDESolution_gaussRatePath_zero_forcing {Ω : Type*} [mΩ : MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
+/-- **The state equation has a solution**: the Ornstein–Uhlenbeck path, which is the Gaussian short
+rate with zero forcing, solves `dX = −κX dt + σ dB` from `x₀` on every `[0, T]`. So the hypotheses
+of the price formula can be met. -/
+theorem isScalarSDESolution_gaussRatePath_zero_forcing {B : ℝ≥0 → Ω → ℝ}
     (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
-    {κ σ x₀ : ℝ} (T : ℝ≥0) :
+    (T : ℝ≥0) :
     IsScalarSDESolution (.singleton hB) (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀)
       (gaussRatePath (fun _ ↦ 0) κ σ x₀ B) := by
   rw [show (fun _ r ↦ -κ * r) = (fun t r ↦ (fun _ ↦ 0) t - κ * r) from by
     funext t r; simp [zero_sub]]
   exact isScalarSDESolution_gaussRatePath hB hBc continuous_const κ σ x₀ T
 
-
 /-! ### The market of the quadratic Gaussian short rate -/
 
+/-- The integral `∫₀ᵗ (qX² + δ₀) ds` has a finite mean: the maximum of a solution with Lipschitz
+coefficients has a second moment. -/
+private theorem integrable_driftPath_qgRate (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
+    (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
+    (hm : AEStronglyMeasurable (driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T) μ) :
+    Integrable (driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T) μ := by
+  have hL : IsLipschitzCoeff (fun _ (x : Unit → ℝ) (_ : Unit) ↦ -κ * x ())
+      (fun _ _ (_ _ : Unit) ↦ σ) :=
+    isLipschitzCoeff_scalar (lipschitzWith_smul (-κ)) fun _ ↦ LipschitzWith.const σ
+  obtain ⟨K, hK⟩ := hL T
+  have h1 := hX.lintegral_iSup_sq_le hBc hK
+  refine ⟨hm, ?_⟩
+  have h2 (ω : Ω) : ‖driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T ω‖ₑ
+      ≤ (‖q‖ₑ * runningSup (fun s ↦ X s ω) T ^ 2 + ‖δ₀‖ₑ) * T := by
+    calc ‖driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T ω‖ₑ
+        ≤ ∫⁻ s in Ioc 0 T, ‖q * X s ω ^ 2 + δ₀‖ₑ ∂timeMeasure :=
+          eNorm_integral_le_lintegral_eNorm _
+      _ ≤ ∫⁻ _ in Ioc 0 T, (‖q‖ₑ * runningSup (fun s ↦ X s ω) T ^ 2 + ‖δ₀‖ₑ) ∂timeMeasure :=
+          setLIntegral_mono measurable_const fun s hs ↦ by
+            refine (eNorm_add_le _ _).trans ?_
+            rw [eNorm_mul, eNorm_pow]
+            gcongr
+            exact enorm_le_runningSup (fun s ↦ X s ω) hs.2
+      _ = _ := by
+          rw [setLIntegral_const, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
+            ENNReal.ofReal_coe_nnreal]
+  refine (lintegral_mono h2).trans_lt ?_
+  rw [lintegral_mul_const' _ _ ENNReal.coe_ne_top, lintegral_add_right _ measurable_const,
+    lintegral_const_mul' _ _ eNorm_ne_top, lintegral_const, measure_univ, mul_one]
+  refine ENNReal.mul_lt_top (ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top eNorm_lt_top
+    (h1.trans_lt ?_), eNorm_lt_top⟩) ENNReal.coe_lt_top
+  simp [ENNReal.mul_lt_top_iff, ENNReal.pow_lt_top_iff]
+
 /-- **The zero-coupon bond is a market price**: in the market of the quadratic Gaussian short rate
-`qX² + δ₀`, whose numéraire is the bank account and whose assets are zero-coupon bonds, the bond
-of maturity `T' ≤ T` is worth `exp(A(T') + C(T') x₀²)`. This joins the family to the trunk: the
-reference measure prices this market (`Market.isPricingMeasure_ofShortRate`). -/
-theorem price_zeroCouponBond_qg {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ}
-    {hB : IsBrownianFamily B ℱ μ} {ι : Type*} {τ : ι → ℝ≥0} {κ σ q δ₀ x₀ : ℝ}
-    {X : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+`qX² + δ₀`, whose numéraire is the bank account and whose assets are zero-coupon bonds, the bond of
+maturity `T' ≤ T` is worth `exp(A(T') + C(T') x₀²)`. The reference measure is the pricing measure
+(`Market.isPricingMeasure_ofShortRate`). -/
+theorem price_zeroCouponBond_qg {ι : Type*} (τ : ι → ℝ≥0)
     (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
     (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
-    (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) {T' : ℝ≥0} (hT' : T' ≤ T)
-    (hRi : Integrable (driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T') μ) :
+    (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) {T' : ℝ≥0} (hT' : T' ≤ T) :
     (Market.ofShortRate μ ℱ (driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀)) τ).price μ
         (zeroCouponBond T')
       = Real.exp (qgBondA κ σ q δ₀ ↑T' + qgBondC κ σ q ↑T' * x₀ ^ 2) := by
-  have hadapt : StronglyAdapted ℱ (fun s ω ↦ q * X s ω ^ 2 + δ₀) := fun s ↦
-    ((((hX.adapted s).measurable.pow_const 2).const_mul q).add
-      measurable_const).stronglyMeasurable
-  have hρpred : IsStronglyPredictable ℱ (fun s ω ↦ q * X s ω ^ 2 + δ₀) :=
-    StronglyAdapted.isStronglyPredictable_of_leftContinuous hadapt fun ω _ ↦
-      ((((hX.continuous ω).pow 2).const_mul q).add continuous_const).continuousWithinAt
-  have hRa : StronglyAdapted ℱ (driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀)) :=
-    AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive hρpred.isStronglyProgressive
-  have hint0 : Integrable (driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) 0) μ := by
-    rw [show driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) 0 = fun _ ↦ (0 : ℝ) from
-      funext fun ω ↦ driftPath_zero _ ω]
-    exact integrable_const (0 : ℝ)
-  have h0 := condExp_of_stronglyMeasurable (ℱ.le 0) (hRa 0) hint0
-  have hT := condExp_of_stronglyMeasurable (ℱ.le T') (hRa T') hRi
+  have hρ : IsStronglyPredictable ℱ (fun s ω ↦ q * X s ω ^ 2 + δ₀) :=
+    StronglyAdapted.isStronglyPredictable_of_leftContinuous
+      (fun s ↦ (((hX.adapted s).measurable.pow_const 2).const_mul q |>.add
+        measurable_const).stronglyMeasurable)
+      fun ω _ ↦ ((((hX.continuous ω).pow 2).const_mul q).add continuous_const).continuousWithinAt
+  have hRa := AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive
+    hρ.isStronglyProgressive
+  have hc {s : ℝ≥0} (hs : s ≤ T) := condExp_of_stronglyMeasurable (ℱ.le s) (hRa s)
+    (integrable_driftPath_qgRate hBc (hX.mono_horizon hBc hs)
+      ((hRa s).mono (ℱ.le s)).aestronglyMeasurable)
   rw [Market.price_zeroCouponBond, ← qgBondPrice_eq hBc (hX.mono_horizon hBc hT') hq hγq]
-  refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
-  simp only [Market.deflator, Market.ofShortRate]
-  rw [congrFun h0 ω, driftPath_zero, Real.exp_zero, congrFun hT ω, one_div, Real.exp_neg]
+  simp [Market.deflator, Market.ofShortRate, hc hT', hc (zero_le : (0 : ℝ≥0) ≤ T), driftPath_zero,
+    Real.exp_neg]
 
 end MathFinLib.Rates

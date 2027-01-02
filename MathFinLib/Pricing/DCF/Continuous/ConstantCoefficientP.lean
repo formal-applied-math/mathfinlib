@@ -353,8 +353,8 @@ and the reinvested wealth stopped at `T` is a true Q-martingale on `ℝ≥0`.
 This statement is indexed by `ℝ≥0`, with no extension of the firm value
 to negative times. -/
 theorem gbmValue_reinvested_martingale_Q_nonneg
-    {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
-    {𝓕 : Filtration ℝ≥0 m} [SigmaFiniteFiltration P 𝓕]
+    {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}
+    {𝓕 : Filtration ℝ≥0 m}
     {X : ℝ≥0 → Ω → ℝ} [IsFilteredPreBrownian X 𝓕 P]
     (V₀ μ σ d r t : ℝ) (hσ : σ ≠ 0) (T : ℝ≥0) :
     let ρ := r - d
@@ -423,8 +423,8 @@ theorem gbmValue_reinvested_martingale_Q_nonneg
 /-- The constructed Q has the GBM absolute first moment for any signed
 initial value and any date in the finite horizon. -/
 theorem gbmValue_abs_moment_Q_nonneg
-    {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
-    {𝓕 : Filtration ℝ≥0 m} [SigmaFiniteFiltration P 𝓕]
+    {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}
+    {𝓕 : Filtration ℝ≥0 m}
     {X : ℝ≥0 → Ω → ℝ} [IsFilteredPreBrownian X 𝓕 P]
     (V₀ μ σ d r : ℝ) (hσ : σ ≠ 0) {T s : ℝ≥0} (hs : s ≤ T) :
     let Q := P.withDensity fun ω => ENNReal.ofReal
@@ -462,8 +462,8 @@ conditional-integrability properties. The remaining conditional-flow
 identity is a separate regularity premise; this theorem does not assert a
 levered gains EMM or a common EMM for two firms. -/
 theorem gbmValue_discounted_gains_isEMM_Q_nonneg
-    {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
-    {𝓕 : Filtration ℝ≥0 m} [SigmaFiniteFiltration P 𝓕]
+    {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}
+    {𝓕 : Filtration ℝ≥0 m}
     {X : ℝ≥0 → Ω → ℝ} [IsFilteredPreBrownian X 𝓕 P]
     (V₀ μ σ d r : ℝ) (hσ : σ ≠ 0) (T : ℝ≥0)
     (Q : Measure Ω)
@@ -587,8 +587,8 @@ theorem gbmValue_discounted_gains_isEMM_Q_nonneg
 follow from the model. The conditional-flow identity remains an explicit
 premise. -/
 theorem gbmValue_discounted_gains_isEMM_Q_of_continuous_paths
-    {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
-    {𝓕 : Filtration ℝ≥0 m} [SigmaFiniteFiltration P 𝓕]
+    {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}
+    {𝓕 : Filtration ℝ≥0 m}
     {X : ℝ≥0 → Ω → ℝ} [IsFilteredPreBrownian X 𝓕 P]
     (hXc : ∀ ω, Continuous fun t => X t ω)
     (V₀ μ σ d r : ℝ) (hσ : σ ≠ 0) (T : ℝ≥0)

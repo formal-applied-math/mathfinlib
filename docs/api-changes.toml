@@ -4448,7 +4448,7 @@ reason = "The two-piece model is the case `.steps [σ1, σ2] [Tstar]` of the gen
 name = "MathFinLib.gsrBondV_self"
 before = ["MathFinLib.Models.Rates.GSRPiecewiseVol", "axiom", "13692114377825173638", "umbrella"]
 after = []
-reason = "Use `gsrBondV_eq_vasicek`, for any volatility that is constant. `gsrSigma_mem` gives the hypothesis for equal pieces."
+reason = "Use `gsrBondV_eq_vasicek`, for any volatility that is constant. `gsrSigma_mem` gives the hypothesis for equal pieces. It asks for `κ ≠ 0` and a time in `ℝ≥0`."
 
 [[declaration]]
 name = "MathFinLib.gsrIntegratedRate"
@@ -4730,7 +4730,7 @@ reason = "The volatility is any `GsrVol` that never vanishes. `gsrShortRateV_ste
 name = "MathFinLib.gsrShortRateV_self"
 before = ["MathFinLib.Models.Rates.GSRBondPriceAt", "axiom", "13294490537660707683", "umbrella"]
 after = []
-reason = "Use `gsrShortRateV_eq_vasicek`, for any volatility that is constant. `gsrSigma_mem` gives the hypothesis for equal pieces."
+reason = "Use `gsrShortRateV_eq_vasicek`, for any volatility that is constant. `gsrSigma_mem` gives the hypothesis for equal pieces. It asks for `κ ≠ 0` and a time in `ℝ≥0`."
 
 [[declaration]]
 name = "MathFinLib.gsrShortRate_hasLaw_forwardMeasure"

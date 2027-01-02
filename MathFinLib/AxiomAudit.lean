@@ -13527,4 +13527,21 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.familyGirsanovMeasure_of_unique
 
+/-! ### Dividends that may never be cut (2027-01-02) -/
+
+/-- info: 'MathFinLib.CappedDividends.isGreatest_dividends_of_monotone' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CappedDividends.isGreatest_dividends_of_monotone
+
+/-- info: 'MathFinLib.CappedDividends.isGreatest_dividends' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CappedDividends.isGreatest_dividends
+
+/-- info: 'MathFinLib.CappedDividends.dividend_ae_eq_full' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CappedDividends.dividend_ae_eq_full
+
 end MathFinLib.AxiomAudit

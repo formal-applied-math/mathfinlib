@@ -952,6 +952,7 @@ graph TD
   bsdeLipschitz["Lipschitz backward stochastic differential equations: existence and uniqueness"]:::proved
   clarkOcone["The Clark–Ocone representation"]:::proved
   discountedPricingEquationMartingale["The Feynman–Kac formula along an Itô process"]:::proved
+  dividendRatcheting["Dividends that may never be cut"]:::proved
   hjbStationaryViscosity["The value of a discounted problem is the only bounded viscosity solution"]:::proved
   martingaleRepresentation["Martingale representation theorem"]:::proved
   martingaleRepresentationL1["Martingale representation without a second moment"]:::proved
@@ -1319,7 +1320,6 @@ graph TD
     dividendBarrierLevy["When a barrier is optimal for a surplus with claims"]:::frontier
     dividendCapitalInjection["When it pays to save the company: dividends with capital injections"]:::frontier
     dividendFiniteHorizon["Dividends over a finite horizon: the barrier moves and the derivative of the value is a stopping value"]:::frontier
-    dividendRatcheting["Dividends that may never be cut"]:::frontier
     dividendValueViscosity["The value of the dividend problem as the smallest supersolution"]:::frontier
     dualDividendBarrierOptimality["Barrier strategies with a surplus-dependent cost in the dual model"]:::frontier
     entropicRiskSharing["Entropic agents share risk in proportion to their tolerance"]:::frontier
@@ -6372,6 +6372,20 @@ graph TD
   itoFormulaPredictableCoefficients --> discountedPricingEquationMartingale
   itoProductRule --> discountedPricingEquationMartingale
   stoppedLocalItoEnergy --> discountedPricingEquationMartingale
+  brownianFamily --> dividendRatcheting
+  brownianMotion --> dividendRatcheting
+  covariance --> dividendRatcheting
+  filteredBrownianMotion --> dividendRatcheting
+  fullHorizonItoIntegral --> dividendRatcheting
+  itoDifferential --> dividendRatcheting
+  itoIntegralClm --> dividendRatcheting
+  localItoPathwiseSquareIntegrable --> dividendRatcheting
+  martingale --> dividendRatcheting
+  simpleItoIntegral --> dividendRatcheting
+  doobMaximalInequality --> dividendRatcheting
+  hjbVerificationInfiniteHorizon --> dividendRatcheting
+  isometryExtension --> dividendRatcheting
+  itoFormulaFamilyC12 --> dividendRatcheting
   brownianFamily --> hjbStationaryViscosity
   brownianMotion --> hjbStationaryViscosity
   filteredBrownianMotion --> hjbStationaryViscosity
@@ -7562,9 +7576,6 @@ graph TD
   dividendBarrierBrownian --> dividendFiniteHorizon
   runningMinimumDrift --> dividendFiniteHorizon
   snellEnvelopeContinuous --> dividendFiniteHorizon
-  optimalDividendProblem --> dividendRatcheting
-  hjbVerification --> dividendRatcheting
-  runningMinimumDrift --> dividendRatcheting
   optimalDividendProblem --> dividendValueViscosity
   cramerLundbergClaims --> dividendValueViscosity
   viscositySolution --> dividendValueViscosity
@@ -9196,6 +9207,7 @@ graph TD
 | `thm:bsde-lipschitz` Lipschitz backward stochastic differential equations: existence and uniqueness | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Absde-lipschitz%22%20in%3Abody) |
 | `thm:clark-ocone` The Clark–Ocone representation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aclark-ocone%22%20in%3Abody) |
 | `thm:discounted-pricing-equation-martingale` The Feynman–Kac formula along an Itô process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation-martingale%22%20in%3Abody) |
+| `thm:dividend-ratcheting` Dividends that may never be cut | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-ratcheting%22%20in%3Abody) |
 | `thm:hjb-stationary-viscosity` The value of a discounted problem is the only bounded viscosity solution | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-stationary-viscosity%22%20in%3Abody) |
 | `thm:martingale-representation` Martingale representation theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation%22%20in%3Abody) |
 | `thm:martingale-representation-l1` Martingale representation without a second moment | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation-l1%22%20in%3Abody) |
@@ -9430,7 +9442,6 @@ graph TD
 | `thm:dividend-barrier-levy` When a barrier is optimal for a surplus with claims | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-barrier-levy%22%20in%3Abody) |
 | `thm:dividend-capital-injection` When it pays to save the company: dividends with capital injections | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-capital-injection%22%20in%3Abody) |
 | `thm:dividend-finite-horizon` Dividends over a finite horizon: the barrier moves and the derivative of the value is a stopping value | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-finite-horizon%22%20in%3Abody) |
-| `thm:dividend-ratcheting` Dividends that may never be cut | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-ratcheting%22%20in%3Abody) |
 | `thm:dividend-value-viscosity` The value of the dividend problem as the smallest supersolution | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-value-viscosity%22%20in%3Abody) |
 | `thm:drawdown-constraint` Long-run growth under a drawdown constraint (Grossman-Zhou) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adrawdown-constraint%22%20in%3Abody) |
 | `thm:dual-dividend-barrier-optimality` Barrier strategies with a surplus-dependent cost in the dual model | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adual-dividend-barrier-optimality%22%20in%3Abody) |

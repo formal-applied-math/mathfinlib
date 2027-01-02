@@ -14936,6 +14936,32 @@
   "label": "thm:optional-section-raw-filtration",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/OptionalSection.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "def:filtered-brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "def:covariance",
+   "def:brownian-family",
+   "thm:hjb-verification-infinite-horizon",
+   "thm:doob-maximal-inequality",
+   "def:martingale",
+   "def:ito-differential",
+   "thm:isometry-extension",
+   "def:simple-ito-integral",
+   "def:full-horizon-ito-integral",
+   "thm:ito-formula-family-c12",
+   "def:ito-integral-clm"],
+  "title": "Dividends that may never be cut",
+  "text":
+  "A firm with the surplus $dX=(\\mu-C)\\,dt+\\sigma\\,dB$ pays dividends at the\n  predictable rate $C$ until the surplus is used up, discounted at $r>0$. The rate may never\n  decrease and has values in $[c,\\bar c]$, with $\\bar c>0$. If $2\\mu\\bar c\\leq\\sigma^2r$, then from\n  every surplus $x>0$ paying $\\bar c$ from the start is optimal, and the value is\n  $(\\bar c/r)(1-e^{-\\gamma x})$, where $\\gamma>0$ solves\n  $\\sigma^2\\gamma^2/2=(\\mu-\\bar c)\\gamma+r$. The value is the same if the rate may also decrease\n  (`isGreatest_dividends`). The optimal rate for $2\\mu\\bar c>\\sigma^2r$ is not proved.",
+  "name": "MathFinLib.CappedDividends.isGreatest_dividends_of_monotone",
+  "module": "MathFinLib.Insurance.OptimalDividends.CappedRate",
+  "line": 338,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dividend-ratcheting",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/OptimalDividends/CappedRate.lean"},
  {"uses": ["def:brownian-motion", "def:covariance"],
   "title": "The Merton fraction",
   "text":

@@ -334,7 +334,7 @@ Each application states what the library supplies and what it does not.
   Black–Scholes market, with static bounds.
 * `Applications.CappedDividends`: a firm that may pay dividends at a capped rate and is closed when
   its surplus is used up. If the cap is small compared with the risk, the full rate is the best
-  policy; with a large cap a smaller rate can be worth more.
+  policy, also if the rate may never be cut; with a large cap a smaller rate can be worth more.
 * `Applications.CashOrPhysicalSettlement`: a two-year swaption on a coin, ordered against cash
   settlement by sufficient conditions on the yield of the last bond.
 * `Applications.CashToHoldAShare`: with a constant ask and bid price, buying one share and keeping

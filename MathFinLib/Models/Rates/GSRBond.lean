@@ -12,9 +12,9 @@ public import MathFinLib.Models.Rates.GSRBondPriceAt
 # Bond prices at `t > 0` in the GSR model
 
 For the GSR discount factor `D t = exp(−∫₀ᵗ r)` (`gsrIntegratedRate`, for a bounded measurable
-volatility and `κ ≠ 0`) and the natural filtration of the driving Brownian motion, `bondPrice` is the
-affine form of `gsrBondPrice_condExp` (`Models/Rates/HullWhiteBond.lean` and `VasicekBond.lean` are the
-constant-volatility counterparts):
+volatility and `κ ≠ 0`) and the natural filtration of the driving Brownian motion, `bondPrice` is
+the affine form of `gsrBondPrice_condExp` (`Models/Rates/HullWhiteBond.lean` and
+`VasicekBond.lean` are the constant-volatility counterparts):
 
   `P(t, T) = A(t, T)·exp(−B(T − t)·r_t)`,   `A = gsrBondA`.
 

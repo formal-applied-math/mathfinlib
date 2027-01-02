@@ -1026,8 +1026,9 @@ trades the fraction `a/λ` of the way to the aim portfolio `(γΣ)⁻¹ B (I + (
 date is admissible, optimal and the only optimum among adapted positions with
 `E Σ (1−ρ)ᵗ |x t|² < ∞` (`PredictableReturns.IsShocks.isMaxOn_objective_iff`). The loss of any other
 admissible position is an explicit sum of squares
-(`PredictableReturns.IsShocks.objective_sub_objective`). The shocks need conditional mean zero,
-a constant noise covariance and bounded second moments; independent, identically distributed
+(`PredictableReturns.IsShocks.objective_sub_objective`). The factor shocks are
+observed; the shocks need conditional mean zero, a constant noise covariance and bounded second
+moments; independent, identically distributed
 sequences are an instance (`PredictableReturns.isShocks_natural`). The objective is the limit of the
 expected discounted payments, net of the risk penalty, at the riskless rate `ρ/(1−ρ)`
 (`PredictableReturns.IsShocks.tendsto_integral_discountedPayments`). The condition `(I − Φ)ⁿ → 0`

@@ -227,7 +227,6 @@ theorem a_mem_Ioo : m.a ∈ Set.Ioo 0 m.lam := by
   have hb := m.one_sub_pos
   have hγ := m.γ_pos
   have hl := m.lam_pos
-  have hρ := m.ρ_pos
   have ha : 0 < m.a := by
     refine div_pos ?_ (by positivity)
     rw [neg_add_eq_sub, sub_pos]
@@ -676,8 +675,8 @@ theorem IsShocks.hasSum_integral_gain (h : m.IsShocks P ℱ u ε) (hx : m.IsAdmi
 
 /-! ### The gap to the optimal policy -/
 
-/-- The marginal value of position at the policy is pure noise: the marginal gain of date `t` net
-of the trading cost saved at date `t + 1` is a combination of the shocks of date `t + 1`. -/
+/-- The marginal value of position at the policy is pure noise: the marginal gain of date `t` plus
+the trading cost saved at date `t + 1` is a combination of the shocks of date `t + 1`. -/
 private lemma marginal_eq (t : ℕ) (ω : Ω) :
     (1 - m.ρ) • (m.excessReturn u ε t ω - m.γ • (m.S *ᵥ m.aimPosition ε t ω)) -
         m.lam • (m.S *ᵥ (m.aimPosition ε t ω - m.previous (m.aimPosition ε) t ω)) +

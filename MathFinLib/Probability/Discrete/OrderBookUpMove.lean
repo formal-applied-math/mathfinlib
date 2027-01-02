@@ -27,7 +27,7 @@ than this is `0`: the function `ε n p` is harmonic too, and is larger on the fa
 square, so by the maximum principle it is larger inside the square, for every `ε > 0`.
 
 That the walk is the one which order flow in continuous time induces is
-`Markets/Microstructure/OrderBookQueues`.
+`Probability/Jumps/OrderBookQueues`.
 
 ## Main definitions
 
@@ -41,6 +41,7 @@ That the walk is the one which order flow in continuous time induces is
 
 * `MathFinLib.orderBookUpProb_harmonic`: the decomposition at the first step.
 * `MathFinLib.orderBookUpIntegral_harmonic`: the integral satisfies the same equation.
+* `MathFinLib.nonpos_of_harmonic_quarterPlane`: the maximum principle which gives uniqueness.
 * `MathFinLib.orderBookUpProb_eq_integral`: the probability is the integral.
 
 ## References
@@ -187,13 +188,10 @@ noncomputable def orderBookUpIntegral (n p : ℕ) : ℝ :=
 private lemma orderBookUpIntegral_eq (n p : ℕ) :
     orderBookUpIntegral n p = 1 / π * ∫ t in (0 : ℝ)..π, upBase t ^ p * upKernel n t := rfl
 
-private lemma sq_sqrt_upBase (t : ℝ) :
-    √((2 - cos t) ^ 2 - 1) ^ 2 = (2 - cos t) ^ 2 - 1 :=
-  Real.sq_sqrt (by nlinarith [Real.cos_le_one t])
-
 private lemma upBase_sq_add_one (t : ℝ) : upBase t ^ 2 + 1 = (4 - 2 * cos t) * upBase t := by
+  have h : 0 ≤ (2 - cos t) ^ 2 - 1 := by nlinarith [Real.cos_le_one t]
   rw [upBase]
-  linear_combination sq_sqrt_upBase t
+  linear_combination Real.sq_sqrt h
 
 private lemma upBase_mem_Icc (t : ℝ) : upBase t ∈ Icc 0 1 := by
   have h1 := Real.cos_le_one t
@@ -207,16 +205,14 @@ private lemma continuous_upBase : Continuous upBase := by
   unfold upBase
   fun_prop
 
-private lemma sin_half_pos {t : ℝ} (ht : t ∈ Ioc 0 π) : 0 < sin (t / 2) :=
-  Real.sin_pos_of_pos_of_lt_pi (by linarith [ht.1]) (by linarith [ht.1, ht.2])
-
 private lemma upKernel_zero : upKernel 0 = 0 := by
   ext t
   simp [upKernel]
 
 private lemma upKernel_succ (n : ℕ) {t : ℝ} (ht : t ∈ Ioc 0 π) :
     upKernel (n + 1) t = upKernel n t + (cos ((n + 1 : ℕ) * t) + cos (n * t)) := by
-  have h : sin (t / 2) ≠ 0 := (sin_half_pos ht).ne'
+  have h : sin (t / 2) ≠ 0 :=
+    (Real.sin_pos_of_pos_of_lt_pi (by linarith [ht.1]) (by linarith [ht.1, ht.2])).ne'
   have h2 : sin t = 2 * sin (t / 2) * cos (t / 2) := by rw [← Real.sin_two_mul]; ring_nf
   have h3 : cos t = 2 * cos (t / 2) ^ 2 - 1 := by rw [← Real.cos_two_mul]; ring_nf
   have h4 := Real.sin_sq_add_cos_sq (t / 2)
@@ -237,24 +233,22 @@ private lemma intervalIntegrable_upKernel (n : ℕ) :
         cos ((n + 1 : ℕ) * t) + cos (n * t)) 0 π))
     exact upKernel_succ n (by rwa [uIoc_of_le pi_pos.le] at ht)
 
-private lemma integral_cos_natCast_mul {k : ℕ} (hk : k ≠ 0) :
-    ∫ t in (0 : ℝ)..π, cos (k * t) = 0 := by
-  rw [intervalIntegral.integral_comp_mul_left (fun t ↦ cos t) (Nat.cast_ne_zero.2 hk)]
-  simp
-
 private lemma integral_upKernel (n : ℕ) : ∫ t in (0 : ℝ)..π, upKernel (n + 1) t = π := by
   have hc (k : ℕ) : IntervalIntegrable (fun t ↦ cos (k * t)) volume 0 π :=
     Continuous.intervalIntegrable (by fun_prop) 0 π
+  have h0 (k : ℕ) : ∫ t in (0 : ℝ)..π, cos ((k + 1 : ℕ) * t) = 0 := by
+    rw [intervalIntegral.integral_comp_mul_left (fun t ↦ cos t) (Nat.cast_ne_zero.2 k.succ_ne_zero),
+      integral_cos, Real.sin_nat_mul_pi]
+    simp
   have h (n : ℕ) : ∫ t in (0 : ℝ)..π, upKernel (n + 1) t
       = (∫ t in (0 : ℝ)..π, upKernel n t) + ∫ t in (0 : ℝ)..π, cos (n * t) := by
     rw [intervalIntegral.integral_congr_ae (.of_forall fun t ht ↦
         upKernel_succ n (by rwa [uIoc_of_le pi_pos.le] at ht)),
       intervalIntegral.integral_add (intervalIntegrable_upKernel n) ((hc _).add (hc _)),
-      intervalIntegral.integral_add (hc _) (hc _), integral_cos_natCast_mul n.succ_ne_zero,
-      zero_add]
+      intervalIntegral.integral_add (hc _) (hc _), h0, zero_add]
   induction n with
   | zero => simp [h, upKernel_zero]
-  | succ n ih => rw [h, ih, integral_cos_natCast_mul n.succ_ne_zero, add_zero]
+  | succ n ih => rw [h, ih, h0, add_zero]
 
 /-- With an empty ask queue the integral is `1`. -/
 lemma orderBookUpIntegral_ask_zero (n : ℕ) : orderBookUpIntegral (n + 1) 0 = 1 := by
@@ -289,7 +283,8 @@ theorem orderBookUpIntegral_harmonic (n p : ℕ) :
 
 private lemma abs_upKernel_le (n : ℕ) {t : ℝ} (ht : t ∈ Ioc 0 π) :
     |upKernel n t| ≤ √n * (π * t ^ (-(1 / 2) : ℝ)) := by
-  have hs := sin_half_pos ht
+  have hs : 0 < sin (t / 2) :=
+    Real.sin_pos_of_pos_of_lt_pi (by linarith [ht.1]) (by linarith [ht.1, ht.2])
   have h1 : |sin (n * t)| ≤ √n * √t := by
     rw [← Real.sqrt_mul n.cast_nonneg]
     refine Real.abs_le_sqrt ?_
@@ -333,9 +328,10 @@ private lemma exists_abs_orderBookUpIntegral_le :
 
 /-! ### Uniqueness -/
 
-/-- One half of the uniqueness: a harmonic function on the quarter plane which vanishes on the axes
-and is at most `C (1 + √n)` is not positive. -/
-private lemma nonpos_of_harmonic {D : ℕ → ℕ → ℝ} {C : ℝ} (hC : 0 ≤ C)
+/-- **A maximum principle in the quarter plane**: a function which is harmonic for the simple random
+walk inside the quarter plane, vanishes on the two axes and is at most `C (1 + √n)` at `(n, p)` is
+nowhere positive. -/
+theorem nonpos_of_harmonic_quarterPlane {D : ℕ → ℕ → ℝ} {C : ℝ} (hC : 0 ≤ C)
     (harm : ∀ n p, D (n + 2) (p + 1) + D n (p + 1) + D (n + 1) (p + 2) + D (n + 1) p
       = 4 * D (n + 1) (p + 1))
     (h1 : ∀ p, D 0 p = 0) (h2 : ∀ n, D n 0 = 0) (hD : ∀ n p, D n p ≤ C * (1 + √n)) (n p : ℕ) :
@@ -461,9 +457,9 @@ theorem orderBookUpProb_eq_integral {n : ℕ} (hn : n ≠ 0) (p : ℕ) :
       rw [hDs]
       refine (abs_sub _ _).trans ?_
       nlinarith [hCle (n + 1) p, mul_nonneg hC h0]
-  have hle := nonpos_of_harmonic (by positivity) harm hD0 hax
+  have hle := nonpos_of_harmonic_quarterPlane (by positivity) harm hD0 hax
     (fun n p ↦ (le_abs_self _).trans (hbound n p)) n p
-  have hge := nonpos_of_harmonic (D := fun n p ↦ -D n p) (by positivity)
+  have hge := nonpos_of_harmonic_quarterPlane (D := fun n p ↦ -D n p) (by positivity)
     (fun n p ↦ by linarith [harm n p]) (fun p ↦ by simp [hD0]) (fun n ↦ by simp [hax])
     (fun n p ↦ (neg_le_abs _).trans (hbound n p)) n p
   simp only [D, ite_eq_right hn] at hle hge

@@ -24,6 +24,21 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## The binomial approximation of Aave's compounded interest (2027-01-02)
+
+`mf-aave-compounded-interest-binomial` in `benchmarks/defi.json` (`full`), module
+`MathFinLib/Markets/DeFi/Aave.lean`. The Aave v2 variable borrow index grows over `ΔT` seconds by
+`(1 + x)^ΔT`, where `x = VR/T_year` (`variableBorrowIndexStep`, whitepaper §3.3).
+
+- Over `n` whole seconds, with `x ≥ −1`, the growth is at most `1 / zcbPrice VR 0 (n/T_year)`
+  (`variableBorrowIndexStep_le_inv_zcbPrice`).
+- The protocol computes the growth by the binomial expansion up to the cubic term (§4.1). For a fixed
+  `ΔT` the error is `O(x⁴)` as `VR → 0` (`variableBorrowIndexStep_sub_binomial_isBigO`).
+
+The corpus goes from 1742 to 1743 entries. Not proved: a bound on the error at a given rate and loan
+duration, the sign of the error (the whitepaper's "slight underpayment"), and the effect of integer
+rounding.
+
 ## The log-optimal wealth as numéraire in continuous time (2027-01-01)
 
 Two `full` entries in `benchmarks/portfolio_and_performance.json`, modules

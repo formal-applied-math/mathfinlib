@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Models.Rates.PeriodicCompounding
 public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Analytic.Binomial
 
 /-!
 # Aave v2: kinked interest-rate model, health factor, liquidity index
@@ -25,6 +26,8 @@ health factor; the liquidity-index recurrence is §3.1 ("aTokens").
 * `healthFactorV2`: the multi-asset health factor summed over `i ∈ s`.
 * `liquidityIndexStep`: the per-period growth factor `R * U * ΔT / Tyear + 1` of the liquidity
   index.
+* `variableBorrowIndexStep`: the growth `(1 + VR / Tyear) ^ ΔT` of the variable borrow index over
+  `ΔT` seconds.
 * `stableRateUpdate`: the stable-rate weighted average after a new stable-rate borrow.
 
 ## Main results
@@ -56,14 +59,25 @@ health factor; the liquidity-index recurrence is §3.1 ("aTokens").
   equal update intervals, that power tends to `1 / zcbPrice (R·U) 0 (T/Tyear)` — continuous
   compounding at the liquidity rate, the library's zero-coupon bond
   (`Models/Rates/PeriodicCompounding.lean`). Time-varying rates are not covered by the limit.
+* `variableBorrowIndexStep_le_inv_zcbPrice`: over `n` whole seconds the variable borrow index
+  (§3.3) grows by at most `1 / zcbPrice VR 0 (n / Tyear)`, continuous compounding at the variable
+  borrow rate.
+* `variableBorrowIndexStep_sub_binomial_isBigO`: the protocol computes that growth by the binomial
+  expansion up to the cubic term (§4.1); for a fixed `ΔT` the error is `O((VR / Tyear)⁴)` as
+  `VR → 0`. The constant is not given.
 * `stableRateUpdate`, `stableRateUpdate_mem_interval`: the weighted-average new
   stable rate, shown to lie in `[SRprev, SRnew]` when the new borrower's rate is
   at least the pool's prior average, the prior stable debt is nonnegative and
   the new borrow is positive.
 
+## References
+
+* [Aave, *Aave Protocol V2 whitepaper*][Aave2020], §3.1, §3.3, §3.4, §4.1, §5
+
 ## Tags
 
 Aave protocol, lending pool, borrow rate, utilization, health factor, liquidation, liquidity index,
+variable borrow index, binomial approximation,
 MSC 91G80, JEL G23
 -/
 
@@ -71,7 +85,7 @@ MSC 91G80, JEL G23
 
 namespace MathFinLib
 
-open Filter Topology
+open Filter Topology Asymptotics
 
 namespace DeFi
 
@@ -229,6 +243,48 @@ theorem tendsto_liquidityIndexStep_pow (R U T Tyear : ℝ) :
     unfold liquidityIndexStep
     ring
   simpa only [h] using tendsto_one_add_div_pow_inv_zcbPrice (R * U) (T / Tyear)
+
+/-- **Aave v2 variable borrow index, growth over `ΔT` seconds** (whitepaper §3.3, Variable Debt):
+`VI_t = (1 + VR_t / T_year) ^ ΔT · VI_{t-1}`, the variable borrow rate `VR` compounded every
+second. The exponent is real; the protocol uses whole seconds. -/
+noncomputable def variableBorrowIndexStep (VR ΔT Tyear : ℝ) : ℝ :=
+  (1 + VR / Tyear) ^ ΔT
+
+/-- **Per-second compounding never exceeds continuous compounding.** Over `n` whole seconds, with
+`VR / Tyear ≥ −1`, the variable borrow index grows by at most
+`1 / zcbPrice VR 0 (n / Tyear) = exp (VR · n / Tyear)`. -/
+theorem variableBorrowIndexStep_le_inv_zcbPrice {VR Tyear : ℝ} (h : -1 ≤ VR / Tyear) (n : ℕ) :
+    variableBorrowIndexStep VR n Tyear ≤ (zcbPrice VR 0 (n / Tyear))⁻¹ := by
+  rw [variableBorrowIndexStep, Real.rpow_natCast]
+  simpa only [div_eq_mul_inv] using one_add_mul_pow_le_inv_zcbPrice (by rwa [← div_eq_mul_inv]) n
+
+/-- **The error of the protocol's binomial approximation is of fourth order in the per-second
+rate.** The whitepaper (§4.1, Implementation of the pow function) replaces `(1 + x) ^ α` by
+`1 + αx + ½α(α−1)x² + ⅙α(α−1)(α−2)x³`. At `x = VR / Tyear` and a fixed elapsed time `α = ΔT`, the
+difference from the exact growth `variableBorrowIndexStep VR ΔT Tyear` is `O((VR / Tyear)⁴)` as
+`VR → 0`. The constant depends on `ΔT` and is not given. -/
+theorem variableBorrowIndexStep_sub_binomial_isBigO (ΔT Tyear : ℝ) :
+    (fun VR ↦ variableBorrowIndexStep VR ΔT Tyear
+        - (1 + ΔT * (VR / Tyear) + 1 / 2 * ΔT * (ΔT - 1) * (VR / Tyear) ^ 2
+          + 1 / 6 * ΔT * (ΔT - 1) * (ΔT - 2) * (VR / Tyear) ^ 3))
+      =O[𝓝 0] fun VR ↦ (VR / Tyear) ^ 4 := by
+  have hx : Tendsto (fun VR : ℝ ↦ VR / Tyear) (𝓝 0) (𝓝 0) := by
+    simpa using (continuous_id.div_const Tyear).tendsto (0 : ℝ)
+  refine ((Real.one_add_rpow_hasFPowerSeriesAt_zero (a := ΔT)).isBigO_sub_partialSum_pow 4
+    |>.comp_tendsto hx).congr (fun VR ↦ ?_) fun VR ↦ ?_
+  · have h2 : Ring.choose ΔT 2 = 1 / 2 * ΔT * (ΔT - 1) := by
+      simp [Ring.choose_eq_smul, descPochhammer_succ_right, Polynomial.smeval_mul,
+        Polynomial.smeval_sub, Polynomial.smeval_X, Polynomial.smeval_one]
+      ring
+    have hc : Polynomial.smeval (2 : Polynomial ℤ) ΔT = 2 := by
+      simpa using Polynomial.smeval_natCast (R := ℤ) (x := ΔT) 2
+    have h3 : Ring.choose ΔT 3 = 1 / 6 * ΔT * (ΔT - 1) * (ΔT - 2) := by
+      simp [Ring.choose_eq_smul, descPochhammer_succ_right, Polynomial.smeval_mul,
+        Polynomial.smeval_sub, Polynomial.smeval_X, Polynomial.smeval_one, hc, Nat.factorial]
+      ring
+    simp [-FormalMultilinearSeries.apply_eq_prod_smul_coeff, variableBorrowIndexStep,
+      FormalMultilinearSeries.partialSum, Finset.sum_range_succ, binomialSeries_apply, h2, h3]
+  · simp [(by decide : Even 4).pow_abs]
 
 /-- **Aave v2 stable-rate weighted average** (whitepaper §3.4): when a new
 stable-rate borrow of size `SBnew` at rate `SRnew` joins an existing stable

@@ -728,8 +728,8 @@ public import MathFinLib.Probability.Gaussian.NormalRegression
 public import MathFinLib.Probability.Gaussian.NormalSmoothing
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralExpMoment
 public import MathFinLib.Probability.Brownian.Girsanov.WienerIntegralGirsanov
--- The weak forward equation with constant coefficients: its solution is the initial law
--- convolved with a Gaussian
+-- The weak forward equation with constant drift and variance `v ≥ 0`: a solution is the initial
+-- law convolved with a Gaussian
 public import MathFinLib.Probability.Gaussian.WeakForwardUniqueness
 -- The Malliavin derivative: isonormal processes, the closed operator, and Brownian paths
 public import MathFinLib.Probability.Gaussian.IsonormalProcess

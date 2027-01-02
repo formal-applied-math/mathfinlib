@@ -4292,7 +4292,7 @@ reason = "Use `value_bondPut_gsr_steps`."
 name = "MathFinLib.Contracts.value_bondPut_gsr_self"
 before = ["MathFinLib.Models.Rates.Jamshidian", "axiom", "15100662434436635915", "umbrella"]
 after = []
-reason = "Use `value_bondPut_gsr_eq_vasicek`, for any volatility that is constant. `gsrSigma_mem` gives the hypothesis for equal pieces."
+reason = "Use `value_bondPut_gsr_eq_vasicek`, for any volatility that is constant. `gsrSigma_mem` gives the hypothesis for equal pieces. The two discount factors are variables `D` and `D'` with equations; pass `rfl` for each."
 
 [[declaration]]
 name = "MathFinLib.Contracts.value_caplet_gsr"

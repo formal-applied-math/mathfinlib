@@ -11883,7 +11883,10 @@ left, stated for a bounded measurable volatility `σ(t)` (`GsrVol`) and a mean r
   coupon bond, the put and the caplet in closed form. The last two take positive breakpoints, a
   nonzero first piece and `0 < T₀`.
 - For `κ > 0` a constant volatility, so any number of equal pieces, gives the Vasicek model
-  (`gsrIntegratedRate_ae_eq_vasicek`, `value_bondPut_gsr_eq_vasicek`).
+  (`gsrIntegratedRate_ae_eq_vasicek`), and a nonzero one the Vasicek put
+  (`value_bondPut_gsr_eq_vasicek`).
+- `GsrVol` asks for a bound on the whole line, but only the values on `(0, T]` enter a result at
+  horizon `T`. A curve that is unbounded elsewhere can be cut off there.
 
 The seven entries on two pieces and the one on `n` pieces are instances, with the variance written
 out. The two-piece entries no longer ask for a breakpoint before the maturity or before the payment

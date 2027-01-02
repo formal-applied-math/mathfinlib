@@ -263,8 +263,8 @@ theorem variableBorrowIndexStep_le_inv_zcbPrice {VR ΔT Tyear : ℝ} (h : -1 ≤
     neg_neg, show VR * (ΔT / Tyear) = VR / Tyear * ΔT by ring, Real.exp_mul]
   exact Real.rpow_le_rpow (by linarith) (by linarith [Real.add_one_le_exp (VR / Tyear)]) hΔT
 
-/-- **The error of the protocol's binomial approximation is at most of fourth order in the
-per-second rate.** The whitepaper (§4.1, Implementation of the pow function) replaces
+/-- **The error of the protocol's binomial approximation is `O(x⁴)` in the per-second rate `x`.**
+The whitepaper (§4.1, Implementation of the pow function) replaces
 `(1 + x) ^ α` by `1 + αx + ½α(α−1)x² + ⅙α(α−1)(α−2)x³`. At `x = VR / Tyear` and a fixed elapsed
 time `α = ΔT`, the difference from the exact growth `variableBorrowIndexStep VR ΔT Tyear` is
 `O((VR / Tyear)⁴)` as `VR → 0`. The constant depends on `ΔT` and is not given. The statement holds

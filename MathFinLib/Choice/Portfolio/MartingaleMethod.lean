@@ -38,6 +38,8 @@ integrable for every `y > 0`. The first is the usual assumption (Jin, Xu and Zho
 without it the budget equation can fail to have a solution (Section 2 there). The second keeps the
 expected utility of the optimal wealth finite; Jin, Xu and Zhou ask it only at the solution `y`.
 
+Throughout, the Brownian motions have continuous paths and the filtration contains the null sets.
+
 ## Main definitions
 
 * `MartingaleMethod.IsStatePriceDensity`
@@ -222,9 +224,10 @@ variable {hB : IsBrownianFamily B ℱ μ} {ρ H β : ℝ≥0 → Ω → ℝ} {θ
   (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
 include hBc h0
 
-/-- **The state-price density exists** for a predictable rate that is integrable in time and a
-predictable market price of risk that is square integrable in time, bounded predictable processes
-for example (`PredictableMemLp.of_ae_abs_le`). It has the form `H = e^L` with
+/-- **The state-price density exists**, for Brownian motions with continuous paths on a filtration
+that contains the null sets, for a predictable rate that is integrable in time and a predictable
+market price of risk that is square integrable in time, bounded predictable processes for example
+(`PredictableMemLp.of_ae_abs_le`). It has the form `H = e^L` with
 `dL = -(ρ + ½ ∑ⱼ (θʲ)²) dt - ∑ⱼ θʲ dBʲ` and `L₀ = 0`. -/
 theorem exists_isStatePriceDensity (hB : IsBrownianFamily B ℱ μ) (hρ : PredictableMemLp ℱ μ T 1 ρ)
     (hθ : ∀ j, PredictableMemLp ℱ μ T 2 (θ j)) :
@@ -243,7 +246,8 @@ theorem exists_isStatePriceDensity (hB : IsBrownianFamily B ℱ μ) (hρ : Predi
 
 /-- **The reciprocal of the state-price density is the numéraire of the market price of risk**:
 `N = 1 / H` satisfies `dN = N ((ρ + ∑ⱼ (θʲ)²) dt + ∑ⱼ θʲ dBʲ)`, the equation of
-`LogOptimalNumeraire.exists_numeraire`. -/
+`LogOptimalNumeraire.exists_numeraire`. The Brownian motions have continuous paths and the
+filtration contains the null sets. -/
 theorem IsStatePriceDensity.hasItoDifferential_inv (hH : IsStatePriceDensity hB T ρ θ H) :
     HasItoDifferential hB T (fun t ω ↦ (H t ω)⁻¹)
       (fun s ω ↦ (H s ω)⁻¹ * (ρ s ω + ∑ j, θ j s ω ^ 2)) fun j s ω ↦ (H s ω)⁻¹ * θ j s ω := by
@@ -270,9 +274,10 @@ variable {S a : J → ℝ≥0 → Ω → ℝ} {σ : J → J → ℝ≥0 → Ω �
   (hH : IsStatePriceDensity hB T ρ θ H)
 include hβ hS hθ hH
 
-/-- **The budget constraint.** Let the filtration contain the null sets, and let `θ` be a market
-price of risk of the stocks. The terminal wealth `V_T` of a self-financing portfolio with
-nonnegative wealth from `x` satisfies `E[H_T V_T] ≤ x`: the process `H V` is a supermartingale. -/
+/-- **The budget constraint.** Let the Brownian motions have continuous paths, let the filtration
+contain the null sets, and let `θ` be a market price of risk of the stocks. The terminal wealth
+`V_T` of a self-financing portfolio with nonnegative wealth from `x` satisfies `E[H_T V_T] ≤ x`: the
+process `H V` is a supermartingale. -/
 theorem IsNonnegativePortfolio.integral_mul_le
     (hφ : IsNonnegativePortfolio hB T (fun k : Option J ↦ k.elim β S) x φ) :
     Integrable (fun ω ↦ H T ω * ∑ k, φ k T ω * (k.elim β S : ℝ≥0 → Ω → ℝ) T ω) μ ∧
@@ -327,9 +332,10 @@ include hBc hβ hβp hβ0 hS hSp hS0 hσp hdet hθp hθ hH
 /-- **Replication from the cost under the state-price density.** Let the volatility matrix be
 invertible at almost every time and path, let the bank account and the stock prices have no zeros,
 and let these, the volatilities and the market price of risk be predictable for the filtration of
-the Brownian motions with the null sets added. Every claim `F ≥ 0` known at `T` with `H_T F`
-integrable is the terminal wealth of a self-financing portfolio with nonnegative wealth from
-`E[H_T F]`. At every `t ≤ T` its wealth `V` satisfies `H_t V_t = E[H_T F | ℱ_t]`. -/
+the Brownian motions, which have continuous paths, with the null sets added. Every claim `F ≥ 0`
+known at `T` with `H_T F` integrable is the terminal wealth of a self-financing portfolio with
+nonnegative wealth from `E[H_T F]`. At every `t ≤ T` its wealth `V` satisfies
+`H_t V_t = E[H_T F | ℱ_t]`. -/
 theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀ᵐ ω ∂μ, 0 ≤ F ω)
     (hFm : AEStronglyMeasurable[nullAugmentation (jointNatFiltration hBm) μ T] F μ)
     (hF : Integrable (fun ω ↦ H T ω * F ω) μ) :
@@ -444,12 +450,13 @@ theorem exists_isNonnegativePortfolio_of_integrable {F : Ω → ℝ} (hF0 : ∀�
     field_simp
 
 /-- **The martingale method in a complete market.** The bank account `β` has the rate `ρ`. There are
-as many stocks as Brownian motions, with `dSⁱ = Sⁱ (aⁱ dt + ∑ⱼ σⁱʲ dBʲ)`, a volatility matrix that
-is invertible at almost every time and path, and the market price of risk `θ`. Information is the
-filtration of the Brownian motions with the null sets added; the bank account and the prices have no
-zeros, and these, `σ` and `θ` are predictable. Let `H` be the state-price density and let `U` be an
-Inada utility with inverse marginal utility `I`, such that `H_T I(yH_T)` and `U(I(yH_T))` are
-integrable for every `y > 0`. For every capital `x > 0`:
+as many stocks as Brownian motions, which have continuous paths, with
+`dSⁱ = Sⁱ (aⁱ dt + ∑ⱼ σⁱʲ dBʲ)`, a volatility matrix that is invertible at almost every time and
+path, and the market price of risk `θ`. Information is the filtration of the Brownian motions with
+the null sets added; the bank account and the prices have no zeros, and these, `σ` and `θ` are
+predictable. Let `H` be the state-price density and let `U` be an Inada utility with inverse
+marginal utility `I`, such that `H_T I(yH_T)` and `U(I(yH_T))` are integrable for every `y > 0`. For
+every capital `x > 0`:
 
 * exactly one `y > 0` satisfies `E[H_T I(yH_T)] = x`;
 * some self-financing portfolio from `x` with nonnegative wealth has the terminal wealth `I(yH_T)`,

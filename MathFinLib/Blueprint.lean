@@ -7897,8 +7897,9 @@ attribute [blueprint "thm:garleanu-pedersen"
   over adapted positions with $E\sum_t(1-\rho)^t|x_t|^2 < \infty$, where $\rho\in(0,1)$ and
   $\gamma,\lambda>0$. The shocks are square integrable with conditional mean zero, the factor
   shocks are observed, the noise covariance is constant and the factor shocks have bounded second
-  moments; two independent i.i.d. sequences are an instance
-  (`PredictableReturns.isShocks_natural`). The unique optimum is $x_t = x_{t-1} +
+  moments; two independent i.i.d. sequences with mean zero, finite variances and noise covariance
+  $\Sigma$ are an instance (`PredictableReturns.isShocks_natural`). The optimum, unique almost
+  surely at every date, is $x_t = x_{t-1} +
   (a/\lambda)(\mathrm{aim}_t - x_{t-1})$ with $\mathrm{aim}_t = (\gamma\Sigma)^{-1}B(I +
   (a/\gamma)\Phi)^{-1}f_t$ and $a = (-(\gamma(1-\rho)+\lambda\rho) +
   \sqrt{(\gamma(1-\rho)+\lambda\rho)^2 + 4\gamma\lambda(1-\rho)^2})/(2(1-\rho))$. -/)]

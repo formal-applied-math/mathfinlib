@@ -1020,22 +1020,24 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 ### Trading on predictable returns with quadratic costs (2027-01-02)
 
 Entry `mf-garleanu-pedersen` (`benchmarks/market_microstructure.json`, status `full`), module
-`MathFinLib/Markets/Execution/PredictableReturns.lean`. Excess returns are `B f t + u (t+1)`, the
-factors revert by `Φ` with `(I − Φ)ⁿ → 0`, and a trade costs `(λ/2) Δx' Σ Δx`. The policy that
-trades the fraction `a/λ` of the way to the aim portfolio `(γΣ)⁻¹ B (I + (a/γ)Φ)⁻¹ f t` at every
-date is admissible, optimal and the only optimum among adapted positions with
-`E Σ (1−ρ)ᵗ |x t|² < ∞` (`PredictableReturns.IsShocks.isMaxOn_objective_iff`). The loss of any other
+`MathFinLib/Markets/Execution/PredictableReturns.lean`. Excess returns are `B f t + u (t+1)` with a
+positive definite noise covariance `Σ`, the factors revert by `Φ` with `(I − Φ)ⁿ → 0`, and a trade
+costs `(λ/2) Δx' Σ Δx`, with `0 < ρ < 1` and `γ, λ > 0`. The policy that trades the fraction `a/λ`
+of the way to the aim portfolio `(γΣ)⁻¹ B (I + (a/γ)Φ)⁻¹ f t` at every date is admissible and
+optimal among adapted positions with `E Σ (1−ρ)ᵗ |x t|² < ∞`, and every optimum equals it almost
+surely at every date (`PredictableReturns.IsShocks.isMaxOn_objective_iff`). The loss of any other
 admissible position is an explicit sum of squares
-(`PredictableReturns.IsShocks.objective_sub_objective`). The factor shocks are
-observed; the shocks need conditional mean zero, a constant noise covariance and bounded second
-moments; independent, identically distributed
-sequences are an instance (`PredictableReturns.isShocks_natural`). The objective is the limit of the
-expected discounted payments, net of the risk penalty, at the riskless rate `ρ/(1−ρ)`
+(`PredictableReturns.IsShocks.objective_sub_objective`). The shocks are square integrable with
+conditional mean zero, the noise covariance is constant, and the factor shocks are observed and have
+bounded second moments. Independent, identically distributed sequences `u` and `ε`, independent of
+each other, with mean zero, finite variances and `cov u = Σ`, are an instance
+(`PredictableReturns.isShocks_natural`). The objective is the limit of the expected discounted
+payments, net of the risk penalty, at the riskless rate `ρ/(1−ρ)`
 (`PredictableReturns.IsShocks.tendsto_integral_discountedPayments`). The condition `(I − Φ)ⁿ → 0`
 excludes a factor that never reverts, such as a constant one. Not proved: a cost matrix that is not
-a multiple of `Σ`, how the trading rate and the aim vary with `λ` and `γ`, the aim as an average of
-current and expected future Markowitz portfolios, the paper's value function, persistent price
-impact and the continuous-time model.
+a multiple of `Σ`, the monotonicity of the trading rate in `λ` and `γ`, the diagonal form and the
+relative factor weights, the aim as an average of current and expected future Markowitz portfolios,
+the paper's value function, persistent price impact and the continuous-time model.
 
 ### The price of a jump diffusion has a density (2026-12-31)
 

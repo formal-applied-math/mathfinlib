@@ -27,7 +27,10 @@ maximises
 over adapted positions with `E ∑ₜ (1-ρ)^t |x t|² < ∞`. Gârleanu and Pedersen's optimal policy trades
 the same fraction `a/λ` of the way to an aim portfolio at every date, and the aim portfolio
 `(γΣ)⁻¹ B (I + (a/γ)Φ)⁻¹ f t` scales the factors down by their mean reversion `Φ`. Here it is proved
-that this policy is admissible, optimal and the only optimum.
+that this policy is admissible and optimal, and that every optimum equals it almost surely at every
+date. The assumptions are `0 < ρ < 1`, `γ, λ > 0`, `(I - Φ)ⁿ → 0`, a positive definite constant
+covariance `Σ` of the noise `u`, and square-integrable shocks with conditional mean zero, where the
+factor shocks `ε` are observed and have bounded second moments.
 
 The proof uses no value function. At the policy the marginal value of the position is a combination
 of the shocks of the next date, which no adapted deviation can predict. So the objective falls short
@@ -62,8 +65,9 @@ factor that never reverts, such as the constant factor that the paper allows for
 * `PredictableReturns.IsShocks.isMaxOn_objective_iff`: the policy is the unique optimum.
 * `PredictableReturns.IsShocks.tendsto_integral_discountedPayments`: the objective is the limit
   of the expected discounted payments, net of the risk penalty, at the riskless rate `ρ/(1-ρ)`.
-* `PredictableReturns.isShocks_natural`: two independent, independent and identically distributed
-  sequences satisfy the assumptions on the shocks.
+* `PredictableReturns.isShocks_natural`: independent and identically distributed shocks with mean
+  zero, finite variances and noise covariance `Σ`, with `u` independent of `ε`, satisfy the
+  assumptions.
 
 ## References
 
@@ -140,8 +144,9 @@ noncomputable def gain (u : ℕ → Ω → ι → ℝ) (ε : ℕ → Ω → κ �
     (1 - m.ρ) ^ t * (m.lam / 2) *
       ((x t ω - m.previous x t ω) ⬝ᵥ (m.S *ᵥ (x t ω - m.previous x t ω)))
 
-/-- The objective: the expected sum over all dates of `gain`. For admissible positions the sum
-converges almost surely and is integrable (`IsShocks.hasSum_integral_gain`). -/
+/-- The objective: the expected sum over all dates of `gain`. For admissible positions and shocks
+that satisfy `IsShocks` the sum converges almost surely and is integrable
+(`IsShocks.hasSum_integral_gain`). -/
 noncomputable def objective [MeasurableSpace Ω] (P : Measure Ω) (u : ℕ → Ω → ι → ℝ)
     (ε : ℕ → Ω → κ → ℝ) (x : ℕ → Ω → ι → ℝ) : ℝ :=
   ∫ ω, ∑' t, m.gain u ε x t ω ∂P
@@ -615,7 +620,8 @@ private lemma IsAdmissible.discountedL2 (hx : m.IsAdmissible P ℱ x) (i : ι) :
       ← integral_const_mul]
     exact integral_mono (hi2 t) (hint t) (hle t)
 
-/-- The policy is admissible: it is adapted, and its discounted second moments are summable. -/
+/-- The policy is admissible when the shocks satisfy `IsShocks`: it is adapted, and its discounted
+second moments are summable. -/
 theorem IsShocks.isAdmissible_aimPosition (h : m.IsShocks P ℱ u ε) :
     m.IsAdmissible P ℱ (m.aimPosition ε) := by
   have hb := m.one_sub_pos
@@ -646,9 +652,9 @@ theorem IsShocks.isAdmissible_aimPosition (h : m.IsShocks P ℱ u ε) :
   exact (hL.summable_integral hb.le).tsum_ofReal_ne_top
 
 omit [DecidableEq ι] in
-/-- **The objective is well defined** at an admissible position: each term is integrable, the sum
-over the dates converges almost surely and is integrable, and the expected terms sum to the
-objective. -/
+/-- **The objective is well defined** at an admissible position, for shocks that satisfy `IsShocks`:
+each term is integrable, the sum over the dates converges almost surely and is integrable, and the
+expected terms sum to the objective. -/
 theorem IsShocks.hasSum_integral_gain (h : m.IsShocks P ℱ u ε) (hx : m.IsAdmissible P ℱ x) :
     HasSum (fun t ↦ ∫ ω, m.gain u ε x t ω ∂P) (m.objective P u ε x) ∧
       (∀ t, Integrable (m.gain u ε x t) P) ∧
@@ -784,9 +790,9 @@ private lemma IsAdmissible.integral_sub_dotProduct_mulVec_eq_zero {y : ℕ → �
   refine sum_eq_zero fun j _ ↦ ?_
   simp_rw [mul_left_comm _ (A i j), integral_const_mul, hz, mul_zero]
 
-/-- **The cost of deviating from the policy**: an admissible position `x` falls short of the policy
-by the discounted expected risk of its deviation `d` from the policy, weighted by `(1-ρ) γ/2`, and
-of the trades `d t - d (t-1)`, weighted by `λ/2`. -/
+/-- **The cost of deviating from the policy**, for shocks that satisfy `IsShocks`: an admissible
+position `x` falls short of the policy by the discounted expected risk of its deviation `d` from the
+policy, weighted by `(1-ρ) γ/2`, and of the trades `d t - d (t-1)`, weighted by `λ/2`. -/
 theorem IsShocks.objective_sub_objective (h : m.IsShocks P ℱ u ε) (hx : m.IsAdmissible P ℱ x) :
     HasSum (fun t ↦ (1 - m.ρ) ^ t * ∫ ω, (1 - m.ρ) * (m.γ / 2) *
         ((x t ω - m.aimPosition ε t ω) ⬝ᵥ (m.S *ᵥ (x t ω - m.aimPosition ε t ω))) + m.lam / 2 *
@@ -923,10 +929,10 @@ theorem IsShocks.isMaxOn_objective_iff (h : m.IsShocks P ℱ u ε) :
 /-! ### The objective as a present value -/
 
 omit [DecidableEq ι] in
-/-- **The objective is a present value.** If the riskless rate `r` satisfies `(1 + r)(1 - ρ) = 1`,
-the objective is the limit of the expected discounted sum of the dated payments: each date pays
-the return of the position held since the previous date, net of its risk penalty, minus the cost of
-the trade of that date. -/
+/-- **The objective is a present value.** Let the shocks satisfy `IsShocks` and let the position be
+admissible. If the riskless rate `r` satisfies `(1 + r)(1 - ρ) = 1`, the objective is the limit of
+the expected discounted sum of the dated payments: each date pays the return of the position held
+since the previous date, net of its risk penalty, minus the cost of the trade of that date. -/
 theorem IsShocks.tendsto_integral_discountedPayments (h : m.IsShocks P ℱ u ε)
     (hx : m.IsAdmissible P ℱ x) :
     Tendsto (fun T ↦ ∫ ω, DCF.discountedPayments (fun _ ↦ m.ρ / (1 - m.ρ)) (m.payment u ε x) T ω ∂P)

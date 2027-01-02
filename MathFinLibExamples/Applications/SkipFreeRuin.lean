@@ -90,37 +90,33 @@ theorem ruin_eq_of_loss_le_one {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Meas
     add_neg_cancel, Real.exp_zero, mul_one]
 
 /-- The result of period `k`: one unit gained or one unit lost. -/
-def unitStep (k : ℕ) (ω : ℕ → Bool) : ℝ := if ω k then 1 else -1
+def unitStep (k : ℕ) (ω : ℕ → Bool) : ℝ := walkStep (ω k)
 
 section Coin
 
 variable {p : ℝ≥0}
 
 private lemma measurable_unitStep (k : ℕ) : Measurable (unitStep k) :=
-  (measurable_of_finite fun b : Bool ↦ if b then (1 : ℝ) else -1).comp (measurable_pi_apply k)
+  (measurable_of_finite fun b : Bool ↦ (walkStep b : ℝ)).comp (measurable_pi_apply k)
 
 private lemma integrable_unitStep {P : Measure (ℕ → Bool)} [IsFiniteMeasure P] :
     Integrable (unitStep 0) P :=
   .of_bound (measurable_unitStep 0).aestronglyMeasurable 1
-    (ae_of_all _ fun ω ↦ by unfold unitStep; split_ifs <;> simp)
+    (ae_of_all _ fun ω ↦ by cases h : ω 0 <;> simp [unitStep, walkStep, h])
 
 private lemma unitStep_ne_zero {P : Measure (ℕ → Bool)} [IsProbabilityMeasure P] :
     ¬ unitStep 0 =ᵐ[P] 0 := fun h ↦ by
   obtain ⟨ω, hω⟩ := h.exists
-  simp only [unitStep, Pi.zero_apply] at hω
-  split_ifs at hω <;> norm_num at hω
+  cases h : ω 0 <;> simp [unitStep, walkStep, h] at hω
 
 private lemma iIndepFun_unitStep (hp : p ≤ 1) : iIndepFun unitStep (coinFlipMeasure p hp) :=
-  iIndepFun_infinitePi (X := fun _ (b : Bool) ↦ if b then (1 : ℝ) else -1)
+  iIndepFun_infinitePi (X := fun _ (b : Bool) ↦ (walkStep b : ℝ))
     fun _ ↦ measurable_of_finite _
 
 private lemma identDistrib_unitStep (hp : p ≤ 1) (k : ℕ) :
     IdentDistrib (unitStep k) (unitStep 0) (coinFlipMeasure p hp) (coinFlipMeasure p hp) :=
-  have h (i : ℕ) := measurePreserving_eval_infinitePi (fun _ : ℕ ↦ coinMeasure p hp) i
-  have he : IdentDistrib (Function.eval k) (Function.eval 0) (coinFlipMeasure p hp)
-      (coinFlipMeasure p hp) :=
-    ⟨(h k).aemeasurable, (h 0).aemeasurable, (h k).map_eq.trans (h 0).map_eq.symm⟩
-  he.comp (measurable_of_finite fun b : Bool ↦ if b then (1 : ℝ) else -1)
+  (identDistrib_eval_infinitePi (coinMeasure p hp) k 0).comp
+    (measurable_of_finite fun b : Bool ↦ (walkStep b : ℝ))
 
 private lemma integral_comp_eval (hp : p ≤ 1) (f : Bool → ℝ) :
     ∫ ω, f (ω 0) ∂coinFlipMeasure p hp = p * f true + (1 - p) * f false := by
@@ -141,8 +137,9 @@ theorem gamblersRuin_eq (hp : 1 / 2 < p) (hp1 : p < 1) (u : ℕ) :
   have hR : 0 < Real.log (p / (1 - p)) := Real.log_pos ((one_lt_div hq).2 (by linarith))
   have hadj : mgf (unitStep 0) (coinFlipMeasure p hp1.le) (-Real.log (p / (1 - p))) = 1 := by
     refine (integral_comp_eval hp1.le fun b ↦
-      Real.exp (-Real.log (p / (1 - p)) * if b then 1 else -1)).trans ?_
-    simp only [ite_true, Bool.false_eq_true, ite_false, mul_one, mul_neg, neg_neg, Real.exp_neg]
+      Real.exp (-Real.log (p / (1 - p)) * walkStep b)).trans ?_
+    simp only [walkStep, ite_true, Bool.false_eq_true, ite_false, Int.cast_one, Int.cast_neg,
+      mul_one, mul_neg, neg_neg, Real.exp_neg]
     rw [Real.exp_log (div_pos hp0 hq)]
     field_simp
     ring
@@ -152,10 +149,7 @@ theorem gamblersRuin_eq (hp : 1 / 2 < p) (hp1 : p < 1) (u : ℕ) :
   · rw [← Real.exp_log (div_pos hq hp0), ← Real.exp_nat_mul, Real.exp_log (div_pos hq hp0)]
     push_cast
     rfl
-  · unfold unitStep
-    split_ifs
-    · exact ⟨1, by norm_num, by norm_num⟩
-    · exact ⟨-1, le_rfl, by norm_num⟩
+  · exact ⟨walkStep (ω k), by cases ω k <;> simp [walkStep], rfl⟩
 
 /-- **Certain ruin in a game that is fair or worse.** If each period gains one unit with probability
 `p ≤ 1/2` and loses one unit otherwise, independently, ruin is certain from every capital. -/
@@ -164,8 +158,8 @@ theorem ae_gamblersRuin (hp1 : p ≤ 1) (hp : p ≤ 1 / 2) (u : ℝ) :
   have hp' : (p : ℝ) ≤ 1 / 2 := by exact_mod_cast hp
   refine ae_exists_surplus_neg measurable_unitStep (iIndepFun_unitStep _) (identDistrib_unitStep _)
     integrable_unitStep ?_ unitStep_ne_zero u
-  refine (integral_comp_eval hp1 fun b ↦ if b then 1 else -1).trans_le ?_
-  norm_num
+  refine (integral_comp_eval hp1 fun b ↦ walkStep b).trans_le ?_
+  norm_num [walkStep]
   linarith
 
 end Coin

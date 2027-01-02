@@ -30,6 +30,7 @@ of their price increments), so the transform is real-valued. The scalar theorem 
 
 * `martingaleTransform_real`: for `F = ℝ` the transform is `∑_{k<n} A_{k+1} * (M_{k+1} − M_k)`.
 * `martingaleTransform_succ`: a new period contributes its holding paired with the price increment.
+* `martingaleTransform_smul_add_smul`: the transform is linear in the strategy.
 * `integral_inner_sub_eq_zero`: a bounded `𝓖 s`-measurable weight `φ` against a martingale
   increment has zero mean, `∫ ⟪φ, N t − N s⟫ dμ = 0` for `s ≤ t`.
 * `stronglyAdapted_martingaleTransform`: the transform of an adapted sequence is adapted.
@@ -79,6 +80,13 @@ lemma martingaleTransform_succ (A M : ℕ → Ω → F) (n : ℕ) :
   change ∑ k ∈ Finset.range (n + 1), _ = _
   rw [Finset.sum_range_succ]
   rfl
+
+/-- The transform is linear in the strategy. -/
+lemma martingaleTransform_smul_add_smul {M : ℕ → Ω → F} {n : ℕ} (a b : ℝ) (A A' : ℕ → Ω → F)
+    (ω : Ω) : martingaleTransform (a • A + b • A') M n ω =
+      a * martingaleTransform A M n ω + b * martingaleTransform A' M n ω := by
+  simp [martingaleTransform, inner_add_left, real_inner_smul_left, Finset.sum_add_distrib,
+    Finset.mul_sum]
 
 variable [CompleteSpace F] [m0 : MeasurableSpace Ω] {μ : Measure Ω}
   {𝓕 : Filtration ℕ m0} {M A : ℕ → Ω → F}

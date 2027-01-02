@@ -1,11 +1,12 @@
 /-
 Copyright (c) 2026 axknxla, Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla, Raphael Coelho
+Authors: axknxla, Raphael Coelho, Yang Ye
 -/
 module
 
 public import MathFinLib.Probability.Analysis.AffineMinorant
+public import MathFinLib.Probability.Analysis.FatouLowerBound
 public import MathFinLib.Probability.Martingales.EquivMeasure
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.FDeriv.Measurable
@@ -205,33 +206,11 @@ lemma isOptimalPortfolio_iff_lintegral [IsFiniteMeasure P] {B : ℝ} (hB : ∀ x
     IsOptimalPortfolio P Y u w θ ↔
       ∀ θ' : F, ∫⁻ ω, ENNReal.ofReal (B - u (w + inner ℝ θ (Y ω))) ∂P ≤
         ∫⁻ ω, ENNReal.ofReal (B - u (w + inner ℝ θ' (Y ω))) ∂P := by
-  have hnn (θ : F) (ω : Ω) : 0 ≤ B - u (w + inner ℝ θ (Y ω)) := sub_nonneg.2 (hB _)
-  have hint (θ : F) : ∫⁻ ω, ENNReal.ofReal (B - u (w + inner ℝ θ (Y ω))) ∂P ≠ ⊤ ↔
-      Integrable (fun ω ↦ u (w + inner ℝ θ (Y ω))) P := by
-    refine (lintegral_ofReal_ne_top_iff_integrable (aestronglyMeasurable_const.sub (hm θ))
-      (ae_of_all _ (hnn θ))).trans
-      ⟨fun h ↦ ((integrable_const B).sub h).congr (ae_of_all _ fun ω ↦ by simp),
-      fun h ↦ (integrable_const B).sub h⟩
-  have hval (θ : F) (h : Integrable (fun ω ↦ u (w + inner ℝ θ (Y ω))) P) :
-      ∫⁻ ω, ENNReal.ofReal (B - u (w + inner ℝ θ (Y ω))) ∂P =
-        ENNReal.ofReal (∫ _, B ∂P - ∫ ω, u (w + inner ℝ θ (Y ω)) ∂P) := by
-    rw [← integral_sub (integrable_const B) h]
-    exact (ofReal_integral_eq_lintegral_ofReal ((integrable_const B).sub h)
-      (ae_of_all _ (hnn θ))).symm
-  refine ⟨fun h θ' ↦ ?_, fun h ↦ ?_⟩
-  · by_cases h' : Integrable (fun ω ↦ u (w + inner ℝ θ' (Y ω))) P
-    · rw [hval θ h.integrable, hval θ' h']
-      exact ENNReal.ofReal_le_ofReal (sub_le_sub_left (h.isMaxOn h') _)
-    · rw [not_ne_iff.1 (mt (hint θ').1 h')]
-      exact le_top
-  · have hθ : Integrable (fun ω ↦ u (w + inner ℝ θ (Y ω))) P :=
-      (hint θ).1 (ne_top_of_le_ne_top ((hint 0).2 (by simp)) (h 0))
-    refine ⟨hθ, fun θ' h' ↦ ?_⟩
-    have h2 := h θ'
-    rw [hval θ hθ, hval θ' h', ENNReal.ofReal_le_ofReal_iff (by
-      rw [← integral_sub (integrable_const B) h']
-      exact integral_nonneg (hnn θ'))] at h2
-    exact (sub_le_sub_iff_left _).1 h2
+  have h := integrable_and_isMaxOn_integral_iff_lintegral (μ := P) (A := univ)
+    (f := fun (θ : F) ω ↦ u (w + inner ℝ θ (Y ω))) (fun _ _ _ ↦ hB _) (fun θ _ ↦ hm θ)
+    ⟨0, mem_univ _, by simp⟩ (mem_univ θ)
+  simp only [mem_univ, true_and, forall_const] at h
+  exact ⟨fun hθ ↦ h.1 ⟨hθ.integrable, hθ.isMaxOn⟩, fun hθ ↦ ⟨(h.2 hθ).1, (h.2 hθ).2⟩⟩
 
 /-! ### Existence
 
@@ -267,6 +246,25 @@ lemma _root_.ConcaveOn.exists_le_add_mul_sub {u : ℝ → ℝ} (hu : ConcaveOn �
     rw [le_div_iff₀ (sub_pos.2 hx)] at h
     linarith [hB a]
   · exact (hB x).trans (le_add_of_nonneg_right (mul_nonneg hs.le (sub_nonneg.2 hx)))
+
+/-- A concave function on the line that is bounded above by `B` and not constant lies below a line
+that is not horizontal. -/
+lemma _root_.ConcaveOn.exists_le_add_mul_sub_of_ne {u : ℝ → ℝ} (hu : ConcaveOn ℝ univ u) {B : ℝ}
+    (hB : ∀ y, u y ≤ B) (hne : ∃ y z, u y ≠ u z) :
+    ∃ s ≠ 0, ∃ a, ∀ y, u y ≤ B + s * (y - a) := by
+  by_cases hanti : Antitone u
+  · have hanti' : ¬ Antitone fun y ↦ u (-y) := fun h ↦ by
+      obtain ⟨y, z, hyz⟩ := hne
+      have hmono : Monotone u := fun a b hab ↦ by simpa using h (neg_le_neg hab)
+      rcases le_total y z with h' | h'
+      · exact hyz ((hmono h').antisymm (hanti h'))
+      · exact hyz ((hanti h').antisymm (hmono h'))
+    obtain ⟨s, hs, a, h⟩ := (hu.comp_linearMap (-LinearMap.id : ℝ →ₗ[ℝ] ℝ)).exists_le_add_mul_sub
+      hanti' (B := B) fun y ↦ hB _
+    refine ⟨-s, neg_ne_zero.2 hs.ne', -a, fun y ↦ (by simpa using h (-y) : u y ≤ _).trans_eq ?_⟩
+    ring
+  · obtain ⟨s, hs, h⟩ := hu.exists_le_add_mul_sub hanti hB
+    exact ⟨s, hs.ne', h⟩
 
 variable [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
 

@@ -1017,6 +1017,29 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The best expected utility in discrete time is attained (2027-01-02)
+
+`mf-discrete-utility-maximisation` (`benchmarks/no_arbitrage.json`, `full`). Module
+`MathFinLib/Choice/Utility/DiscreteUtilityMaximisation.lean`. Corpus 1742 to 1743 entries, full 1706
+to 1707.
+
+Proved, for finitely many assets and dates on any probability space, without arbitrage and without
+integrability of the prices: for a concave utility on the real line that is bounded above, some
+predictable strategy from every capital has the largest expected utility of terminal wealth
+(`exists_isOptimalStrategy`). The utility need not be monotone, strictly concave or differentiable.
+Strategies with expected utility `-∞` are covered by `isOptimalStrategy_iff_lintegral`. In one period
+without initial information the definition is that of the one-period optimal portfolio
+(`isOptimalStrategy_one_iff`). The proof needs convex combinations of an `L¹`-bounded sequence that
+converge almost surely (`exists_convexHull_tendsto_ae_of_integral_abs_le`).
+
+Not proved: uniqueness of the optimal wealth, utilities that are not bounded above, random utilities,
+and a formula for the strategy.
+
+The [worked example](../MathFinLibExamples/Applications/LeastExpectedShortfall.lean) shows
+that some strategy has the least expected shortfall below a target wealth, that the least value is
+positive exactly when the capital is below the target, and applies both to a Black–Scholes stock
+traded at finitely many dates.
+
 ### The price of a jump diffusion has a density (2026-12-31)
 
 `mf-jump-diffusion-price-pdf` (`benchmarks/jumps_and_variance_swaps.json`, `full`). For a

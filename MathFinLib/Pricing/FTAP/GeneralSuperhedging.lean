@@ -95,12 +95,6 @@ def PredictablySuperhedges (𝓕 : Filtration ℕ mΩ) (P : Measure Ω) (S : ℕ
   ∃ φ : ℕ → Ω → F, (∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1))) ∧
     X ≤ᵐ[P] fun ω ↦ c ω + martingaleTransform φ S T ω
 
-private lemma martingaleTransform_smul_add_smul (a b : ℝ) (φ ψ : ℕ → Ω → F) (ω : Ω) :
-    martingaleTransform (a • φ + b • ψ) S T ω =
-      a * martingaleTransform φ S T ω + b * martingaleTransform ψ S T ω := by
-  simp [martingaleTransform, inner_add_left, real_inner_smul_left, Finset.sum_add_distrib,
-    Finset.mul_sum]
-
 /-- Superhedges combine with nonnegative weights. -/
 theorem PredictablySuperhedges.smul_add_smul {Y d : Ω → ℝ} {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hX : PredictablySuperhedges 𝓕 P S T X c) (hY : PredictablySuperhedges 𝓕 P S T Y d) :

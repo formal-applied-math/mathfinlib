@@ -674,6 +674,7 @@ graph TD
   dcfFundamentalRecursion["Fundamental value satisfies the deflated pricing recursion"]:::proved
   dcfMarketPriceAt["DCF and the conditional market pricing functional"]:::proved
   deltaHedgeJumps["The gain of a delta-hedged option when the price jumps"]:::proved
+  discreteUtilityMaximisation["Utility maximisation in discrete time on any probability space"]:::proved
   dynamicSuperhedging["Dynamic superhedging on a finite state space"]:::proved
   emeryComplete["The integrators are complete in the semimartingale topology"]:::proved
   esContinuityFromBelow["Expected shortfall is continuous along increasing losses"]:::proved
@@ -1010,7 +1011,6 @@ graph TD
     completeMarketOptimalWealth["The martingale method: optimal terminal wealth in a complete market"]:::frontier
     constrainedAuxiliaryMarket["Portfolio constraints through auxiliary markets (Cvitanić-Karatzas)"]:::frontier
     davisNorman["Davis-Norman: the no-transaction wedge"]:::frontier
-    discreteUtilityMaximisation["Utility maximisation in discrete time on any probability space"]:::frontier
     drawdownConstraint["Long-run growth under a drawdown constraint (Grossman-Zhou)"]:::frontier
     dynamicProgrammingMeasurableSelection["The dynamic programming principle by measurable selection"]:::frontier
     eigenMeasureRobustClass["The eigenfunction measure and the robust class"]:::frontier
@@ -3263,6 +3263,12 @@ graph TD
   holdingGainsJumps --> deltaHedgeJumps
   itoFormulaJumps --> deltaHedgeJumps
   quadraticCovariation --> deltaHedgeJumps
+  emm --> discreteUtilityMaximisation
+  martingale --> discreteUtilityMaximisation
+  noArbitrage --> discreteUtilityMaximisation
+  discreteSuperhedgingDuality --> discreteUtilityMaximisation
+  dmwMultiAsset --> discreteUtilityMaximisation
+  onePeriodUtilityMaximisation --> discreteUtilityMaximisation
   emm --> dynamicSuperhedging
   martingale --> dynamicSuperhedging
   noArbitrage --> dynamicSuperhedging
@@ -7546,8 +7552,6 @@ graph TD
   sdeHolderSolution --> discountedSquareRootPathwiseUniqueness
   discreteHedgeExpectedShortfall --> discreteHedgingErrorRate
   bsGreeks --> discreteHedgingErrorRate
-  onePeriodUtilityMaximisation --> discreteUtilityMaximisation
-  dmwMultiAsset --> discreteUtilityMaximisation
   modelFreeVariance --> discreteVarianceSwapStrike
   burkholderDavisGundy --> discreteVarianceSwapStrike
   itoFormulaC2 --> discreteVarianceSwapStrike
@@ -8918,6 +8922,7 @@ graph TD
 | `thm:dcf-fundamental-recursion` Fundamental value satisfies the deflated pricing recursion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-recursion%22%20in%3Abody) |
 | `thm:dcf-market-price-at` DCF and the conditional market pricing functional | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-market-price-at%22%20in%3Abody) |
 | `thm:delta-hedge-jumps` The gain of a delta-hedged option when the price jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adelta-hedge-jumps%22%20in%3Abody) |
+| `thm:discrete-utility-maximisation` Utility maximisation in discrete time on any probability space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-utility-maximisation%22%20in%3Abody) |
 | `thm:dynamic-superhedging` Dynamic superhedging on a finite state space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adynamic-superhedging%22%20in%3Abody) |
 | `thm:emery-complete` The integrators are complete in the semimartingale topology | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aemery-complete%22%20in%3Abody) |
 | `thm:es-continuity-from-below` Expected shortfall is continuous along increasing losses | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aes-continuity-from-below%22%20in%3Abody) |
@@ -9424,7 +9429,6 @@ graph TD
 | `thm:diffusion-stopping-concave-majorant` Discounted stopping of a diffusion: the smallest concave majorant | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiffusion-stopping-concave-majorant%22%20in%3Abody) |
 | `thm:discounted-square-root-pathwise-uniqueness` Pathwise uniqueness for Filipović's discounted square-root model | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-square-root-pathwise-uniqueness%22%20in%3Abody) |
 | `thm:discrete-hedging-error-rate` The exact rate of the discrete hedging error: calls and digitals | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-hedging-error-rate%22%20in%3Abody) |
-| `thm:discrete-utility-maximisation` Utility maximisation in discrete time on any probability space | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-utility-maximisation%22%20in%3Abody) |
 | `thm:discrete-variance-swap-strike` The strike of a discretely sampled variance swap | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-variance-swap-strike%22%20in%3Abody) |
 | `thm:dividend-barrier-brownian` De Finetti's problem for a Brownian surplus: a barrier is optimal | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-barrier-brownian%22%20in%3Abody) |
 | `thm:dividend-barrier-levy` When a barrier is optimal for a surplus with claims | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-barrier-levy%22%20in%3Abody) |

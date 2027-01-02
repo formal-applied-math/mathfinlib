@@ -1945,6 +1945,7 @@ public import MathFinLib.Choice.Utility.FiniteGainUtilityExistence
 public import MathFinLib.Choice.Utility.FiniteLogUtility
 public import MathFinLib.Choice.Utility.FinitePortfolioUtility
 public import MathFinLib.Choice.Utility.FiniteDynamicUtility
+public import MathFinLib.Choice.Utility.DiscreteUtilityMaximisation
 public import MathFinLib.Choice.Utility.EfficientHedging
 public import MathFinLib.Choice.Utility.ConsumptionBudget
 public import MathFinLib.Choice.Utility.MarketMarginalUtility

@@ -147,22 +147,6 @@ noncomputable def gainsSubspace : Submodule ℝ (Ω → ℝ) :=
   Submodule.span ℝ
     { g | ∃ t, t < T ∧ ∃ A : Set Ω, MeasurableSet[𝓕 t] A ∧ g = incrementIndicator S t A }
 
-omit [Fintype Ω] in
-/-- The martingale transform is additive in the strategy. -/
-private lemma martingaleTransform_add (φ ψ : ℕ → Ω → ℝ) (n : ℕ) :
-    martingaleTransform (φ + ψ) S n
-      = martingaleTransform φ S n + martingaleTransform ψ S n := by
-  funext ω
-  simp only [martingaleTransform, Pi.add_apply, Real.inner_apply, add_mul, Finset.sum_add_distrib]
-
-omit [Fintype Ω] in
-/-- The martingale transform is homogeneous in the strategy. -/
-private lemma martingaleTransform_smul (c : ℝ) (φ : ℕ → Ω → ℝ) (n : ℕ) :
-    martingaleTransform (c • φ) S n = c • martingaleTransform φ S n := by
-  funext ω
-  simp only [martingaleTransform, Pi.smul_apply, smul_eq_mul, Real.inner_apply, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun k _ ↦ by ring
-
 omit [MeasurableSingletonClass Ω] [Fintype Ω] in
 /-- Every element of the attainable-gains subspace is the discounted gains of a
 predictable strategy. (`span`-induction: the generators are the gains of the
@@ -195,11 +179,16 @@ theorem mem_gains_imp_predictable {g : Ω → ℝ} (hg : g ∈ gainsSubspace �
   | add x y _ _ ihx ihy =>
     obtain ⟨φ, hφ, hφeq⟩ := ihx
     obtain ⟨ψ, hψ, hψeq⟩ := ihy
-    exact ⟨φ + ψ, fun n ↦ (hφ n).add (hψ n),
-      by rw [martingaleTransform_add, hφeq, hψeq]⟩
+    exact ⟨φ + ψ, fun n ↦ (hφ n).add (hψ n), by
+      rw [← hφeq, ← hψeq]
+      exact funext fun ω ↦ by
+        simpa using martingaleTransform_smul_add_smul (M := S) (n := T) 1 1 φ ψ ω⟩
   | smul c x _ ih =>
     obtain ⟨φ, hφ, hφeq⟩ := ih
-    exact ⟨c • φ, fun n ↦ (hφ n).const_smul c, by rw [martingaleTransform_smul, hφeq]⟩
+    exact ⟨c • φ, fun n ↦ (hφ n).const_smul c, by
+      rw [← hφeq]
+      exact funext fun ω ↦ by
+        simpa using martingaleTransform_smul_add_smul (M := S) (n := T) c 0 φ 0 ω⟩
 
 omit [IsProbabilityMeasure P] [MeasurableSingletonClass Ω] in
 /-- Under no arbitrage, the attainable-gains subspace contains no probability vector (a

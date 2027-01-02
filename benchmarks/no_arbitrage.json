@@ -469,6 +469,31 @@
       }
     },
     {
+      "id": "mf-discrete-utility-maximisation",
+      "name": "The Best Expected Utility in Discrete Time Is Attained (Any Probability Space, Utility Bounded Above on the Line)",
+      "description": "For d assets with adapted discounted prices at the dates 0 to T on any probability space, without arbitrage and without integrability of the prices, and a concave utility u on the real line that is bounded above: from every capital x some predictable strategy, not necessarily bounded, has terminal wealth of finite expected utility, the largest among the predictable strategies with finite expected utility.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.DiscreteUtilityMaximisation\nimport Mathlib.Analysis.InnerProductSpace.PiL2\nimport Mathlib.Analysis.Normed.Lp.MeasurableSpace\n\nopen MeasureTheory MathFinLib\n\n/-- **The best expected utility in discrete time is attained.** For `d` assets with adapted\n    discounted prices `S` on any probability space, no arbitrage up to the date `T`, and a concave\n    utility `u` on the line bounded above (monotonicity is not needed): from any capital `x` some\n    predictable strategy `φ` has terminal wealth of finite expected utility, the largest among the\n    predictable strategies with finite expected utility. Re-exports\n    `MathFinLib.exists_isOptimalStrategy`. -/\ntheorem discrete_utility_maximisation {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Measure Ω)\n    [IsProbabilityMeasure P] (𝓕 : Filtration ℕ mΩ) {d : ℕ} (S : ℕ → Ω → EuclideanSpace ℝ (Fin d))\n    (T : ℕ) (hS : ∀ t ≤ T, StronglyMeasurable[𝓕 t] (S t)) (hNA : NoArbitrage 𝓕 P S T)\n    {u : ℝ → ℝ} (hu : ConcaveOn ℝ Set.univ u)\n    (hbdd : BddAbove (Set.range u)) (x : ℝ) :\n    ∃ φ : ℕ → Ω → EuclideanSpace ℝ (Fin d),\n      (∀ t < T, StronglyMeasurable[𝓕 t] (φ (t + 1))) ∧\n      Integrable (fun ω ↦ u (x + martingaleTransform φ S T ω)) P ∧\n      ∀ ψ : ℕ → Ω → EuclideanSpace ℝ (Fin d), (∀ t < T, StronglyMeasurable[𝓕 t] (ψ (t + 1))) →\n        Integrable (fun ω ↦ u (x + martingaleTransform ψ S T ω)) P →\n        ∫ ω, u (x + martingaleTransform ψ S T ω) ∂P ≤\n          ∫ ω, u (x + martingaleTransform φ S T ω) ∂P :=\n  (exists_isOptimalStrategy hS hNA hu hbdd x).imp fun φ (h : IsOptimalStrategy 𝓕 P S T u x φ) ↦\n    ⟨h.predictable, h.integrable, fun _ hψ hi ↦ h.isMaxOn ⟨hψ, hi⟩⟩\n"
+      },
+      "metadata": {
+        "reference": "M. Rásonyi and L. Stettner, On utility maximization in discrete-time financial market models, The Annals of Applied Probability 15(2) (2005), 1367-1395 (arXiv:math/0505243), Theorem 2.7",
+        "citations": [
+          {
+            "key": "RasonyiStettner2005",
+            "locator": "Theorem 2.7"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof for a concave utility on the whole real line that is bounded above. A nondecreasing, non-constant utility is a special case; neither property is used. Strategies are compared among those with finite expected utility; the others have expected utility -∞ (isOptimalStrategy_iff_lintegral states the optimality over all predictable strategies). Theorem 2.7 of the source asks for a nondecreasing concave utility, finite value functions and a growth condition at one end of the line; its utilities that are not bounded above are not covered here. Uniqueness (Theorem 2.8) and random utilities (Theorem 2.10) are not formalised. The proof differs from the source, which goes backward in time: under an equivalent martingale measure with bounded density a minimising sequence of terminal gains is bounded in L¹, convex combinations of it converge almost surely, the terminal gains of an arbitrage-free market are closed under almost sure limits, and Fatou's lemma gives optimality. Lives in MathFinLib/Choice/Utility/DiscreteUtilityMaximisation.lean. No axioms beyond Mathlib defaults.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-one-period-marginal-utility-emm",
       "name": "Marginal Utility at the Optimal Wealth Is a Pricing Density (One Period)",
       "description": "For d assets with a discounted excess return Y on any probability space, a concave, strictly increasing and differentiable utility u on the real line, and a portfolio θ such that every portfolio near θ has finite expected utility: θ maximises E[u(w + ⟪θ,Y⟫)] if and only if u'(w + ⟪θ,Y⟫) / E[u'(w + ⟪θ,Y⟫)] is the density of an equivalent measure under which Y is integrable with mean zero.",

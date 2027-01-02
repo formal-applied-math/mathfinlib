@@ -296,7 +296,6 @@ graph TD
   empiricalUpsideCapture["Upside capture uses the signed portfolio return on benchmark up days"]:::proved
   entropicRiskCertaintyEquivalent["Entropic risk is the certainty equivalent of exponential utility"]:::proved
   equicorrelationPsd["Admissible equicorrelation"]:::proved
-  exactRuinProbability["The exact ruin probability"]:::proved
   expMomentAgree["When the two exponential-moment indices agree"]:::proved
   expectedUtilityAxioms["Expected utility satisfies independence and continuity"]:::proved
   expectedUtilityIntegral["Expected utility is the integral against the lottery"]:::proved
@@ -453,6 +452,7 @@ graph TD
   entropyProjection["Existence and uniqueness of the law of least entropy"]:::proved
   esscherEmmLevy["The Esscher measure of a jump-diffusion process"]:::proved
   esscherPremiumIsPrice["The Esscher premium is a price"]:::proved
+  exactRuinProbability["The exact ruin probability"]:::proved
   expectedUtilityRiskAversion["Arrow–Pratt risk aversion gives the Gaussian CARA risk premium"]:::proved
   extremeLocalMartingale["Extremality and density of trading gains"]:::proved
   finiteChainVisitConvergence["Convergence of finite-chain visit probabilities"]:::proved
@@ -1753,7 +1753,6 @@ graph TD
   entropicRisk --> entropicRiskCertaintyEquivalent
   expectedUtility --> entropicRiskCertaintyEquivalent
   equicorrelationMatrix --> equicorrelationPsd
-  martingale --> exactRuinProbability
   expMomentIndex --> expMomentAgree
   expectedUtility --> expectedUtilityAxioms
   expectedUtility --> expectedUtilityIntegral
@@ -2183,6 +2182,9 @@ graph TD
   contractValue --> esscherPremiumIsPrice
   market --> esscherPremiumIsPrice
   pricingFunctional --> esscherPremiumIsPrice
+  martingale --> exactRuinProbability
+  surplus --> exactRuinProbability
+  exponentialMartingaleIndependentIncrements --> exactRuinProbability
   expectedUtility --> expectedUtilityRiskAversion
   entropicRiskCertaintyEquivalent --> expectedUtilityRiskAversion
   localMartingale --> extremeLocalMartingale
@@ -8547,7 +8549,6 @@ graph TD
 | `thm:empirical-upside-capture` Upside capture uses the signed portfolio return on benchmark up days | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aempirical-upside-capture%22%20in%3Abody) |
 | `thm:entropic-risk-certainty-equivalent` Entropic risk is the certainty equivalent of exponential utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aentropic-risk-certainty-equivalent%22%20in%3Abody) |
 | `thm:equicorrelation-psd` Admissible equicorrelation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aequicorrelation-psd%22%20in%3Abody) |
-| `thm:exact-ruin-probability` The exact ruin probability | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexact-ruin-probability%22%20in%3Abody) |
 | `thm:exp-moment-agree` When the two exponential-moment indices agree | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexp-moment-agree%22%20in%3Abody) |
 | `thm:expected-utility-axioms` Expected utility satisfies independence and continuity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-utility-axioms%22%20in%3Abody) |
 | `thm:expected-utility-integral` Expected utility is the integral against the lottery | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-utility-integral%22%20in%3Abody) |
@@ -8704,6 +8705,7 @@ graph TD
 | `thm:entropy-projection` Existence and uniqueness of the law of least entropy | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aentropy-projection%22%20in%3Abody) |
 | `thm:esscher-emm-levy` The Esscher measure of a jump-diffusion process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aesscher-emm-levy%22%20in%3Abody) |
 | `thm:esscher-premium-is-price` The Esscher premium is a price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aesscher-premium-is-price%22%20in%3Abody) |
+| `thm:exact-ruin-probability` The exact ruin probability | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexact-ruin-probability%22%20in%3Abody) |
 | `thm:expected-utility-risk-aversion` Arrow–Pratt risk aversion gives the Gaussian CARA risk premium | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-utility-risk-aversion%22%20in%3Abody) |
 | `thm:extreme-local-martingale` Extremality and density of trading gains | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aextreme-local-martingale%22%20in%3Abody) |
 | `thm:finite-chain-visit-convergence` Convergence of finite-chain visit probabilities | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-chain-visit-convergence%22%20in%3Abody) |

@@ -195,7 +195,6 @@ import MathFinLib.Insurance.SurvivalRelations
 import MathFinLib.Insurance.LifeExpectancy
 import MathFinLib.Insurance.Lundberg
 import MathFinLib.Insurance.ExactRuinProbability
-import MathFinLib.Probability.Martingales.ExponentialPassage
 import MathFinLib.Insurance.PolicyReserve
 import MathFinLib.Insurance.PanjerRecursion
 import MathFinLib.Markets.DeFi.LPContract
@@ -7157,15 +7156,16 @@ attribute [blueprint "thm:exponential-ruin-bound"
 
 attribute [blueprint "thm:exact-ruin-probability"
   (title := "The exact ruin probability")
-  (statement := /-- Let a surplus $X$ start at $u$ and have right-continuous paths, and let
-  $\tau$ be the infimum of the times at which $X<0$. Suppose that $e^{-\gamma X}$ is a martingale
-  for some $\gamma>0$ and that $X$ tends to infinity on almost every path without ruin. Then ruin
-  has the positive probability
-  $$P(\tau<\infty)=\frac{e^{-\gamma u}}{\mathbb E[e^{-\gamma X_\tau}\mid\tau<\infty]}.$$
-  The same holds for a random walk with i.i.d. integrable steps $Y_k$ that are not almost surely
-  zero, if $\mathbb E[e^{-\gamma Y_0}]=1$
-  (`MathFinLib.measureReal_ruin_surplus_eq_div`, `MathFinLib.tendsto_surplus_atTop`). -/)]
-  MathFinLib.measureReal_exists_neg_eq_div
+  (statement := /-- Let the steps $Y_k$ of the surplus $U$ with initial capital $u$ be i.i.d. and
+  let $\gamma>0$ satisfy $\mathbb E[e^{-\gamma Y_0}]=1$. Let $\tau$ be the first time at which
+  $U<0$, and let $U$ tend to infinity on almost every path without ruin; for integrable steps that
+  are not almost surely zero it does (`MathFinLib.tendsto_surplus_atTop`). Then ruin has the
+  positive probability
+  $$P(\tau<\infty)=\frac{e^{-\gamma u}}{\mathbb E[e^{-\gamma U_\tau}\mid\tau<\infty]}.$$
+  The same holds for a right-continuous process $X$ with a martingale $e^{-\gamma X}$, $\gamma>0$,
+  that starts at $u$ and tends to infinity on almost every path without ruin
+  (`MathFinLib.measureReal_exists_neg_eq_div`). -/)]
+  MathFinLib.measureReal_ruin_surplus_eq_div
 
 attribute [blueprint "def:surplus"
   (title := "The surplus of an insurer after each period")

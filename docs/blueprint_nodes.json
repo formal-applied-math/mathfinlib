@@ -12134,18 +12134,21 @@
   "label": "thm:ruin-geometric-sum",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/PollaczekKhinchine.lean"},
- {"uses": ["def:martingale"],
+ {"uses":
+  ["def:surplus",
+   "def:martingale",
+   "thm:exponential-martingale-independent-increments"],
   "title": "The exact ruin probability",
   "text":
-  "Let a surplus $X$ start at $u$ and have right-continuous paths, and let\n  $\\tau$ be the infimum of the times at which $X<0$. Suppose that $e^{-\\gamma X}$ is a martingale\n  for some $\\gamma>0$ and that $X$ tends to infinity on almost every path without ruin. Then ruin\n  has the positive probability\n  $$P(\\tau<\\infty)=\\frac{e^{-\\gamma u}}{\\mathbb E[e^{-\\gamma X_\\tau}\\mid\\tau<\\infty]}.$$\n  The same holds for a random walk with i.i.d. integrable steps $Y_k$ that are not almost surely\n  zero, if $\\mathbb E[e^{-\\gamma Y_0}]=1$\n  (`MathFinLib.measureReal_ruin_surplus_eq_div`, `MathFinLib.tendsto_surplus_atTop`).",
-  "name": "MathFinLib.measureReal_exists_neg_eq_div",
-  "module": "MathFinLib.Probability.Martingales.ExponentialPassage",
-  "line": 241,
+  "Let the steps $Y_k$ of the surplus $U$ with initial capital $u$ be i.i.d. and\n  let $\\gamma>0$ satisfy $\\mathbb E[e^{-\\gamma Y_0}]=1$. Let $\\tau$ be the first time at which\n  $U<0$, and let $U$ tend to infinity on almost every path without ruin; for integrable steps that\n  are not almost surely zero it does (`MathFinLib.tendsto_surplus_atTop`). Then ruin has the\n  positive probability\n  $$P(\\tau<\\infty)=\\frac{e^{-\\gamma u}}{\\mathbb E[e^{-\\gamma U_\\tau}\\mid\\tau<\\infty]}.$$\n  The same holds for a right-continuous process $X$ with a martingale $e^{-\\gamma X}$, $\\gamma>0$,\n  that starts at $u$ and tends to infinity on almost every path without ruin\n  (`MathFinLib.measureReal_exists_neg_eq_div`).",
+  "name": "MathFinLib.measureReal_ruin_surplus_eq_div",
+  "module": "MathFinLib.Insurance.ExactRuinProbability",
+  "line": 119,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:exact-ruin-probability",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/ExponentialPassage.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Insurance/ExactRuinProbability.lean"},
  {"uses": [],
   "title": "The surplus of an insurer after each period",
   "text":

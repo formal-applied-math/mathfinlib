@@ -4430,7 +4430,7 @@ reason = "The variance is `gsrBondV κ (.steps σ ts) a T`, an integral. `gsrBon
 name = "MathFinLib.gsrBondVN_one"
 before = ["MathFinLib.Models.Rates.GSRPiecewiseVolN", "axiom", "9737242094383820415", "umbrella"]
 after = []
-reason = "Use `gsrBondV_eq_vasicek` at the volatility `.steps [σ] []`, for `κ ≠ 0`."
+reason = "Use `gsrBondV_eq_vasicek` at the volatility `.steps [σ] []`, for `κ ≠ 0` and a time in `ℝ≥0`."
 
 [[declaration]]
 name = "MathFinLib.gsrBondVN_two"

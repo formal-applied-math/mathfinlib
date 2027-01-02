@@ -45,8 +45,8 @@ is known, because `φ_0 → 1` and `Σ_0 = σ_v²`. The functions `φ` and `α` 
   Kyle's difference equations.
 * `KyleSequential.tendsto_continuousEquilibrium`: the limits of the price impact, the trading
   intensity and the conditional variance of the value in the equilibria of the model.
-* `KyleSequential.tendsto_continuousEquilibrium_equalLengths`: the case of `N` auctions of length
-  `1 / N`.
+* `KyleSequential.tendsto_continuousEquilibrium_equalLengths`: the limits of the price impact and
+  the conditional variance for `N` auctions of length `1 / N`.
 
 ## Differences from Kyle
 

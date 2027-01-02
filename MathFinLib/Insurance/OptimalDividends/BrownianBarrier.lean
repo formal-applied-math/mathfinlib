@@ -129,7 +129,7 @@ private lemma exists_abs_le : ∃ K, 0 ≤ K ∧ ∀ y x, |x| ≤ y →
     fun y x hxy ↦ ?_⟩
   have hy := (abs_nonneg x).trans hxy
   obtain ⟨hx1, hx2⟩ := abs_le.1 hxy
-  set E := Real.exp ((M.posRoot - M.negRoot) * y) with hE
+  set E := Real.exp ((M.posRoot - M.negRoot) * y)
   have hE1 : 1 ≤ E := Real.one_le_exp (by positivity)
   have hyE : y ≤ 1 / (M.posRoot - M.negRoot) * E := by
     rw [one_div, ← div_eq_inv_mul, le_div_iff₀ hρ]
@@ -496,7 +496,7 @@ private lemma setIntegral_barrierValue_step (hW : IsFilteredPreBrownian W 𝓕 P
       ≤ Real.exp (-(M.discount * s))
         * ∫ ω in B, M.barrierValue (M.freeSurplus x (W · ω) s - L.pay ω s) ∂P := by
   have hWa := hW.stronglyAdapted
-  set C : Set Ω := {ω | M.freeSurplus x (W · ω) s - L.pay ω s ≤ M.barrier} with hCdef
+  set C : Set Ω := {ω | M.freeSurplus x (W · ω) s - L.pay ω s ≤ M.barrier}
   have hC : MeasurableSet[𝓕 s] C :=
     ((measurable_freeSurplus hWa le_rfl).sub (L.adapted s)) measurableSet_Iic
   have hi (u : ℝ≥0) := (L.integrable_comp hW hWc hasGrowth_barrierValue s u)
@@ -611,9 +611,9 @@ private lemma integral_gridSum (hW : IsFilteredPreBrownian W 𝓕 P)
   set a : ℕ → ℝ := fun i ↦ Real.exp (-(M.discount * grid T n i))
     * ∫ ω in A i, G (M.freeSurplus x (W · ω) (grid T n i) - L.pay ω (grid T n i)) ∂P with ha
   set g : ℕ → ℝ := fun i ↦ Real.exp (-(M.discount * grid T n (i + 1)))
-    * ∫ ω in A i, G (M.freeSurplus x (W · ω) (grid T n (i + 1)) - L.pay ω (grid T n i)) ∂P with hg
+    * ∫ ω in A i, G (M.freeSurplus x (W · ω) (grid T n (i + 1)) - L.pay ω (grid T n i)) ∂P
   set p : ℕ → ℝ := fun i ↦ Real.exp (-(M.discount * grid T n (i + 1)))
-    * ∫ ω, (L.pay ω (grid T n (i + 1)) - L.pay ω (grid T n i)) ∂P with hp
+    * ∫ ω, (L.pay ω (grid T n (i + 1)) - L.pay ω (grid T n i)) ∂P
   have e1 : ∫ ω, M.gridSum (L.pay ω) T n ∂P = ∑ i ∈ Finset.range (n + 1), p i := by
     unfold gridSum
     rw [integral_finsetSum _ fun i _ ↦ (hd i).const_mul _]
@@ -1188,7 +1188,7 @@ private lemma le_value_barrierStrategy (hW : IsFilteredPreBrownian W 𝓕 P) (T 
     ENNReal.ofReal (M.barrierValue x - Real.exp (-(M.discount * T)) * (M.drift / M.discount))
       ≤ (barrierStrategy (M := M) hx hW.stronglyAdapted hWc).value P := by
   have hWa := hW.stronglyAdapted
-  set L := barrierStrategy (M := M) hx hW.stronglyAdapted hWc with hL
+  set L := barrierStrategy (M := M) hx hW.stronglyAdapted hWc
   have hpay (t : ℝ≥0) (ω : Ω) :
       L.pay ω t = stoppedProcess (M.excess x W) (M.emptyTime x W) t ω :=
     barrierStrategy_pay hx hWa hWc t ω

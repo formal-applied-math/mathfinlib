@@ -10608,6 +10608,38 @@ depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.price_exDividend_continuousDownOutCall_of_isPricingMeasure
 
+/-! ### De Finetti's problem for a Brownian surplus (2027-01-02) -/
+
+/-- info: 'MathFinLib.BrownianDividendModel.Strategy.value_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.BrownianDividendModel.Strategy.value_le
+
+/-- info: 'MathFinLib.BrownianDividendModel.value_barrierStrategy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.BrownianDividendModel.value_barrierStrategy
+
+/-- info: 'MathFinLib.BrownianDividendModel.barrierStrategy_optimal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.BrownianDividendModel.barrierStrategy_optimal
+
+/-- info: 'MathFinLib.BrownianDividendModel.value_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.BrownianDividendModel.value_eq
+
+/-- info: 'MathFinLib.BrownianDividendModel.value_eq_iSup_account' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.BrownianDividendModel.value_eq_iSup_account
+
+/-- info: 'MathFinLib.BrownianDividendModel.surplus_barrierStrategy_mem_Icc' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.BrownianDividendModel.surplus_barrierStrategy_mem_Icc
+
 /-! ### Optimal dividends of several insurers (2026-12-23) -/
 
 /-- info: 'MathFinLib.lintegral_exp_stieltjes' depends on axioms:

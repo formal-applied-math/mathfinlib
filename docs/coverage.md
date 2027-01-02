@@ -4532,6 +4532,37 @@ barrier is hit.
 The [worked example](../MathFinLibExamples/Applications/BarrierAtStrike.lean) prices a knock-out call
 with the barrier at the strike and a dividend yield equal to the rate, and what a shorter window adds.
 
+### De Finetti's problem for a Brownian surplus (2027-01-02)
+
+One `full` entry in benchmarks/actuarial.json, `mf-de-finetti-brownian-barrier`. Modules
+`Insurance/OptimalDividends/BrownianModel` and `Insurance/OptimalDividends/BrownianBarrier`. The
+corpus goes from 1742 to 1743 entries, 1707 of them `full`.
+
+- **The problem.** The surplus is `x + μt + σW_t − D_t` with `x ≥ 0` and `μ, σ > 0`, and dividends are
+  discounted at the rate `α > 0`. `W` has continuous paths and is a Brownian motion for a given
+  filtration, which needs no further property. The dividends `D` are adapted, nondecreasing and
+  right-continuous. No payment exceeds the surplus, and nothing is paid after the surplus is negative.
+  Lumps are allowed at any time.
+- **No strategy is worth more than the formula** (`BrownianDividendModel.Strategy.value_le`). With the
+  roots `r₂ < 0 < r₁` of `σ²r²/2 + μr = α` and `b* = log(r₂²/r₁²)/(r₁ − r₂)` it is
+  `(e^{r₁x} − e^{r₂x})/(r₁e^{r₁b*} − r₂e^{r₂b*})` up to `b* > 0`, and `μ/α + x − b*` above it.
+- **The barrier strategy is worth the formula** (`BrownianDividendModel.value_barrierStrategy`): pay
+  what keeps the surplus at or below `b*`, until the surplus is `0`. So it is optimal
+  (`BrownianDividendModel.barrierStrategy_optimal`), and the formula is the value of the problem
+  (`BrownianDividendModel.value_eq`).
+- **The value and contracts** (`BrownianDividendModel.value_eq_iSup_account`). The value is the least
+  upper bound of the values of contracts that pay the reinvested dividends at a fixed date, with the
+  law of the surplus and not a pricing measure.
+
+The proof compares sums over a time grid and uses the exponential martingales of the two roots. It
+needs no stochastic integral, no completed filtration and no HJB equation.
+
+Not proved: uniqueness of the optimal strategy, other diffusions, and the problem in which the owners
+can also inject capital (`thm:dividend-capital-injection`).
+
+The [worked example](../MathFinLibExamples/Applications/DividendBuffer.lean) finds the capital that a
+company with earnings of 2 million and a volatility of 20 million keeps before it pays a dividend.
+
 ### Optimal dividends of several insurers (2026-12-23)
 
 Two `full` entries in benchmarks/actuarial.json, `mf-optimal-dividend-problem` and

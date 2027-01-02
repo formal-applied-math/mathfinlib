@@ -66,6 +66,7 @@ public import MathFinLibExamples.Applications.DiscountedConsumptionChoice
 public import MathFinLibExamples.Applications.DiscreteDCF
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DistortionReinsurance
+public import MathFinLibExamples.Applications.DividendBuffer
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DividendWait
 public import MathFinLibExamples.Applications.DriftSampleSize
@@ -404,6 +405,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.DiscreteDeltaHedge`: bounds the expected shortfall of a sold call whose delta
   hedge is rebalanced on a finite grid, and finds a number of dates that keeps it below a stated
   amount.
+* `Applications.DividendBuffer`: how much capital a company with a Brownian surplus keeps before it
+  pays a dividend, and what it is worth to its owners under the best dividend policy.
 * `Applications.DividendStream`: a two-year coupon bond valued on the coupon date and after
   maturity.
 * `Applications.DividendWait`: two insurers on the boundary of the region in which one of them pays a

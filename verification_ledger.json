@@ -17475,6 +17475,34 @@
       "verified_at_commit": "3dad2112e1a0667c1324bd54e3bf114898a477fc",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-de-finetti-brownian-barrier": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "actuarial.json",
+      "build_hash": "6b1eae21ba870635d45eb3ac10d378f80d646fd34ee661082739aa32b0fb6db2",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "3820e6fce38fca610a8038d4f64cb0505c1f1950a87266030968102937148840",
+      "date": "2027-01-02",
+      "dependencies": "d0a22d0f6cb0edc7f3d448e9eb5e0833ce95a10743b3f7df94ec9b1bbff751cf",
+      "elapsed_s": 2.4185234109900193,
+      "id": "mf-de-finetti-brownian-barrier",
+      "input_hash": "b106d2f8124b1ad26d75fa27a9cf7ba0826034c41b65dd1b1cd50ce43267696b",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "726631c9f07cba3dbc59caf51f9100cb879aff6f093970f81154d6978a5be8dc",
+      "schema": 2,
+      "snippet": "6fc733349ba6e9ee07bdd610d0e135cc498a2d83a4c6dc5e9e8a5110feef9255",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "965bf60f9c11cf0f871a1f825910644b652a539c",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-deferred-mortality-probability": {
       "audit": {
         "anonymous": 0,

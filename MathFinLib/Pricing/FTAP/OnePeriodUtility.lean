@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla, Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla, Raphael Coelho
+Authors: axknxla, Raphael Coelho, Yang Ye
 -/
 module
 
@@ -202,26 +202,26 @@ lemma inner_ae_eq_of_sub_mem_gainsKernel (h : θ' - θ ∈ gainsKernel P Y) :
 the largest integral among the integrable ones if and only if its loss `∫ (B - f i) ∈ [0, ∞]` is the
 least of all. An infinite loss is an expectation of `-∞`. -/
 lemma _root_.MeasureTheory.integrable_and_isMaxOn_integral_iff_lintegral [IsFiniteMeasure P]
-    {ι : Type*} {A : Set ι} {f : ι → Ω → ℝ} {B : ℝ} (hB : ∀ j ω, f j ω ≤ B)
+    {ι : Type*} {A : Set ι} {f : ι → Ω → ℝ} {B : ℝ} (hB : ∀ j ∈ A, ∀ ω, f j ω ≤ B)
     (hm : ∀ j ∈ A, AEStronglyMeasurable (f j) P) (hA : ∃ j ∈ A, Integrable (f j) P) {i : ι}
     (hi : i ∈ A) :
     (Integrable (f i) P ∧ IsMaxOn (fun j ↦ ∫ ω, f j ω ∂P) {j | j ∈ A ∧ Integrable (f j) P} i) ↔
       ∀ j ∈ A, ∫⁻ ω, ENNReal.ofReal (B - f i ω) ∂P ≤ ∫⁻ ω, ENNReal.ofReal (B - f j ω) ∂P := by
-  have hnn (j : ι) (ω : Ω) : 0 ≤ B - f j ω := sub_nonneg.2 (hB j ω)
+  have hnn {j : ι} (hj : j ∈ A) (ω : Ω) : 0 ≤ B - f j ω := sub_nonneg.2 (hB j hj ω)
   have hint {j : ι} (hj : j ∈ A) :
       ∫⁻ ω, ENNReal.ofReal (B - f j ω) ∂P ≠ ⊤ ↔ Integrable (f j) P := by
     refine (lintegral_ofReal_ne_top_iff_integrable (aestronglyMeasurable_const.sub (hm j hj))
-      (ae_of_all _ (hnn j))).trans
+      (ae_of_all _ (hnn hj))).trans
       ⟨fun h ↦ ((integrable_const B).sub h).congr (ae_of_all _ fun ω ↦ by simp),
       fun h ↦ (integrable_const B).sub h⟩
-  have hval {j : ι} (h : Integrable (f j) P) : ∫⁻ ω, ENNReal.ofReal (B - f j ω) ∂P =
+  have hval {j : ι} (hj : j ∈ A) (h : Integrable (f j) P) : ∫⁻ ω, ENNReal.ofReal (B - f j ω) ∂P =
       ENNReal.ofReal (∫ _, B ∂P - ∫ ω, f j ω ∂P) := by
     rw [← integral_sub (integrable_const B) h]
     exact (ofReal_integral_eq_lintegral_ofReal ((integrable_const B).sub h)
-      (ae_of_all _ (hnn j))).symm
+      (ae_of_all _ (hnn hj))).symm
   refine ⟨fun h j hj ↦ ?_, fun h ↦ ?_⟩
   · by_cases h' : Integrable (f j) P
-    · rw [hval h.1, hval h']
+    · rw [hval hi h.1, hval hj h']
       exact ENNReal.ofReal_le_ofReal (sub_le_sub_left (h.2 ⟨hj, h'⟩) _)
     · rw [not_ne_iff.1 (mt (hint hj).1 h')]
       exact le_top
@@ -229,9 +229,9 @@ lemma _root_.MeasureTheory.integrable_and_isMaxOn_integral_iff_lintegral [IsFini
     have hfi := (hint hi).1 (ne_top_of_le_ne_top ((hint hk).2 hkf) (h k hk))
     refine ⟨hfi, fun j ⟨hj, h'⟩ ↦ ?_⟩
     have h2 := h j hj
-    rw [hval hfi, hval h', ENNReal.ofReal_le_ofReal_iff (by
+    rw [hval hi hfi, hval hj h', ENNReal.ofReal_le_ofReal_iff (by
       rw [← integral_sub (integrable_const B) h']
-      exact integral_nonneg (hnn j))] at h2
+      exact integral_nonneg (hnn hj))] at h2
     exact (sub_le_sub_iff_left _).1 h2
 
 /-- **Optimality over all portfolios.** For a utility bounded above by `B` on a finite measure
@@ -243,7 +243,7 @@ lemma isOptimalPortfolio_iff_lintegral [IsFiniteMeasure P] {B : ℝ} (hB : ∀ x
       ∀ θ' : F, ∫⁻ ω, ENNReal.ofReal (B - u (w + inner ℝ θ (Y ω))) ∂P ≤
         ∫⁻ ω, ENNReal.ofReal (B - u (w + inner ℝ θ' (Y ω))) ∂P := by
   have h := integrable_and_isMaxOn_integral_iff_lintegral (P := P) (A := univ)
-    (f := fun (θ : F) ω ↦ u (w + inner ℝ θ (Y ω))) (fun _ _ ↦ hB _) (fun θ _ ↦ hm θ)
+    (f := fun (θ : F) ω ↦ u (w + inner ℝ θ (Y ω))) (fun _ _ _ ↦ hB _) (fun θ _ ↦ hm θ)
     ⟨0, mem_univ _, by simp⟩ (mem_univ θ)
   simp only [mem_univ, true_and, forall_const] at h
   exact ⟨fun hθ ↦ h.1 ⟨hθ.integrable, hθ.isMaxOn⟩, fun hθ ↦ ⟨(h.2 hθ).1, (h.2 hθ).2⟩⟩

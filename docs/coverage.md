@@ -1035,9 +1035,10 @@ converge almost surely (`exists_convexHull_tendsto_ae_of_integral_abs_le`).
 Not proved: uniqueness of the optimal wealth, utilities that are not bounded above, random utilities,
 and a formula for the strategy.
 
-The [worked example](../MathFinLibExamples/Applications/LeastExpectedShortfall.lean) finds a strategy
-with the least expected shortfall below a target wealth, and shows that the least value is positive
-exactly when the capital is below the target.
+The [worked example](../MathFinLibExamples/Applications/LeastExpectedShortfall.lean) shows
+that some strategy has the least expected shortfall below a target wealth, that the least value is
+positive exactly when the capital is below the target, and applies both to a Black–Scholes stock
+traded at finitely many dates.
 
 ### The price of a jump diffusion has a density (2026-12-31)
 

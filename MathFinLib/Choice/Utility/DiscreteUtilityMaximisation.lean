@@ -21,8 +21,9 @@ utility of terminal wealth (`exists_isOptimalStrategy`).
 
 **Hypotheses.** The prices need not be integrable or bounded, assets may be redundant, and the
 filtration is arbitrary. Wealth may be unbounded below. The utility need not be monotone, strictly
-concave or differentiable. So the theorem covers a nondecreasing, non-constant utility, the case of
-Rásonyi and Stettner, and also a criterion that punishes gains beyond a target.
+concave or differentiable. So the theorem covers the nondecreasing utilities of Rásonyi and Stettner
+that are bounded above, and also a criterion that punishes gains beyond a target. Their theorem
+allows some utilities that are not bounded above, and this one does not.
 
 **Which strategies are compared.** A utility bounded above has an expectation in `[-∞, ∞)`.
 `IsOptimalStrategy` compares the strategies for which it is finite, as
@@ -39,8 +40,7 @@ Convex combinations of its tails converge almost surely. The terminal gains of a
 market are closed under almost sure limits (`predictablyReplicates_zero_of_tendsto`), so the limit
 is the gain of a strategy, and Fatou's lemma shows that it is optimal.
 
-Uniqueness of the optimal wealth, utilities that are not bounded above and random utilities are not
-treated.
+Uniqueness of the optimal wealth and random utilities are not treated.
 
 ## Main definitions
 
@@ -119,7 +119,7 @@ theorem isOptimalStrategy_iff_lintegral [IsFiniteMeasure P] {B : ℝ}
           ∫⁻ ω, ENNReal.ofReal (B - u (x + martingaleTransform ψ S T ω)) ∂P := by
   have h := integrable_and_isMaxOn_integral_iff_lintegral (P := P)
     (A := {ψ : ℕ → Ω → F | ∀ t < T, StronglyMeasurable[𝓕 t] (ψ (t + 1))})
-    (f := fun ψ ω ↦ u (x + martingaleTransform ψ S T ω)) (fun _ _ ↦ hB _)
+    (f := fun ψ ω ↦ u (x + martingaleTransform ψ S T ω)) (fun _ _ _ ↦ hB _)
     (fun ψ hψ ↦ (measurable_utility hS hu hψ).aestronglyMeasurable)
     ⟨0, fun _ _ ↦ stronglyMeasurable_zero, by simp [martingaleTransform]⟩ hφ
   exact ⟨fun hopt ↦ h.1 ⟨hopt.integrable, hopt.isMaxOn⟩, fun hle ↦ ⟨hφ, (h.2 hle).1, (h.2 hle).2⟩⟩
@@ -206,7 +206,7 @@ private lemma exists_integral_abs_le [CompleteSpace F] {Q : Measure Ω}
     exact ENNReal.toReal_mono hCK hlQ
   -- the gain of `s • φ` is bounded below by an integrable variable, so it has price zero
   have hsG : martingaleTransform (s • φ) S T = fun ω ↦ s * G ω := funext fun ω ↦ by
-    simpa using martingaleTransform_smul_add_smul (S := S) (T := T) s 0 φ 0 ω
+    simpa using martingaleTransform_smul_add_smul (M := S) (n := T) s 0 φ 0 ω
   have hlow (ω : Ω) : -(l ω + |s * (x - a)|) ≤ s * G ω := by
     have h₁ := hsa (x + G ω)
     have h₂ := le_abs_self (s * (x - a))

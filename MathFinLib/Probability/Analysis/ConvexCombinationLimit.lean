@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -13,12 +13,13 @@ import Mathlib.MeasureTheory.Function.LpSpace.Complete
 import BrownianMotion.StochasticIntegral.Komlos
 
 /-!
-# Almost sure limits of convex combinations of nonnegative functions
+# Almost sure limits of convex combinations
 
 A sequence of nonnegative functions with bounded integrals on a finite measure space need not have
 an almost surely convergent subsequence, but suitable convex combinations of its tails converge
 almost surely to a finite limit. No uniform integrability is asked, so mass may be lost: the
-integral of the limit can be smaller than every integral of the sequence.
+integral of the limit can be smaller than every integral of the sequence. The same holds for
+functions of any sign that are bounded in `L¹`.
 
 The combinations nearly minimise `g ↦ ∫ exp (-g)` over the convex hulls of the tails
 (`komlos_convex` of the BrownianMotion package). The convexity defect of this functional at two

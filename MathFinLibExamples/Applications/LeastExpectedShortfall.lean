@@ -18,11 +18,14 @@ Which strategy has the least expected shortfall `E[(K - V)⁺]` of the terminal 
 those with an infinite expected shortfall included. The least value is positive exactly when
 `x < K`: a fund that starts below its target cannot be sure to reach it.
 
+`exists_least_expected_shortfall_blackScholes` is the case of a Black–Scholes stock that the fund
+trades at finitely many dates. That market is incomplete if the last date is positive
+(`not_isCompleteMarket_onGrid`).
+
 The criterion is the utility `y ↦ min (y - K) 0`. It is concave and bounded above, but it is not
-strictly increasing and has a kink at the target, so the strictly increasing utilities of the
-one-period theorem and first-order conditions do not cover it. The theorem gives no formula for the
-strategy, and it puts no lower bound on the wealth: the fund may run up a large debt in a few
-states.
+strictly increasing and has a kink at the target, so first-order conditions do not describe the
+optimum. The theorem gives no formula for the strategy, and it puts no lower bound on the wealth:
+the fund may run up a large debt in a few states.
 
 ## What the library supplies
 
@@ -30,6 +33,8 @@ states.
 * `isOptimalStrategy_iff_lintegral` for the comparison with every predictable strategy.
 * `predictablySuperhedges_const_iff_forall_integral_le`: a constant claim `K` is superhedged only
   from a capital of at least `K`.
+* `Contracts.BlackScholes.noArbitrage_market`: the Black–Scholes market has no arbitrage on a grid
+  of dates.
 
 ## Source
 
@@ -40,7 +45,8 @@ The problem is illustrative.
 
 namespace MathFinLib.Examples.LeastExpectedShortfall
 
-open MathFinLib MeasureTheory
+open MathFinLib MeasureTheory ProbabilityTheory
+open scoped NNReal
 
 variable {Ω F : Type*} {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℕ mΩ} {P : Measure Ω}
   [IsProbabilityMeasure P] [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
@@ -90,5 +96,23 @@ theorem exists_least_expected_shortfall (hS : ∀ t ≤ T, StronglyMeasurable[�
       hhedge Q hQ (integrable_const K)
     simp only [integral_const, probReal_univ, one_smul] at h
     exact h.not_gt hx
+
+/-- **The least expected shortfall with a Black–Scholes stock traded at the dates `t 0 ≤ ⋯ ≤ t N`.**
+The stock has any drift `m` and a volatility `σ ≠ 0`, and wealth is in units of the money market. -/
+theorem exists_least_expected_shortfall_blackScholes {W : ℝ≥0 → Ω → ℝ}
+    (hW : IsMeasurablePathPreBrownian W P) {S₀ m r σ : ℝ} (hσ : σ ≠ 0) {t : ℕ → ℝ≥0}
+    (ht : Monotone t) (N : ℕ) (K x : ℝ) :
+    let M := Contracts.BlackScholes.market P hW.measurable S₀ m r σ
+    let S := fun n ↦ M.deflatedVector (t n)
+    ∃ φ : ℕ → Ω → EuclideanSpace ℝ Unit,
+      (∀ n < N, StronglyMeasurable[M.𝓕 (t n)] (φ (n + 1))) ∧
+      (∀ ψ : ℕ → Ω → EuclideanSpace ℝ Unit,
+        (∀ n < N, StronglyMeasurable[M.𝓕 (t n)] (ψ (n + 1))) →
+        expectedShortfallBelow P S N K x φ ≤ expectedShortfallBelow P S N K x ψ) ∧
+      (0 < expectedShortfallBelow P S N K x φ ↔ x < K) := by
+  intro M S
+  exact exists_least_expected_shortfall (P := P) (𝓕 := ContinuousMarket.sampledFiltration M.𝓕 ht)
+    (fun n _ ↦ stronglyMeasurable_toLp_pi fun i ↦ M.stronglyAdapted_deflated i (t n))
+    (Contracts.BlackScholes.noArbitrage_market hW hσ ht le_rfl) K x
 
 end MathFinLib.Examples.LeastExpectedShortfall

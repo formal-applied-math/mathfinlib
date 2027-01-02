@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (3152 MathFinLib constants, 30 upstream). Citations
+corpus (3156 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -1688,6 +1688,22 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Cox.measure_forall_lt_commonJump' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Cox.measure_forall_lt_commonJump
+
+/-- info: 'MathFinLib.Cox.value_knockOutPayer' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.value_knockOutPayer
+
+/-- info: 'MathFinLib.Cox.value_knockOutPayer_black' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.value_knockOutPayer_black
+
+/-- info: 'MathFinLib.Cox.value_knockOutPayer_eq_integral_max' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.value_knockOutPayer_eq_integral_max
+
+/-- info: 'MathFinLib.Cox.value_knockOutPayer_sub_value_knockOutReceiver' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Cox.value_knockOutPayer_sub_value_knockOutReceiver
 
 /-- info: 'MathFinLib.CubicSpline.exists_contDiff_gluedSpline' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -287,6 +287,39 @@ have not been read this way.
   and the utility gain are not proved. Worked example:
   [InsiderSignal](../MathFinLibExamples/Applications/InsiderSignal.lean).
 
+## The option on a credit default swap that knocks out at default (2027-01-02)
+
+One `full` entry, `mf-cds-option-knock-out` in benchmarks/credit.json, and one module,
+`Models/Credit/CDSOption`.
+
+The short rate and the hazard are random and adapted to the market; default is the first time the
+hazard reaches an independent exponential clock. Protection is paid at the end of the period of
+default. `A` is the pre-default risky annuity and `s` the forward spread. `A₀` is the mean of the
+annuity leg, and `s₀` is the ratio of the mean protection leg to the mean annuity leg. The discount
+factors of the payment dates are integrable. The clock is independent of the market at `T` for the
+values of the options and for parity, and of the market at the last payment date for the statements
+about the CDS, and for `A` and `s` to be its annuity and its fair spread.
+
+- At a date `u` up to the option date `T`, given the market and the default history, the CDS bought
+  at spread `K` is worth `1{τ > u} A_u (s_u − K)` (`condExp_discountedCDS`, discounted to time `0`).
+- The density `𝔼[pathAnnuity | 𝓕_T] / A₀` gives a probability measure equivalent to the pricing
+  measure (`isEquivProbMeasure_riskyAnnuityMeasure`), and `s` is a martingale under it up to `T`
+  (`martingale_forwardCDSSpread`).
+- The payer option is worth `A₀ 𝔼^A[(s_T − K)⁺]` (`value_knockOutPayer`), which is also the mean of
+  the positive part of the CDS value at `T`, discounted to time `0`
+  (`value_knockOutPayer_eq_integral_max`).
+- The payer less the receiver is `A₀ (s₀ − K)` (`value_knockOutPayer_sub_value_knockOutReceiver`),
+  the value of the forward CDS (`value_cdsBuyer_forward`).
+- If `s_T` is lognormal under the annuity measure, and the strike, the volatility and `T` are
+  positive, the payer and the receiver are worth Black's formulas
+  (`value_knockOutPayer_black`, `value_knockOutReceiver_black`).
+
+`IsHazardProcess.condExp_survival_sup_defaultHistory_of_le` extends the value of a claim paid on
+survival to a claim that is paid after the date of survival it depends on.
+
+Not proved: the lognormal law from a model of the intensity, an option that survives default, and an
+upfront strike.
+
 ## Exercise, dynamic risk, and continuous trading (2026-12-29)
 
 - `mf-continuous-snell-envelope-lp` gives a minimal càdlàg majorant and aggregates conditional

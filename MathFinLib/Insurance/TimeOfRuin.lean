@@ -48,7 +48,6 @@ and `δ → 0` gives the identity. Yurieva's Theorem 3 assumes that `E_u[T; T < 
 * `cramerLundbergRuinTime_lt_top_iff`: the time of ruin is finite exactly on ruin.
 * `ruinTransform_zero`: at `δ = 0` the transform is the ruin probability.
 * `ruinTransform_mem_Icc`: for `δ ≥ 0` it lies between `0` and the ruin probability.
-* `IsPoissonProcess.continuousOn_ruinTransform`: it is continuous in the initial capital.
 * `IsPoissonProcess.ruinTransform_equation`: the integro-differential equation.
 * `IsPoissonProcess.integral_ruin`: the integral of the ruin probability.
 * `IsPoissonProcess.premium_mul_integral_ruinTime`: the mean time of ruin without initial reserve.
@@ -381,19 +380,6 @@ private lemma ruinTransform_firstClaim (hδ : 0 ≤ δ) (hc : 0 ≤ c) {v : ℝ}
   rw [integral_const_mul, ← mul_assoc, mul_assoc (rate : ℝ), ← Real.exp_add]
   congr 3
   ring
-
-/-- For i.i.d. claims `Xₖ ≥ 0` at the times of an independent Poisson process of rate `λ > 0`, a
-premium rate `c > 0` and `δ ≥ 0`, the transform of the time of ruin is continuous in the initial
-capital on `[0, ∞)`. -/
-theorem continuousOn_ruinTransform (hδ : 0 ≤ δ) (hc : 0 < c) :
-    ContinuousOn (fun u ↦ ruinTransform P δ u c N X) (Ici 0) := by
-  have : IsProbabilityMeasure (P.map (X 0)) :=
-    (Measure.isProbabilityMeasure_map_iff (hm 0).aemeasurable).2 inferInstance
-  exact (hasDerivWithinAt_of_firstJump (ν := P.map (X 0)) (NNReal.coe_pos.2 hr) hδ hc
-    (hN.antitone_ruinTransform hr hX hm hδ hc.le).measurable
-    (hN.ruinTransform_norm_le_one hr hX hm hδ hc.le)
-    (fun v hv ↦ hN.ruinTransform_of_neg hr hX hm hδ hc.le hv)
-    (fun v hv ↦ hN.ruinTransform_firstClaim hr hX hm hi hd hind hδ hc.le hv)).1
 
 private lemma hasDerivWithinAt_ruinTransform (hδ : 0 ≤ δ) (hc : 0 < c) {u : ℝ} (hu : 0 ≤ u) :
     HasDerivWithinAt (fun v ↦ ruinTransform P δ v c N X)

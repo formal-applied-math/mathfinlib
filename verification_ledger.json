@@ -12295,6 +12295,34 @@
       "verified_at_commit": "3dad2112e1a0667c1324bd54e3bf114898a477fc",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-constrained-portfolio-auxiliary-market": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "portfolio_and_performance.json",
+      "build_hash": "4fc5058e755acba34c4167ac05e8987df3a013f2b2e237fb424ebc80b065e922",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "47f681428ee1f9624edaa744b746ca00f8f84eaa3544d210144831ae1e73bf5e",
+      "date": "2027-01-02",
+      "dependencies": "2724c24b2c8552157b93664d10244f0c2e6e5aff429f50de25eee53dcb9c6d88",
+      "elapsed_s": 7.587680205999959,
+      "id": "mf-constrained-portfolio-auxiliary-market",
+      "input_hash": "4552bd7511cdc6b908a64953052b05cca323cb411d9fd0092e35785707abedfa",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "3c7f4ba86004e190dc66a0435bc7933dc701db7a689d22c116a9e50cd00816a3",
+      "schema": 2,
+      "snippet": "a6d699ad6471698a9823f952f9a067403fe1945d613fa2d2b51058676f3608cd",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "1a049a660aa8552826b69698a4042942acda91f5",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-contango-basis-convergence": {
       "audit": {
         "anonymous": 0,

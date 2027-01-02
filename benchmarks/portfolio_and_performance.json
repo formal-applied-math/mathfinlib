@@ -3183,6 +3183,31 @@
           "note": "Drafted by Claude (Sonnet 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-constrained-portfolio-auxiliary-market",
+      "name": "Portfolio constraints through auxiliary markets",
+      "description": "In a Brownian market with the rate ρ, the stock drifts b and the volatility S, the wealth of fractions π of wealth solves dX = X ((ρ + Σᵢ πᵢ(bᵢ − ρ)) dt + πS dB). Let K be a set, and for a process v let δ(v) = sup_{p∈K} (−⟨p,v⟩) be finite. The auxiliary market has the rate ρ + δ(v), the drifts b + v + δ(v) and the same volatility, and no constraint. First, from the same initial wealth x > 0, the auxiliary wealth of fractions π in K is almost surely X_t exp(∫₀ᵗ (δ(v) + ⟨π,v⟩) ds) at all times t ≤ T, so it is at least X_t. Second, let U be nondecreasing on (0,∞) and let π₀ be optimal in the auxiliary market: its expected utility of terminal wealth is finite and the greatest among all fractions whose utility has an integrable negative part. If π₀ takes values in K and δ(v) + ⟨π₀,v⟩ = 0, then it has the same wealth in the original market and is optimal there, in the same sense, among the fractions in K.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.ConstrainedAuxiliaryMarket\n\nopen MathFinLib MathFinLib.ConstrainedAuxiliaryMarket MeasureTheory ProbabilityTheory Set\nopen MathFinLib.AdaptedDrift (driftPath)\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto\nopen scoped NNReal ENNReal RealInnerProductSpace\n\ntheorem constrained_portfolio_auxiliary_market\n    {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (h0 : nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0}\n    {ρ : ℝ≥0 → Ω → ℝ} {b v : ℝ≥0 → Ω → EuclideanSpace ℝ ι} {S : ℝ≥0 → Ω → Matrix ι J ℝ}\n    {K : Set (EuclideanSpace ℝ ι)} {x : ℝ} (hx : 0 < x)\n    (hρ : PredictableMemLp ℱ μ T 1 ρ)\n    (hb : ∀ i, PredictableMemLp ℱ μ T 2 fun s ω ↦ b s ω i - ρ s ω)\n    (hS : ∀ i j, PredictableMemLp ℱ μ T ∞ fun s ω ↦ S s ω i j)\n    (hv : ∀ i, PredictableMemLp ℱ μ T 2 fun s ω ↦ v s ω i)\n    (hδ : PredictableMemLp ℱ μ T 1 fun s ω ↦ constraintSupport K (v s ω))\n    (hfin : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,\n      BddAbove (range fun p : K ↦ -⟪(p : EuclideanSpace ℝ ι), v s ω⟫)) :\n    (∀ π X Y, IsFractionWealth hB T ρ b S K x π X →\n      IsFractionWealth hB T (fun s ω ↦ auxiliaryRate K (ρ s ω) (v s ω))\n        (fun s ω ↦ auxiliaryDrift K (b s ω) (v s ω)) S univ x π Y →\n      (∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω = X t ω\n        * Real.exp (driftPath (fun s ω ↦ constraintSupport K (v s ω) + ⟪π s ω, v s ω⟫) t ω)) ∧\n      ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω ≤ Y t ω) ∧\n    ∀ (U : ℝ → ℝ) (π₀ : ℝ≥0 → Ω → EuclideanSpace ℝ ι) (X₀ : ℝ≥0 → Ω → ℝ),\n      MonotoneOn U (Ioi 0) →\n      IsOptimalFraction hB T (fun s ω ↦ auxiliaryRate K (ρ s ω) (v s ω))\n        (fun s ω ↦ auxiliaryDrift K (b s ω) (v s ω)) S univ x U π₀ X₀ →\n      (∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, π₀ s ω ∈ K) →\n      (∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,\n        constraintSupport K (v s ω) + ⟪π₀ s ω, v s ω⟫ = 0) →\n      IsOptimalFraction hB T ρ b S K x U π₀ X₀ :=\n  ⟨fun _ _ _ hX hY ↦ ⟨IsFractionWealth.ae_forall_auxiliary_eq hBc hρ hb hS hv hδ hX hY,\n      IsFractionWealth.ae_forall_le_auxiliary hBc hρ hb hS hv hδ hfin hX hY hx.le⟩,\n    fun _ _ _ hU hX₀ hK hπ₀ ↦\n      IsOptimalFraction.of_auxiliary hBc hρ hb hS hv hδ hfin h0 hx hU hX₀ hK hπ₀⟩\n"
+      },
+      "metadata": {
+        "reference": "J. Cvitanić and I. Karatzas, Convex duality in constrained portfolio optimization, Annals of Applied Probability 2 (1992), Remark 8.1 and Proposition 8.3.",
+        "citations": [
+          {
+            "key": "CvitanicKaratzas1992",
+            "locator": "eq. (4.1), Remark 8.1, Prop. 8.3"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "The wealth comparison of Remark 8.1 and the optimality in Proposition 8.3 of the source, without consumption, for any set K and any numbers of stocks and Brownian motions; the source has a closed convex K and equal numbers. The Brownian paths are continuous and the null events are known at time zero. The fractions, the excess returns b − ρ and v are predictable and square integrable in time, ρ and δ(v) are predictable and integrable in time, and the volatility is predictable and bounded on each path. Optimality of π₀ in the auxiliary market is a hypothesis. Not proved: the existence of a v whose optimal fractions take values in K and satisfy δ(v) + ⟨π₀,v⟩ = 0; that, for the logarithm, the pointwise minimiser of 2δ(v) + |σ⁻¹(b − ρ + v)|² is one; and the inequalities (8.14) and (8.23) between optimal values, by which such a v gives the smallest optimal expected utility among the auxiliary markets.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3, claude-opus-5-6",
+          "note": "Drafted by GLM-5.3 (ZCode) and restated by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

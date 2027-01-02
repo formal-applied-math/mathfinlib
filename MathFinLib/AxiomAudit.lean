@@ -13296,6 +13296,28 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.isLeast_superhedge_of_bounded
 
+/-! ### Portfolio constraints through auxiliary markets (2027-01-02) -/
+
+/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.exists_isFractionWealth' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConstrainedAuxiliaryMarket.exists_isFractionWealth
+
+/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.IsFractionWealth.ae_forall_auxiliary_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConstrainedAuxiliaryMarket.IsFractionWealth.ae_forall_auxiliary_eq
+
+/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.IsFractionWealth.ae_forall_le_auxiliary' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConstrainedAuxiliaryMarket.IsFractionWealth.ae_forall_le_auxiliary
+
+/-- info: 'MathFinLib.ConstrainedAuxiliaryMarket.IsOptimalFraction.of_auxiliary' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ConstrainedAuxiliaryMarket.IsOptimalFraction.of_auxiliary
+
 /-! ### The Kalman filter as a conditional law, for Vasicek yields (2026-12-31) -/
 
 /-- info: 'MathFinLib.multivariateGaussian_eq_withDensity' depends on axioms:

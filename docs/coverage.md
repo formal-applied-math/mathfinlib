@@ -11861,6 +11861,31 @@ One `full` entry in `benchmarks/volatility_smile.json`.
 - Not proved: that every `C²` piecewise-cubic interpolant with natural ends is a `gluedSpline`, and
   any no-arbitrage property of a spline through a smile.
 
+### Portfolio constraints through auxiliary markets (2027-01-02)
+
+One `full` entry in `benchmarks/portfolio_and_performance.json`. Corpus: 1742 → 1743 entries.
+
+- `mf-constrained-portfolio-auxiliary-market`
+  (`MathFinLib/Choice/Portfolio/ConstrainedAuxiliaryMarket.lean`) is the wealth
+  comparison of Remark 8.1 and the optimality in Proposition 8.3 of Cvitanić and Karatzas (1992),
+  without consumption. Let `δ(v) = sup_{p ∈ K} (−⟪p, v⟫)` (`constraintSupport`) be finite.
+  The coefficients are predictable, with `ρ` and `δ(v)` integrable in time, `b − ρ` and `v` square
+  integrable, and `S` bounded on each path. From a positive initial wealth, fractions of wealth in
+  a set `K` have at most the wealth of the same fractions in the auxiliary market, which has the
+  rate `ρ + δ(v)` and the drifts `b + v + δ(v)`. The ratio of the two wealths is
+  `exp(∫ (δ(v) + ⟪π, v⟫) ds)`
+  (`IsFractionWealth.ae_forall_auxiliary_eq`, `IsFractionWealth.ae_forall_le_auxiliary`).
+- Fractions with `δ(v) + ⟪π₀, v⟫ = 0` have the same wealth in both markets
+  (`isFractionWealth_auxiliary_iff`). If they are in `K` and optimal in the auxiliary market, they
+  are optimal for the constrained problem, for every utility that is nondecreasing on `(0, ∞)`
+  (`IsOptimalFraction.of_auxiliary`).
+- For one stock with constant coefficients the wealth of a constant fraction is
+  `MertonPortfolio.fractionWealth` (`isFractionWealth_merton`).
+- Not proved: that a suitable `v` exists; that, for the logarithm, the pointwise minimiser of
+  `2δ(v) + |σ⁻¹(b − ρ + v)|²` is one; and the inequalities (8.14) and (8.23) between optimal values,
+  by which a suitable `v` gives the smallest value among the auxiliary markets.
+  `thm:constrained-auxiliary-market` stays on the frontier with the entry in its `core` list.
+
 ### Portfolios that need no model (2026-12-28)
 
 `mf-universal-portfolio-minimax` (`MathFinLib.universal_portfolio`) is the finite-horizon theory of

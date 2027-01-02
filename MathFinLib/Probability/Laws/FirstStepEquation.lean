@@ -57,7 +57,8 @@ theorem tendsto_sum_range_atTop {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Mea
   rw [div_mul_cancel₀ _ (Nat.cast_ne_zero.2 hn)]
 
 /-- **A bounded nondecreasing solution of the first-step equation that vanishes on the negative
-half-line is zero**, when the mean step is at most zero. Let the step law `η` have a mean, at most zero, and not be the point mass at zero.
+half-line is zero**, when the mean step is at most zero.
+Let the step law `η` have a mean, at most zero, and not be the point mass at zero.
 If `h : ℝ → [0, 1]` is nondecreasing, is zero on the negative half-line, and satisfies
 `h v = ∫ h(v + a) dη(a)` for `v ≥ 0`, then `h = 0`. -/
 theorem eq_zero_of_firstStep {η : Measure ℝ} [IsProbabilityMeasure η]

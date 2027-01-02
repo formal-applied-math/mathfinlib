@@ -13527,4 +13527,26 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.familyGirsanovMeasure_of_unique
 
+/-! ### The quadratic Gaussian short-rate bond price (2027-01-02) -/
+
+/-- info: 'MathFinLib.Rates.hasDerivAt_qgBondC' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.hasDerivAt_qgBondC
+
+/-- info: 'MathFinLib.Rates.qgBondPrice_condExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.qgBondPrice_condExp
+
+/-- info: 'MathFinLib.Rates.qgBondPrice_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.qgBondPrice_eq
+
+/-- info: 'MathFinLib.Rates.qgBondPrice_le_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.qgBondPrice_le_one
+
+/-- info: 'MathFinLib.Rates.price_zeroCouponBond_qg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.price_zeroCouponBond_qg
+
 end MathFinLib.AxiomAudit

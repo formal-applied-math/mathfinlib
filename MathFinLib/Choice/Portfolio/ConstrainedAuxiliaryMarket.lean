@@ -252,7 +252,7 @@ variable (hv : ∀ i, PredictableMemLp ℱ μ T 2 fun s ω ↦ v s ω i)
   (hδ : PredictableMemLp ℱ μ T 1 fun s ω ↦ constraintSupport K (v s ω))
 include hv hδ
 
-/-- **The comparison of Cvitanić and Karatzas.** Almost surely, at all times `t ≤ T`, the wealth of
+/-- **The identity behind the comparison.** Almost surely, at all times `t ≤ T`, the wealth of
 the fractions `π` in the auxiliary market is their wealth in the original market times
 `exp(∫₀ᵗ (δ(v) + ⟪π, v⟫) ds)`. The rate and `δ(v)` are predictable and integrable in time. The
 excess returns `bᵢ - ρ` and `v` are predictable and square integrable in time. The volatility is
@@ -288,7 +288,8 @@ variable (hfin : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T,
   BddAbove (range fun p : K ↦ -⟪(p : EuclideanSpace ℝ ι), v s ω⟫))
 include hfin
 
-/-- **Constrained fractions have at most their auxiliary wealth.** From an initial wealth `x ≥ 0`,
+/-- **Constrained fractions have at most their auxiliary wealth** (Cvitanić and Karatzas, Remark
+8.1). From an initial wealth `x ≥ 0`,
 the wealth of fractions in `K` is almost surely at most the wealth of the same fractions in the
 auxiliary market, at all times `t ≤ T`. The supremum `δ(v)` is finite, and the coefficients are as
 in `ae_forall_auxiliary_eq`. -/

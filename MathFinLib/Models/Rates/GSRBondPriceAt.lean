@@ -94,8 +94,8 @@ noncomputable def gsrShortKernelLp (σ : GsrVol) (κ : ℝ) (t : ℝ≥0) :
 
 /-- **The GSR short rate** `r_t = m_t + ∫₀ᵗ σ(u) e^{−κ(t−u)} dB_u`, in its Wiener representation:
 the Vasicek mean plus the Wiener integral of `gsrShortKernel`. That it is the solution of the GSR
-short-rate SDE, and that `gsrIntegratedRate` is its integral, is the modelling bridge, cited, not
-derived (as for `vasicekIntegratedRate`). -/
+short-rate SDE, and that `gsrIntegratedRate` is its integral when `κ ≠ 0`, is the modelling bridge,
+cited, not derived (as for `vasicekIntegratedRate`). -/
 noncomputable def gsrShortRate (hB : IsPreBrownianReal B μ) (r₀ θ κ : ℝ) (σ : GsrVol)
     (t : ℝ≥0) (ω : Ω) : ℝ :=
   vasicekSDEMean r₀ θ κ t + wienerIntegralLp B hB t (gsrShortKernelLp σ κ t) ω
@@ -142,12 +142,14 @@ lemma integral_sq_gsrKernelLp_Ioc (σ : GsrVol) {κ : ℝ} (hκ : κ ≠ 0) (t T
 /-! ### The bond price at `t` -/
 
 /-- The GSR affine coefficient at `t` for maturity `T`:
-`A(t, T) = exp(−θ(τ − B(τ)) + Var_{(t,T]}/2)`, `τ = T − t`. -/
+`A(t, T) = exp(−θ(τ − B(τ)) + Var_{(t,T]}/2)`, `τ = T − t`. Read it for `κ ≠ 0`: at `κ = 0` the
+division in `B` gives `0`. -/
 noncomputable def gsrBondA (θ κ : ℝ) (σ : GsrVol) (t T : ℝ) : ℝ :=
   Real.exp (-(θ * ((T - t) - vasicekBondB κ (T - t))) + gsrBondV κ σ t T / 2)
 
-/-- **The GSR bond price at time `t`.** Given the information `𝓕_t` of the driving Brownian motion,
-the discount factor `exp(−∫₀ᵀ r)` along the GSR integrated rate has conditional mean
+/-- **The GSR bond price at time `t`**, for `κ ≠ 0` and `t ≤ T`. Given the information `𝓕_t` of the
+driving Brownian motion, the discount factor `exp(−∫₀ᵀ r)` along the GSR integrated rate has
+conditional mean
 
   `𝔼[exp(−∫₀ᵀ r) | 𝓕_t] = exp(−∫₀ᵗ r)·A(t, T)·exp(−B(T − t)·r_t)`
 

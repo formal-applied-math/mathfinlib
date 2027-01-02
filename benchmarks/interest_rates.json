@@ -1247,7 +1247,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.WienerIntegralL2.integral_exp_neg_add_mul_wienerIntegralLp (MathFinLib/Probability/Brownian/Wiener/WienerIntegralExpMoment.lean). SCOPE: the exponential moment of m + c·W(f) for the Wiener integral W of a deterministic L² kernel, from its Gaussian law N(0, ∫f²) (wienerIntegralLp_map_eq_gaussianReal) and the Gaussian MGF. Hypotheses: IsPreBrownianReal B μ, μ a probability measure. It is the shared step of vasicekBondPrice_eq, HullWhite.bondPrice_eq and gsrBondPrice_eq; the Wiener representation of the integrated short rate is mf-hull-white-rate-equation for the constant-volatility models, and a cited modelling input, not proved, for the piecewise one (gsrBondPrice_eq)."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.WienerIntegralL2.integral_exp_neg_add_mul_wienerIntegralLp (MathFinLib/Probability/Brownian/Wiener/WienerIntegralExpMoment.lean). SCOPE: the exponential moment of m + c·W(f) for the Wiener integral W of a deterministic L² kernel, from its Gaussian law N(0, ∫f²) (wienerIntegralLp_map_eq_gaussianReal) and the Gaussian MGF. Hypotheses: IsPreBrownianReal B μ, μ a probability measure. It is the shared step of vasicekBondPrice_eq, HullWhite.bondPrice_eq and gsrBondPrice_eq; the Wiener representation of the integrated short rate is mf-hull-white-rate-equation for the constant-volatility models, and a cited modelling input, not proved, for the GSR model with a time-dependent volatility (gsrBondPrice_eq)."
       }
     },
     {

@@ -217,11 +217,11 @@ noncomputable def stepVariance (G : ℝ → ℝ) (b : ℝ) : ℝ → List ℝ �
       + stepVariance G b (max a (min t b)) σs ts
   | _, _, _ => 0
 
-@[simp] lemma stepVariance_single (G : ℝ → ℝ) (a b σ : ℝ) :
+@[simp] private lemma stepVariance_single (G : ℝ → ℝ) (a b σ : ℝ) :
     stepVariance G b a [σ] [] = σ ^ 2 * (G b - G a) := by
   simp [stepVariance]
 
-@[simp] lemma stepVariance_cons_cons (G : ℝ → ℝ) (a b σ : ℝ) (σs : List ℝ) (t : ℝ)
+@[simp] private lemma stepVariance_cons_cons (G : ℝ → ℝ) (a b σ : ℝ) (σs : List ℝ) (t : ℝ)
     (ts : List ℝ) : stepVariance G b a (σ :: σs) (t :: ts)
       = σ ^ 2 * (G (max a (min t b)) - G a) + stepVariance G b (max a (min t b)) σs ts := by
   simp [stepVariance]
@@ -273,7 +273,8 @@ theorem integral_sq_gsrSigma_mul {g G : ℝ → ℝ} (hg : Continuous g)
 /-! ### The kernel of the integrated rate and its variance -/
 
 /-- The **GSR kernel**: the Vasicek integrated kernel `g_T` weighted by the volatility, the
-deterministic integrand of the diffusion part `∫₀ᵀ σ(u) g_T(u) dB_u`. -/
+deterministic integrand of the diffusion part `∫₀ᵀ σ(u) g_T(u) dB_u`. At `κ = 0` it is a division by
+zero, so `0`. -/
 noncomputable def gsrKernel (σ : GsrVol) (κ T : ℝ) : ℝ → ℝ :=
   fun u ↦ σ u * vasicekIntegratedKernel κ T u
 

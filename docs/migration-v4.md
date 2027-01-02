@@ -110,7 +110,11 @@ on pieces is `.steps σ ts`, and the two-piece one of v3.1.0 is `.steps [σ1, σ
 | `gsrShortRate_hasLaw_forwardMeasure`, `gsrShortRateN_hasLaw_forwardMeasure`, with an inner product of two kernels in the mean | `gsrShortRate_hasLaw_forwardMeasure`, with the same covariance written as an integral. |
 | `value_bondPut_gsr`, `value_caplet_gsr` with `σ1 ≠ 0`, `σ2 ≠ 0` | The same names with `0 < gsrShortRateV κ σ 0 T₀`, from `gsrShortRateV_pos` or `gsrShortRateV_steps_pos`. The discount factor is a variable `D` with `hD : D = …`; pass `rfl`. |
 | `gsrBondV_self`, `gsrShortRateV_self`, `gsrIntegratedRate_self_ae`, `zeroCurve_gsr_self`, `value_bondPut_gsr_self` | `gsrBondV_eq_vasicek`, `gsrShortRateV_eq_vasicek`, `gsrIntegratedRate_ae_eq_vasicek`, `zeroCurve_gsr_eq_vasicek`, `value_bondPut_gsr_eq_vasicek`, for a constant volatility. |
-| Names ending in `N` of `Models.Rates.GSRPiecewiseVolN`, such as `gsrShortRateN` and `value_bondPut_gsrN` | The names without `N`, at `.steps σ ts`. `gsrBondVN κ T a σ ts` and `gsrShortRateVN κ t a σ ts` are `stepVariance` at the two antiderivatives. For `gsrBondVN_one` use `gsrBondV_eq_vasicek`. |
+| `gsrSigmaN σ ts`, `gsrSigmaN_measurable`, `abs_gsrSigmaN_le`, `integral_sq_gsrSigmaN_mul` | The same names without `N`. |
+| The other definitions and laws of `Models.Rates.GSRPiecewiseVolN`, such as `gsrShortRateN σ ts`, `gsrBondPriceN_eq` and `bondPrice_gsrN` | The names without `N`, at the volatility `.steps σ ts`. |
+| `gsrBondVN κ T a σ ts`, `gsrShortRateVN κ t a σ ts`, `gsrKernelN_integral_sq_Ioc_eq`, `gsrShortKernelN_integral_sq_eq` | `gsrBondV_steps` and `gsrShortRateV_steps`, which give the variances as `stepVariance` at the two antiderivatives. |
+| `gsrBondVN_one`, `gsrShortRateVN_pos`, `value_bondPut_gsrN` | `gsrBondV_eq_vasicek`, `gsrShortRateV_steps_pos`, `value_bondPut_gsr_steps` |
+| The lemmas `gsrSigmaN_two`, `gsrBondVN_two` and the like, and `gsrBondVIoc_zero` | Removed. The two-piece model is `.steps [σ1, σ2] [Tstar]` by definition, and `gsrBondV` takes the window. |
 
 ## No arbitrage in one period
 

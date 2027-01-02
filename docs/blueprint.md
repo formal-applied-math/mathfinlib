@@ -951,6 +951,7 @@ graph TD
   bsDiscountedStock["Discounted Black–Scholes stock"]:::proved
   bsdeLipschitz["Lipschitz backward stochastic differential equations: existence and uniqueness"]:::proved
   clarkOcone["The Clark–Ocone representation"]:::proved
+  completeMarketOptimalWealth["The martingale method: optimal terminal wealth in a complete market"]:::proved
   discountedPricingEquationMartingale["The Feynman–Kac formula along an Itô process"]:::proved
   hjbStationaryViscosity["The value of a discounted problem is the only bounded viscosity solution"]:::proved
   martingaleRepresentation["Martingale representation theorem"]:::proved
@@ -1007,7 +1008,6 @@ graph TD
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
     stoppingEquilibria["Mild, optimal and strong stopping equilibria"]:::frontier
     ambiguityOptimalEquilibriumStrong["Optimal stopping equilibria under ambiguity and the strong property"]:::frontier
-    completeMarketOptimalWealth["The martingale method: optimal terminal wealth in a complete market"]:::frontier
     constrainedAuxiliaryMarket["Portfolio constraints through auxiliary markets (Cvitanić-Karatzas)"]:::frontier
     davisNorman["Davis-Norman: the no-transaction wedge"]:::frontier
     discreteUtilityMaximisation["Utility maximisation in discrete time on any probability space"]:::frontier
@@ -6356,6 +6356,27 @@ graph TD
   isometryExtension --> clarkOcone
   malliavinItoDuality --> clarkOcone
   martingaleRepresentationVector --> clarkOcone
+  brownianFamily --> completeMarketOptimalWealth
+  brownianMotion --> completeMarketOptimalWealth
+  brownianNaturalFiltration --> completeMarketOptimalWealth
+  covariance --> completeMarketOptimalWealth
+  filteredBrownianMotion --> completeMarketOptimalWealth
+  fullHorizonItoIntegral --> completeMarketOptimalWealth
+  itoDifferential --> completeMarketOptimalWealth
+  itoIntegralClm --> completeMarketOptimalWealth
+  localItoPathwiseSquareIntegrable --> completeMarketOptimalWealth
+  localMartingale --> completeMarketOptimalWealth
+  martingale --> completeMarketOptimalWealth
+  selfFinancingPortfolio --> completeMarketOptimalWealth
+  simpleItoIntegral --> completeMarketOptimalWealth
+  utilityConjugate --> completeMarketOptimalWealth
+  doobMaximalInequality --> completeMarketOptimalWealth
+  isometryExtension --> completeMarketOptimalWealth
+  itoFormulaPredictableCoefficients --> completeMarketOptimalWealth
+  itoProductRule --> completeMarketOptimalWealth
+  martingaleRepresentationVector --> completeMarketOptimalWealth
+  selfFinancingNumeraireInvariance --> completeMarketOptimalWealth
+  stoppedLocalItoEnergy --> completeMarketOptimalWealth
   brownianFamily --> discountedPricingEquationMartingale
   brownianMotion --> discountedPricingEquationMartingale
   covariance --> discountedPricingEquationMartingale
@@ -7482,9 +7503,6 @@ graph TD
   convexOrder --> comonotoneImprovement
   lawInvariant --> comonotoneImprovement
   comonotoneWorstCase --> comonotoneImprovement
-  utilityConjugate --> completeMarketOptimalWealth
-  admissibleReplication --> completeMarketOptimalWealth
-  girsanovContinuousEmm --> completeMarketOptimalWealth
   functionallyGeneratedPortfolios --> concaveGammaCovariation
   localTime --> concaveGammaCovariation
   pathCovariation --> concaveGammaCovariation
@@ -9195,6 +9213,7 @@ graph TD
 | `thm:bs-discounted-stock` Discounted Black–Scholes stock | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-discounted-stock%22%20in%3Abody) |
 | `thm:bsde-lipschitz` Lipschitz backward stochastic differential equations: existence and uniqueness | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Absde-lipschitz%22%20in%3Abody) |
 | `thm:clark-ocone` The Clark–Ocone representation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aclark-ocone%22%20in%3Abody) |
+| `thm:complete-market-optimal-wealth` The martingale method: optimal terminal wealth in a complete market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acomplete-market-optimal-wealth%22%20in%3Abody) |
 | `thm:discounted-pricing-equation-martingale` The Feynman–Kac formula along an Itô process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation-martingale%22%20in%3Abody) |
 | `thm:hjb-stationary-viscosity` The value of a discounted problem is the only bounded viscosity solution | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-stationary-viscosity%22%20in%3Abody) |
 | `thm:martingale-representation` Martingale representation theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation%22%20in%3Abody) |
@@ -9391,7 +9410,6 @@ graph TD
 | `thm:common-noise-stefan-uniqueness` Uniqueness with common noise | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acommon-noise-stefan-uniqueness%22%20in%3Abody) |
 | `thm:comonotone-additive-coherent-risk` Comonotone additive law-invariant coherent risk measures are mixtures of expected shortfall | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acomonotone-additive-coherent-risk%22%20in%3Abody) |
 | `thm:comonotone-improvement` Every split of a risk is improved by a comonotone one | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acomonotone-improvement%22%20in%3Abody) |
-| `thm:complete-market-optimal-wealth` The martingale method: optimal terminal wealth in a complete market | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acomplete-market-optimal-wealth%22%20in%3Abody) |
 | `thm:concave-gamma-covariation` The drift of a concave generating function as a covariation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconcave-gamma-covariation%22%20in%3Abody) |
 | `thm:conditional-elicitability-component` Conditional elicitability and joint elicitability | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconditional-elicitability-component%22%20in%3Abody) |
 | `thm:conditional-expectation-order-approximation` Finite partitions approximate in order | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconditional-expectation-order-approximation%22%20in%3Abody) |

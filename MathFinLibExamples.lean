@@ -263,6 +263,7 @@ public import MathFinLibExamples.Applications.VolatilityMisspecification
 public import MathFinLibExamples.Tour
 public import MathFinLibExamples.Applications.LeadLagGain
 public import MathFinLibExamples.Applications.LeveragedIndexFund
+public import MathFinLibExamples.Applications.LogInvestorScenario
 public import MathFinLibExamples.Applications.LogReturnWithJumps
 public import MathFinLibExamples.Applications.LogOptimalNumeraireScenario
 public import MathFinLibExamples.Applications.MeasureChangeTest
@@ -725,6 +726,8 @@ Each application states what the library supplies and what it does not.
   steps a year at 20% volatility to keep the order of payoffs, and then does not amplify errors.
 * `Applications.GrowthBenchmark`: in a market with jumps, a fund ends with twice the growth-optimal
   wealth with a probability of at most one half.
+* `Applications.LogInvestorScenario`: the best expected log utility in a Black–Scholes market,
+  `log x + (r + θ² / 2) T` with `θ = (m - r) / σ`, attained by a self-financing portfolio.
 * `Applications.LeveragedIndexFund`: an index fund at constant leverage. With a growth-optimal
   leverage of `1.5`, leverage `2` grows without bound, `4` loses everything in the long run although
   its mean grows at `26%` a year, and `3` does neither.

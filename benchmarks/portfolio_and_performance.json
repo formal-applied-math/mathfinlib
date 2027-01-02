@@ -3183,6 +3183,39 @@
           "note": "Drafted by Claude (Sonnet 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-complete-market-optimal-wealth",
+      "name": "The Martingale Method in a Complete Market",
+      "description": "A bank account dβ = ρβ dt and as many stocks as Brownian motions, which have continuous paths, dSⁱ = Sⁱ(aⁱ dt + Σⱼ σⁱʲ dBʲ), have predictable volatilities with an invertible matrix at almost every time and path, and a predictable market price of risk θ: Σⱼ σⁱʲθʲ = aⁱ − ρ. The bank account and the prices are predictable and have no zeros, and information is the filtration of the Brownian motions with the null sets added. Let H > 0 be the state-price density: H₀ = 1 and dH = −H(ρ dt + Σⱼ θʲ dBʲ) on [0, T]. Let U be an Inada utility with inverse marginal utility I, such that H_T I(yH_T) and U(I(yH_T)) are integrable for every y > 0. For every capital x > 0 exactly one y > 0 satisfies E[H_T I(yH_T)] = x. Some self-financing portfolio from x with nonnegative wealth has the terminal wealth I(yH_T) and the expected utility E[U(I(yH_T))], and no self-financing portfolio from x with nonnegative wealth has a larger expected utility. The state-price density exists, as the exponential of an Itô process, when ρ is predictable and integrable in time and θ is predictable and square integrable in time, on any filtration that contains the null sets.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Portfolio.MartingaleMethod\n\nopen MathFinLib MathFinLib.ContinuousMarket MathFinLib.FilteredIto MathFinLib.MartingaleMethod\nopen MathFinLib.ItoLocalMartingale (nullAugmentation)\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem martingale_method_complete_market\n    {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    [Fintype J] [DecidableEq J] {B : J → ℝ≥0 → Ω → ℝ} {hBm : ∀ j t, Measurable (B j t)} {T : ℝ≥0}\n    (hB : IsBrownianFamily B (jointNatFiltration hBm) μ)\n    {ρ H β : ℝ≥0 → Ω → ℝ} {θ S a : J → ℝ≥0 → Ω → ℝ} {σ : J → J → ℝ≥0 → Ω → ℝ} {x : ℝ}\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hβ : HasItoDifferential hB.nullAugmentation T β (fun s ω ↦ ρ s ω * β s ω) fun _ _ _ ↦ 0)\n    (hβp : IsStronglyPredictable (nullAugmentation (jointNatFiltration hBm) μ) β)\n    (hβ0 : ∀ t ω, β t ω ≠ 0)\n    (hS : ∀ i, HasItoDifferential hB.nullAugmentation T (S i) (fun s ω ↦ S i s ω * a i s ω)\n      fun j s ω ↦ S i s ω * σ i j s ω)\n    (hSp : ∀ i, IsStronglyPredictable (nullAugmentation (jointNatFiltration hBm) μ) (S i))\n    (hS0 : ∀ i t ω, S i t ω ≠ 0)\n    (hσp : ∀ i j, IsStronglyPredictable (nullAugmentation (jointNatFiltration hBm) μ) (σ i j))\n    (hdet : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, (Matrix.of fun i j ↦ σ i j s ω).det ≠ 0)\n    (hθp : ∀ j, IsStronglyPredictable (nullAugmentation (jointNatFiltration hBm) μ) (θ j))\n    (hθ : ∀ i, ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, ∑ j, σ i j s ω * θ j s ω = a i s ω - ρ s ω)\n    (hH : IsStatePriceDensity hB.nullAugmentation T ρ θ H)\n    {U : ℝ → ℝ} (hU : IsInadaUtility U)\n    (hI : ∀ y, 0 < y → Integrable (fun ω ↦ H T ω * inverseMarginal U (y * H T ω)) μ)\n    (hUI : ∀ y, 0 < y → Integrable (fun ω ↦ U (inverseMarginal U (y * H T ω))) μ)\n    (hx : 0 < x) :\n    ∃ y, 0 < y ∧ ∫ ω, H T ω * inverseMarginal U (y * H T ω) ∂μ = x ∧\n      (∀ z, 0 < z → ∫ ω, H T ω * inverseMarginal U (z * H T ω) ∂μ = x → z = y) ∧\n      ∃ φ, IsNonnegativePortfolio hB.nullAugmentation T (fun k : Option J ↦ k.elim β S) x φ ∧\n        (fun ω ↦ ∑ k, φ k T ω * (k.elim β S : ℝ≥0 → Ω → ℝ) T ω)\n          =ᵐ[μ] (fun ω ↦ inverseMarginal U (y * H T ω)) ∧\n        erealIntegral μ (fun ω ↦\n            extendedUtility U (∑ k, φ k T ω * (k.elim β S : ℝ≥0 → Ω → ℝ) T ω))\n          = ((∫ ω, U (inverseMarginal U (y * H T ω)) ∂μ : ℝ) : EReal) ∧\n        ∀ φ', IsNonnegativePortfolio hB.nullAugmentation T (fun k : Option J ↦ k.elim β S) x φ' →\n          erealIntegral μ (fun ω ↦\n              extendedUtility U (∑ k, φ' k T ω * (k.elim β S : ℝ≥0 → Ω → ℝ) T ω))\n            ≤ ((∫ ω, U (inverseMarginal U (y * H T ω)) ∂μ : ℝ) : EReal) :=\n  exists_optimal_terminal_wealth hB hBc hβ hβp hβ0 hS hSp hS0 hσp hdet hθp hθ hH hU hI hUI hx\n\ntheorem state_price_density_exists\n    {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype J]\n    {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0} {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0) {ρ : ℝ≥0 → Ω → ℝ} {θ : J → ℝ≥0 → Ω → ℝ}\n    (hρ : PredictableMemLp ℱ μ T 1 ρ) (hθ : ∀ j, PredictableMemLp ℱ μ T 2 (θ j)) :\n    ∃ L : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ L ∧ (∀ ω, Continuous fun t ↦ L t ω) ∧\n      (∀ᵐ ω ∂μ, L 0 ω = 0) ∧\n      HasItoDifferential hB T L (fun s ω ↦ -ρ s ω - 1 / 2 * ∑ j, θ j s ω ^ 2)\n        (fun j s ω ↦ -θ j s ω) ∧\n      IsStatePriceDensity hB T ρ θ fun t ω ↦ Real.exp (L t ω) :=\n  exists_isStatePriceDensity hBc h0 hB hρ hθ\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas, J. P. Lehoczky and S. E. Shreve, Optimal portfolio and consumption decisions for a \"small investor\" on a finite horizon, SIAM J. Control Optim. 25 (1987); J. C. Cox and C.-F. Huang, Optimal consumption and portfolio policies when asset prices follow a diffusion process, J. Econ. Theory 49 (1989); H. Jin, Z. Q. Xu and X. Y. Zhou, A convex stochastic optimization problem arising from portfolio selection, arXiv:0709.4467",
+        "citations": [
+          {
+            "key": "KaratzasLehoczkyShreve1987",
+            "locator": "optimal terminal wealth; the paper was not opened"
+          },
+          {
+            "key": "CoxHuang1989",
+            "locator": "the martingale method; the paper was not opened"
+          },
+          {
+            "key": "JinXuZhou2008",
+            "locator": "Theorem 1.1 and Lemma 2.1, the static problem"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Brownian motions with continuous paths, a finite family of them, one stock for each; one stock is the case of a one-point family. Expected utility is the integral with values in [−∞, ∞], with U(0) its limit at zero, and portfolios are compared whatever their expected utility. The coefficients need not be bounded. The integrability of H_T I(yH_T) and of U(I(yH_T)) for every y > 0 are hypotheses; the first is usual (Jin, Xu and Zhou, equation (2.2)), and for the second they ask only the solution y. Terminal wealth only, without consumption. The uniqueness of the optimal wealth and a formula for the holdings are not proved. The static steps were checked against Jin, Xu and Zhou, whose text was opened and who take U twice differentiable with U(0) = 0 and wealths of cost exactly x; the papers of Karatzas, Lehoczky and Shreve and of Cox and Huang were not. Lives in MathFinLib/Choice/Portfolio/MartingaleMethod.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Statements and proofs by Claude (Opus 5.6), under the contributor's direction."
+        }
+      }
     }
   ]
 }

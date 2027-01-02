@@ -6327,8 +6327,8 @@ attribute [blueprint "thm:discrete-utility-maximisation"
   (title := "Utility maximisation in discrete time on any probability space")
   (uses := ["thm:one-period-utility-maximisation", "thm:dmw-multi-asset",
     "thm:discrete-superhedging-duality"])
-  (statement := /-- Let a market with finitely many assets and dates on any probability space have no
-  arbitrage, and let $u$ be a concave utility on the real line, bounded above. It need not be
+  (statement := /-- Let a market with finitely many assets and dates on any probability space have
+  no arbitrage, and let $u$ be a concave utility on the real line, bounded above. It need not be
   monotone or strictly concave. From every initial capital some predictable strategy has the largest
   expected utility of terminal wealth. The prices need not be integrable and the positions need not
   be bounded. Strategies whose expected utility is $-\infty$ are included in the comparison

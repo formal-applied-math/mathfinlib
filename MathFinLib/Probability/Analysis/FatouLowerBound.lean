@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -14,12 +14,15 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 Mathlib has Fatou's lemma for functions with values in `[0, ∞]`. For real functions it gives two
 statements at once: the limit is integrable, and its mean is at most the limit of the means. This
 module states it for integrable functions which are not nonnegative but have one integrable lower
-bound in common, on any measure space.
+bound in common, on any measure space. For functions with a common upper bound on a finite measure
+space, it also compares expectations in `[-∞, ∞)` through integrals in `[0, ∞]`.
 
 ## Main results
 
 * `MeasureTheory.lintegral_ofReal_le_iff`: a bound for the integral of a nonnegative function in
   `[0, ∞]` is integrability with a bound for the mean.
+* `MeasureTheory.integrable_and_isMaxOn_integral_iff_lintegral`: among functions with a common upper
+  bound `B`, the largest integral is the least integral of `B - f` in `[0, ∞]`.
 * `MeasureTheory.integrable_and_integral_le_of_tendsto`: Fatou's lemma with an integrable lower
   bound.
 
@@ -54,6 +57,43 @@ theorem lintegral_ofReal_le_iff {f : α → ℝ} {c : ℝ} (hm : AEMeasurable f 
     rw [hasFiniteIntegral_iff_ofReal h0]
     exact h.trans_lt ENNReal.ofReal_lt_top⟩
   exact ⟨hi, (h1 hi).1 h⟩
+
+/-- **Largest expectation as least expected loss.** On a finite measure space let the functions
+`f j`, `j ∈ A`, be bounded above by `B`, and one of them integrable. Then `f i` is integrable with
+the largest integral among the integrable ones if and only if its loss `∫ (B - f i) ∈ [0, ∞]` is the
+least of all. An infinite loss is an expectation of `-∞`. -/
+theorem integrable_and_isMaxOn_integral_iff_lintegral [IsFiniteMeasure μ]
+    {ι : Type*} {A : Set ι} {f : ι → α → ℝ} {B : ℝ} (hB : ∀ j ∈ A, ∀ x, f j x ≤ B)
+    (hm : ∀ j ∈ A, AEStronglyMeasurable (f j) μ) (hA : ∃ j ∈ A, Integrable (f j) μ) {i : ι}
+    (hi : i ∈ A) :
+    (Integrable (f i) μ ∧ IsMaxOn (fun j ↦ ∫ x, f j x ∂μ) {j | j ∈ A ∧ Integrable (f j) μ} i) ↔
+      ∀ j ∈ A, ∫⁻ x, ENNReal.ofReal (B - f i x) ∂μ ≤ ∫⁻ x, ENNReal.ofReal (B - f j x) ∂μ := by
+  have hnn {j : ι} (hj : j ∈ A) (x : α) : 0 ≤ B - f j x := sub_nonneg.2 (hB j hj x)
+  have hint {j : ι} (hj : j ∈ A) :
+      ∫⁻ x, ENNReal.ofReal (B - f j x) ∂μ ≠ ⊤ ↔ Integrable (f j) μ := by
+    refine (lintegral_ofReal_ne_top_iff_integrable (aestronglyMeasurable_const.sub (hm j hj))
+      (ae_of_all _ (hnn hj))).trans
+      ⟨fun h ↦ ((integrable_const B).sub h).congr (ae_of_all _ fun x ↦ by simp),
+      fun h ↦ (integrable_const B).sub h⟩
+  have hval {j : ι} (hj : j ∈ A) (h : Integrable (f j) μ) : ∫⁻ x, ENNReal.ofReal (B - f j x) ∂μ =
+      ENNReal.ofReal (∫ _, B ∂μ - ∫ x, f j x ∂μ) := by
+    rw [← integral_sub (integrable_const B) h]
+    exact (ofReal_integral_eq_lintegral_ofReal ((integrable_const B).sub h)
+      (ae_of_all _ (hnn hj))).symm
+  refine ⟨fun h j hj ↦ ?_, fun h ↦ ?_⟩
+  · by_cases h' : Integrable (f j) μ
+    · rw [hval hi h.1, hval hj h']
+      exact ENNReal.ofReal_le_ofReal (sub_le_sub_left (h.2 ⟨hj, h'⟩) _)
+    · rw [not_ne_iff.1 (mt (hint hj).1 h')]
+      exact le_top
+  · obtain ⟨k, hk, hkf⟩ := hA
+    have hfi := (hint hi).1 (ne_top_of_le_ne_top ((hint hk).2 hkf) (h k hk))
+    refine ⟨hfi, fun j ⟨hj, h'⟩ ↦ ?_⟩
+    have h2 := h j hj
+    rw [hval hi hfi, hval hj h', ENNReal.ofReal_le_ofReal_iff (by
+      rw [← integral_sub (integrable_const B) h']
+      exact integral_nonneg (hnn hj))] at h2
+    exact (sub_le_sub_iff_left _).1 h2
 
 /-- **Fatou's lemma with an integrable lower bound**: let integrable `u n` tend to `f` almost
 everywhere, let one integrable function be a lower bound for all `u n`, and let the mean of `u n` be

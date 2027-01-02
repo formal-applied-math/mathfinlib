@@ -20,7 +20,7 @@ those with an infinite expected shortfall included. The least value is positive 
 
 `exists_least_expected_shortfall_blackScholes` is the case of a Black–Scholes stock that the fund
 trades at finitely many dates. That market is incomplete if the last date is positive
-(`not_isCompleteMarket_onGrid`).
+and the Brownian paths are continuous (`not_isCompleteMarket_onGrid`).
 
 The criterion is the utility `y ↦ min (y - K) 0`. It is concave and bounded above, but it is not
 strictly increasing and has a kink at the target, so first-order conditions do not describe the
@@ -36,9 +36,12 @@ the fund may run up a large debt in a few states.
 * `Contracts.BlackScholes.noArbitrage_market`: the Black–Scholes market has no arbitrage on a grid
   of dates.
 
-## Source
+## References
 
-The problem is illustrative.
+* [H. Föllmer and P. Leukert, *Efficient hedging: cost versus shortfall risk*][FollmerLeukert2000],
+  for the problem. Their wealth is nonnegative and their claim is random. Here the target is a
+  constant and the wealth has no lower bound. `IsCompleteMarket.exists_efficientShortfallHedge`
+  solves their problem for a smooth loss in a complete market on a finite state space.
 -/
 
 @[expose] public section

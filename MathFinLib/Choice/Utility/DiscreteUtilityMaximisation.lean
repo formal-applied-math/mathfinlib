@@ -117,7 +117,7 @@ theorem isOptimalStrategy_iff_lintegral [IsFiniteMeasure P] {B : ℝ}
       ∀ ψ : ℕ → Ω → F, (∀ t < T, StronglyMeasurable[𝓕 t] (ψ (t + 1))) →
         ∫⁻ ω, ENNReal.ofReal (B - u (x + martingaleTransform φ S T ω)) ∂P ≤
           ∫⁻ ω, ENNReal.ofReal (B - u (x + martingaleTransform ψ S T ω)) ∂P := by
-  have h := integrable_and_isMaxOn_integral_iff_lintegral (P := P)
+  have h := integrable_and_isMaxOn_integral_iff_lintegral (μ := P)
     (A := {ψ : ℕ → Ω → F | ∀ t < T, StronglyMeasurable[𝓕 t] (ψ (t + 1))})
     (f := fun ψ ω ↦ u (x + martingaleTransform ψ S T ω)) (fun _ _ _ ↦ hB _)
     (fun ψ hψ ↦ (measurable_utility hS hu hψ).aestronglyMeasurable)

@@ -37,6 +37,7 @@ suitable `v` gives the smallest optimal expected utility among the auxiliary mar
 ## Main definitions
 
 * `ConstrainedAuxiliaryMarket.constraintSupport`: `δ(v)`.
+* `ConstrainedAuxiliaryMarket.fractionReturn`: the expected return of fractions of wealth.
 * `ConstrainedAuxiliaryMarket.IsFractionWealth`: the wealth of fractions of wealth in `K`.
 * `ConstrainedAuxiliaryMarket.IsOptimalFraction`: fractions in `K` with the greatest expected
   utility of terminal wealth.
@@ -172,7 +173,9 @@ theorem isFractionWealth_merton {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPre
     fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp [noiseExposure_apply]; ring
   initial := ae_of_all _ fun _ ↦ by simp [MertonPortfolio.fractionWealth]
 
-/-- **Fractions with `δ(v) + ⟪π, v⟫ = 0` have the same wealth in both markets.** -/
+/-- **Fractions with `δ(v) + ⟪π, v⟫ = 0` have the same wealth in both markets.** Like
+`IsFractionWealth.ae_forall_auxiliary_eq`, it says something about a market where `δ(v)` is
+finite. -/
 theorem isFractionWealth_auxiliary_iff
     (hπ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, constraintSupport K (v s ω) + ⟪π s ω, v s ω⟫ = 0) :
     IsFractionWealth hB T (fun s ω ↦ auxiliaryRate K (ρ s ω) (v s ω))
@@ -253,7 +256,9 @@ include hv hδ
 the fractions `π` in the auxiliary market is their wealth in the original market times
 `exp(∫₀ᵗ (δ(v) + ⟪π, v⟫) ds)`. The rate and `δ(v)` are predictable and integrable in time. The
 excess returns `bᵢ - ρ` and `v` are predictable and square integrable in time. The volatility is
-predictable and bounded on each path, and the Brownian paths are continuous. -/
+predictable and bounded on each path, and the Brownian paths are continuous. Where `δ(v)` is
+infinite the identity holds with the junk value of `constraintSupport`, and says nothing about a
+market. -/
 theorem IsFractionWealth.ae_forall_auxiliary_eq (hX : IsFractionWealth hB T ρ b S K₁ x π X)
     (hY : IsFractionWealth hB T (fun s ω ↦ auxiliaryRate K (ρ s ω) (v s ω))
       (fun s ω ↦ auxiliaryDrift K (b s ω) (v s ω)) S K₂ x π Y) :

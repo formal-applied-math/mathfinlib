@@ -11868,10 +11868,12 @@ One `full` entry in `benchmarks/portfolio_and_performance.json`. Corpus: 1742 �
 - `mf-constrained-portfolio-auxiliary-market`
   (`MathFinLib/Choice/Portfolio/ConstrainedAuxiliaryMarket.lean`) is the wealth
   comparison of Remark 8.1 and the optimality in Proposition 8.3 of Cvitanić and Karatzas (1992),
-  without consumption. Let `δ(v) = sup_{p ∈ K} (−⟪p, v⟫)` (`constraintSupport`). From a positive
-  initial wealth, fractions of wealth in a set `K` have at most the wealth of the same fractions in
-  the auxiliary market, which has the rate `ρ + δ(v)` and the drifts `b + v + δ(v)`. The ratio of
-  the two wealths is `exp(∫ (δ(v) + ⟪π, v⟫) ds)`
+  without consumption. Let `δ(v) = sup_{p ∈ K} (−⟪p, v⟫)` (`constraintSupport`) be finite.
+  The coefficients are predictable, with `ρ` and `δ(v)` integrable in time, `b − ρ` and `v` square
+  integrable, and `S` bounded on each path. From a positive initial wealth, fractions of wealth in
+  a set `K` have at most the wealth of the same fractions in the auxiliary market, which has the
+  rate `ρ + δ(v)` and the drifts `b + v + δ(v)`. The ratio of the two wealths is
+  `exp(∫ (δ(v) + ⟪π, v⟫) ds)`
   (`IsFractionWealth.ae_forall_auxiliary_eq`, `IsFractionWealth.ae_forall_le_auxiliary`).
 - Fractions with `δ(v) + ⟪π₀, v⟫ = 0` have the same wealth in both markets
   (`isFractionWealth_auxiliary_iff`). If they are in `K` and optimal in the auxiliary market, they

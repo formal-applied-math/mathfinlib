@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -40,16 +40,25 @@ below carry the hypothesis that their dates lie in `[0, H]`.
   market price of risk `θ`.
 * `BlackScholes.girsanovDriver`: the driver `W_u + θ min(u, H)`, the drift-corrected process of
   that `θ`.
+* `BlackScholes.driftAssets`: the asset `S₀ exp(∫₀ᵘ m ds − σ²u/2 + σ W_u)` of a physical drift `m`
+  that may be random and may change with time.
 
 ## Main results
 
 * `BlackScholes.isFilteredPreBrownian_girsanovDriver`,
   `BlackScholes.isMeasurablePathPreBrownian_girsanovDriver`: the driver is a Brownian motion for the
   filtration of `W` under `Q`.
+* `BlackScholes.driftAssets_const`: with a constant drift the asset is `pathAssets`.
 * `BlackScholes.pathAssets_eq_girsanovDriver`: for `u ≤ H` and `θ = (m − r)/σ`, the physical asset
   at `u` is `pathAssets S₀ r σ W*` at `u`, on every path.
-* `BlackScholes.value_physical_eq_riskNeutral`: any fixed-dated contract observed in `[0, H]` has
-  the same `Q`-value on the physical asset as on `pathAssets S₀ r σ W*`.
+* `BlackScholes.driftAssets_eq_pathAssets`: the same identity for a random drift `m`, with the
+  driver `W_u + ∫₀^{u∧H} (m_s − r)/σ ds` (`BthetaPred`); the constant drift is an instance.
+* `BlackScholes.value_driftAssets_eq_riskNeutral`: under any measure `Q` for which almost every path
+  of `m` is integrable on `(0, H]`, a fixed-dated contract observed in `[0, H]` has the same value
+  on the asset with drift `m` as on the risk-neutral asset of that driver.
+* `BlackScholes.value_physical_eq_riskNeutral`: its constant case, under the Girsanov measure `Q`:
+  any fixed-dated contract observed in `[0, H]` has the same `Q`-value on the physical asset as on
+  `pathAssets S₀ r σ W*`.
 * `BlackScholes.value_europeanCall_physical`, `BlackScholes.value_chooser_physical`,
   `BlackScholes.value_geomAsianCall_physical`: the European call, the chooser and the geometric
   Asian call on the physical asset are worth their Black–Scholes closed forms under `Q`, as
@@ -76,7 +85,7 @@ model, contract pricing, MSC 91G20, MSC 60H05, JEL G13
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
-open MathFinLib ItoIntegralL2
+open MathFinLib ItoIntegralL2 AdaptedDrift
 
 namespace MathFinLib.Contracts.BlackScholes
 
@@ -159,17 +168,50 @@ theorem isMeasurablePathPreBrownian_girsanovDriver (θ : ℝ) (H : ℝ≥0) :
   (isFilteredPreBrownian_girsanovDriver hW hW.isFilteredPreBrownian_natural
     θ H).toIsMeasurablePathPreBrownian
 
+/-- **The Black–Scholes asset with a random drift**: `S_u = S₀ exp(∫₀ᵘ m_s ds − σ²u/2 + σ W_u)` for
+a physical drift `m` that depends on time and on the scenario. A constant drift gives `pathAssets`
+(`driftAssets_const`). On a path along which `m` is not integrable on `(0, u]` the integral is the
+junk value `0`; the valuation results below assume that it is integrable. -/
+noncomputable def driftAssets (S_0 : ℝ) (m : ℝ≥0 → Ω → ℝ) (σ : ℝ) (W : ℝ≥0 → Ω → ℝ) :
+    Unit → ℝ≥0 → Ω → ℝ :=
+  fun _ u ω ↦ S_0 * Real.exp (driftPath m u ω - σ ^ 2 / 2 * u + σ * W u ω)
+
 omit mΩ in
-/-- **The physical asset is the risk-neutral asset of the driver**, on every path. For `σ ≠ 0`,
-`θ = (m − r)/σ` and a date `u ≤ H`, the physical price `S₀ exp((m − σ²/2)u + σ W_u)` is
-`S₀ exp((r − σ²/2)u + σ W*_u)`: the drift `m` is exactly `r + σθ`. -/
-theorem pathAssets_eq_girsanovDriver {S_0 m r σ : ℝ} (hσ : σ ≠ 0) {u H : ℝ≥0} (hu : u ≤ H)
-    (ω : Ω) : pathAssets S_0 m σ W () u ω
-      = pathAssets S_0 r σ (girsanovDriver W ((m - r) / σ) H) () u ω := by
-  simp only [pathAssets, girsanovDriver, min_eq_left hu]
+/-- With a constant drift the asset is the geometric Brownian path `pathAssets`. -/
+theorem driftAssets_const (S_0 m σ : ℝ) (W : ℝ≥0 → Ω → ℝ) :
+    driftAssets S_0 (fun _ _ ↦ m) σ W = pathAssets S_0 m σ W := by
+  funext _ u ω
+  simp only [driftAssets, pathAssets, driftPath_const]
+  congr 2
+  ring
+
+omit mΩ in
+/-- **The asset with drift `m` is the risk-neutral asset of its driver**, on every path along which
+`m` is integrable up to the date `u ≤ H`. For `σ ≠ 0` and `θ = (m − r)/σ` the driver is
+`B^θ_u = W_u + ∫₀^{u∧H} θ ds` (`BthetaPred`), since `σ ∫₀ᵘ θ ds = ∫₀ᵘ m ds − ru`. -/
+theorem driftAssets_eq_pathAssets {S_0 r σ : ℝ} {m : ℝ≥0 → Ω → ℝ} (hσ : σ ≠ 0) {u H : ℝ≥0}
+    (hu : u ≤ H) {ω : Ω} (hm : IntegrableOn (fun s ↦ m s ω) (Set.Ioc 0 u) timeMeasure) :
+    driftAssets S_0 m σ W () u ω
+      = pathAssets S_0 r σ (BthetaPred W (fun s ω ↦ (m s ω - r) / σ) H) () u ω := by
+  have hθ : driftPath (fun s ω ↦ (m s ω - r) / σ) u ω = (driftPath m u ω - u * r) / σ := by
+    rw [← driftPath_const r u ω]
+    simp only [driftPath]
+    rw [integral_div, integral_sub hm (integrableOn_const (by simp [timeMeasure_Ioc]))]
+  simp only [driftAssets, pathAssets, BthetaPred, min_eq_left hu, hθ]
   congr 2
   field_simp
   ring
+
+omit mΩ in
+/-- **The physical asset is the risk-neutral asset of the driver**, on every path. For `σ ≠ 0`,
+`θ = (m − r)/σ` and a date `u ≤ H`, the physical price `S₀ exp((m − σ²/2)u + σ W_u)` is
+`S₀ exp((r − σ²/2)u + σ W*_u)`: the drift `m` is exactly `r + σθ`. It is the constant case of
+`driftAssets_eq_pathAssets`. -/
+theorem pathAssets_eq_girsanovDriver {S_0 m r σ : ℝ} (hσ : σ ≠ 0) {u H : ℝ≥0} (hu : u ≤ H)
+    (ω : Ω) : pathAssets S_0 m σ W () u ω
+      = pathAssets S_0 r σ (girsanovDriver W ((m - r) / σ) H) () u ω := by
+  rw [← driftAssets_const, driftAssets_eq_pathAssets (r := r) hσ hu
+    (integrableOn_const (by simp [timeMeasure_Ioc])), BthetaPred_const]
 
 /-! ### Contracts on the physical asset -/
 
@@ -184,19 +226,31 @@ lemma obsList_obsProd {ι : Type*} (i : ι) (ts : List ℝ≥0) :
   | nil => simp [Payoff.obsProd, Payoff.obsList]
   | cons t ts ih => simp [Payoff.obsProd, Payoff.obsList, ih]
 
+/-- **The drift moves only the driver.** For `σ ≠ 0`, a measure `Q` under which almost every path
+of `m` is integrable on `(0, H]`, and a fixed-dated contract `c` whose observation dates lie in
+`[0, H]`, the value of `c` on the asset with drift `m` is its value on the risk-neutral asset
+`pathAssets S₀ r σ B^θ` of the driver of `θ = (m − r)/σ`, for any deflator `D`. -/
+theorem value_driftAssets_eq_riskNeutral {S_0 r σ : ℝ} {m : ℝ≥0 → Ω → ℝ} (hσ : σ ≠ 0) (H : ℝ≥0)
+    {Q : Measure Ω} (hm : ∀ᵐ ω ∂Q, IntegrableOn (fun s ↦ m s ω) (Set.Ioc 0 H) timeMeasure)
+    {D : ℝ≥0 → Ω → ℝ} (c : Contract Unit) (hc : c.FixedDated) (hH : ∀ p ∈ c.obsList, p.2 ≤ H) :
+    c.value Q D (driftAssets S_0 m σ W)
+      = c.value Q D (pathAssets S_0 r σ (BthetaPred W (fun s ω ↦ (m s ω - r) / σ) H)) :=
+  Contract.value_congr_ae c hc fun p hp ↦ hm.mono fun _ h ↦
+    driftAssets_eq_pathAssets hσ (hH p hp) (h.mono_set (Set.Ioc_subset_Ioc_right (hH p hp)))
+
 include hW in
 /-- **Physical value is risk-neutral value.** For `σ ≠ 0` and any fixed-dated contract `c` whose
 observation dates lie in the horizon `[0, H]`, its value on the physical asset
 `pathAssets S₀ m σ W` under the Girsanov measure `Q` of `θ = (m − r)/σ` is its value on the
 risk-neutral asset `pathAssets S₀ r σ W*` of the driver, for any deflator `D`. The physical drift
-`m` enters only through `Q`. -/
+`m` enters only through `Q`. It is the constant case of `value_driftAssets_eq_riskNeutral`. -/
 theorem value_physical_eq_riskNeutral {S_0 m r σ : ℝ} (hσ : σ ≠ 0) (H : ℝ≥0) {D : ℝ≥0 → Ω → ℝ}
     (c : Contract Unit) (hc : c.FixedDated) (hH : ∀ p ∈ c.obsList, p.2 ≤ H) :
     c.value (constGirsanovMeasure hW ((m - r) / σ) H) D (pathAssets S_0 m σ W)
       = c.value (constGirsanovMeasure hW ((m - r) / σ) H) D
-          (pathAssets S_0 r σ (girsanovDriver W ((m - r) / σ) H)) :=
-  Contract.value_congr_ae c hc fun p hp ↦
-    ae_of_all _ (pathAssets_eq_girsanovDriver hσ (hH p hp))
+          (pathAssets S_0 r σ (girsanovDriver W ((m - r) / σ) H)) := by
+  rw [← driftAssets_const, value_driftAssets_eq_riskNeutral (r := r) hσ H
+    (ae_of_all _ fun _ ↦ integrableOn_const (by simp [timeMeasure_Ioc])) c hc hH, BthetaPred_const]
 
 include hW in
 /-- With nonzero volatility and a positive maturity inside the Girsanov horizon, the physical

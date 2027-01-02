@@ -228,7 +228,8 @@ theorem cramerLundberg_embedded_survival_renewal {T X : ℕ → Ω → ℝ} {lam
       lt_div_iff₀ hlam, mul_comm]
     exact hnet
   have hbelow : ∀ᵐ ω ∂P, ∃ m : ℕ, ∀ n, 0 ≤ surplus m Y n ω := by
-    filter_upwards [tendsto_sum_range_atTop hindep hident hYi hmean] with ω htend
+    filter_upwards [tendsto_sum_range_atTop (fun i j hij ↦ hindep.indepFun hij) hident hYi hmean]
+      with ω htend
     obtain ⟨b, hb⟩ := bddBelow_range_of_tendsto_atTop_atTop htend
     obtain ⟨m, hm⟩ := exists_nat_ge (-b)
     exact ⟨m, fun n ↦ by

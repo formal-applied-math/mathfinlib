@@ -6,6 +6,7 @@ Authors: Raphael Coelho, axknxla, Yang Ye
 module
 
 public import MathFinLib.Probability.Laws.ErlangSum
+import MathFinLib.Probability.Laws.FirstStepEquation
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.StrongLaw
 
@@ -141,12 +142,9 @@ theorem isArrivalCount_arrivalCount_of_iid (hint : Integrable (ξ 0) μ)
     (hpos : 0 < ∫ ω, ξ 0 ω ∂μ) (hind : Pairwise fun i j ↦ IndepFun (ξ i) (ξ j) μ)
     (hid : ∀ i, IdentDistrib (ξ i) (ξ 0) μ μ) (h0 : ∀ᵐ ω ∂μ, 0 ≤ ξ 0 ω) :
     IsArrivalCount ξ (arrivalCount ξ) μ := by
-  refine isArrivalCount_arrivalCount_of_tendsto
-    (ae_all_iff.2 fun i ↦ (hid i).symm.ae_mem_snd measurableSet_Ici h0) ?_
-  filter_upwards [strong_law_ae_real ξ hint hind hid] with ω hω
-  refine Tendsto.congr' ?_ (hω.pos_mul_atTop hpos tendsto_natCast_atTop_atTop)
-  filter_upwards [eventually_ne_atTop 0] with n hn
-  exact div_mul_cancel₀ _ (Nat.cast_ne_zero.2 hn)
+  exact isArrivalCount_arrivalCount_of_tendsto
+    (ae_all_iff.2 fun i ↦ (hid i).symm.ae_mem_snd measurableSet_Ici h0)
+    (tendsto_sum_range_atTop hind hid hint hpos)
 
 namespace IsArrivalCount
 

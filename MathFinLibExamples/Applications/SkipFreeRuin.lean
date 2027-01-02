@@ -51,7 +51,6 @@ theorem ruin_eq_of_loss_le_one {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Meas
   have hint' (n : ℕ) (ω : Ω) : ∃ z : ℤ, surplus u Y n ω = z := by
     choose z _ hz using fun k ↦ hstep k ω
     exact ⟨u + ∑ k ∈ Finset.range n, z k, by simp [surplus, hz]⟩
-  -- at ruin the surplus is `−1`
   have hruin (ω : Ω) (h : ∃ n, surplus u Y n ω < 0) :
       stoppedValue (surplus u Y) (hittingAfter (surplus u Y) (Iio 0) 0) ω = -1 := by
     obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.1

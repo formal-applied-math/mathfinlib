@@ -3761,8 +3761,9 @@ Two `full` entries in benchmarks/actuarial.json, `mf-exponential-ruin-bound` and
 
 Differences from Spielmann (arXiv 1709.10295), Theorem 1 (B) and (D) and Proposition 1: the paper treats
 Lévy processes, and `JumpDiffusionProcess` has finitely many jumps in bounded time. It fixes the laws of
-the increments and not the paths, so right-continuity is a hypothesis. Not proved: the exact value
-of the ruin probability, that ruin is certain or impossible in the remaining cases, a surplus whose
+the increments and not the paths, so right-continuity is a hypothesis. The exact value
+of the ruin probability and certain ruin are in the section of 2027-01-02. Not proved: that ruin is
+impossible in the remaining case, a surplus whose
 population changes with time, interest and reinsurance, and that a sum built from a Poisson process is
 a `JumpDiffusionProcess`.
 

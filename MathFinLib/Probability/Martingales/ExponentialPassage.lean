@@ -108,7 +108,6 @@ theorem setIntegral_exp_hittingAfter_Iio [approx : Approximable 𝓕 P] (hγ : 0
     filter_upwards [h0] with ω hω
     rw [stoppedProcess_eq_of_le bot_le, hM]
     simp only [hω]
-  -- before ruin the exponential is at most one
   have hle {n : ℕ} {ω : Ω} (h : ¬ τ ω ≤ s n) : M (s n) ω ≤ 1 :=
     Real.exp_le_one_iff.2 <| by
       have := not_lt.1 (notMem_of_lt_hittingAfter (not_le.1 h) bot_le)

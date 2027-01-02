@@ -44,13 +44,13 @@ namespace MathFinLib
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 
-/-- **A random walk with positive mean step tends to infinity**, by the strong law of large
-numbers. -/
+/-- **A random walk with positive mean step tends to infinity**, by the strong law of large numbers.
+Pairwise independence of the steps is enough. -/
 theorem tendsto_sum_range_atTop {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    {Y : ℕ → Ω → ℝ} (hindep : iIndepFun Y P) (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P)
-    (hint : Integrable (Y 0) P) (hmean : 0 < ∫ ω, Y 0 ω ∂P) :
+    {Y : ℕ → Ω → ℝ} (hindep : Pairwise fun i j ↦ IndepFun (Y i) (Y j) P)
+    (hident : ∀ k, IdentDistrib (Y k) (Y 0) P P) (hint : Integrable (Y 0) P) (hmean : 0 < ∫ ω, Y 0 ω ∂P) :
     ∀ᵐ ω ∂P, Tendsto (fun n ↦ ∑ k ∈ Finset.range n, Y k ω) atTop atTop := by
-  filter_upwards [strong_law_ae_real Y hint (fun i j hij ↦ hindep.indepFun hij) hident] with ω hω
+  filter_upwards [strong_law_ae_real Y hint hindep hident] with ω hω
   refine (Tendsto.pos_mul_atTop hmean hω tendsto_natCast_atTop_atTop).congr' ?_
   filter_upwards [eventually_ne_atTop 0] with n hn
   rw [div_mul_cancel₀ _ (Nat.cast_ne_zero.2 hn)]
@@ -68,7 +68,6 @@ theorem eq_zero_of_firstStep {η : Measure ℝ} [IsProbabilityMeasure η]
   have hhi (v : ℝ) : Integrable (fun a ↦ h (v + a)) η :=
     .of_bound (hmono.measurable.comp (measurable_const_add v)).aestronglyMeasurable 1
       (ae_of_all _ fun _ ↦ hn _)
-  -- the largest value of `h`, at infinity
   have hbdd : BddAbove (range h) := ⟨1, by rintro _ ⟨x, rfl⟩; exact h1 x⟩
   set L := ⨆ v, h v
   have hL : Tendsto h atTop (𝓝 L) := tendsto_atTop_ciSup hmono hbdd

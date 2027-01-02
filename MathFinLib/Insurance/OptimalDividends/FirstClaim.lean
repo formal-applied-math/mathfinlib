@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Yang Ye
 -/
 module
 
@@ -9,6 +9,7 @@ public import BrownianMotion.Auxiliary.Adapted
 public import MathFinLib.Insurance.OptimalDividends.Model
 public import MathFinLib.Pricing.Value
 public import MathFinLib.Probability.Laws.ExponentialClock
+import MathFinLib.Probability.Laws.FirstStepEquation
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
 public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.Probability.StrongLaw
@@ -200,12 +201,9 @@ lemma ae_tendsto_claimTime (M : DividendModel ι) :
     rw [← integral_id_expMeasure M.intensity_pos, ← (hP 0).map_eq,
       integral_map (hP 0).aemeasurable aestronglyMeasurable_id]
     rfl
-  filter_upwards [strong_law_ae_real X hint (fun i j hij ↦ hindep.indepFun hij) fun k ↦
-    ⟨(hP k).aemeasurable, (hP 0).aemeasurable, by rw [(hP k).map_eq, (hP 0).map_eq]⟩] with ω hω
-  rw [hmean] at hω
-  refine (hω.pos_mul_atTop (one_div_pos.2 M.intensity_pos) tendsto_natCast_atTop_atTop).congr' ?_
-  filter_upwards [eventually_ne_atTop 0] with n hn
-  exact div_mul_cancel₀ _ (Nat.cast_ne_zero.2 hn)
+  exact tendsto_sum_range_atTop (fun i j hij ↦ hindep.indepFun hij)
+    (fun k ↦ ⟨(hP k).aemeasurable, (hP 0).aemeasurable, by rw [(hP k).map_eq, (hP 0).map_eq]⟩)
+    hint (hmean ▸ one_div_pos.2 M.intensity_pos)
 
 /-! ### What is known before the first claim -/
 

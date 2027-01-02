@@ -93,7 +93,8 @@ theorem tendsto_surplus_atTop (hindep : iIndepFun Y P)
     have := Real.add_one_lt_exp (mul_ne_zero (neg_ne_zero.2 hR.ne') hy)
     have hω' : Real.exp (-R * Y 0 ω) - 1 + R * Y 0 ω = 0 := hω
     linarith
-  filter_upwards [tendsto_sum_range_atTop hindep hident hint hmean] with ω hω
+  filter_upwards [tendsto_sum_range_atTop (fun i j hij ↦ hindep.indepFun hij) hident hint hmean]
+    with ω hω
   exact tendsto_atTop_add_const_left _ u hω
 
 /-- **The exponential martingale at the time of ruin of a random walk.** Let the period results `Yₖ`

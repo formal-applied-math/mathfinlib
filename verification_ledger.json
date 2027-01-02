@@ -11735,6 +11735,34 @@
       "verified_at_commit": "d123a7d15f113a7cb5380a1835522b2bc0fe97cd",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-complete-market-optimal-wealth": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 2
+      },
+      "benchmark_file": "portfolio_and_performance.json",
+      "build_hash": "b448b8a368c71f6fd61dede3ff7b32938dc9be683d73146bcb3fc840c5903994",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "3e25ad30f07075336922600d4f6b555cf7988bea6e3fc936e3f3d0f6922913ce",
+      "date": "2027-01-02",
+      "dependencies": "1a43b4a04b00c75d977c9ecbb796dfced86b8b78c6390a1d84135ffa92c0e555",
+      "elapsed_s": 5.676278115000002,
+      "id": "mf-complete-market-optimal-wealth",
+      "input_hash": "a39e02c695c22e068f61c9581f132db7b144f77729140152fa9e06152a306026",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "019b4096aaf5568fed66b233f6926ab9d7378c471308074d2bbd0c0169ee9fb8",
+      "schema": 2,
+      "snippet": "59c910631308e94683bbb003724adae2be69152805f35327e6f2c49017ba1902",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "27bc4b7806d9c1e08439ba426722e469ae9f5f51",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-complete-market-scheduled-exercise-hedge": {
       "audit": {
         "anonymous": 0,

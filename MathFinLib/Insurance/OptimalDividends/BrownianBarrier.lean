@@ -1340,7 +1340,7 @@ theorem value_eq (hx : 0 ≤ x) (hWc : ∀ ω, Continuous (W · ω)) (hW : IsFil
 
 /-- **The value as a bound for contract values.** It is the least upper bound, over all strategies
 and all dates `T`, of the values of the contracts that pay at `T` the dividends up to `T`,
-reinvested at the discount rate.Values are with the law of the surplus, which is not a pricing
+reinvested at the discount rate. Values are with the law of the surplus, which is not a pricing
 measure of a market: the model has no traded asset. -/
 theorem value_eq_iSup_account (hWc : ∀ ω, Continuous (W · ω)) (hW : IsFilteredPreBrownian W 𝓕 P) :
     M.value 𝓕 W P x = ⨆ L : M.Strategy 𝓕 W x, ⨆ T : ℝ≥0, ENNReal.ofReal

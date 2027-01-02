@@ -24,6 +24,29 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## The two-date Asian optimiser and earlier averaging dates, MF-OP-055 (2027-01-02)
+
+One `full` entry, `mf-asian-two-date-optimiser-dominates` in `benchmarks/no_arbitrage.json`, module
+`MathFinLib/Probability/Martingales/EarlierAveragingDates.lean`.
+
+- For a martingale `X` and dates `s ≤ t ≤ T` there is one martingale coupling `π` of the laws of `X_t`
+  and `X_T` such that `E φ(a X_s + b X_T) ≤ ∫ φ(a x + b y) dπ` for every convex `φ` and all `a, b ≥ 0`
+  (`exists_isMartingaleCoupling_erealIntegral_le`). The laws are general and the expectations may be
+  `+∞`.
+- So a martingale coupling that maximises the right-hand side for the dates `t₁ < T` also dominates
+  every earlier averaging date (`asian_twoDate_optimiser_dominates`). This is Conjecture 5.4 of
+  Stebegg (2014), who proves it for call payoffs with `t₁ = 1` and `T = 2`. The statement was pinned
+  in #1594 before the proof (`Catedra/MF_OP_055/`).
+- The worked application `EarlyAveragingStart` prices a call whose averaging starts before the first
+  listed maturity: two listed calls bound it by `6.25` in every model that fits them.
+
+The proof is that of Hamada Samalous (2026): two copies of `(X_t, X_T)` that are independent given
+`X_s` exchange their final prices, by a coin that depends on the two prices at `t` only. Bogdan
+Rubtsov's note of 30 December 2026, the first public written account, gives an independent proof
+with monotone martingale kernels. It was not checked here.
+
+Not proved: that a maximiser exists, the least price, and more than two quoted dates.
+
 ## The log-optimal wealth as numéraire in continuous time (2027-01-01)
 
 Two `full` entries in `benchmarks/portfolio_and_performance.json`, modules

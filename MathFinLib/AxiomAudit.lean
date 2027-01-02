@@ -13527,4 +13527,19 @@ geometric Brownian motion of Black and Scholes, and there it exists without the 
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.familyGirsanovMeasure_of_unique
 
+/-! ### Earlier averaging dates of an Asian option, MF-OP-055 (2027-01-02)
+
+For two quoted dates one martingale coupling dominates every earlier averaging date, for all convex
+payoffs at once, so the two-date optimiser does (Conjecture 5.4 of Stebegg 2014). -/
+
+/-- info: 'MathFinLib.exists_isMartingaleCoupling_erealIntegral_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isMartingaleCoupling_erealIntegral_le
+
+/-- info: 'MathFinLib.asian_twoDate_optimiser_dominates' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.asian_twoDate_optimiser_dominates
+
 end MathFinLib.AxiomAudit

@@ -134,6 +134,7 @@ import MathFinLib.Probability.Discrete.MartingaleTransform
 import MathFinLib.Probability.Discrete.ScheduledSnellContact
 import MathFinLib.Probability.Dependence.GaussianCopula
 import MathFinLib.Probability.Martingales.MartingaleTransportStability
+import MathFinLib.Probability.Martingales.EarlierAveragingDates
 import MathFinLib.Risk.ValueAtRisk
 import MathFinLib.Risk.Coherent
 import MathFinLib.Risk.ConvexRepresentation
@@ -1782,6 +1783,22 @@ attribute [blueprint "thm:martingale-transport-stability"
   limit of a subsequence of optimal couplings of $\mu_k$ and $\nu_k$ is an optimal coupling of
   $\mu$ and $\nu$ (`integral_eq_martingaleTransportCost_of_tendsto`). -/)]
   MathFinLib.tendsto_martingaleTransportCost
+
+attribute [blueprint "thm:asian-two-date-optimiser-dominates"
+  (title := "The two-date Asian optimiser and earlier averaging dates")
+  (statement := /-- Let $X$ be a martingale on $[0,T]$, $0<t_1<T$ and $\varphi$ convex. Let $\pi$
+  maximise $\int\varphi(t_1x+(T-t_1)y)\,\pi(dx,dy)$ over the martingale couplings of the laws of
+  $X_{t_1}$ and $X_T$. Then $E\varphi(t_1X_t+(T-t_1)X_T)\le\int\varphi(t_1x+(T-t_1)y)\,\pi(dx,dy)$
+  for every $t\le t_1$, with values in $(-\infty,\infty]$. The laws are general. For given dates one
+  martingale coupling does this for all convex $\varphi$ and all nonnegative weights at once, without
+  an optimiser (`exists_isMartingaleCoupling_erealIntegral_le`). It solves MF-OP-055, Conjecture 5.4
+  of Stebegg (2014), who proves it for call payoffs with $t_1=1$ and $T=2$. The proof is that of
+  Hamada Samalous (2026): two copies of $(X_{t_1},X_T)$ that are independent given $X_t$ exchange
+  their final prices, by a coin that depends on the two prices at $t_1$ only. Bogdan Rubtsov's note
+  (2026), the first public written account, gives an independent proof with monotone martingale
+  kernels; it was not checked here. The least price, more than two quoted dates and the existence of
+  an optimiser are not treated. -/)]
+  MathFinLib.asian_twoDate_optimiser_dominates
 
 attribute [blueprint "def:random-sign"
   (title := "The law of a fair sign")

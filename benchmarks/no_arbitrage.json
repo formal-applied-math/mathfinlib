@@ -3358,6 +3358,38 @@
       }
     },
     {
+      "id": "mf-asian-two-date-optimiser-dominates",
+      "name": "The Two-Date Optimiser for an Asian Option Dominates Earlier Averaging Dates",
+      "description": "Let X be a martingale on [0, T], 0 < t₁ < T and φ convex. Let π maximise the expectation of φ(t₁x + (T − t₁)y) over the martingale couplings of the laws of X_{t₁} and X_T. Then for every t in [0, t₁] the expectation of φ(t₁X_t + (T − t₁)X_T) is at most the expectation of φ(t₁x + (T − t₁)y) under π. The laws are general, and the expectations may be +∞. This is Conjecture 5.4 of Stebegg (2014), who proved it for call payoffs with t₁ = 1 and T = 2, catalogued as MF-OP-055, which this entry solves. That a maximiser exists is assumed. The least price and more than two quoted dates are not treated.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.EarlierAveragingDates\n\nopen MeasureTheory ProbabilityTheory Set MathFinLib\n\n/-- Let `X` be a martingale on `[0, T]`, `0 < t₁ < T` and `φ` convex, and let `π` maximise the\nexpectation of `φ (t₁ x + (T - t₁) y)` over the martingale couplings of the laws of `X t₁` and `X T`.\nThen the expectation of `φ (t₁ X_t + (T - t₁) X_T)` is at most the one under `π` for `t ≤ t₁`. -/\ntheorem asian_two_date_optimiser_dominates {Ω : Type*} {m0 : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {t₁ T : ℝ} (h0 : 0 < t₁) (h1 : t₁ < T)\n    {ℱ : Filtration (Icc (0 : ℝ) T) m0} {X : Icc (0 : ℝ) T → Ω → ℝ} (hX : Martingale X ℱ P)\n    {φ : ℝ → ℝ} (hφ : ConvexOn ℝ univ φ) {π : Measure (ℝ × ℝ)}\n    (hπ : IsMartingaleCoupling (P.map (X ⟨t₁, h0.le, h1.le⟩))\n        (P.map (X ⟨T, (h0.trans h1).le, le_rfl⟩)) π ∧\n      ∀ π', IsMartingaleCoupling (P.map (X ⟨t₁, h0.le, h1.le⟩))\n          (P.map (X ⟨T, (h0.trans h1).le, le_rfl⟩)) π' →\n        erealIntegral π' (fun p ↦ ((φ (t₁ * p.1 + (T - t₁) * p.2) : ℝ) : EReal)) ≤\n          erealIntegral π (fun p ↦ ((φ (t₁ * p.1 + (T - t₁) * p.2) : ℝ) : EReal)))\n    {t : ℝ} (ht0 : 0 ≤ t) (ht : t ≤ t₁) :\n    erealIntegral P (fun ω ↦ ((φ (t₁ * X ⟨t, ht0, ht.trans h1.le⟩ ω +\n        (T - t₁) * X ⟨T, (h0.trans h1).le, le_rfl⟩ ω) : ℝ) : EReal)) ≤\n      erealIntegral π (fun p ↦ ((φ (t₁ * p.1 + (T - t₁) * p.2) : ℝ) : EReal)) :=\n  asian_twoDate_optimiser_dominates h0 h1 hX hφ hπ ht0 ht\n"
+      },
+      "metadata": {
+        "reference": "F. Stebegg, Model-independent pricing of Asian options via optimal martingale transport (2014), arXiv:1412.1429v1, Conjecture 5.4",
+        "citations": [
+          {
+            "key": "Stebegg2014",
+            "locator": "Conjecture 5.4; Theorem 5.5 is the case of a call with t₁ = 1 and T = 2"
+          },
+          {
+            "key": "Samalous2026",
+            "locator": "Corollary 1; Lemmas 1 and 2: the proof formalised here"
+          },
+          {
+            "key": "Rubtsov2026",
+            "locator": "Theorem 1: an independent proof by another argument, in the first public written account; not checked here"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written; it solves MF-OP-055, whose pinned statement is Catedra/MF_OP_055/Challenge.lean. Lives in MathFinLib/Probability/Martingales/EarlierAveragingDates.lean. The library theorem exists_isMartingaleCoupling_erealIntegral_le is stronger: for dates s ≤ t ≤ T of a martingale with any index set one martingale coupling of the laws at t and T dominates for all convex payoffs and all nonnegative weights at once, and no maximiser is needed. The proof: two copies of (X_t, X_T) that are independent given X_s exchange their final prices by a coin that depends on the two prices at t only, which keeps both laws and the martingale property, and convexity does the rest; Kellerer's theorem is not used. The expectation is erealIntegral, the integral of the positive part minus that of the negative part; here it is never −∞, because a convex function lies above an affine one and the prices are integrable. LIMITS: the statement is about a maximiser that is attained and says nothing if there is none; where the greatest value is +∞ it is empty. Axioms-clean.",
+        "provenance": {
+          "note": "Developed with Claude (Anthropic) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-adapted-hedging-stability",
       "name": "Hedging Errors Are Stable in the Adapted Wasserstein Distance",
       "description": "Let P and Q be laws with first moments of price paths (x_0, ..., x_n) in a finite-dimensional real normed space E. Let the claim C satisfy |C(x) - C(y)| <= L Σ ‖x_i - y_i‖, and let m be real and k >= 0. The hedging error e(P) is the infimum of E_P (C - m - Σ H_j(x_0, ..., x_j)(x_{j+1} - x_j))^+ over Borel holdings H_j with values in the dual space and norm at most k. Then |e(P) - e(Q)| <= (L + 2k) AW(P, Q), where AW is the adapted Wasserstein distance with the cost Σ ‖x_i - y_i‖.",

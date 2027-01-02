@@ -6,7 +6,6 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLibFrontier.OpenProblems.CompleteMixability
-public import MathFinLibFrontier.OpenProblems.EarlierAveragingDates
 
 /-!
 # MathFinLibFrontier: Lean statements of frontier results and open problems

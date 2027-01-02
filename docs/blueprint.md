@@ -247,6 +247,7 @@ graph TD
   abstractUtilityDuality["Utility duality between two polar sets of random variables"]:::proved
   americanPutNearExpiry["Near-expiry behaviour of the exercise boundary"]:::proved
   analyticSelection["Jankov–von Neumann: selection from an analytic set"]:::proved
+  asianTwoDateOptimiserDominates["The two-date Asian optimiser and earlier averaging dates"]:::proved
   bermudanCallableSnell["Callable bonds and Bermudan swaptions by Snell envelope"]:::proved
   binomialBarrierReflection["Binomial barrier prices via reflection"]:::proved
   binomialGirsanov["Girsanov on the binomial tree"]:::proved
@@ -1520,7 +1521,6 @@ graph TD
     nondominatedModel["Nondominated models"]:::frontier
     twoDateAmericanTransportValue["Robust value of a two-date American option"]:::frontier
     americanExerciseMeasureUniqueness["Uniqueness of the worst-case exercise measure"]:::frontier
-    asianTwoDateOptimiserDominates["The two-date Asian optimiser and earlier averaging dates"]:::frontier
     azemaYorLookbackBound["The sharp bound on the maximum given the law at maturity (Azéma-Yor, Hobson)"]:::frontier
     bassFlowExponentialRate["Exponential rate of the Bass gradient flow"]:::frontier
     bidAskSurfaceConsistency["Consistency of call quotes under bid-ask spreads"]:::frontier
@@ -1644,6 +1644,7 @@ graph TD
   bipolarL0 --> abstractUtilityDuality
   americanPutFreeBoundaryProblem --> americanPutNearExpiry
   universallyMeasurableSection --> analyticSelection
+  martingale --> asianTwoDateOptimiserDominates
   contract --> bermudanCallableSnell
   martingale --> bermudanCallableSnell
   snellEnvelope --> bermudanCallableSnell
@@ -7403,8 +7404,6 @@ graph TD
   freidlinWentzell --> asianShortMaturity
   impliedVolPriceAsymptotics --> asianShortMaturity
   sdeLipschitzSolution --> asianShortMaturity
-  convexOrder --> asianTwoDateOptimiserDominates
-  strassenMartingaleKernel --> asianTwoDateOptimiserDominates
   delbaenSchachermayer --> asymptoticExponentialArbitrage
   unboundedJumpSuperhedging --> asymptoticExponentialArbitrage
   kunitaWatanabeDecomposition --> asymptoticExponentialArbitrage
@@ -8491,6 +8490,7 @@ graph TD
 | `thm:abstract-utility-duality` Utility duality between two polar sets of random variables | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aabstract-utility-duality%22%20in%3Abody) |
 | `thm:american-put-near-expiry` Near-expiry behaviour of the exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-near-expiry%22%20in%3Abody) |
 | `thm:analytic-selection` Jankov–von Neumann: selection from an analytic set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aanalytic-selection%22%20in%3Abody) |
+| `thm:asian-two-date-optimiser-dominates` The two-date Asian optimiser and earlier averaging dates | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-two-date-optimiser-dominates%22%20in%3Abody) |
 | `thm:bermudan-callable-snell` Callable bonds and Bermudan swaptions by Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abermudan-callable-snell%22%20in%3Abody) |
 | `thm:binomial-barrier-reflection` Binomial barrier prices via reflection | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-barrier-reflection%22%20in%3Abody) |
 | `thm:binomial-girsanov` Girsanov on the binomial tree | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-girsanov%22%20in%3Abody) |
@@ -9356,7 +9356,6 @@ graph TD
 | `thm:arbitrage-horizon-three-assets` Sharp horizon for relative arbitrage with three stocks | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aarbitrage-horizon-three-assets%22%20in%3Abody) |
 | `thm:arrow-debreu-equilibrium` Existence and uniqueness of an Arrow–Debreu equilibrium with additive utilities | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aarrow-debreu-equilibrium%22%20in%3Abody) |
 | `thm:asian-short-maturity` Short-maturity Asian options in local volatility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-short-maturity%22%20in%3Abody) |
-| `thm:asian-two-date-optimiser-dominates` The two-date Asian optimiser and earlier averaging dates | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasian-two-date-optimiser-dominates%22%20in%3Abody) |
 | `thm:asymptotic-exponential-arbitrage` A large mean-variance trade-off gives asymptotic exponential arbitrage | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasymptotic-exponential-arbitrage%22%20in%3Abody) |
 | `thm:asymptotic-mixability` Every law with finite mean is asymptotically mixable | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aasymptotic-mixability%22%20in%3Abody) |
 | `thm:attainment-lebesgue-property` A risk measure whose dual supremum is always attained has the Lebesgue property | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aattainment-lebesgue-property%22%20in%3Abody) |

@@ -244,6 +244,8 @@ public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 public import MathFinLib.Probability.Martingales.ThirdMoment
 public import MathFinLib.Probability.Martingales.MartingaleTransport
 public import MathFinLib.Probability.Martingales.MartingaleTransportStability
+-- One martingale coupling of two quoted laws dominates every earlier averaging date, MF-OP-055
+public import MathFinLib.Probability.Martingales.EarlierAveragingDates
 -- The drift of a process from its conditional rate, without Itô's formula
 public import MathFinLib.Probability.Martingales.ConditionalRate
 public import MathFinLib.Probability.Martingales.DensityIncrements

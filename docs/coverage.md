@@ -867,8 +867,13 @@ càdlàg `X` adapted to the augmented filtration is a local martingale for this 
 equivalent, so an integral operator for one is one for the other
 (`IsIntegralOperator.of_absolutelyContinuous`).
 
-Not proved: the same on a right-continuous filtration, which the theorem of Girsanov and Meyer asks
-for.
+[`IsDensityProcess.rightCont`](../MathFinLib/Probability/Martingales/Semimartingale/RightContinuousDensity.lean)
+keeps the same density and both finite measures on the right-continuous filtration. In particular
+it applies to the null augmentation above. If the original measure is complete, the resulting
+filtration also satisfies the completeness requirement of Girsanov–Meyer. In the
+[switched-drift example](../MathFinLibExamples/Applications/NovikovDigital.lean),
+`triggered_likelihood_ratio_correction` proves that subtracting the integral of the reciprocal
+density against its quadratic variation yields a local martingale under the tilted law.
 
 `isDensityProcess_of_martingale_frozen` now names the measure given by a martingale that is constant
 after a horizon. This entry, the deflators with withdrawals, the capped-bracket exponential and the

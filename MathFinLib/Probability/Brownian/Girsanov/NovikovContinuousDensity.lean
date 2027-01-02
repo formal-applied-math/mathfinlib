@@ -26,8 +26,10 @@ augmentation is a local martingale for `Q` if and only if `X Z` is one for `P`
 an integral operator for `P` is also one for `Q` (`IsIntegralOperator.of_absolutelyContinuous`). The
 drift `θ` need not be locally bounded.
 
-The null augmentation need not be right-continuous. The theorem of Girsanov and Meyer
-(`GirsanovMeyer`) asks for a right-continuous filtration, so it does not apply here as it stands.
+The null augmentation need not be right-continuous. After importing `RightContinuousDensity`,
+apply `IsDensityProcess.rightCont` to the density below to pass to its right-continuous
+modification. If the original measure is complete, the resulting filtration is complete
+as well, as required by the theorem of Girsanov and Meyer.
 
 ## Main results
 

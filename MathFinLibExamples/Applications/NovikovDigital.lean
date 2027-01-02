@@ -27,6 +27,10 @@ two mistakes has probability at most `1 / c` under the law it is made against
 (`triggered_likelihood_ratio_bounds`): for `c = 20`, at most one in twenty. The first bound is the
 maximal inequality for the density, the second the same inequality for its reciprocal under the
 tilted law. Both average over the paths on which the drift is never turned on.
+
+On a complete probability space, `triggered_likelihood_ratio_correction` applies Girsanov–Meyer
+to the likelihood ratio itself. Under the tilted law its correction uses its own quadratic
+variation and reciprocal.
 -/
 
 @[expose] public section
@@ -206,5 +210,39 @@ theorem triggered_likelihood_ratio_bounds (hB : IsMeasurablePathPreBrownian B P)
     refine (measure_mono ?_).trans h
     rintro ω ⟨t, _, ht⟩
     exact ⟨t, (le_inv_comm₀ hc0 (hp t ω)).2 (by simpa using ht)⟩
+
+/-- For the switched drift, subtracting the integral of the reciprocal likelihood ratio
+against its quadratic variation gives a local martingale under the tilted law. The
+filtration is the right-continuous modification of the null augmentation. Completeness
+of the original law supplies the completeness hypothesis of Girsanov–Meyer. -/
+theorem triggered_likelihood_ratio_correction [P.IsComplete]
+    (hB : IsMeasurablePathPreBrownian B P) (hBc : ∀ ω, Continuous fun t ↦ B t ω) :
+    let θ := triggeredDrift B
+    let φ := (memLp_trim_of_novikov 4 (triggeredDrift_predictable hB)
+      (ae_of_all P (triggeredDrift_integrable_sq hB 4))
+      (triggeredDrift_novikov hB 4)).toLp (Function.uncurry θ)
+    let Q := P.withDensity fun ω ↦ ENNReal.ofReal
+      (contDoleansExp (⇑(itoIntegralCLM hB.isFilteredPreBrownian_natural 4 φ)) θ 4 ω)
+    let 𝓖 := (ItoLocalMartingale.nullAugmentation (natFiltration hB.measurable) P).rightCont
+    ∃ Z : ℝ≥0 → Ω → ℝ, IsDensityProcess 𝓖 P Q Z ∧ (∀ ω, Continuous (Z · ω)) ∧
+      (∀ t ω, 0 < Z t ω) ∧ ∃ J, IsIntegralOperator 𝓖 P Z J ∧
+      ∃ A, ∃ hA : IsIncreasingProcess 𝓖 A,
+        (∀ᵐ ω ∂P, ∀ t, covariation J J Z Z t ω = A t ω) ∧
+        IsLocalMartingale (Z - hA.toIsCadlagIncreasing.isCadlagFiniteVariation.stieltjesOperator
+          (fun z ↦ (Z z.1 z.2)⁻¹)) 𝓖 Q := by
+  intro θ φ Q 𝓖
+  obtain ⟨hQ, Z, hZ, hc, hp, -, -, -⟩ := exists_isDensityProcess_of_novikov
+    hB.isFilteredPreBrownian_natural hBc 4 (triggeredDrift_predictable hB)
+    (ae_of_all P (triggeredDrift_integrable_sq hB 4)) (triggeredDrift_novikov hB 4)
+  have := hQ.isProb
+  have : (ItoLocalMartingale.nullAugmentation (natFiltration hB.measurable) P).IsComplete P :=
+    ItoLocalMartingale.isComplete_nullAugmentation _
+  have : 𝓖.IsComplete P := isComplete_rightCont
+  have hD : IsDensityProcess 𝓖 P Q Z := hZ.rightCont
+  obtain ⟨J, hJ⟩ := hD.exists_isIntegralOperator
+  obtain ⟨A, hA, he⟩ := exists_isIncreasingProcess_covariation_self hJ hD.adapted hc
+  exact ⟨Z, hD, hc, hp, J, hJ, A, hA, he, hD.isLocalMartingale_sub_integral_inv hQ.ac'
+    hD.isLocalMartingale hD.adapted hD.cadlag hJ hJ
+    hA.toIsCadlagIncreasing.isCadlagFiniteVariation he⟩
 
 end MathFinLib.Examples.NovikovDigital

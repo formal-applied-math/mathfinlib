@@ -669,6 +669,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.JumpWeight
 -- change of measure for processes with jumps, predictable densities
 public import MathFinLib.Probability.Martingales.Semimartingale.PredictableDensity
 public import MathFinLib.Probability.Martingales.Semimartingale.DensityProcess
+public import MathFinLib.Probability.Martingales.Semimartingale.RightContinuousDensity
 public import MathFinLib.Probability.Martingales.Semimartingale.FrozenDensity
 public import MathFinLib.Probability.Martingales.Semimartingale.OptionalIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.GirsanovMeyer

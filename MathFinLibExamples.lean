@@ -540,7 +540,8 @@ Each application states what the library supplies and what it does not.
   density satisfies the conditional martingale identity between two interior dates.
   For continuous paths the density is a likelihood ratio watched at every moment up to time 4: it
   reaches a level `c` with probability at most `1 / c` under the original law, and falls to `1 / c`
-  with probability at most `1 / c` under the tilted law.
+  with probability at most `1 / c` under the tilted law. On a complete space, subtracting
+  the Girsanov–Meyer correction makes the ratio a local martingale under that law.
 * `Applications.NumeraireChange`: a call hedge measured in shares, and holdings that are
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond

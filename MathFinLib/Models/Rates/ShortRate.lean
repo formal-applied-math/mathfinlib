@@ -150,18 +150,18 @@ theorem value_fixedFlows_hullWhite (hB : IsPreBrownianReal B μ) {θ : ℝ → �
     (fun i _ ↦ HullWhite.bondPrice_affine hB θ κ σ r₀ hθ hκ (t i))
     fun _ _ ↦ (mul_pos (Real.exp_pos _) (Real.exp_pos _)).ne'
 
-/-- **A coupon bond in the GSR model**: with a bounded measurable volatility `σ`, the schedule
-paying `cᵢ` at `tᵢ` is worth `∑ exp(−M(tᵢ) + V(tᵢ)/2) cᵢ`, with `M` the Vasicek integrated mean and
-`V(t) = ∫₀ᵗ (σ g_t)²` (`gsrBondPrice_eq`), with `μ` read as the pricing measure. -/
-theorem value_fixedFlows_gsr (hB : IsPreBrownianReal B μ) (r₀ θ κ : ℝ) (σ : GsrVol)
-    (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) :
+/-- **A coupon bond in the GSR model**: with a bounded measurable volatility `σ` and `κ ≠ 0`, the
+schedule paying `cᵢ` at `tᵢ` is worth `∑ exp(−M(tᵢ) + V(tᵢ)/2) cᵢ`, with `M` the Vasicek integrated
+mean and `V(t) = ∫₀ᵗ (σ g_t)²` (`gsrBondPrice_eq`), with `μ` read as the pricing measure. -/
+theorem value_fixedFlows_gsr (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ} (hκ : κ ≠ 0)
+    (σ : GsrVol) (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ) :
     (fixedFlows t c n : Contract ι).value μ
         (shortRateDiscount (gsrIntegratedRate hB r₀ θ κ σ)) X
       = ∑ i ∈ Finset.range n,
           Real.exp (-vasicekIntegratedMean r₀ θ κ (t i) + gsrBondV κ σ 0 (t i) / 2) * c i :=
   value_fixedFlows_of_zeroCurve_eq
     (P := fun s ↦ Real.exp (-vasicekIntegratedMean r₀ θ κ s + gsrBondV κ σ 0 s / 2)) X t c n
-    (fun i _ ↦ gsrBondPrice_eq hB r₀ θ κ σ (t i)) fun _ _ ↦ (Real.exp_pos _).ne'
+    (fun i _ ↦ gsrBondPrice_eq hB r₀ θ hκ σ (t i)) fun _ _ ↦ (Real.exp_pos _).ne'
 
 /-- **A coupon bond in the GSR model with a volatility constant on `n` pieces**:
 `value_fixedFlows_gsr` with the variance in closed form (`gsrBondV_steps`). -/
@@ -172,6 +172,6 @@ theorem value_fixedFlows_gsr_steps (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ)
         (shortRateDiscount (gsrIntegratedRate hB r₀ θ κ (.steps σ ts))) X
       = ∑ i ∈ Finset.range n, Real.exp (-vasicekIntegratedMean r₀ θ κ (t i)
           + stepVariance (vasicekIntegratedKernelSqAntideriv κ (t i)) (t i) 0 σ ts / 2) * c i := by
-  simp only [value_fixedFlows_gsr, gsrBondV_steps hκ hspec (t _).coe_nonneg]
+  simp only [value_fixedFlows_gsr hB r₀ θ hκ, gsrBondV_steps hκ hspec (t _).coe_nonneg]
 
 end MathFinLib.Contracts

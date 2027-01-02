@@ -11866,7 +11866,7 @@ Worked example: [TradingWithoutAModel](../MathFinLibExamples/Applications/Tradin
 ### One Gaussian short rate with a time-dependent volatility (2027-01-02)
 
 The library had the GSR model twice, with two volatility pieces and with `n`. One development is
-left, stated for a bounded measurable volatility `σ(t)` (`GsrVol`), in
+left, stated for a bounded measurable volatility `σ(t)` (`GsrVol`) and a mean reversion `κ ≠ 0`, in
 `MathFinLib/Models/Rates/GSRPiecewiseVol.lean`, `GSRBondPriceAt.lean` and `GSRBond.lean`.
 
 - The variances are the integrals `∫ (σ g)²` (`gsrBondV`, `gsrShortRateV`). On them stand the laws

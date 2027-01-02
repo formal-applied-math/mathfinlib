@@ -320,22 +320,24 @@ noncomputable def gsrIntegratedRate (hB : IsPreBrownianReal B μ) (r₀ θ κ : 
     (T : ℝ≥0) (ω : Ω) : ℝ :=
   vasicekIntegratedMean r₀ θ κ T + wienerIntegralLp B hB T (gsrKernelLp σ κ T) ω
 
-/-- **The GSR integrated short rate is Gaussian**: `N(M(T), ∫₀ᵀ (σ g_T)²)`, with `M` the Vasicek
-mean. -/
+/-- **The GSR integrated short rate is Gaussian**, for `κ ≠ 0`: `N(M(T), ∫₀ᵀ (σ g_T)²)`, with `M`
+the Vasicek mean. The proof does not use `κ ≠ 0`. It is there because at `κ = 0` the division in `g_T`
+and `M` gives `0`, and `gsrIntegratedRate` is then not the integral of a short rate. -/
 theorem gsrIntegratedRate_hasLaw_gaussian [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
-    (r₀ θ κ : ℝ) (σ : GsrVol) (T : ℝ≥0) :
+    (r₀ θ : ℝ) {κ : ℝ} (_hκ : κ ≠ 0) (σ : GsrVol) (T : ℝ≥0) :
     HasLaw (gsrIntegratedRate hB r₀ θ κ σ T)
       (gaussianReal (vasicekIntegratedMean r₀ θ κ T) (gsrBondV κ σ 0 T).toNNReal) μ := by
   have h := gaussianReal_const_add (wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB T
     (gsrKernelLp σ κ T) (gsrKernel_memLp σ κ T).integral_sq_toLp) (vasicekIntegratedMean r₀ θ κ T)
   rwa [zero_add] at h
 
-/-- **The GSR zero-coupon bond price**: the exponential moment
+/-- **The GSR zero-coupon bond price**, for `κ ≠ 0`: the exponential moment
 `𝔼_μ[exp(−∫₀ᵀ r_s ds)] = exp(−M(T) + ∫₀ᵀ (σ g_T)² / 2)`, which is `P(0, T)` when `μ` is read as the
 pricing measure. It is the Wiener bond-price lemma `integral_exp_neg_add_mul_wienerIntegralLp` at
-the GSR kernel. -/
-theorem gsrBondPrice_eq [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ) (r₀ θ κ : ℝ)
-    (σ : GsrVol) (T : ℝ≥0) :
+the GSR kernel. As in `gsrIntegratedRate_hasLaw_gaussian`, `κ ≠ 0` is what makes the left side a
+bond price. -/
+theorem gsrBondPrice_eq [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ : ℝ}
+    (_hκ : κ ≠ 0) (σ : GsrVol) (T : ℝ≥0) :
     ∫ ω, Real.exp (-gsrIntegratedRate hB r₀ θ κ σ T ω) ∂μ
       = Real.exp (-vasicekIntegratedMean r₀ θ κ T + gsrBondV κ σ 0 T / 2) := by
   have h := integral_exp_neg_add_mul_wienerIntegralLp hB T (vasicekIntegratedMean r₀ θ κ T) 1

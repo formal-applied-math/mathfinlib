@@ -243,13 +243,15 @@ theorem gsrShortRate_hasLaw_gaussian [IsProbabilityMeasure μ] (hB : IsPreBrowni
     (vasicekSDEMean r₀ θ κ t)
   rwa [zero_add] at h
 
-/-- **The GSR short rate under the `t`-forward measure.** With the forward measure of the bank
-account `exp(∫₀ᵗ r)` (`gsrIntegratedRate`), `r_t` stays Gaussian with the same variance and its
-mean shifted by minus the covariance with `∫₀ᵗ r` (`hasLaw_forwardMeasure_wienerIntegralLp`):
+/-- **The GSR short rate under the `t`-forward measure**, for `κ ≠ 0`. With the forward measure of
+the bank account `exp(∫₀ᵗ r)` (`gsrIntegratedRate`), `r_t` stays Gaussian with the same variance and
+its mean shifted by minus the covariance with `∫₀ᵗ r` (`hasLaw_forwardMeasure_wienerIntegralLp`):
 
-  `r_t ~ N(m_t − ⟪σ(·)e^{−κ(t−·)}, σ(·)g_t⟫, gsrShortRateV κ σ 0 t)`   under `Q^t`. -/
+  `r_t ~ N(m_t − ⟪σ(·)e^{−κ(t−·)}, σ(·)g_t⟫, gsrShortRateV κ σ 0 t)`   under `Q^t`.
+
+As in `gsrIntegratedRate_hasLaw_gaussian`, `κ ≠ 0` is what makes `exp(∫₀ᵗ r)` the bank account. -/
 theorem gsrShortRate_hasLaw_forwardMeasure [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
-    (r₀ θ κ : ℝ) (σ : GsrVol) (t : ℝ≥0) :
+    (r₀ θ : ℝ) {κ : ℝ} (_hκ : κ ≠ 0) (σ : GsrVol) (t : ℝ≥0) :
     HasLaw (gsrShortRate hB r₀ θ κ σ t)
       (gaussianReal (vasicekSDEMean r₀ θ κ t - ⟪gsrShortKernelLp σ κ t, gsrKernelLp σ κ t⟫_ℝ)
         (gsrShortRateV κ σ 0 t).toNNReal)

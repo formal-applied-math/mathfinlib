@@ -572,7 +572,7 @@ theorem value_bondPut_gsr (hB : IsMeasurablePathPreBrownian B μ) (r₀ θ : ℝ
   subst hD
   exact value_bondPut_wiener hB (M := fun T ↦ vasicekIntegratedMean r₀ θ κ T) (c := fun _ ↦ 1)
     (g := fun T ↦ gsrKernelLp σ κ T) (fun _ _ ↦ by simp [gsrIntegratedRate]) hb hv
-    (gsrShortRate_hasLaw_forwardMeasure hB.toIsPreBrownianReal r₀ θ κ σ T₀) (Real.exp_pos _)
+    (gsrShortRate_hasLaw_forwardMeasure hB.toIsPreBrownianReal r₀ θ hκ.ne' σ T₀) (Real.exp_pos _)
     (vasicekBondB_pos hκ (sub_pos.2 (NNReal.coe_lt_coe.2 hT))) hk
     (bondPrice_gsr hB r₀ θ hκ.ne' σ hT.le)
 

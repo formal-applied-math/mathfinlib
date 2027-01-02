@@ -15506,6 +15506,19 @@
   "label": "def:heat-solution",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Gaussian/FeynmanKacHeatEquation.lean"},
+ {"uses": ["def:covariance"],
+  "title":
+  "Trading on predictable returns: a fixed fraction towards the aim (Gârleanu-Pedersen)",
+  "text":
+  "Let excess returns be $Bf_t + u_{t+1}$ with noise covariance $\\Sigma$ positive\n  definite and factors $f_{t+1} - f_t = -\\Phi f_t + \\varepsilon_{t+1}$ with $(I - \\Phi)^n \\to 0$.\n  Given $x_{-1}$ and $f_0$, maximise $E\\sum_{t\\ge0}[(1-\\rho)^{t+1}(x_t\\cdot r_{t+1} -\n  \\tfrac\\gamma2 x_t^\\top\\Sigma x_t) - (1-\\rho)^t\\tfrac\\lambda2\\Delta x_t^\\top\\Sigma\\Delta x_t]$\n  over adapted positions with $E\\sum_t(1-\\rho)^t|x_t|^2 < \\infty$, where $\\rho\\in(0,1)$ and\n  $\\gamma,\\lambda>0$. The shocks are square integrable with conditional mean zero, the factor\n  shocks are observed, the noise covariance is constant and the factor shocks have bounded second\n  moments; two independent i.i.d. sequences with mean zero, finite variances and noise covariance\n  $\\Sigma$ are an instance (`PredictableReturns.isShocks_natural`). The optimum, unique almost\n  surely at every date, is $x_t = x_{t-1} +\n  (a/\\lambda)(\\mathrm{aim}_t - x_{t-1})$ with $\\mathrm{aim}_t = (\\gamma\\Sigma)^{-1}B(I +\n  (a/\\gamma)\\Phi)^{-1}f_t$ and $a = (-(\\gamma(1-\\rho)+\\lambda\\rho) +\n  \\sqrt{(\\gamma(1-\\rho)+\\lambda\\rho)^2 + 4\\gamma\\lambda(1-\\rho)^2})/(2(1-\\rho))$.",
+  "name": "MathFinLib.PredictableReturns.IsShocks.isMaxOn_objective_iff",
+  "module": "MathFinLib.Markets.Execution.PredictableReturns",
+  "line": 888,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:garleanu-pedersen",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/PredictableReturns.lean"},
  {"uses":
   ["thm:change-of-numeraire",
    "def:martingale",

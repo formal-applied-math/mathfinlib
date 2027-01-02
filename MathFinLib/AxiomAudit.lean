@@ -7473,6 +7473,26 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.existsUnique_owSchedule_isMinOn_impactCost
 
+/-- info: 'MathFinLib.PredictableReturns.IsShocks.isMaxOn_objective_iff' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PredictableReturns.IsShocks.isMaxOn_objective_iff
+
+/-- info: 'MathFinLib.PredictableReturns.IsShocks.objective_sub_objective' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PredictableReturns.IsShocks.objective_sub_objective
+
+/-- info: 'MathFinLib.PredictableReturns.IsShocks.tendsto_integral_discountedPayments' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PredictableReturns.IsShocks.tendsto_integral_discountedPayments
+
+/-- info: 'MathFinLib.PredictableReturns.isShocks_natural' depends on axioms: [propext,
+Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PredictableReturns.isShocks_natural
+
 /-- info: 'MathFinLib.lagrangian_FOC_of_variance_isMin' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

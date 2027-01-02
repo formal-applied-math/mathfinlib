@@ -21766,6 +21766,34 @@
       "verified_at_commit": "3dad2112e1a0667c1324bd54e3bf114898a477fc",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-garleanu-pedersen": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "market_microstructure.json",
+      "build_hash": "c5519d229746f2a29bab7492b02301109d99b026217eb6af3890e9c27bd82e12",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "304044365e2e57c454cde562337fa0e5c8bc6e36f1f562501749cb6802341200",
+      "date": "2027-01-02",
+      "dependencies": "9d308ba165f25d932e9bea69a57a1d189089a97ec16096fa4d1f0bec25482d8c",
+      "elapsed_s": 6.228005719999999,
+      "id": "mf-garleanu-pedersen",
+      "input_hash": "edf7fcf6d04badc5bd6cf239163450a5ff04c28d9edd1529659fd742fbb19d16",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "28fccab2cf365d8d26b5591bde978500e74361327bf76c8bf06d0d8410a8c691",
+      "schema": 2,
+      "snippet": "d834cce1259a896063c6470854e1d268a544e7c4abd91af9896b556b38e66054",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "20130271dc8bd5f4af5b9adc9bf3336221317542",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-garman-kohlhagen": {
       "audit": {
         "anonymous": 0,

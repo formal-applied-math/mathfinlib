@@ -148,8 +148,9 @@ noncomputable def innerDenom : ℝ :=
 noncomputable def innerValue (x : ℝ) : ℝ :=
   (Real.exp (M.posRoot * x) - Real.exp (M.negRoot * x)) / M.innerDenom
 
-/-- The closed form of the value for `x ≥ 0`: `(e^{r₁x} - e^{r₂x}) / (r₁e^{r₁b*} - r₂e^{r₂b*})` up to
-the barrier `b*`, and `μ/α + x - b*` above it. For `x < 0` it is negative and is not the value. -/
+/-- The closed form of the value for `x ≥ 0`: `(e^{r₁x} - e^{r₂x}) / (r₁e^{r₁b*} - r₂e^{r₂b*})` up
+to the barrier `b*`, and `μ/α + x - b*` above it. For `x < 0` it is negative and is not the
+value. -/
 noncomputable def barrierValue (x : ℝ) : ℝ :=
   if x ≤ M.barrier then M.innerValue x else M.drift / M.discount + x - M.barrier
 

@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Init
+public import MathFinLib.Probability.Analysis.QuadraticRoots
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Measure.Stieltjes
@@ -92,56 +92,31 @@ variable (M : BrownianDividendModel)
 
 /-- The positive root `r₁` of `σ²r²/2 + μr = α`. -/
 noncomputable def posRoot : ℝ :=
-  -(M.drift / M.vol ^ 2) + √(M.drift ^ 2 / M.vol ^ 4 + 2 * M.discount / M.vol ^ 2)
+  positiveRoot (2 * M.drift / M.vol ^ 2) (2 * M.discount / M.vol ^ 2)
 
 /-- The negative root `r₂` of `σ²r²/2 + μr = α`. -/
 noncomputable def negRoot : ℝ :=
-  -(M.drift / M.vol ^ 2) - √(M.drift ^ 2 / M.vol ^ 4 + 2 * M.discount / M.vol ^ 2)
+  negativeRoot (2 * M.drift / M.vol ^ 2) (2 * M.discount / M.vol ^ 2)
 
-private lemma abs_drift_lt_sqrt : M.drift / M.vol ^ 2
-    < √(M.drift ^ 2 / M.vol ^ 4 + 2 * M.discount / M.vol ^ 2) := by
-  have hσ := M.vol_pos
-  have hα := M.discount_pos
-  refine Real.lt_sqrt_of_sq_lt ?_
-  rw [div_pow, ← pow_mul]
-  exact lt_add_of_pos_right _ (by positivity)
+private lemma two_mul_discount_div_pos : 0 < 2 * M.discount / M.vol ^ 2 :=
+  div_pos (mul_pos two_pos M.discount_pos) (pow_pos M.vol_pos 2)
 
-lemma posRoot_pos : 0 < M.posRoot := by
-  have := M.abs_drift_lt_sqrt
-  unfold posRoot; linarith
+lemma posRoot_pos : 0 < M.posRoot := (roots_signs M.two_mul_discount_div_pos).1
 
-lemma negRoot_neg : M.negRoot < 0 := by
-  have h := div_pos M.drift_pos (pow_pos M.vol_pos 2)
-  have := M.abs_drift_lt_sqrt
-  unfold negRoot; linarith
+lemma negRoot_neg : M.negRoot < 0 := (roots_signs M.two_mul_discount_div_pos).2
 
-private lemma sq_sqrt_root : √(M.drift ^ 2 / M.vol ^ 4 + 2 * M.discount / M.vol ^ 2) ^ 2
-    = M.drift ^ 2 / M.vol ^ 4 + 2 * M.discount / M.vol ^ 2 := by
-  have hσ := M.vol_pos
-  have hα := M.discount_pos
-  exact Real.sq_sqrt (by positivity)
-
-lemma posRoot_eq : M.vol ^ 2 * M.posRoot ^ 2 / 2 + M.drift * M.posRoot = M.discount := by
+private lemma eq_discount {r : ℝ}
+    (h : r ^ 2 + 2 * M.drift / M.vol ^ 2 * r - 2 * M.discount / M.vol ^ 2 = 0) :
+    M.vol ^ 2 * r ^ 2 / 2 + M.drift * r = M.discount := by
   have hσ := M.vol_pos.ne'
-  have h := M.sq_sqrt_root
-  unfold posRoot
-  generalize √_ = q at h ⊢
-  rw [show M.vol ^ 2 * (-(M.drift / M.vol ^ 2) + q) ^ 2 / 2
-      + M.drift * (-(M.drift / M.vol ^ 2) + q)
-    = M.vol ^ 2 * q ^ 2 / 2 - M.drift ^ 2 / (2 * M.vol ^ 2) by field_simp; ring, h]
-  field_simp
-  ring
+  field_simp at h
+  linarith
 
-lemma negRoot_eq : M.vol ^ 2 * M.negRoot ^ 2 / 2 + M.drift * M.negRoot = M.discount := by
-  have hσ := M.vol_pos.ne'
-  have h := M.sq_sqrt_root
-  unfold negRoot
-  generalize √_ = q at h ⊢
-  rw [show M.vol ^ 2 * (-(M.drift / M.vol ^ 2) - q) ^ 2 / 2
-      + M.drift * (-(M.drift / M.vol ^ 2) - q)
-    = M.vol ^ 2 * q ^ 2 / 2 - M.drift ^ 2 / (2 * M.vol ^ 2) by field_simp; ring, h]
-  field_simp
-  ring
+lemma posRoot_eq : M.vol ^ 2 * M.posRoot ^ 2 / 2 + M.drift * M.posRoot = M.discount :=
+  M.eq_discount (roots_equations M.two_mul_discount_div_pos.le).1
+
+lemma negRoot_eq : M.vol ^ 2 * M.negRoot ^ 2 / 2 + M.drift * M.negRoot = M.discount :=
+  M.eq_discount (roots_equations M.two_mul_discount_div_pos.le).2
 
 /-- The barrier `b* = log(r₂²/r₁²) / (r₁ - r₂)`. -/
 noncomputable def barrier : ℝ :=
@@ -153,10 +128,11 @@ lemma sub_root_pos : 0 < M.posRoot - M.negRoot := by
 /-- **The barrier is positive**, because the drift is. -/
 theorem barrier_pos : 0 < M.barrier := by
   have h1 := M.posRoot_pos
-  have h2 := div_pos M.drift_pos (pow_pos M.vol_pos 2)
+  have h2 := div_pos (mul_pos two_pos M.drift_pos) (pow_pos M.vol_pos 2)
   refine div_pos (Real.log_pos ?_) M.sub_root_pos
   rw [one_lt_div (by positivity)]
-  have : M.posRoot + M.negRoot = -(2 * (M.drift / M.vol ^ 2)) := by unfold posRoot negRoot; ring
+  have : M.posRoot + M.negRoot = -(2 * M.drift / M.vol ^ 2) :=
+    (roots_sum_product M.two_mul_discount_div_pos.le).1
   nlinarith
 
 /-- The function `F(x) = (e^{r₁x} - e^{r₂x}) / (r₁e^{r₁b*} - r₂e^{r₂b*})`, which is the value below

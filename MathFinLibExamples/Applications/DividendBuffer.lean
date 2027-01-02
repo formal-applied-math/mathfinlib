@@ -60,12 +60,12 @@ noncomputable def company : BrownianDividendModel where
   discount_pos := by norm_num
 
 theorem roots_company : company.posRoot = 1 ∧ company.negRoot = -2 := by
-  have h : √((1 / 50 : ℝ) ^ 2 / (1 / 5) ^ 4 + 2 * (1 / 25) / (1 / 5) ^ 2) = 3 / 2 := by
+  have h : √((2 * (1 / 50) / (1 / 5) ^ 2 : ℝ) ^ 2 + 4 * (2 * (1 / 25) / (1 / 5) ^ 2)) = 3 := by
     rw [Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)]
     norm_num
   constructor
-  · rw [BrownianDividendModel.posRoot, company, h]; norm_num
-  · rw [BrownianDividendModel.negRoot, company, h]; norm_num
+  · rw [BrownianDividendModel.posRoot, positiveRoot, company, h]; norm_num
+  · rw [BrownianDividendModel.negRoot, negativeRoot, company, h]; norm_num
 
 /-- The capital to keep. -/
 theorem barrier_company : company.barrier = Real.log 4 / 3 := by

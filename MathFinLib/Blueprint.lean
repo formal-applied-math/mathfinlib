@@ -7263,7 +7263,7 @@ attribute [blueprint "thm:dividend-barrier-brownian"
   $(e^{r_1x}-e^{r_2x})/(r_1e^{r_1b^*}-r_2e^{r_2b^*})$, and from $x>b^*$ it is $\mu/\alpha+x-b^*$. It
   is attained by paying exactly what keeps the surplus at or below $b^*$, until the surplus is
   $0$. -/)]
-  MathFinLib.BrownianDividendModel.value_barrierStrategy
+  MathFinLib.BrownianDividendModel.barrierStrategy_optimal
 
 attribute [blueprint "def:brownian-family"
   (title := "Independent Brownian family on a filtration")

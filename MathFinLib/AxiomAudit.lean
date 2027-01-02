@@ -10620,6 +10620,11 @@ depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.BrownianDividendModel.value_barrierStrategy
 
+/-- info: 'MathFinLib.BrownianDividendModel.barrierStrategy_optimal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.BrownianDividendModel.barrierStrategy_optimal
+
 /-- info: 'MathFinLib.BrownianDividendModel.value_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

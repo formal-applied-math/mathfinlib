@@ -11,6 +11,7 @@ public import MathFinLib.Pricing.Value
 public import MathFinLib.Probability.Brownian.BrownianDoobMaximal
 public import MathFinLib.Probability.Brownian.BrownianMartingale
 public import MathFinLib.Probability.Brownian.Reflected.ReflectedProcess
+public import MathFinLib.Probability.Brownian.UnifPart
 
 /-!
 # A barrier is optimal for a Brownian surplus
@@ -49,6 +50,7 @@ besides the surplus. No completeness or right-continuity is asked of it.
 
 * `BrownianDividendModel.Strategy.value_le`: no strategy is worth more than the formula.
 * `BrownianDividendModel.value_barrierStrategy`: the barrier strategy is worth the formula.
+* `BrownianDividendModel.barrierStrategy_optimal`: both in one statement.
 * `BrownianDividendModel.value_eq`: the formula is the value of the problem.
 * `BrownianDividendModel.value_eq_iSup_account`: the value as the least upper bound of the values of
   contracts that pay the balance of a dividend account at a fixed date.
@@ -196,23 +198,8 @@ private lemma IsAdmissiblePath.exists_le {y : ℝ≥0 → ℝ} {D : StieltjesFun
     · exact h1.not_ge (D.mono (by exact_mod_cast hst))
   linarith [h.covered τ hbefore]
 
-/-- The `i`-th time of the grid that divides `[0, T]` into `n + 1` steps. -/
-private noncomputable def grid (T : ℝ≥0) (n i : ℕ) : ℝ≥0 := i * (T / (n + 1))
-
-private lemma grid_zero (T : ℝ≥0) (n : ℕ) : grid T n 0 = 0 := by simp [grid]
-
-private lemma grid_last (T : ℝ≥0) (n : ℕ) : grid T n (n + 1) = T := by
-  rw [grid, Nat.cast_add_one, mul_div_cancel₀ _ (by positivity)]
-
-private lemma grid_mono (T : ℝ≥0) (n : ℕ) : Monotone (grid T n) := fun _ _ h ↦
-  mul_le_mul_of_nonneg_right (Nat.cast_le.2 h) zero_le
-
-private lemma grid_le {T : ℝ≥0} {n i : ℕ} (hi : i ≤ n + 1) : grid T n i ≤ T :=
-  (grid_mono T n hi).trans_eq (grid_last T n)
-
-private lemma grid_succ (T : ℝ≥0) (n i : ℕ) :
-    (grid T n (i + 1) : ℝ) = grid T n i + T / (n + 1) := by
-  simp only [grid]; push_cast; ring
+/-- The times of the grid that divides `[0, T]` into `n + 1` steps. -/
+local notation:max "grid" T:max n:max => unifPart T (n + 1)
 
 /-- Over each step of the grid the path moves by at most `w`. -/
 private def MovesAtMost (y : ℝ≥0 → ℝ) (T : ℝ≥0) (n : ℕ) (w : ℝ) : Prop :=
@@ -221,7 +208,7 @@ private def MovesAtMost (y : ℝ≥0 → ℝ) (T : ℝ≥0) (n : ℕ) (w : ℝ) 
 
 private lemma movesAtMost_of_abs_le {y : ℝ≥0 → ℝ} {T : ℝ≥0} {S : ℝ} (h : ∀ t ≤ T, |y t| ≤ S)
     (n : ℕ) : MovesAtMost y T n (2 * S) := fun i hi u v hu hv ↦ by
-  have hT := grid_le (T := T) (Nat.succ_le_succ hi)
+  have hT := unifPart_le_T (T := T) (Nat.succ_le_succ hi)
   linarith [abs_sub (y u) (y v), h u (hu.2.trans hT), h v (hv.2.trans hT)]
 
 /-- A continuous path moves little over the steps of a fine grid. -/
@@ -229,18 +216,13 @@ private lemma eventually_grid_abs_sub_le {y : ℝ≥0 → ℝ} (hy : Continuous 
     (hε : 0 < ε) : ∀ᶠ n : ℕ in atTop, MovesAtMost y T n ε := by
   obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuousOn_iff.1
     (isCompact_Icc.uniformContinuousOn_of_continuous (s := Icc 0 T) hy.continuousOn) ε hε
-  have hl : Tendsto (fun n : ℕ ↦ (T : ℝ) / (n + 1)) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop (tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
-  filter_upwards [hl.eventually (gt_mem_nhds hδ)] with n hn i hi u v hu hv
-  have hT := grid_le (T := T) (Nat.succ_le_succ hi)
-  refine (h u ⟨zero_le, hu.2.trans hT⟩ v ⟨zero_le, hv.2.trans hT⟩ ?_).le
-  have hg := grid_succ T n i
-  have h1 := NNReal.coe_le_coe.2 hu.1
-  have h2 := NNReal.coe_le_coe.2 hu.2
-  have h3 := NNReal.coe_le_coe.2 hv.1
-  have h4 := NNReal.coe_le_coe.2 hv.2
-  rw [NNReal.dist_eq, abs_lt]
-  constructor <;> linarith
+  filter_upwards [(tendsto_add_atTop_nat 1).eventually
+    ((tendsto_const_div_atTop_nhds_zero_nat (T : ℝ)).eventually_lt_const hδ)]
+    with n hn i hi u v hu hv
+  have hT := unifPart_le_T (T := T) (Nat.succ_le_succ hi)
+  refine (h u ⟨zero_le, hu.2.trans hT⟩ v ⟨zero_le, hv.2.trans hT⟩ (lt_of_le_of_lt ?_ hn)).le
+  rw [NNReal.dist_eq, ← unifPart_succ_sub T (n + 1) i]
+  exact abs_sub_le_of_le_of_le hu.1 hu.2 hv.1 hv.2
 
 /-- The dividends up to the time `T`, with the payments of each step of the grid discounted from
 its end. -/
@@ -251,7 +233,7 @@ private noncomputable def gridSum (D : StieltjesFunction ℝ) (T : ℝ≥0) (n :
 private lemma gridSum_nonneg (D : StieltjesFunction ℝ) (T : ℝ≥0) (n : ℕ) :
     0 ≤ M.gridSum D T n :=
   Finset.sum_nonneg fun i _ ↦ mul_nonneg (Real.exp_pos _).le
-    (sub_nonneg.2 (D.mono (NNReal.coe_le_coe.2 (grid_mono T n i.le_succ))))
+    (sub_nonneg.2 (D.mono (NNReal.coe_le_coe.2 (unifPart_mono T (n + 1) i.le_succ))))
 
 /-- The discounted dividends up to `T` lie between the sum over the grid and the sum with the
 payments discounted from the beginning of each step. -/
@@ -266,14 +248,14 @@ private lemma setLIntegral_mem_Icc {D : StieltjesFunction ℝ} (hD : ∀ t < 0, 
   set e : ℕ → ℝ := fun i ↦ Real.exp (-(M.discount * grid T n (i + 1)))
     * (D (grid T n (i + 1)) - D (grid T n i)) with he
   have he0 (i : ℕ) : 0 ≤ e i := mul_nonneg (Real.exp_pos _).le
-    (sub_nonneg.2 (D.mono (NNReal.coe_le_coe.2 (grid_mono T n i.le_succ))))
+    (sub_nonneg.2 (D.mono (NNReal.coe_le_coe.2 (unifPart_mono T (n + 1) i.le_succ))))
   have key (k : ℕ) : ENNReal.ofReal (D 0 + ∑ i ∈ Finset.range k, e i)
         ≤ ∫⁻ s in Iic (grid T n k : ℝ), f s ∂D.measure ∧
       ∫⁻ s in Iic (grid T n k : ℝ), f s ∂D.measure ≤ ENNReal.ofReal
         (D 0 + Real.exp (M.discount * (T / (n + 1))) * ∑ i ∈ Finset.range k, e i) := by
     induction k with
     | zero =>
-      simp only [Finset.range_zero, Finset.sum_empty, mul_zero, add_zero, grid_zero,
+      simp only [Finset.range_zero, Finset.sum_empty, mul_zero, add_zero, unifPart_zero,
         NNReal.coe_zero]
       constructor
       · rw [← D.measure_Iic_eq_ofReal hD 0, ← setLIntegral_one]
@@ -285,7 +267,8 @@ private lemma setLIntegral_mem_Icc {D : StieltjesFunction ℝ} (hD : ∀ t < 0, 
         exact (lintegral_mono fun u ↦ ENNReal.ofReal_le_ofReal
           (D.mono (min_le_right u 0))).trans_eq (by simp)
     | succ k ih =>
-      have hk : (grid T n k : ℝ) ≤ grid T n (k + 1) := NNReal.coe_le_coe.2 (grid_mono T n k.le_succ)
+      have hk : (grid T n k : ℝ) ≤ grid T n (k + 1) :=
+        NNReal.coe_le_coe.2 (unifPart_mono T (n + 1) k.le_succ)
       have hpiece : ENNReal.ofReal (e k)
             ≤ ∫⁻ s in Ioc (grid T n k : ℝ) (grid T n (k + 1)), f s ∂D.measure ∧
           ∫⁻ s in Ioc (grid T n k : ℝ) (grid T n (k + 1)), f s ∂D.measure
@@ -301,7 +284,8 @@ private lemma setLIntegral_mem_Icc {D : StieltjesFunction ℝ} (hD : ∀ t < 0, 
         · rw [he, ← mul_assoc, ← Real.exp_add, ← hm]
           refine setLIntegral_mono' measurableSet_Ioc fun s hs ↦ ENNReal.ofReal_le_ofReal
             (Real.exp_le_exp.2 ?_)
-          rw [grid_succ]
+          have h := congrArg (M.discount * ·) (unifPart_succ_sub T (n + 1) k)
+          push_cast at h
           linarith [mul_lt_mul_of_pos_left hs.1 hα]
       have hsum : 0 ≤ ∑ i ∈ Finset.range k, e i := Finset.sum_nonneg fun i _ ↦ he0 i
       rw [← Iic_union_Ioc_eq_Iic hk, lintegral_union measurableSet_Ioc
@@ -311,7 +295,7 @@ private lemma setLIntegral_mem_Icc {D : StieltjesFunction ℝ} (hD : ∀ t < 0, 
           (mul_nonneg (Real.exp_pos _).le (he0 k))]
       exact ⟨add_le_add ih.1 hpiece.1, add_le_add ih.2 hpiece.2⟩
   have h := key (n + 1)
-  rwa [grid_last] at h
+  rwa [unifPart_self _ n.add_one_ne_zero] at h
 
 /-! ### Strategies -/
 
@@ -644,10 +628,10 @@ private lemma integral_gridSum (hW : IsFilteredPreBrownian W 𝓕 P)
     simp only [Pi.sub_apply] at h1 h2
     rw [h1, h2, integral_indicator (hA i), integral_indicator (hA (i + 1)), mul_sub, mul_sub]
   have e3 : a 0 = ∫ ω in A 0, G (M.freeSurplus x (W · ω) 0 - L.pay ω 0) ∂P := by
-    simp [ha, grid_zero]
+    simp [ha, unifPart_zero]
   have e4 : a (n + 1) = Real.exp (-(M.discount * T))
       * ∫ ω in A (n + 1), G (M.freeSurplus x (W · ω) T - L.pay ω T) ∂P := by
-    simp only [ha, grid_last]
+    simp only [ha, unifPart_self _ n.add_one_ne_zero]
   have h5 := Finset.sum_range_sub a (n + 1)
   rw [e1, e2, ← e3, ← e4]
   simp only [Finset.sum_sub_distrib] at h5 ⊢
@@ -712,7 +696,7 @@ private lemma neg_defect_le {ω : Ω} (h0 : W 0 ω = 0) {T : ℝ≥0} {n : ℕ} 
   rw [← hsum] at hends
   refine hends.trans (Finset.sum_le_sum fun i hi ↦ ?_)
   have hin : i ≤ n := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
-  have hg := grid_mono T n i.le_succ
+  have hg := unifPart_mono T (n + 1) i.le_succ
   have he := Real.exp_pos (-(M.discount * grid T n (i + 1)))
   have he1 := M.exp_discount_le_one (grid T n (i + 1))
   have hadm := L.admissible ω h0
@@ -812,12 +796,12 @@ private lemma lintegral_setLIntegral_le (hW : IsFilteredPreBrownian W 𝓕 P)
     have h2 : 0 ≤ ∫ ω in L.alive T n (n + 1),
         M.barrierValue (M.freeSurplus x (W · ω) T - L.pay ω T) ∂P :=
       setIntegral_nonneg (𝓕.le _ _ (hA n _)) fun ω hω ↦
-        M.barrierValue_nonneg (hω T (grid_last T n).ge)
+        M.barrierValue_nonneg (hω T (unifPart_self T n.add_one_ne_zero).ge)
     have h3 : -∫ ω, L.defect M.barrierValue (L.alive T n) T n ω ∂P ≤ q n := by
       rw [← integral_neg]
       exact integral_mono (hI n).2.1.neg (hI n).2.1.neg.pos_part fun ω ↦ le_max_left _ _
     have h4 := Finset.sum_nonpos fun i (_ : i ∈ Finset.range (n + 1)) ↦ sub_nonpos.2
-      (L.setIntegral_barrierValue_step hW hWc (grid_mono T n i.le_succ) (hA n i))
+      (L.setIntegral_barrierValue_step hW hWc (unifPart_mono T (n + 1) i.le_succ) (hA n i))
     have h5 := mul_nonneg (Real.exp_pos (-(M.discount * T))).le h2
     linarith [(hI n).2.2]
   have hc : Tendsto (fun n : ℕ ↦ Real.exp (M.discount * (T / (n + 1)))) atTop (𝓝 1) := by
@@ -1114,7 +1098,7 @@ private lemma defect_le {ω : Ω} {T : ℝ≥0} {n : ℕ} {w S : ℝ} (hw0 : 0 �
       ≤ (M.slopeBound w - 1) * (L.pay ω (grid T n (i + 1)) - L.pay ω (grid T n i))
         + ((running M x W T n i).indicator (fun _ ↦ c) ω
           - (running M x W T n (i + 1)).indicator (fun _ ↦ c) ω) := by
-    have hg := grid_mono T n i.le_succ
+    have hg := unifPart_mono T (n + 1) i.le_succ
     have he := Real.exp_pos (-(M.discount * grid T n (i + 1)))
     have he1 := M.exp_discount_le_one (grid T n (i + 1))
     have hD : L.pay ω (grid T n i) ≤ L.pay ω (grid T n (i + 1)) :=
@@ -1131,7 +1115,6 @@ private lemma defect_le {ω : Ω} {T : ℝ≥0} {n : ℕ} {w S : ℝ} (hw0 : 0 �
         add_zero, le_refl]
     have hDi : L.pay ω (grid T n i) = M.excess x W (grid T n i) ω := by
       rw [hpay, stoppedProcess_eq_of_le (le_of_lt hi1)]
-    -- the time `v` of the last payment of the step
     obtain ⟨v, hv1, hv2, hDv, hv3⟩ : ∃ v, grid T n i ≤ v ∧ v ≤ grid T n (i + 1) ∧
         L.pay ω (grid T n (i + 1)) = M.excess x W v ω ∧ (ω ∉ running M x W T n (i + 1) →
           M.freeSurplus x (W · ω) v ≤ M.excess x W v ω) := by
@@ -1186,7 +1169,8 @@ private lemma defect_le {ω : Ω} {T : ℝ≥0} {n : ℕ} {w S : ℝ} (hw0 : 0 �
     key i (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))).trans ?_
   rw [Finset.sum_add_distrib, ← Finset.mul_sum,
     Finset.sum_range_sub' (fun i ↦ (running M x W T n i).indicator (fun _ ↦ c) ω),
-    Finset.sum_range_sub (fun i ↦ L.pay ω (grid T n i)), grid_last, grid_zero, NNReal.coe_zero]
+    Finset.sum_range_sub (fun i ↦ L.pay ω (grid T n i)), unifPart_self _ n.add_one_ne_zero,
+    unifPart_zero, NNReal.coe_zero]
   have h1 := DividendModel.nonneg_of_zero_of_neg (L.pay_of_neg ω) 0
   refine add_le_add (mul_le_mul_of_nonneg_left (by linarith) hσ) ?_
   have h2 : (running M x W T n 0).indicator (fun _ ↦ c) ω ≤ c :=
@@ -1269,7 +1253,7 @@ private lemma le_value_barrierStrategy (hW : IsFilteredPreBrownian W 𝓕 P) (T 
       by_cases h : ω ∈ running M x W T n 0
       · rw [indicator_of_mem h, hy, hp]
       · rw [indicator_of_notMem h]
-        have h1 : M.emptyTime x W ω ≤ (0 : ℝ≥0) := by simpa [running, grid_zero] using h
+        have h1 : M.emptyTime x W ω ≤ (0 : ℝ≥0) := by simpa [running, unifPart_zero] using h
         obtain ⟨s, hs, hs0⟩ := (emptyTime_le_iff (hWc ω) 0).1 h1
         rw [nonpos_iff_eq_zero.1 hs] at hs0
         have h2 := excess_le_freeSurplus hx (hWc ω) h0 (M := M) (t := 0) (by exact zero_le)
@@ -1288,7 +1272,7 @@ private lemma le_value_barrierStrategy (hW : IsFilteredPreBrownian W 𝓕 P) (T 
               (L.integrable_comp hW hWc hasGrowth_innerValue T T).integrableOn
               (integrable_const _).integrableOn (𝓕.le _ _ (hA n _)) fun ω hω ↦ ?_
             have hT : (T : WithTop ℝ≥0) < M.emptyTime x W ω := by
-              simpa [running, grid_last] using hω
+              simpa [running, unifPart_self _ n.add_one_ne_zero] using hω
             rw [← M.innerValue_barrier, hpay, stoppedProcess_eq_of_le hT.le]
             refine M.monotone_innerValue ?_
             linarith [(le_max_left _ _).trans
@@ -1304,7 +1288,7 @@ private lemma le_value_barrierStrategy (hW : IsFilteredPreBrownian W 𝓕 P) (T 
           - Real.exp (-(M.discount * grid T n i)) * ∫ ω in running M x W T n i,
               M.innerValue (M.freeSurplus x (W · ω) (grid T n i) - L.pay ω (grid T n i)) ∂P) = 0 :=
       Finset.sum_eq_zero fun i _ ↦ sub_eq_zero.2
-        (L.setIntegral_innerValue_step hW hWc (grid_mono T n i.le_succ) (hA n i))
+        (L.setIntegral_innerValue_step hW hWc (unifPart_mono T (n + 1) i.le_succ) (hA n i))
     have h5 := mul_le_mul_of_nonneg_left h2 (Real.exp_pos (-(M.discount * T))).le
     rw [integral_add hp0 (hI n).1, (hI n).2.2, h4]
     linarith [hstart n]
@@ -1333,6 +1317,16 @@ theorem value_barrierStrategy (hW : IsFilteredPreBrownian W 𝓕 P) :
       ((h.mul_const (M.drift / M.discount)).const_sub (M.barrierValue x))
   exact le_of_tendsto' hlim fun n ↦ by
     simpa using le_value_barrierStrategy (M := M) hx hWc hW (n : ℝ≥0)
+
+/-- **A barrier is optimal for a Brownian surplus**: the barrier strategy is worth the formula, and
+no strategy is worth more. -/
+theorem barrierStrategy_optimal (hW : IsFilteredPreBrownian W 𝓕 P) :
+    (barrierStrategy (M := M) hx hW.stronglyAdapted hWc).value P
+      = ENNReal.ofReal (M.barrierValue x) ∧
+    ∀ L : M.Strategy 𝓕 W x,
+      L.value P ≤ (barrierStrategy (M := M) hx hW.stronglyAdapted hWc).value P :=
+  have h := value_barrierStrategy hx hWc hW
+  ⟨h, fun L ↦ (L.value_le hW hWc).trans_eq h.symm⟩
 
 /-- **The value of de Finetti's problem for a Brownian surplus.** -/
 theorem value_eq (hx : 0 ≤ x) (hWc : ∀ ω, Continuous (W · ω)) (hW : IsFilteredPreBrownian W 𝓕 P) :

@@ -4538,16 +4538,18 @@ One `full` entry in benchmarks/actuarial.json, `mf-de-finetti-brownian-barrier`.
 `Insurance/OptimalDividends/BrownianModel` and `Insurance/OptimalDividends/BrownianBarrier`. The
 corpus goes from 1742 to 1743 entries, 1707 of them `full`.
 
-- **The problem.** The surplus is `x + μt + σW_t − D_t` with `μ, σ > 0`, and `W` is a Brownian motion
-  with continuous paths for any filtration. The dividends `D` are adapted, nondecreasing and
+- **The problem.** The surplus is `x + μt + σW_t − D_t` with `x ≥ 0` and `μ, σ > 0`, and dividends are
+  discounted at the rate `α > 0`. `W` has continuous paths and is a Brownian motion for a given
+  filtration, which needs no further property. The dividends `D` are adapted, nondecreasing and
   right-continuous. They never exceed the surplus, and nothing is paid after the surplus is negative.
   Lumps are allowed at any time.
 - **No strategy is worth more than the formula** (`BrownianDividendModel.Strategy.value_le`). With the
   roots `r₂ < 0 < r₁` of `σ²r²/2 + μr = α` and `b* = log(r₂²/r₁²)/(r₁ − r₂)` it is
   `(e^{r₁x} − e^{r₂x})/(r₁e^{r₁b*} − r₂e^{r₂b*})` up to `b* > 0`, and `μ/α + x − b*` above it.
 - **The barrier strategy is worth the formula** (`BrownianDividendModel.value_barrierStrategy`): pay
-  what keeps the surplus at or below `b*`, until the surplus is `0`. So the formula is the value of the
-  problem (`BrownianDividendModel.value_eq`).
+  what keeps the surplus at or below `b*`, until the surplus is `0`. So it is optimal
+  (`BrownianDividendModel.barrierStrategy_optimal`), and the formula is the value of the problem
+  (`BrownianDividendModel.value_eq`).
 - **The value and contracts** (`BrownianDividendModel.value_eq_iSup_account`). The value is the least
   upper bound of the values of contracts that pay the reinvested dividends at a fixed date, with the
   law of the surplus and not a pricing measure.

@@ -18091,6 +18091,34 @@
       "verified_at_commit": "3dad2112e1a0667c1324bd54e3bf114898a477fc",
       "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
     },
+    "mf-dividends-never-cut": {
+      "audit": {
+        "anonymous": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "declarations_checked": 1
+      },
+      "benchmark_file": "actuarial.json",
+      "build_hash": "227e0d943c178d3a4bc852f293c18ed7e49f6a2a51f7e1d67691a969d7e45dc8",
+      "checker_hash": "b5756fbdae2386c9f2fe7679138ca6f9b39a4b7bd7ba967aaa0998a9c99f07c7",
+      "compiled_hash": "3f554fdfedc74841b6653397cb651f8f8c5a23962b46d12dec087bb88787e0a3",
+      "date": "2027-01-02",
+      "dependencies": "db100c0c7809a6523f50c6a6c75eeba992c02acd6e16a0544cc1ebbfb9e78815",
+      "elapsed_s": 8.234350618999997,
+      "id": "mf-dividends-never-cut",
+      "input_hash": "c7d758078a0421fd48bcb2a4d7e70de6ff0439c18a15a9fb77df22f4c345e37c",
+      "pins": "03ced3563cbf10448da78852411b6bd1fe4b3b14c7bfaef20db5886cbf2916c0",
+      "receipt_hash": "9fe02b6b5bfc7dbb2a76391351064d0cf82f9c5213b6f8cdeece79927e7dea6b",
+      "schema": 2,
+      "snippet": "169790b38b59843e3478b736c43bc5a66f04ea02e0913f8e563d943d710394b1",
+      "status": "passed",
+      "toolchain": "4.36.0",
+      "verified_at_commit": "0fe42f4bbd4f70e076c8d5522bdcd705f0bb3fc5",
+      "verifier": "f00b4fdca73e87d59f41d2d80a847c3a2dfea3b72ba02bc34d37d368bf641c7c"
+    },
     "mf-dmw-conditional": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-01",

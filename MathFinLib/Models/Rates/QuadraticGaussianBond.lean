@@ -102,7 +102,8 @@ open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc integrableOn_Ioc_of_c
 `dX = −κX dt + σ dB` and rate `q X² + δ₀`: the coefficient of `x²` in the bond-price exponent
 `exp(A(τ) + C(τ) x²)`. It is the CIR rate loading at mean reversion `2κ` and volatility `2σ√q`,
 scaled by `−q`. It is meaningful for `q ≥ 0` and `κ² + 2σ²q > 0`, which the price theorems assume:
-for `q < 0` Lean's `√q` is `0`, and where `κ² + 2σ²q = 0` the closed form divides by zero. -/
+for `q < 0` Lean's `√q` is `0`, and for `q ≥ 0` with `κ² + 2σ²q = 0` the closed form divides by
+zero. -/
 noncomputable def qgBondC (κ σ q τ : ℝ) : ℝ :=
   -q * cirBondB (2 * κ) (2 * σ * Real.sqrt q) τ
 
@@ -203,148 +204,49 @@ theorem qgBondA_nonpos {κ σ q δ₀ : ℝ} (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 +
 
 /-! ### The price as the Feynman–Kac formula -/
 
-/-- The exponent of the quadratic Gaussian bond price at `(t, x)` for maturity `T`:
-`A(T − t) + C(T − t)·x²`. -/
-private noncomputable def qgExponent (κ σ q δ₀ T : ℝ) (p : ℝ × (Unit → ℝ)) : ℝ :=
-  qgBondA κ σ q δ₀ (T - p.1) + qgBondC κ σ q (T - p.1) * p.2 () ^ 2
+/-- The candidate price `u(t, x) = exp(A(T − t) + C(T − t)·x²)` of the quadratic Gaussian model: it
+pays one at maturity, where `A(0) = C(0) = 0`. -/
+private noncomputable def qgPriceFun (κ σ q δ₀ T t x : ℝ) : ℝ :=
+  Real.exp (qgBondA κ σ q δ₀ (T - t) + qgBondC κ σ q (T - t) * x ^ 2)
 
-/-- The candidate price function `u(t, x) = exp(A(T − t) + C(T − t)·x²)` of the quadratic
-Gaussian model: it pays one at maturity, where `A(0) = C(0) = 0`. -/
-private noncomputable def qgPriceFun (κ σ q δ₀ T : ℝ) (p : ℝ × (Unit → ℝ)) : ℝ :=
-  Real.exp (qgExponent κ σ q δ₀ T p)
-
-/-- Its derivative in time: `u·(−A′ − C′·x²)`. -/
-private noncomputable def qgPriceFunT (κ σ q δ₀ T : ℝ) (p : ℝ × (Unit → ℝ)) : ℝ :=
-  qgPriceFun κ σ q δ₀ T p
-    * (-(σ ^ 2 * qgBondC κ σ q (T - p.1) - δ₀)
-      - (2 * σ ^ 2 * qgBondC κ σ q (T - p.1) ^ 2 - 2 * κ * qgBondC κ σ q (T - p.1) - q)
-        * p.2 () ^ 2)
-
-/-- Its derivative in the state: `u·2Cx`. -/
-private noncomputable def qgPriceFunX (κ σ q δ₀ T : ℝ) (_ : Unit) (p : ℝ × (Unit → ℝ)) : ℝ :=
-  qgPriceFun κ σ q δ₀ T p * (2 * qgBondC κ σ q (T - p.1) * p.2 ())
-
-/-- Its second derivative in the state: `u·(2C + 4C²x²)`. -/
-private noncomputable def qgPriceFunXX (κ σ q δ₀ T : ℝ) (_ _ : Unit) (p : ℝ × (Unit → ℝ)) : ℝ :=
-  qgPriceFun κ σ q δ₀ T p
-    * (2 * qgBondC κ σ q (T - p.1) + 4 * qgBondC κ σ q (T - p.1) ^ 2 * p.2 () ^ 2)
-
-private lemma hasDerivAt_qgExponent_time {κ σ q δ₀ T x : ℝ}
-    (hq : 0 ≤ q) (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) (t : ℝ) :
-    HasDerivAt (fun s : ℝ ↦ qgExponent κ σ q δ₀ T (t + s, fun _ ↦ x))
-      (-(σ ^ 2 * qgBondC κ σ q (T - t) - δ₀)
-        - (2 * σ ^ 2 * qgBondC κ σ q (T - t) ^ 2 - 2 * κ * qgBondC κ σ q (T - t)
-              - q) * x ^ 2) 0 := by
-  have h1 : HasDerivAt (fun s : ℝ ↦ qgBondA κ σ q δ₀ ((T - t) - s))
-      (-(σ ^ 2 * qgBondC κ σ q (T - t) - δ₀)) 0 :=
-    HasDerivAt.comp_const_sub (T - t) 0
-      (by rw [sub_zero]; exact hasDerivAt_qgBondA hq hγq (T - t))
-  have h2 : HasDerivAt (fun s : ℝ ↦ qgBondC κ σ q ((T - t) - s))
-      (-(2 * σ ^ 2 * qgBondC κ σ q (T - t) ^ 2 - 2 * κ * qgBondC κ σ q (T - t) - q)) 0 :=
-    HasDerivAt.comp_const_sub (T - t) 0
-      (by rw [sub_zero]; exact hasDerivAt_qgBondC hq hγq (T - t))
-  have h3 := h1.add (h2.mul_const (x ^ 2))
-  have hsub : ∀ s : ℝ, T - (t + s) = T - t - s := fun s ↦ by ring
-  refine h3.congr_of_eventuallyEq (.of_forall fun s ↦ ?_) |>.congr_deriv (by ring)
-  simp only [Pi.add_apply, qgExponent, hsub]
-
-private lemma hasC12On_qgPriceFun {κ σ q δ₀ T : ℝ} (hq : 0 ≤ q)
+private theorem continuous_qgPriceFun {κ σ q δ₀ T : ℝ} (hq : 0 ≤ q)
     (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) :
-    HasC12On (qgPriceFun κ σ q δ₀ T) (qgPriceFunT κ σ q δ₀ T) (qgPriceFunX κ σ q δ₀ T)
-      (qgPriceFunXX κ σ q δ₀ T) univ := by
-  have hTsub : Continuous fun p : (ℝ × (Unit → ℝ)) ↦ (T - p.1 : ℝ) := by fun_prop
-  have hx : Continuous fun p : ℝ × (Unit → ℝ) ↦ (p.2 () : ℝ) := by fun_prop
-  have hx2 : Continuous fun p : ℝ × (Unit → ℝ) ↦ (p.2 () : ℝ) ^ 2 := by fun_prop
-  have hAt : Continuous fun p : ℝ × (Unit → ℝ) ↦ qgBondA κ σ q δ₀ (T - p.1) :=
-    (continuous_qgBondA hq hγq).comp hTsub
-  have hCt : Continuous fun p : ℝ × (Unit → ℝ) ↦ qgBondC κ σ q (T - p.1) :=
-    (continuous_qgBondC hq hγq).comp hTsub
-  have hCt2 : Continuous fun p : ℝ × (Unit → ℝ) ↦ (qgBondC κ σ q (T - p.1)) ^ 2 := hCt.pow 2
-  have hU : Continuous (qgPriceFun κ σ q δ₀ T) := by
-    unfold qgPriceFun qgExponent
-    fun_prop
-  have hUt : Continuous (qgPriceFunT κ σ q δ₀ T) := by
-    unfold qgPriceFunT qgPriceFun qgExponent
-    fun_prop
-  have hUx : ∀ i : Unit, Continuous (qgPriceFunX κ σ q δ₀ T i) := by
-    intro i
-    unfold qgPriceFunX qgPriceFun qgExponent
-    fun_prop
-  have hUxx : ∀ i k : Unit, Continuous (qgPriceFunXX κ σ q δ₀ T i k) := by
-    intro i k
-    unfold qgPriceFunXX qgPriceFun qgExponent
-    fun_prop
-  refine
-    { time p _ := by
-        rw [HasLineDerivAt]
-        have h := (@hasDerivAt_qgExponent_time κ σ q δ₀ T (p.2 ()) hq hγq p.1).exp
-        have hval : Real.exp (qgExponent κ σ q δ₀ T (p.1 + 0, fun _ ↦ p.2 ()))
-            = qgPriceFun κ σ q δ₀ T p := by
-          simp only [add_zero, qgPriceFun, qgExponent]
-        exact (h.congr_deriv (by rw [hval, qgPriceFunT])).congr_of_eventuallyEq
-          (.of_forall fun s ↦ by
-            have hp : p + s • (1, 0) = (p.1 + s, fun _ ↦ p.2 ()) := by
-              apply Prod.ext
-              · simp
-              · funext u
-                rw [show u = () from Subsingleton.elim _ _]
-                simp
-            simp only [hp]
-            rfl)
-      space i p _ := by
-        rw [HasLineDerivAt]
-        have hE : HasDerivAt
-            (fun s : ℝ ↦ qgExponent κ σ q δ₀ T (p.1, fun _ ↦ p.2 () + s))
-            (qgBondC κ σ q (T - p.1) * 2 * p.2 ()) 0 :=
-          (HasDerivAt.const_add (qgBondA κ σ q δ₀ (T - p.1))
-            (HasDerivAt.const_mul (qgBondC κ σ q (T - p.1))
-              (HasDerivAt.pow ((hasDerivAt_id' (0 : ℝ)).const_add (p.2 ())) 2))).congr_deriv
-            (by ring) |>.congr_of_eventuallyEq (.of_forall fun _ ↦ rfl)
-        have hval : Real.exp (qgExponent κ σ q δ₀ T (p.1, fun _ ↦ p.2 ()))
-            * (qgBondC κ σ q (T - p.1) * 2 * p.2 ())
-            = qgPriceFunX κ σ q δ₀ T i p := by
-          simp only [qgPriceFunX, qgPriceFun, qgExponent]
-          ring
-        exact (hE.exp.congr_deriv (by rw [add_zero]; exact hval)).congr_of_eventuallyEq
-          (.of_forall fun s ↦ by
-            have hp : p + s • (0, Pi.single i 1) = (p.1, fun _ ↦ p.2 () + s) := by
-              apply Prod.ext
-              · simp
-              · funext u
-                simp
-            simp only [hp]
-            rfl)
-      space_space i k p _ := by
-        rw [HasLineDerivAt]
-        have hE : HasDerivAt
-            (fun s : ℝ ↦ qgExponent κ σ q δ₀ T (p.1, fun _ ↦ p.2 () + s))
-            (qgBondC κ σ q (T - p.1) * 2 * p.2 ()) 0 :=
-          (HasDerivAt.const_add (qgBondA κ σ q δ₀ (T - p.1))
-            (HasDerivAt.const_mul (qgBondC κ σ q (T - p.1))
-              (HasDerivAt.pow ((hasDerivAt_id' (0 : ℝ)).const_add (p.2 ())) 2))).congr_deriv
-            (by ring) |>.congr_of_eventuallyEq (.of_forall fun _ ↦ rfl)
-        have he1 := hE.exp
-        have he2 : HasDerivAt
-            (fun s : ℝ ↦ 2 * qgBondC κ σ q (T - p.1) * (p.2 () + s))
-            (2 * qgBondC κ σ q (T - p.1)) 0 :=
-          (HasDerivAt.const_mul (2 * qgBondC κ σ q (T - p.1))
-            ((hasDerivAt_id' (0 : ℝ)).const_add (p.2 ()))).congr_deriv (by ring)
-        have h := he1.mul he2
-        refine h.congr_of_eventuallyEq (.of_forall fun s ↦ ?_) |>.congr_deriv ?_
-        · have hp : ∀ j : Unit, p + s • (0, Pi.single j 1) = (p.1, fun _ ↦ p.2 () + s) := by
-            intro j
-            apply Prod.ext
-            · simp
-            · funext u
-              simp
-          simp only [hp, qgPriceFunX]
-          rfl
-        · simp only [add_zero, qgPriceFunXX, qgPriceFun, qgExponent]
-          ring
-      continuousOn := hU.continuousOn
-      continuousOn_time := hUt.continuousOn
-      continuousOn_space i := (hUx i).continuousOn
-      continuousOn_space_space i k := (hUxx i k).continuousOn }
+    Continuous fun p : ℝ × ℝ ↦ qgPriceFun κ σ q δ₀ T p.1 p.2 := by
+  have hA : Continuous fun p : ℝ × ℝ ↦ qgBondA κ σ q δ₀ (T - p.1) :=
+    (continuous_qgBondA hq hγq).comp (by fun_prop)
+  have hC : Continuous fun p : ℝ × ℝ ↦ qgBondC κ σ q (T - p.1) :=
+    (continuous_qgBondC hq hγq).comp (by fun_prop)
+  unfold qgPriceFun
+  fun_prop
+
+private theorem hasC12OnReal_qgPriceFun {κ σ q δ₀ T : ℝ} (hq : 0 ≤ q)
+    (hγq : 0 < κ ^ 2 + 2 * σ ^ 2 * q) :
+    HasC12OnReal (qgPriceFun κ σ q δ₀ T)
+      (fun t x ↦ qgPriceFun κ σ q δ₀ T t x * (-(σ ^ 2 * qgBondC κ σ q (T - t) - δ₀)
+        - (2 * σ ^ 2 * qgBondC κ σ q (T - t) ^ 2 - 2 * κ * qgBondC κ σ q (T - t) - q) * x ^ 2))
+      (fun t x ↦ qgPriceFun κ σ q δ₀ T t x * (2 * qgBondC κ σ q (T - t) * x))
+      (fun t x ↦ qgPriceFun κ σ q δ₀ T t x
+        * (2 * qgBondC κ σ q (T - t) + 4 * qgBondC κ σ q (T - t) ^ 2 * x ^ 2)) univ := by
+  have hu := continuous_qgPriceFun (δ₀ := δ₀) (T := T) hq hγq
+  have hC : Continuous fun p : ℝ × ℝ ↦ qgBondC κ σ q (T - p.1) :=
+    (continuous_qgBondC hq hγq).comp (by fun_prop)
+  have hx (t x : ℝ) : HasDerivAt (fun z ↦ qgPriceFun κ σ q δ₀ T t z)
+      (qgPriceFun κ σ q δ₀ T t x * (2 * qgBondC κ σ q (T - t) * x)) x :=
+    (((hasDerivAt_pow 2 x).const_mul (qgBondC κ σ q (T - t))).const_add
+      (qgBondA κ σ q δ₀ (T - t))).exp.congr_deriv (by
+        simp only [qgPriceFun]
+        push_cast
+        ring)
+  refine HasC12On.of_scalar (U := univ) (fun p _ ↦ ?_) (fun p _ ↦ hx p.1 p.2) (fun p _ ↦ ?_)
+    hu.continuousOn (hu.mul (by fun_prop)).continuousOn (hu.mul (by fun_prop)).continuousOn
+    (hu.mul (by fun_prop)).continuousOn
+  · exact (((hasDerivAt_qgBondA hq hγq (T - p.1)).comp_const_sub T p.1).add
+      (((hasDerivAt_qgBondC hq hγq (T - p.1)).comp_const_sub T p.1).mul_const
+        (p.2 ^ 2))).exp.congr_deriv (by
+          simp only [qgPriceFun, Pi.add_apply]
+          ring)
+  · exact ((hx p.1 p.2).mul ((hasDerivAt_id' p.2).const_mul
+      (2 * qgBondC κ σ q (T - p.1)))).congr_deriv (by ring)
 
 /-! ### The bond price -/
 
@@ -371,43 +273,11 @@ theorem qgBondPrice_condExp
     μ[fun ω ↦ Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) T ω) | ℱ t]
       =ᵐ[μ] fun ω ↦ Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) t ω)
         * Real.exp (qgBondA κ σ q δ₀ ↑(T - t) + qgBondC κ σ q ↑(T - t) * X t ω ^ 2) := by
-  classical
-  have hb : Measurable (Function.uncurry fun (s : ℝ≥0) (r : ℝ) ↦ -κ * r) := by fun_prop
-  have hXd : HasItoDifferential hB T X (fun s ω ↦ -κ * X s ω) fun _ _ _ ↦ σ :=
-    hX.hasItoDifferential hBc hb
-  have hadapt : StronglyAdapted ℱ (fun s ω ↦ q * X s ω ^ 2 + δ₀) := fun s ↦
-    ((((hX.adapted s).measurable.pow_const 2).const_mul q).add
-      measurable_const).stronglyMeasurable
-  have hρpred : IsStronglyPredictable ℱ (fun s ω ↦ q * X s ω ^ 2 + δ₀) :=
-    StronglyAdapted.isStronglyPredictable_of_leftContinuous hadapt fun ω _ ↦
-      ((((hX.continuous ω).pow 2).const_mul q).add continuous_const).continuousWithinAt
-  have hρi : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ q * X s ω ^ 2 + δ₀) (Ioc 0 T) timeMeasure :=
-    ae_of_all _ fun ω ↦ integrableOn_Ioc_of_continuousOn
-      (((((hX.continuous ω).pow 2).const_mul q).add continuous_const)).continuousOn
-  have hpathC : Continuous fun s : ℝ≥0 ↦ qgBondC κ σ q (↑T - ↑s) :=
-    (continuous_qgBondC hq hγq).comp (continuous_const.sub NNReal.continuous_coe)
-  have hpathA : Continuous fun s : ℝ≥0 ↦ qgBondA κ σ q δ₀ (↑T - ↑s) :=
-    (continuous_qgBondA hq hγq).comp (continuous_const.sub NNReal.continuous_coe)
-  have hlim : ∀ᵐ ω ∂μ, Tendsto (fun s : ℝ≥0 ↦ qgPriceFun κ σ q δ₀ T (↑s, fun _ ↦ X s ω))
-      (𝓝[<] T) (𝓝 (qgPriceFun κ σ q δ₀ T (↑T, fun _ ↦ X T ω))) := by
-    refine ae_of_all _ fun ω ↦ ?_
-    have hXω : Continuous fun s : ℝ≥0 ↦ X s ω := hX.continuous ω
-    have hc : Continuous fun s : ℝ≥0 ↦ qgPriceFun κ σ q δ₀ T (↑s, fun _ ↦ X s ω) := by
-      unfold qgPriceFun qgExponent
-      fun_prop
-    exact hc.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  have hm : ∀ s ≤ T, StronglyMeasurable[ℱ s]
-      fun ω ↦ qgPriceFun κ σ q δ₀ T (↑s, fun _ ↦ X s ω) := by
-    intro s _
-    simp only [qgPriceFun, qgExponent]
-    exact (Real.continuous_exp.comp
-      (continuous_const.add (continuous_const.mul (continuous_pow 2)))).comp_stronglyMeasurable
-      (hX.adapted s)
   obtain ⟨K, hK⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := (T : ℝ))).exists_bound_of_continuousOn
     (continuous_qgBondA hq hγq).continuousOn
   have hVG : ∀ᵐ ω ∂μ, ∀ u ≤ T,
       |Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) u ω)
-        * qgPriceFun κ σ q δ₀ T (↑u, fun _ ↦ X u ω)| ≤ Real.exp (K + |δ₀| * ↑T) := by
+        * qgPriceFun κ σ q δ₀ T u (X u ω)| ≤ Real.exp (K + |δ₀| * ↑T) := by
     refine ae_of_all _ fun ω u hu ↦ ?_
     have hadd : driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) u ω
         = driftPath (fun s ω ↦ q * X s ω ^ 2) u ω + driftPath (fun _ _ ↦ δ₀) u ω :=
@@ -431,36 +301,29 @@ theorem qgBondPrice_condExp
       exact mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 hu) (abs_nonneg δ₀)
     have huδ₀lo : -(|δ₀| * ↑T) ≤ ↑u * δ₀ := (abs_le.1 htime).1
     have huδ₀hi : ↑u * δ₀ ≤ |δ₀| * ↑T := (abs_le.1 htime).2
-    have hpf : 0 ≤ qgPriceFun κ σ q δ₀ ↑T (↑u, fun _ ↦ X u ω) := by
-      simp only [qgPriceFun, qgExponent]
+    have hpf : 0 ≤ qgPriceFun κ σ q δ₀ T u (X u ω) := by
+      simp only [qgPriceFun]
       positivity
     have hed : 0 ≤ Real.exp (-driftPath (fun s ω ↦ q * X s ω ^ 2 + δ₀) u ω) :=
       Real.exp_nonneg _
     rw [abs_of_nonneg (mul_nonneg hed hpf), hadd, hconst]
-    simp only [qgPriceFun, qgExponent]
+    simp only [qgPriceFun]
     rw [← Real.exp_add]
     refine Real.exp_le_exp.2 ?_
     linarith
-  have hG : Integrable (fun _ ↦ Real.exp (K + |δ₀| * ↑T)) μ := integrable_const _
-  have hXU : ∀ᵐ ω ∂μ, ∀ s < T, (↑s, fun _ : Unit ↦ X s ω) ∈ (univ : Set (ℝ × (Unit → ℝ))) :=
-    ae_of_all _ fun _ _ _ ↦ mem_univ _
-  have hpde : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T, s < T →
-      itoDriftND (ι := Unit) (J := Unit)
-        (qgPriceFunT κ σ q δ₀ T) (qgPriceFunX κ σ q δ₀ T) (qgPriceFunXX κ σ q δ₀ T)
-        (↑s, fun _ ↦ X s ω) (fun _ ↦ -κ * X s ω) (fun _ _ ↦ σ)
-        = (q * X s ω ^ 2 + δ₀) * qgPriceFun κ σ q δ₀ T (↑s, fun _ ↦ X s ω) := by
-    refine ae_of_all _ fun ω ↦ ae_of_all _ fun s _ ↦ ?_
-    simp only [itoDriftND, Finset.univ_unique, Finset.sum_const, Finset.card_singleton,
-      qgPriceFunT, qgPriceFunX, qgPriceFunXX, qgPriceFun, qgExponent]
-    ring
-  have hFK := HasItoDifferential.condExp_discounted_eq (ι := Unit) (J := Unit) (U := univ)
-    (X := fun _ s ω ↦ X s ω) (a := fun _ s ω ↦ -κ * X s ω) (σ := fun _ _ _ _ ↦ σ)
-    (ρ := fun s ω ↦ q * X s ω ^ 2 + δ₀) (u := qgPriceFun κ σ q δ₀ T)
-    (u_t := qgPriceFunT κ σ q δ₀ T) (u_x := qgPriceFunX κ σ q δ₀ T)
-    (u_xx := qgPriceFunXX κ σ q δ₀ T) (G := fun _ ↦ Real.exp (K + |δ₀| * ↑T))
-    hBc (fun _ ↦ hXd) hρpred hρi isOpen_univ (hasC12On_qgPriceFun hq hγq) hXU hpde hlim hm hG
-    hVG ht
-  simpa only [qgPriceFun, qgExponent, sub_self, qgBondA_zero, qgBondC_zero, zero_add, zero_mul,
+  have hFK := hX.condExp_discounted_eq (c := fun _ x ↦ q * x ^ 2 + δ₀) (D := univ) (U := univ)
+    hBc (by fun_prop) (by fun_prop)
+    (ae_of_all _ fun ω ↦ integrableOn_Ioc_of_continuousOn
+      ((((hX.continuous ω).pow 2).const_mul q).add continuous_const).continuousOn)
+    (ae_of_all _ fun _ _ _ ↦ mem_univ _) isOpen_univ (hasC12OnReal_qgPriceFun (δ₀ := δ₀) hq hγq)
+    (fun _ _ _ _ ↦ mem_univ _) (continuous_qgPriceFun hq hγq).continuousOn
+    (fun t _ ↦ ((continuous_qgPriceFun hq hγq).comp (by fun_prop : Continuous fun x : ℝ ↦
+      ((t : ℝ), x))).measurable)
+    (fun t _ _ x _ ↦ by
+      simp only [Finset.univ_unique, Finset.sum_singleton]
+      ring)
+    (integrable_const _) hVG ht
+  simpa only [qgPriceFun, sub_self, qgBondA_zero, qgBondC_zero, zero_add, zero_mul,
     Real.exp_zero, mul_one, NNReal.coe_sub ht] using hFK
 
 /-- **The bond price at time zero**: `𝔼[exp(−∫₀ᵀ (qX² + δ₀))] = exp(A(T) + C(T) x₀²)`, under
@@ -479,8 +342,8 @@ theorem qgBondPrice_eq
   exact integral_eq_of_condExp_ae_eq_const (ℱ.le 0) h
 
 /-- **The bond price is at most one** if `δ₀ ≥ 0`, under the hypotheses of `qgBondPrice_condExp`.
-Then the rate is nonnegative. In the exponent, `C ≤ 0` because `q ≥ 0`, and `A ≤ 0` because
-`C ≤ 0` and `δ₀ ≥ 0`. -/
+Then the rate is nonnegative, so the discount factor is at most one on each path. In the exponent,
+`C ≤ 0` because `q ≥ 0`, and `A ≤ 0` because `C ≤ 0` and `δ₀ ≥ 0`. -/
 theorem qgBondPrice_le_one
     (hBc : ∀ j ω, Continuous fun s ↦ B j s ω)
     (hX : IsScalarSDESolution hB (fun _ r ↦ -κ * r) (fun _ _ _ ↦ σ) T (fun _ ↦ x₀) X)
